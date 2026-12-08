@@ -21,6 +21,8 @@ The source SQL files are maintained in `supabase/migrations/`. Key migrations in
 7. `20261208095348_enforce_exam_deadline_and_answer_integrity.sql`
 8. `20261208095528_enable_attempt_resume_and_answer_policy_hardening.sql`
 9. `20261208095822_allow_owners_to_see_expired_attempt_metadata.sql`
+10. `20261208100411_restrict_exam_question_links_to_bank_owner.sql`
+11. `20261208100547_lock_exam_question_edits_after_attempts.sql`
 
 The live project migration ledger also includes the hardening steps applied during initial provisioning. Do not execute these files against any other product database.
 
@@ -42,4 +44,4 @@ The live project migration ledger also includes the hardening steps applied duri
 
 The student portal supports Auth sign-up/sign-in, profile/grade setup, class-code enrollment, published MCQ exams, answer saving, a visible countdown, restoring any open attempt after a refresh, automatic time expiry, submission, and results.
 
-The teacher portal supports sign-in for accounts already assigned the teacher role, class creation, multi-question/four-option MCQ exam authoring, publishing, basic student result review, and UTF-8 CSV export. Teacher account provisioning UI, expanded analytics, question images/attachments, a reusable question bank, and production-grade end-to-end tests remain follow-up work.
+The teacher portal supports sign-in for accounts already assigned the teacher role, class creation, multi-question/four-option MCQ exam authoring, publishing, basic student result review, and UTF-8 CSV export. Teacher account provisioning UI, expanded analytics, question images/attachments, additional question types, and production-grade end-to-end tests remain follow-up work. The current question-bank flow supports reusing saved questions in new exams and appending them to existing exams before the first attempt; question links are locked once attempts exist.
