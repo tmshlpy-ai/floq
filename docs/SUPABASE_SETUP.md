@@ -30,6 +30,7 @@ The source SQL files are maintained in `supabase/migrations/`. Key migrations in
 16. `20261208104359_add_teacher_exam_question_analytics.sql`
 17. `20261208104737_revoke_direct_profile_inserts.sql`
 18. `20261208105153_count_only_selected_answers_in_analytics.sql`
+19. `20261208105649_move_privileged_rpc_implementations_to_private.sql`
 
 The live project migration ledger also includes the hardening steps applied during initial provisioning. Database privilege checks and a rollback-only analytics/role-guard smoke test are documented in `docs/QA.md`. The profile SELECT policies were consolidated to one owner/assigned-teacher/admin policy to avoid duplicate permissive SELECT policies. Do not execute these files against any other product database.
 
@@ -43,13 +44,14 @@ The live project migration ledger also includes the hardening steps applied duri
 - Students cannot directly update attempt scores, statuses, or submission timestamps.
 - Attempt creation is validated by a database trigger that enforces the student's role, exam assignment, availability window, and maximum attempt count.
 - Answer writes are checked against the exact question and option in the active exam; database-side checks reject writes after the deadline.
-- Exam submission is performed by the restricted `public.submit_attempt` RPC. It calculates the score and marks an on-time submission as graded or a late submission as expired.
-- Teacher answer keys are written through the ownership-checked `public.set_question_answer_key` RPC.
+- Exam submission is performed by the restricted `public.submit_attempt` invoker wrapper, which calls the checked private implementation. It calculates the score and marks an on-time submission as graded or a late submission as expired.
+- Teacher answer keys are written through the ownership-checked `public.set_question_answer_key` invoker wrapper.
 - Students can join a class through the restricted `public.join_class_by_code` RPC.
 - Student, teacher, and admin login screens provide password-reset email requests; the shared reset page accepts the recovery session and updates the password.
 - Supabase Auth URL Configuration must allow `https://tmshlpy-ai.github.io/floq/student/` and `https://tmshlpy-ai.github.io/floq/reset-password/`. Set the Site URL to `https://tmshlpy-ai.github.io/floq/`. This dashboard allow-list step is required before email confirmation and password recovery redirects work.
 - The owner of an active attempt can read the minimum parent exam metadata needed to resume or submit it; question text remains deadline-bound.
 - Question attachments live in a private Storage bucket. RLS ties file access to readable questions; the bucket accepts only JPG/PNG/WebP/PDF files up to 5 MB each.
+- Public RPCs are `SECURITY INVOKER` wrappers; privileged implementations are kept in the non-exposed `private` schema, with role/ownership checks and execution revoked from `anon`/`public`.
 - Teacher question-level analytics are returned as aggregates by a role- and ownership-checked RPC; only non-null selected answers are counted, and correct answer IDs are never returned to the browser.
 - Admin user listing and teacher-role activation are restricted to the `admin` role and recorded in `audit_logs`. A teacher cannot be demoted while they still own classes, exams, or question banks. The first admin must be assigned through a trusted database operation after the account exists; self-promotion is not available.
 
