@@ -19,6 +19,7 @@ function authErrorArabic(message:string){
  return "تعذر تسجيل الدخول حاليًا. راجع البيانات وحاول مرة أخرى.";
 }
 type QuestionAnalytics={question_id:string;question_text:string;difficulty:number;points:number;response_count:number;correct_count:number;accuracy_percent:number};
+type PendingEssay={attempt_id:string;question_id:string;student_name:string;exam_title:string;question_body:string;answer_text:string|null;points:number};
 
 export default function TeacherPage(){
  const [user,setUser]=useState<User|null>(null);
@@ -45,6 +46,9 @@ export default function TeacherPage(){
  const [selectedAnalyticsExamId,setSelectedAnalyticsExamId]=useState("");
  const [questionAnalytics,setQuestionAnalytics]=useState<QuestionAnalytics[]>([]);
  const [analyticsBusy,setAnalyticsBusy]=useState(false);
+ const [pendingEssays,setPendingEssays]=useState<PendingEssay[]>([]);
+ const [essayGrades,setEssayGrades]=useState<Record<string,string>>({});
+ const [essayFeedback,setEssayFeedback]=useState<Record<string,string>>({});
 
  useEffect(()=>{
   supabase.auth.getSession().then(({data})=>setUser(data.session?.user??null));
@@ -62,6 +66,22 @@ export default function TeacherPage(){
   setQuestionAnalytics((data??[]) as QuestionAnalytics[]);
  }
 
+ async function loadPendingEssays(){
+  const {data,error}=await supabase.rpc("teacher_pending_essay_answers");
+  if(error){setMessage("تعذر تحميل إجابات المقال للتصحيح: "+error.message);return;}
+  setPendingEssays((data??[]) as PendingEssay[]);
+ }
+ async function gradeEssay(item:PendingEssay){
+  const points=Number(essayGrades[item.attempt_id+":"+item.question_id]);
+  if(!Number.isFinite(points)||points<0||points>item.points){setMessage("أدخل درجة من صفر إلى "+item.points);return;}
+  setBusy(true);
+  const {error}=await supabase.rpc("grade_essay_answer",{p_attempt_id:item.attempt_id,p_question_id:item.question_id,p_points:points,p_feedback:essayFeedback[item.attempt_id+":"+item.question_id]??""});
+  setBusy(false);
+  if(error){setMessage("تعذر حفظ تصحيح المقال: "+error.message);return;}
+  setMessage("تم حفظ درجة السؤال المقالي.");
+  await loadPendingEssays();
+  if(user)await loadTeacher(user);
+ }
  async function loadTeacher(currentUser:User){
   setBusy(true);
   const [{data:p,error:pError},{data:g},{data:s},{data:e,error:eError},{data:b,error:bError}]=await Promise.all([
@@ -79,6 +99,7 @@ export default function TeacherPage(){
   if(eError)setMessage("تعذر تحميل الاختبارات: "+eError.message);
   if(bError)setMessage("تعذر تحميل بنك الأسئلة: "+bError.message);
   setBusy(false);
+  await loadPendingEssays();
  }
  useEffect(()=>{if(user)void loadTeacher(user);else setProfile(null);},[user]);
 
@@ -326,6 +347,7 @@ export default function TeacherPage(){
  ):selectedAnalyticsExamId?<p className="muted">لا توجد إجابات مسلّمة لهذا الاختبار حتى الآن.</p>:<p className="muted">اختر اختبارًا لعرض نسبة الإجابات الصحيحة لكل سؤال.</p>}
  </section>
 
+ <section className="panel"><h2>تصحيح الأسئلة المقالية</h2><p className="muted">الإجابات المقالية لا تُضاف إلى الدرجة النهائية إلا بعد مراجعتها يدويًا.</p>{pendingEssays.length?pendingEssays.map(item=>{const key=item.attempt_id+":"+item.question_id;return <article className="question" key={key}><strong>{item.exam_title} · {item.student_name}</strong><h3>{item.question_body}</h3><p className="muted">{item.answer_text||"لم يكتب الطالب إجابة."}</p><label>الدرجة (من {item.points})</label><input className="field" type="number" min="0" max={item.points} step="0.25" value={essayGrades[key]??""} onChange={e=>setEssayGrades(old=>({...old,[key]:e.target.value}))}/><label>ملاحظات للطالب (اختياري)</label><textarea className="field" rows={2} value={essayFeedback[key]??""} onChange={e=>setEssayFeedback(old=>({...old,[key]:e.target.value}))}/><button className="btn" disabled={busy} onClick={()=>void gradeEssay(item)}>حفظ التصحيح</button></article>}):<p className="muted">لا توجد إجابات مقالية تنتظر التصحيح.</p>}</section>
  <section className="panel"><h2>بنك الأسئلة المحفوظ</h2><p className="muted">اختَر بنكًا سابقًا واستخدم أسئلته في اختبار جديد بدل إعادة كتابتها.</p><label>اختر بنك الأسئلة</label><select className="field" value={selectedBankId} onChange={e=>void loadBankQuestions(e.target.value)}><option value="">اختر بنكًا محفوظًا</option>{questionBanks.map(bank=><option key={bank.id} value={bank.id}>{bank.title}</option>)}</select>{selectedBankId&&<><p className="tiny">تم تحديد {selectedExistingQuestionIds.length} من {bankQuestions.length} سؤال.</p>{bankQuestions.map(question=><label className="answer" key={question.id}><input type="checkbox" checked={selectedExistingQuestionIds.includes(question.id)} onChange={e=>toggleExistingQuestion(question.id,e.target.checked)}/><span><strong>{question.body}</strong><span className="tiny"> · {question.question_options.length} اختيارات · {question.difficulty===1?"سهل":question.difficulty===2?"متوسط":"صعب"}</span>{question.question_attachments?.map(file=><span className="tiny" key={file.id}>📎 {file.file_name}</span>)}</span></label>)}{bankQuestions.length===0&&!busy&&<p className="muted">هذا البنك لا يحتوي على أسئلة بعد.</p>}</>}</section>
  <section className="panel"><h2>إنشاء اختبار</h2><p className="muted">يدعم الاختيار من متعدد، والصح والخطأ، والإجابة القصيرة، والمقالي، والتوصيل.</p><label>عنوان الاختبار</label><input className="field" value={title} onChange={e=>setTitle(e.target.value)} placeholder="مثال: مراجعة الوحدة الأولى"/><div className="form-grid"><div><label>الصف المستهدف</label><select className="field" value={gradeId} onChange={e=>setGradeId(e.target.value)}><option value="">اختر الصف</option>{grades.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div><div><label>المادة</label><select className="field" value={subjectId} onChange={e=>setSubjectId(e.target.value)}><option value="">اختر المادة</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></div><div><label>المدة بالدقائق</label><input className="field" type="number" min="1" max="600" value={duration} onChange={e=>setDuration(e.target.value)}/></div></div>
  {questions.map((q,index)=><article className="question" key={index}><div className="row-between"><h3>السؤال {index+1}</h3><button className="text-btn" disabled={questions.length===1} onClick={()=>setQuestions(old=>old.filter((_,i)=>i!==index))}>حذف السؤال</button></div><label>نوع السؤال</label><select className="field" value={q.type} onChange={e=>updateQuestion(index,{type:e.target.value as QuestionDraft["type"]})}><option value="multiple_choice">اختيار من متعدد</option><option value="true_false">صح أو خطأ</option><option value="short_answer">إجابة قصيرة</option><option value="essay">مقالي (تصحيح يدوي)</option><option value="matching">توصيل</option></select><textarea className="field" rows={3} value={q.body} onChange={e=>updateQuestion(index,{body:e.target.value})} placeholder="اكتب السؤال هنا"/><label>مرفق السؤال (صورة أو PDF، حتى 5 ميجابايت)</label><input className="field" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" onChange={e=>updateQuestion(index,{attachment:e.target.files?.[0]??null})}/>{q.attachment&&<p className="tiny">المرفق المحدد: {q.attachment.name}</p>}<div className="form-grid"><div><label>الصعوبة</label><select className="field" value={q.difficulty} onChange={e=>updateQuestion(index,{difficulty:Number(e.target.value)})}><option value={1}>سهل</option><option value={2}>متوسط</option><option value={3}>صعب</option></select></div></div>{q.type==="multiple_choice"&&<><label>الاختيارات وحدد الإجابة الصحيحة</label>{q.options.map((option,optionIndex)=><div className="row-between" key={optionIndex}><input className="field" value={option} onChange={e=>updateOption(index,optionIndex,e.target.value)} placeholder={"الاختيار "+(optionIndex+1)}/><label className="tiny"><input type="radio" name={"correct-"+index} checked={q.correct===optionIndex} onChange={()=>updateQuestion(index,{correct:optionIndex})}/> صحيحة</label></div>)}</>}{q.type==="true_false"&&<label>الإجابة الصحيحة <select className="field" value={String(q.correctBoolean)} onChange={e=>updateQuestion(index,{correctBoolean:e.target.value==="true"})}><option value="true">صح</option><option value="false">خطأ</option></select></label>}{q.type==="short_answer"&&<label>الإجابات المقبولة (كل إجابة في سطر)<textarea className="field" rows={3} value={q.acceptedAnswers} onChange={e=>updateQuestion(index,{acceptedAnswers:e.target.value})}/></label>}{q.type==="essay"&&<label>معيار التصحيح (اختياري)<textarea className="field" rows={3} value={q.rubric} onChange={e=>updateQuestion(index,{rubric:e.target.value})}/></label>}{q.type==="matching"&&<label>أزواج التوصيل، كل سطر: العنصر = المطابقة<textarea className="field" rows={4} value={q.matchingPairs} onChange={e=>updateQuestion(index,{matchingPairs:e.target.value})} placeholder={"القاهرة = مصر\nباريس = فرنسا"}/></label>}</article>)}
