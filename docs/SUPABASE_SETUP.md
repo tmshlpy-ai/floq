@@ -28,7 +28,7 @@ The source SQL files are maintained in `supabase/migrations/`. Key migrations in
 14. `20261208101858_protect_teacher_owned_content_on_demotion.sql`
 15. `20261208103618_combine_profile_read_policies.sql`
 
-The live project migration ledger also includes the hardening steps applied during initial provisioning. Do not execute these files against any other product database.
+The live project migration ledger also includes the hardening steps applied during initial provisioning. The profile SELECT policies were consolidated to one owner/assigned-teacher/admin policy to avoid duplicate permissive SELECT policies. Do not execute these files against any other product database.
 
 ## Security model
 
