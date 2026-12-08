@@ -21,6 +21,27 @@ function authErrorArabic(message:string){
 type QuestionAnalytics={question_id:string;question_text:string;difficulty:number;points:number;response_count:number;correct_count:number;accuracy_percent:number};
 type PendingEssay={attempt_id:string;question_id:string;student_name:string;exam_title:string;question_body:string;answer_text:string|null;points:number};
 
+function parseQuestionCsv(source:string):string[][]{
+ const text=source.replace(/^\\uFEFF/,"");
+ const rows:string[][]=[];let row:string[]=[];let cell="";let quoted=false;
+ for(let i=0;i<text.length;i++){
+  const char=text[i];
+  if(char==='"'){
+   if(quoted&&text[i+1]==='"'){cell+='"';i++;}
+   else quoted=!quoted;
+  }else if(char===","&&!quoted){row.push(cell);cell="";}
+  else if((char==="\\n"||char==="\\r")&&!quoted){
+   if(char==="\\r"&&text[i+1]==="\\n")i++;
+   row.push(cell);cell="";
+   if(row.some(value=>value.trim()!==""))rows.push(row);
+   row=[];
+  }else cell+=char;
+ }
+ if(quoted)throw new Error("يوجد اقتباس غير مغلق في ملف CSV.");
+ row.push(cell);if(row.some(value=>value.trim()!==""))rows.push(row);
+ return rows;
+}
+
 export default function TeacherPage(){
  const [user,setUser]=useState<User|null>(null);
  const [email,setEmail]=useState("");
@@ -49,6 +70,11 @@ export default function TeacherPage(){
  const [pendingEssays,setPendingEssays]=useState<PendingEssay[]>([]);
  const [essayGrades,setEssayGrades]=useState<Record<string,string>>({});
  const [essayFeedback,setEssayFeedback]=useState<Record<string,string>>({});
+ const [csvImportTitle,setCsvImportTitle]=useState("بنك أسئلة مستورد");
+ const [csvImportGradeId,setCsvImportGradeId]=useState("");
+ const [csvImportSubjectId,setCsvImportSubjectId]=useState("");
+ const [csvImportFile,setCsvImportFile]=useState<File|null>(null);
+ const [csvImportBusy,setCsvImportBusy]=useState(false);
 
  useEffect(()=>{
   supabase.auth.getSession().then(({data})=>setUser(data.session?.user??null));
@@ -178,6 +204,59 @@ export default function TeacherPage(){
   setSelectedExistingQuestionIds(old=>checked
    ? [...old,questionId]
    : old.filter(id=>id!==questionId));
+ }
+
+ function downloadQuestionCsvTemplate(){
+  const csv="\\uFEFFquestion,option_a,option_b,option_c,option_d,correct_option,difficulty\\r\\n";
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const anchor=document.createElement("a");anchor.href=url;anchor.download="floq-question-bank-template.csv";
+  document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);
+ }
+ async function importQuestionCsv(){
+  if(!user||!csvImportFile||!csvImportTitle.trim()||!csvImportGradeId||!csvImportSubjectId){
+   setMessage("اختر ملف CSV واكتب اسم البنك وحدد الصف والمادة.");return;
+  }
+  setCsvImportBusy(true);setMessage("");
+  let createdBankId:string|null=null;
+  try{
+   const rows=parseQuestionCsv(await csvImportFile.text());
+   if(rows.length<2)throw new Error("الملف لا يحتوي على أسئلة. أضف صفًا واحدًا على الأقل بعد عناوين الأعمدة.");
+   const headers=rows[0].map(value=>value.trim().toLowerCase());
+   const required=["question","option_a","option_b","option_c","option_d","correct_option"];
+   const indexes=required.map(name=>headers.indexOf(name));
+   if(indexes.some(index=>index<0))throw new Error("عناوين الأعمدة المطلوبة: question, option_a, option_b, option_c, option_d, correct_option. وعمود difficulty اختياري.");
+   const parsed=rows.slice(1).map((row,index)=>{
+    const value=(name:string)=>String(row[headers.indexOf(name)]??"").trim();
+    const body=value("question"),options=["option_a","option_b","option_c","option_d"].map(value);
+    const correctRaw=value("correct_option").toUpperCase();
+    const correct=["A","B","C","D"].indexOf(correctRaw)>=0?["A","B","C","D"].indexOf(correctRaw):Number(correctRaw)-1;
+    const difficultyRaw=value("difficulty").toLowerCase();
+    const difficulty=difficultyRaw==="easy"||difficultyRaw==="سهل"?1:difficultyRaw==="hard"||difficultyRaw==="صعب"?3:difficultyRaw==="medium"||difficultyRaw==="متوسط"||!difficultyRaw?2:Number(difficultyRaw);
+    if(!body||options.some(option=>!option)||!Number.isInteger(correct)||correct<0||correct>3||![1,2,3].includes(difficulty)){
+     throw new Error("بيانات السؤال في الصف "+(index+2)+" غير مكتملة أو غير صحيحة. راجع نص السؤال والاختيارات والإجابة الصحيحة والصعوبة.");
+    }
+    return {body,options,correct,difficulty};
+   });
+   if(parsed.length>100)throw new Error("الحد الأقصى للاستيراد في المرة الواحدة 100 سؤال حفاظًا على استقرار قاعدة البيانات.");
+   const {data:bank,error:bankError}=await supabase.from("question_banks").insert({teacher_id:user.id,grade_id:csvImportGradeId,subject_id:csvImportSubjectId,title:csvImportTitle.trim()}).select("id").single();
+   if(bankError||!bank)throw bankError??new Error("تعذر إنشاء بنك الأسئلة.");
+   createdBankId=bank.id;
+   for(const item of parsed){
+    const {data:question,error:questionError}=await supabase.from("questions").insert({bank_id:bank.id,body:item.body,difficulty:item.difficulty,points:1,question_type:"multiple_choice",question_config:{}}).select("id").single();
+    if(questionError||!question)throw questionError??new Error("تعذر حفظ أحد الأسئلة.");
+    const {data:options,error:optionsError}=await supabase.from("question_options").insert(item.options.map((body,index)=>({question_id:question.id,body,sort_order:index}))).select("id").order("sort_order");
+    if(optionsError||!options||options.length!==4)throw optionsError??new Error("تعذر حفظ اختيارات أحد الأسئلة.");
+    const {error:keyError}=await supabase.rpc("set_question_answer_key",{p_question_id:question.id,p_correct_option_id:options[item.correct].id});
+    if(keyError)throw keyError;
+   }
+   setCsvImportFile(null);setCsvImportTitle("بنك أسئلة مستورد");
+   setMessage("تم استيراد "+parsed.length+" سؤالًا إلى بنك الأسئلة بنجاح. يمكنك استخدامه عند إنشاء الاختبارات.");
+   await loadTeacher(user);
+  }catch(error:any){
+   if(createdBankId)await supabase.from("question_banks").delete().eq("id",createdBankId);
+   setMessage("لم يكتمل الاستيراد: "+(error?.message??"خطأ غير معروف")+" لم نترك بنكًا جزئيًا مقصودًا في حسابك.");
+  }finally{setCsvImportBusy(false);}
  }
 
  function exportResults(){
@@ -348,6 +427,7 @@ export default function TeacherPage(){
  </section>
 
  <section className="panel"><h2>تصحيح الأسئلة المقالية</h2><p className="muted">الإجابات المقالية لا تُضاف إلى الدرجة النهائية إلا بعد مراجعتها يدويًا.</p>{pendingEssays.length?pendingEssays.map(item=>{const key=item.attempt_id+":"+item.question_id;return <article className="question" key={key}><strong>{item.exam_title} · {item.student_name}</strong><h3>{item.question_body}</h3><p className="muted">{item.answer_text||"لم يكتب الطالب إجابة."}</p><label>الدرجة (من {item.points})</label><input className="field" type="number" min="0" max={item.points} step="0.25" value={essayGrades[key]??""} onChange={e=>setEssayGrades(old=>({...old,[key]:e.target.value}))}/><label>ملاحظات للطالب (اختياري)</label><textarea className="field" rows={2} value={essayFeedback[key]??""} onChange={e=>setEssayFeedback(old=>({...old,[key]:e.target.value}))}/><button className="btn" disabled={busy} onClick={()=>void gradeEssay(item)}>حفظ التصحيح</button></article>}):<p className="muted">لا توجد إجابات مقالية تنتظر التصحيح.</p>}</section>
+ <section className="panel"><h2>استيراد بنك أسئلة من Excel أو CSV</h2><p className="muted">جهّز الأسئلة في Excel واحفظ الملف بصيغة CSV UTF-8، ثم استورده دفعة واحدة. يدعم هذا الاستيراد أسئلة الاختيار من متعدد بأربعة اختيارات.</p><button className="btn btn-light" type="button" onClick={downloadQuestionCsvTemplate}>تنزيل نموذج CSV</button><div className="form-grid"><div><label>اسم بنك الأسئلة</label><input className="field" value={csvImportTitle} onChange={e=>setCsvImportTitle(e.target.value)} /></div><div><label>الصف</label><select className="field" value={csvImportGradeId} onChange={e=>setCsvImportGradeId(e.target.value)}><option value="">اختر الصف</option>{grades.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div><div><label>المادة</label><select className="field" value={csvImportSubjectId} onChange={e=>setCsvImportSubjectId(e.target.value)}><option value="">اختر المادة</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></div></div><label>ملف الأسئلة CSV</label><input className="field" type="file" accept=".csv,text/csv" onChange={e=>setCsvImportFile(e.target.files?.[0]??null)} /><p className="tiny">الأعمدة المطلوبة: question, option_a, option_b, option_c, option_d, correct_option. الإجابة الصحيحة A أو B أو C أو D، وعمود difficulty اختياري (1 سهل، 2 متوسط، 3 صعب). الحد الأقصى 100 سؤال في الملف.</p>{csvImportFile&&<p className="tiny">الملف المحدد: {csvImportFile.name}</p>}<button className="btn" type="button" disabled={csvImportBusy||busy||!csvImportFile||!csvImportGradeId||!csvImportSubjectId||!csvImportTitle.trim()} onClick={()=>void importQuestionCsv()}>{csvImportBusy?"جارٍ استيراد الأسئلة...":"استيراد الأسئلة إلى بنك جديد"}</button></section>
  <section className="panel"><h2>بنك الأسئلة المحفوظ</h2><p className="muted">اختَر بنكًا سابقًا واستخدم أسئلته في اختبار جديد بدل إعادة كتابتها.</p><label>اختر بنك الأسئلة</label><select className="field" value={selectedBankId} onChange={e=>void loadBankQuestions(e.target.value)}><option value="">اختر بنكًا محفوظًا</option>{questionBanks.map(bank=><option key={bank.id} value={bank.id}>{bank.title}</option>)}</select>{selectedBankId&&<><p className="tiny">تم تحديد {selectedExistingQuestionIds.length} من {bankQuestions.length} سؤال.</p>{bankQuestions.map(question=><label className="answer" key={question.id}><input type="checkbox" checked={selectedExistingQuestionIds.includes(question.id)} onChange={e=>toggleExistingQuestion(question.id,e.target.checked)}/><span><strong>{question.body}</strong><span className="tiny"> · {question.question_options.length} اختيارات · {question.difficulty===1?"سهل":question.difficulty===2?"متوسط":"صعب"}</span>{question.question_attachments?.map(file=><span className="tiny" key={file.id}>📎 {file.file_name}</span>)}</span></label>)}{bankQuestions.length===0&&!busy&&<p className="muted">هذا البنك لا يحتوي على أسئلة بعد.</p>}</>}</section>
  <section className="panel"><h2>إنشاء اختبار</h2><p className="muted">يدعم الاختيار من متعدد، والصح والخطأ، والإجابة القصيرة، والمقالي، والتوصيل.</p><label>عنوان الاختبار</label><input className="field" value={title} onChange={e=>setTitle(e.target.value)} placeholder="مثال: مراجعة الوحدة الأولى"/><div className="form-grid"><div><label>الصف المستهدف</label><select className="field" value={gradeId} onChange={e=>setGradeId(e.target.value)}><option value="">اختر الصف</option>{grades.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div><div><label>المادة</label><select className="field" value={subjectId} onChange={e=>setSubjectId(e.target.value)}><option value="">اختر المادة</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></div><div><label>المدة بالدقائق</label><input className="field" type="number" min="1" max="600" value={duration} onChange={e=>setDuration(e.target.value)}/></div></div>
  {questions.map((q,index)=><article className="question" key={index}><div className="row-between"><h3>السؤال {index+1}</h3><button className="text-btn" disabled={questions.length===1} onClick={()=>setQuestions(old=>old.filter((_,i)=>i!==index))}>حذف السؤال</button></div><label>نوع السؤال</label><select className="field" value={q.type} onChange={e=>updateQuestion(index,{type:e.target.value as QuestionDraft["type"]})}><option value="multiple_choice">اختيار من متعدد</option><option value="true_false">صح أو خطأ</option><option value="short_answer">إجابة قصيرة</option><option value="essay">مقالي (تصحيح يدوي)</option><option value="matching">توصيل</option></select><textarea className="field" rows={3} value={q.body} onChange={e=>updateQuestion(index,{body:e.target.value})} placeholder="اكتب السؤال هنا"/><label>مرفق السؤال (صورة أو PDF، حتى 5 ميجابايت)</label><input className="field" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" onChange={e=>updateQuestion(index,{attachment:e.target.files?.[0]??null})}/>{q.attachment&&<p className="tiny">المرفق المحدد: {q.attachment.name}</p>}<div className="form-grid"><div><label>الصعوبة</label><select className="field" value={q.difficulty} onChange={e=>updateQuestion(index,{difficulty:Number(e.target.value)})}><option value={1}>سهل</option><option value={2}>متوسط</option><option value={3}>صعب</option></select></div></div>{q.type==="multiple_choice"&&<><label>الاختيارات وحدد الإجابة الصحيحة</label>{q.options.map((option,optionIndex)=><div className="row-between" key={optionIndex}><input className="field" value={option} onChange={e=>updateOption(index,optionIndex,e.target.value)} placeholder={"الاختيار "+(optionIndex+1)}/><label className="tiny"><input type="radio" name={"correct-"+index} checked={q.correct===optionIndex} onChange={()=>updateQuestion(index,{correct:optionIndex})}/> صحيحة</label></div>)}</>}{q.type==="true_false"&&<label>الإجابة الصحيحة <select className="field" value={String(q.correctBoolean)} onChange={e=>updateQuestion(index,{correctBoolean:e.target.value==="true"})}><option value="true">صح</option><option value="false">خطأ</option></select></label>}{q.type==="short_answer"&&<label>الإجابات المقبولة (كل إجابة في سطر)<textarea className="field" rows={3} value={q.acceptedAnswers} onChange={e=>updateQuestion(index,{acceptedAnswers:e.target.value})}/></label>}{q.type==="essay"&&<label>معيار التصحيح (اختياري)<textarea className="field" rows={3} value={q.rubric} onChange={e=>updateQuestion(index,{rubric:e.target.value})}/></label>}{q.type==="matching"&&<label>أزواج التوصيل، كل سطر: العنصر = المطابقة<textarea className="field" rows={4} value={q.matchingPairs} onChange={e=>updateQuestion(index,{matchingPairs:e.target.value})} placeholder={"القاهرة = مصر\nباريس = فرنسا"}/></label>}</article>)}
