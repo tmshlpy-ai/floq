@@ -77,7 +77,6 @@ export default function StudentPage() {
   const [grades, setGrades] = useState<Grade[]>([]);
   const [exams, setExams] = useState<Exam[]>([]);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
-  const [joinCode, setJoinCode] = useState("");
   const [activeExam, setActiveExam] = useState<Exam | null>(null);
   const [attemptId, setAttemptId] = useState("");
   const [deadline, setDeadline] = useState<number | null>(null);
@@ -340,16 +339,6 @@ export default function StudentPage() {
     if (!error) await loadStudent(user);
   }
 
-  async function joinClass() {
-    setBusy(true);
-    const { error } = await supabase.rpc("join_class_by_code", { p_join_code: joinCode });
-    setBusy(false);
-    setMessage(error ? "تعذر الانضمام للفصل: " + error.message : "تم الانضمام للفصل بنجاح.");
-    if (!error) {
-      setJoinCode("");
-      if (user) await loadStudent(user);
-    }
-  }
 
   async function finishAttempt(id: string, automatic = false) {
     if (!id || submissionInFlight.current) return;
@@ -837,22 +826,6 @@ export default function StudentPage() {
         <button className="btn" disabled={busy || !profile?.grade_id} onClick={saveProfile}>
           حفظ البيانات
         </button>
-      </section>
-
-      <section className="panel">
-        <h2>الانضمام إلى فصل</h2>
-        <p className="muted">أدخل كود الفصل الذي أرسله لك المعلم.</p>
-        <div className="row-between">
-          <input
-            className="field"
-            value={joinCode}
-            onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
-            placeholder="كود الفصل"
-          />
-          <button className="btn" disabled={busy || !joinCode.trim()} onClick={joinClass}>
-            انضمام
-          </button>
-        </div>
       </section>
 
       {resumableAttempts.length > 0 && (
