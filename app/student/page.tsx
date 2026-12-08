@@ -22,6 +22,8 @@ type Exam = {
       id: string;
       body: string;
       difficulty: number;
+      question_type: "multiple_choice"|"true_false"|"short_answer"|"essay"|"matching";
+      question_config: {left_items?:string[];right_items?:string[]};
       question_options: Array<{ id: string; body: string; sort_order: number }>;
       question_attachments: Array<{id:string;file_name:string;mime_type:string;object_path:string;file_size:number;signedUrl?:string|null}>;
     };
@@ -60,7 +62,7 @@ function formatTime(totalSeconds: number) {
 }
 
 const EXAM_SELECT =
-  "id,title,grade_id,instructions,duration_minutes,subjects(name),exam_questions(question_id,points,sort_order,questions(id,body,difficulty,question_options(id,body,sort_order),question_attachments(id,file_name,mime_type,object_path,file_size)))";
+  "id,title,grade_id,instructions,duration_minutes,subjects(name),exam_questions(question_id,points,sort_order,questions(id,body,difficulty,question_type,question_config,question_options(id,body,sort_order),question_attachments(id,file_name,mime_type,object_path,file_size)))";
 
 export default function StudentPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -530,7 +532,7 @@ export default function StudentPage() {
       setMessage("");
 
       void Promise.resolve(supabase.from("answers")
-        .select("question_id,selected_option_id")
+        .select("question_id,selected_option_id,answer_text,answer_json")
         .eq("attempt_id", attempt.id))
         .then(({ data, error }) => {
           if (error) {
@@ -540,6 +542,8 @@ export default function StudentPage() {
           const restored: Record<string, string> = {};
           for (const answer of data ?? []) {
             if (answer.selected_option_id) restored[answer.question_id] = answer.selected_option_id;
+            else if (answer.answer_text !== null) restored[answer.question_id] = answer.answer_text;
+            else if (answer.answer_json !== null) restored[answer.question_id] = JSON.stringify(answer.answer_json);
           }
           setAnswers(restored);
         })
@@ -579,6 +583,18 @@ export default function StudentPage() {
         });
 
     if (response.error) setMessage("تعذر حفظ الإجابة: " + response.error.message);
+  }
+
+  async function saveTypedAnswer(questionId:string, value:string, structured=false) {
+    if(!attemptId)return;
+    setAnswers(old=>({...old,[questionId]:value}));
+    const {data:existing,error:lookupError}=await supabase.from("answers").select("id").eq("attempt_id",attemptId).eq("question_id",questionId).maybeSingle();
+    if(lookupError){setMessage("تعذر التحقق من الإجابة المحفوظة: "+lookupError.message);return;}
+    let parsed:any=null;
+    if(structured){try{parsed=JSON.parse(value||"{}");}catch{setMessage("صيغة إجابة التوصيل غير صحيحة.");return;}}
+    const payload=structured?{answer_json:parsed,answer_text:null,selected_option_id:null}:{answer_text:value,answer_json:null,selected_option_id:null};
+    const response=existing?await supabase.from("answers").update(payload).eq("id",existing.id):await supabase.from("answers").insert({attempt_id:attemptId,question_id:questionId,...payload});
+    if(response.error)setMessage("تعذر حفظ الإجابة: "+response.error.message);
   }
 
   async function logout() {
@@ -756,7 +772,7 @@ export default function StudentPage() {
                         : <span className="tiny">المرفق غير متاح مؤقتًا: {file.file_name}</span>}
                   </div>
                 ))}
-                <div className="answers">
+                {item.questions.question_type==="multiple_choice"&&<div className="answers">
                   {[...item.questions.question_options]
                     .sort((a, b) => a.sort_order - b.sort_order)
                     .map((option) => (
@@ -773,7 +789,11 @@ export default function StudentPage() {
                         {option.body}
                       </label>
                     ))}
-                </div>
+                </div>}
+                {item.questions.question_type==="true_false"&&<div className="answers">{["true","false"].map(value=><label className={answers[item.question_id]===value?"answer selected":"answer"} key={value}><input type="radio" name={item.question_id} checked={answers[item.question_id]===value} onChange={()=>void saveTypedAnswer(item.question_id,value)}/>{value==="true"?"صح":"خطأ"}</label>)}</div>}
+                {item.questions.question_type==="short_answer"&&<label className="field-label">إجابتك<textarea className="field" rows={2} aria-label={"إجابة السؤال "+(index+1)} value={answers[item.question_id]??""} onChange={e=>void saveTypedAnswer(item.question_id,e.target.value)}/></label>}
+                {item.questions.question_type==="essay"&&<label className="field-label">اكتب إجابتك المقالية<textarea className="field" rows={6} aria-label={"الإجابة المقالية للسؤال "+(index+1)} value={answers[item.question_id]??""} onChange={e=>void saveTypedAnswer(item.question_id,e.target.value)}/></label>}
+                {item.questions.question_type==="matching"&&<div className="answers">{(item.questions.question_config.left_items??[]).map(left=><label className="field-label" key={left}>{left}<select className="field" aria-label={"مطابقة "+left} value={(JSON.parse(answers[item.question_id]||"{}") as Record<string,string>)[left]??""} onChange={e=>{const next={...(JSON.parse(answers[item.question_id]||"{}") as Record<string,string>),[left]:e.target.value};void saveTypedAnswer(item.question_id,JSON.stringify(next),true);}}><option value="">اختر المطابقة</option>{(item.questions.question_config.right_items??[]).map(right=><option key={right} value={right}>{right}</option>)}</select></label>)}</div>}
               </div>
             ))}
           <button
