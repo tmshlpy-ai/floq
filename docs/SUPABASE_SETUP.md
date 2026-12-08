@@ -23,6 +23,7 @@ The source SQL files are maintained in `supabase/migrations/`. Key migrations in
 9. `20261208095822_allow_owners_to_see_expired_attempt_metadata.sql`
 10. `20261208100411_restrict_exam_question_links_to_bank_owner.sql`
 11. `20261208100547_lock_exam_question_edits_after_attempts.sql`
+12. `20261208101211_add_private_question_attachments.sql`
 
 The live project migration ledger also includes the hardening steps applied during initial provisioning. Do not execute these files against any other product database.
 
@@ -39,9 +40,10 @@ The live project migration ledger also includes the hardening steps applied duri
 - Teacher answer keys are written through the ownership-checked `public.set_question_answer_key` RPC.
 - Students can join a class through the restricted `public.join_class_by_code` RPC.
 - The owner of an active attempt can read the minimum parent exam metadata needed to resume or submit it; question text remains deadline-bound.
+- Question attachments live in a private Storage bucket. RLS ties file access to readable questions; the bucket accepts only JPG/PNG/WebP/PDF files up to 5 MB each.
 
 ## Current MVP boundary
 
 The student portal supports Auth sign-up/sign-in, profile/grade setup, class-code enrollment, published MCQ exams, answer saving, a visible countdown, restoring any open attempt after a refresh, automatic time expiry, submission, and results.
 
-The teacher portal supports sign-in for accounts already assigned the teacher role, class creation, multi-question/four-option MCQ exam authoring, publishing, basic student result review, and UTF-8 CSV export. Teacher account provisioning UI, expanded analytics, question images/attachments, additional question types, and production-grade end-to-end tests remain follow-up work. The current question-bank flow supports reusing saved questions in new exams and appending them to existing exams before the first attempt; question links are locked once attempts exist.
+The teacher portal supports sign-in for accounts already assigned the teacher role, class creation, multi-question/four-option MCQ exam authoring, reusable question banks, private image/PDF question attachments, publishing, basic student result review, and UTF-8 CSV export. Teacher account provisioning UI, expanded analytics, additional question types, and production-grade end-to-end tests remain follow-up work. The current question-bank flow supports reusing saved questions in new exams and appending them to existing exams before the first attempt; question links are locked once attempts exist.
