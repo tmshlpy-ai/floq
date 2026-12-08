@@ -30,7 +30,7 @@ Verified against the live FLOQ Supabase project:
 
 ## Remaining release checks
 
-- Confirm the Supabase Auth Site URL and Redirect URL allow-list exactly as documented in `docs/SUPABASE_SETUP.md`; then test email confirmation and password recovery.
+- The owner has confirmed the Supabase Auth Site URL and Redirect URL allow-list were configured as documented in `docs/SUPABASE_SETUP.md`. The Auth settings are not independently readable through the available Supabase project API; verify them in the dashboard while testing email confirmation and password recovery.
 - Enable leaked-password protection in Supabase Auth settings.
 - Sign in through the admin portal using the owner's existing credentials; the database role is active, but a browser session test has not been performed by this workflow.
 - Create a separate teacher account through student signup, then activate it from the protected admin portal. Do not share the owner's admin credentials with teachers.
