@@ -45,7 +45,8 @@ export default function StudentLearningCenter() {
       supabase.from("assignments").select("id,title,instructions,due_at,max_points,subjects(name)").eq("is_published", true).order("due_at", { ascending: true }).limit(100),
       supabase.from("assignment_submissions").select("id,assignment_id,answer_text,submitted_at,score,feedback,grading_status").eq("student_id", current.id).limit(200),
       supabase.from("notifications").select("id,title,body,kind,href,read_at,created_at").eq("recipient_id", current.id).order("created_at", { ascending: false }).limit(50),
-      supabase.from("profiles").select("role").eq("id", current.id).single()
+      supabase.from("profiles").select("role").eq("id", current.id).single(),
+      supabase.from("student_resource_progress").select("resource_id,is_favorite,viewed_at,completed_at").eq("student_id", current.id)
     ]);
     if (profileResult.error || profileResult.data?.role !== "student") {
       setMessage("هذه الصفحة مخصصة لحسابات الطلاب فقط. سجّل الدخول بحساب طالب.");
