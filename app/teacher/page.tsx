@@ -87,7 +87,7 @@ export default function TeacherPage(){
   const {data,error}=await supabase.auth.signInWithPassword({email:email.trim(),password});
   setBusy(false);
   if(error){setMessage(authErrorArabic(error.message));return;}
-  if(data.user)setUser(data.user);
+  if(data.user){void supabase.rpc("record_floq_auth_event",{p_action:"login_succeeded"});setUser(data.user);}
  }
  async function signupTeacher(){
   if(!displayName.trim()){setMessage("اكتب الاسم بالكامل.");return;}
@@ -104,6 +104,7 @@ export default function TeacherPage(){
   setBusy(false);
   if(error){setMessage(authErrorArabic(error.message));return;}
   if(data.user&&data.session){
+   void supabase.rpc("record_floq_auth_event",{p_action:"signup_completed"});
    setUser(data.user);
    setMessage("تم إنشاء الحساب. الحساب يبدأ بصلاحية طالب، ويجب على مدير فلوك تفعيل صلاحية المعلم من لوحة الإدارة قبل استخدام أدوات المعلم.");
   }else{
@@ -125,7 +126,7 @@ export default function TeacherPage(){
   setBusy(false);
   setMessage(error?"تعذر إرسال رابط الاستعادة: "+error.message:"إذا كان البريد مسجلًا، فسيصلك رابط إعادة تعيين كلمة المرور. افحص البريد والرسائل غير المرغوب فيها.");
  }
- async function logout(){await supabase.auth.signOut();setProfile(null);}
+ async function logout(){await supabase.rpc("record_floq_auth_event",{p_action:"logout_requested"});await supabase.auth.signOut();setProfile(null);}
 
 
  function updateQuestion(index:number,patch:Partial<QuestionDraft>){
