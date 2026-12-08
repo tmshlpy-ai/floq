@@ -126,3 +126,11 @@ test("dark mode toggle persists after reload", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.getByRole("button", { name: "تفعيل الوضع النهاري" })).toBeVisible();
 });
+
+
+test("student daily study plan renders and protects its data", async ({ page }) => {
+  await page.goto("student/study-plan/");
+  await expect(page.getByRole("heading", { name: "خطة مذاكرتي" })).toBeVisible();
+  await expect(page.locator("body")).toContainText("سجّل الدخول");
+});
+
