@@ -80,6 +80,34 @@ export default function TeacherPage(){
   setQuestions(old=>old.map((q,i)=>i===questionIndex?{...q,options:q.options.map((v,j)=>j===optionIndex?value:v)}:q));
  }
 
+ function exportResults(){
+  const rows:(string|number)[][]=[["الاختبار","اسم الطالب","الدرجة","الدرجة الكلية","الحالة","تاريخ التسليم"]];
+  for(const exam of exams){
+   for(const attempt of exam.attempts){
+    rows.push([
+     exam.title,
+     attempt.student?.display_name??"طالب",
+     attempt.submitted_at?(attempt.score??0):"",
+     attempt.max_score??"",
+     attempt.submitted_at?"تم التسليم":"قيد التنفيذ",
+     attempt.submitted_at??""
+    ]);
+   }
+  }
+  if(rows.length===1){setMessage("لا توجد محاولات طلاب لتصديرها حتى الآن.");return;}
+  const csv="\\uFEFF"+rows.map(row=>row.map(value=>"\\""+String(value??"").replace(/\\"/g,'\\"\\"')+"\\"").join(",")).join("\\r\\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const linkElement=document.createElement("a");
+  linkElement.href=url;
+  linkElement.download="floq-results-"+new Date().toISOString().slice(0,10)+".csv";
+  document.body.appendChild(linkElement);
+  linkElement.click();
+  linkElement.remove();
+  URL.revokeObjectURL(url);
+  setMessage("تم تجهيز ملف نتائج الطلاب بصيغة CSV.");
+ }
+
  async function createExam(){
   if(!user||!title.trim()||!gradeId||!subjectId||questions.length===0||questions.some(q=>!q.body.trim()||q.options.some(x=>!x.trim()))){
    setMessage("أكمل عنوان الاختبار والصف والمادة وكل الأسئلة والاختيارات الأربعة.");return;
@@ -122,5 +150,5 @@ export default function TeacherPage(){
  <section className="panel"><h2>إنشاء اختبار اختيار من متعدد</h2><p className="muted">أضف أكثر من سؤال، ولكل سؤال أربعة اختيارات وإجابة صحيحة محددة.</p><label>عنوان الاختبار</label><input className="field" value={title} onChange={e=>setTitle(e.target.value)} placeholder="مثال: مراجعة الوحدة الأولى"/><div className="form-grid"><div><label>الصف المستهدف</label><select className="field" value={gradeId} onChange={e=>{setGradeId(e.target.value);setClassId("");}}><option value="">اختر الصف</option>{grades.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div><div><label>المادة</label><select className="field" value={subjectId} onChange={e=>setSubjectId(e.target.value)}><option value="">اختر المادة</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></div><div><label>المدة بالدقائق</label><input className="field" type="number" min="1" max="600" value={duration} onChange={e=>setDuration(e.target.value)}/></div><div><label>تخصيص لفصل (اختياري)</label><select className="field" value={classId} onChange={e=>setClassId(e.target.value)}><option value="">كل طلاب الصف</option>{classes.filter(c=>c.grade_id===gradeId).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></div></div>
  {questions.map((q,index)=><article className="question" key={index}><div className="row-between"><h3>السؤال {index+1}</h3><button className="text-btn" disabled={questions.length===1} onClick={()=>setQuestions(old=>old.filter((_,i)=>i!==index))}>حذف السؤال</button></div><textarea className="field" rows={3} value={q.body} onChange={e=>updateQuestion(index,{body:e.target.value})} placeholder="اكتب السؤال هنا"/><div className="form-grid"><div><label>الصعوبة</label><select className="field" value={q.difficulty} onChange={e=>updateQuestion(index,{difficulty:Number(e.target.value)})}><option value={1}>سهل</option><option value={2}>متوسط</option><option value={3}>صعب</option></select></div></div><label>الاختيارات وحدد الإجابة الصحيحة</label>{q.options.map((option,optionIndex)=><div className="row-between" key={optionIndex}><input className="field" value={option} onChange={e=>updateOption(index,optionIndex,e.target.value)} placeholder={"الاختيار "+(optionIndex+1)}/><label className="tiny"><input type="radio" name={"correct-"+index} checked={q.correct===optionIndex} onChange={()=>updateQuestion(index,{correct:optionIndex})}/> صحيحة</label></div>)}</article>)}
  <button className="btn btn-light" onClick={()=>setQuestions(old=>[...old,{body:"",options:["","","",""],correct:0,difficulty:2}])}>＋ إضافة سؤال آخر</button><button className="btn" disabled={busy} onClick={createExam}>{busy?"جارٍ الحفظ والنشر...":"حفظ الاختبار ونشره"}</button></section>
- <section className="panel"><h2>اختباراتك ونتائج الطلاب</h2>{exams.length?exams.map(e=><article className="result-row" key={e.id}><div><strong>{e.title}</strong><p className="tiny">{e.status==="published"?"منشور":"مسودة"} · {e.duration_minutes??"—"} دقيقة · {e.attempts.length} محاولة</p>{e.attempts.map(a=><p className="tiny" key={a.id}>{a.student?.display_name||"طالب"} — {a.submitted_at?((a.score??0)+" / "+(a.max_score??0)):"لم يسلّم بعد"}</p>)}</div><strong>{e.attempts.filter(a=>a.submitted_at).length} تسليم</strong></article>):<p className="muted">لم تنشئ اختبارات بعد.</p>}</section><footer className="footer">FLOQ — فلوك · بوابة المعلم</footer></main>;
+ <section className="panel"><h2>اختباراتك ونتائج الطلاب</h2><button className="btn btn-light" disabled={busy||exams.every(e=>e.attempts.length===0)} onClick={exportResults}>تصدير نتائج الطلاب CSV</button>{exams.length?exams.map(e=><article className="result-row" key={e.id}><div><strong>{e.title}</strong><p className="tiny">{e.status==="published"?"منشور":"مسودة"} · {e.duration_minutes??"—"} دقيقة · {e.attempts.length} محاولة</p>{e.attempts.map(a=><p className="tiny" key={a.id}>{a.student?.display_name||"طالب"} — {a.submitted_at?((a.score??0)+" / "+(a.max_score??0)):"لم يسلّم بعد"}</p>)}</div><strong>{e.attempts.filter(a=>a.submitted_at).length} تسليم</strong></article>):<p className="muted">لم تنشئ اختبارات بعد.</p>}</section><footer className="footer">FLOQ — فلوك · بوابة المعلم</footer></main>;
 }
