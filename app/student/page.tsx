@@ -834,6 +834,7 @@ export default function StudentPage() {
           <span className="mark" aria-hidden="true">F</span>FLOQ
         </Link>
         <nav className="student-nav" aria-label="روابط الطالب السريعة">
+          <Link href="/student/learning/">مركز التعلم</Link>
           <Link href="/student/insights/">تحليل تقدمي</Link>
           <Link href="/student/certificates/">شهاداتي</Link>
           <Link href="/ai/">المساعد التعليمي</Link>
@@ -867,6 +868,7 @@ export default function StudentPage() {
         <section className="student-section" aria-labelledby="student-tools-title">
           <div className="student-section-heading"><div><span className="eyebrow">ابدأ من هنا</span><h2 id="student-tools-title">اختصاراتك</h2></div></div>
           <div className="student-shortcuts">
+            <Link className="student-shortcut" href="/student/learning/"><span aria-hidden="true">📚</span><span><strong>مركز التعلم</strong><small>دروس وواجبات وتنبيهات</small></span><span aria-hidden="true">←</span></Link>
             <Link className="student-shortcut" href="/student/insights/"><span aria-hidden="true">📊</span><span><strong>تحليل مستواي</strong><small>نقاط القوة والنتائج</small></span><span aria-hidden="true">←</span></Link>
             <Link className="student-shortcut" href="/student/certificates/"><span aria-hidden="true">🏅</span><span><strong>شهاداتي</strong><small>إنجازاتك وشهاداتك</small></span><span aria-hidden="true">←</span></Link>
             <Link className="student-shortcut" href="/ai/"><span aria-hidden="true">💡</span><span><strong>المساعد التعليمي</strong><small>مساعدة في الفهم والمراجعة</small></span><span aria-hidden="true">←</span></Link>
