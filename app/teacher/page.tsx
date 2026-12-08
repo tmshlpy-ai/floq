@@ -144,6 +144,12 @@ export default function TeacherPage(){
    setMessage("أكمل عنوان الاختبار والصف والمادة، وأضف سؤالًا جديدًا أو اختر أسئلة من بنك سابق.");return;
   }
   if(classId&&!classes.some(c=>c.id===classId&&c.grade_id===gradeId)){setMessage("الفصل المختار لا يتبع الصف المحدد.");return;}
+  if(selectedExistingQuestionIds.length>0){
+   const sourceBank=questionBanks.find(bank=>bank.id===selectedBankId);
+   if(!sourceBank){setMessage("اختر بنك الأسئلة الذي يحتوي على الأسئلة المحددة.");return;}
+   if(sourceBank.grade_id&&sourceBank.grade_id!==gradeId){setMessage("الصف المستهدف لا يطابق صف بنك الأسئلة المختار.");return;}
+   if(sourceBank.subject_id&&sourceBank.subject_id!==subjectId){setMessage("المادة المستهدفة لا تطابق مادة بنك الأسئلة المختار.");return;}
+  }
   setBusy(true);setMessage("");
   try{
    const questionIds:string[]=[...selectedExistingQuestionIds];
