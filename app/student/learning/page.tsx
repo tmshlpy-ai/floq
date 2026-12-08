@@ -18,6 +18,7 @@ type Submission = {
   id: string; assignment_id: string; answer_text: string | null; submitted_at: string;
   score: number | null; feedback: string | null; grading_status: "submitted" | "graded" | "returned";
 };
+type ResourceProgress = { resource_id: string; is_favorite: boolean; viewed_at: string | null; completed_at: string | null };
 type Notice = {
   id: string; title: string; body: string; kind: string; href: string | null; read_at: string | null; created_at: string;
 };
@@ -31,6 +32,7 @@ export default function StudentLearningCenter() {
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [notices, setNotices] = useState<Notice[]>([]);
+  const [resourceProgress, setResourceProgress] = useState<Record<string, ResourceProgress>>({});
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [tab, setTab] = useState<"all" | "lessons" | "favorites" | "assignments" | "notifications">("all");
   const [message, setMessage] = useState("جارٍ تحميل مركز التعلم...");
@@ -38,7 +40,7 @@ export default function StudentLearningCenter() {
 
   const load = useCallback(async (current: User) => {
     setMessage("");
-    const [resourceResult, assignmentResult, submissionResult, noticeResult, profileResult] = await Promise.all([
+    const [resourceResult, assignmentResult, submissionResult, noticeResult, profileResult, progressResult] = await Promise.all([
       supabase.from("learning_resources").select("id,title,description,resource_type,content_url,body,published_at,subjects(name)").eq("is_published", true).order("published_at", { ascending: false }).limit(100),
       supabase.from("assignments").select("id,title,instructions,due_at,max_points,subjects(name)").eq("is_published", true).order("due_at", { ascending: true }).limit(100),
       supabase.from("assignment_submissions").select("id,assignment_id,answer_text,submitted_at,score,feedback,grading_status").eq("student_id", current.id).limit(200),
@@ -49,12 +51,13 @@ export default function StudentLearningCenter() {
       setMessage("هذه الصفحة مخصصة لحسابات الطلاب فقط. سجّل الدخول بحساب طالب.");
       return;
     }
-    const errors = [resourceResult.error, assignmentResult.error, submissionResult.error, noticeResult.error].filter(Boolean);
+    const errors = [resourceResult.error, assignmentResult.error, submissionResult.error, noticeResult.error, progressResult.error].filter(Boolean);
     if (errors.length) setMessage("تم تحميل ما أمكن، لكن تعذر تحميل بعض الأقسام. حدّث الصفحة أو حاول لاحقًا.");
     setResources((resourceResult.data ?? []) as unknown as Resource[]);
     setAssignments((assignmentResult.data ?? []) as unknown as Assignment[]);
     setSubmissions((submissionResult.data ?? []) as Submission[]);
     setNotices((noticeResult.data ?? []) as Notice[]);
+    setResourceProgress(Object.fromEntries(((progressResult.data ?? []) as ResourceProgress[]).map((item) => [item.resource_id, item])));
   }, []);
 
   useEffect(() => {
@@ -75,6 +78,48 @@ export default function StudentLearningCenter() {
   const visibleAssignments = tab === "all" || tab === "assignments";
   const visibleNotices = tab === "all" || tab === "notifications";
 
+  async function recordResourceActivity(resourceId: string, eventType: string) {
+    if (!user) return;
+    const { error } = await supabase.from("student_activity_events").insert({ student_id: user.id, resource_id: resourceId, event_type: eventType });
+    if (error) setMessage("تعذر حفظ سجل النشاط على الخادم. حاول مرة أخرى.");
+  }
+
+  async function markResourceViewed(resource: Resource) {
+    if (!user) return;
+    const now = new Date().toISOString();
+    const current = resourceProgress[resource.id];
+    const { error } = await supabase.from("student_resource_progress").upsert({
+      student_id: user.id, resource_id: resource.id, is_favorite: current?.is_favorite ?? false, viewed_at: now
+    }, { onConflict: "student_id,resource_id" });
+    if (error) { setMessage("تعذر حفظ تقدم مشاهدة الدرس."); return; }
+    setResourceProgress(old => ({ ...old, [resource.id]: { resource_id: resource.id, is_favorite: current?.is_favorite ?? false, viewed_at: now, completed_at: current?.completed_at ?? null } }));
+    await recordResourceActivity(resource.id, "resource_opened");
+  }
+
+  async function toggleFavorite(resource: Resource) {
+    if (!user) return;
+    const current = resourceProgress[resource.id];
+    const favorite = !current?.is_favorite;
+    const { error } = await supabase.from("student_resource_progress").upsert({
+      student_id: user.id, resource_id: resource.id, is_favorite: favorite, viewed_at: current?.viewed_at ?? null, completed_at: current?.completed_at ?? null
+    }, { onConflict: "student_id,resource_id" });
+    if (error) { setMessage("تعذر حفظ المفضلة على حسابك."); return; }
+    setResourceProgress(old => ({ ...old, [resource.id]: { resource_id: resource.id, is_favorite: favorite, viewed_at: current?.viewed_at ?? null, completed_at: current?.completed_at ?? null } }));
+    await recordResourceActivity(resource.id, favorite ? "resource_favorited" : "resource_unfavorited");
+  }
+
+  async function toggleResourceCompleted(resource: Resource) {
+    if (!user) return;
+    const current = resourceProgress[resource.id];
+    const completedAt = current?.completed_at ? null : new Date().toISOString();
+    const { error } = await supabase.from("student_resource_progress").upsert({
+      student_id: user.id, resource_id: resource.id, is_favorite: current?.is_favorite ?? false, viewed_at: current?.viewed_at ?? null, completed_at: completedAt
+    }, { onConflict: "student_id,resource_id" });
+    if (error) { setMessage("تعذر حفظ حالة الدرس."); return; }
+    setResourceProgress(old => ({ ...old, [resource.id]: { resource_id: resource.id, is_favorite: current?.is_favorite ?? false, viewed_at: current?.viewed_at ?? null, completed_at: completedAt } }));
+    await recordResourceActivity(resource.id, completedAt ? "resource_completed" : "resource_opened");
+  }
+
   async function submitAssignment(assignment: Assignment) {
     if (!user) return;
     const answer = (drafts[assignment.id] ?? submissionByAssignment.get(assignment.id)?.answer_text ?? "").trim();
@@ -86,6 +131,7 @@ export default function StudentLearningCenter() {
     }, { onConflict: "assignment_id,student_id" }).select("id,assignment_id,answer_text,submitted_at,score,feedback,grading_status").single();
     setBusyId(null);
     if (error) { setMessage("تعذر تسليم الواجب: " + error.message); return; }
+    await supabase.from("student_activity_events").insert({ student_id: user.id, event_type: "assignment_submitted", metadata: { assignment_id: assignment.id } });
     setSubmissions((old) => [...old.filter((item) => item.assignment_id !== assignment.id), data as Submission]);
     setMessage("تم تسليم الواجب وحفظه في حسابك.");
   }
@@ -130,8 +176,12 @@ export default function StudentLearningCenter() {
               <span className="learning-badge">{kindLabels[resource.resource_type]}{resource.subjects?.name ? " · " + resource.subjects.name : ""}</span>
               <h3>{resource.title}</h3>
               {resource.description && <p>{resource.description}</p>}
-              {resource.resource_type === "article" && resource.body && <details><summary>قراءة الدرس</summary><p>{resource.body}</p></details>}
-              {resource.content_url && <div className="learning-card-actions"><a className="btn btn-light" href={resource.content_url} target="_blank" rel="noopener noreferrer">{resource.resource_type === "video" ? "مشاهدة الدرس" : resource.resource_type === "pdf" ? "فتح الملف" : "فتح المورد"}</a></div>}
+              {resource.resource_type === "article" && resource.body && <details><summary onClick={() => void markResourceViewed(resource)}>قراءة الدرس</summary><p>{resource.body}</p></details>}
+              <div className="learning-card-actions">
+                {resource.content_url && <a className="btn btn-light" href={resource.content_url} target="_blank" rel="noopener noreferrer" onClick={() => void markResourceViewed(resource)}>{resource.resource_type === "video" ? "مشاهدة الدرس" : resource.resource_type === "pdf" ? "فتح الملف" : "فتح المورد"}</a>}
+                <button className="btn btn-light" aria-pressed={!!resourceProgress[resource.id]?.is_favorite} onClick={() => void toggleFavorite(resource)}>{resourceProgress[resource.id]?.is_favorite ? "★ في المفضلة" : "☆ أضف للمفضلة"}</button>
+                <button className="btn btn-light" aria-pressed={!!resourceProgress[resource.id]?.completed_at} onClick={() => void toggleResourceCompleted(resource)}>{resourceProgress[resource.id]?.completed_at ? "✓ تم إنجاز الدرس" : "تحديد كمكتمل"}</button>
+              </div>
               <div className="learning-card-meta"><span>{resource.published_at ? new Date(resource.published_at).toLocaleDateString("ar-EG") : "محتوى منشور"}</span></div>
             </article>)}</div> : <div className="learning-empty"><strong>{tab === "favorites" ? "لا توجد دروس في المفضلة" : "لا توجد دروس منشورة حتى الآن"}</strong><span>{tab === "favorites" ? "أضف الدروس إلى المفضلة لتصل إليها بسرعة." : "ستظهر هنا الفيديوهات والملخصات والملفات التي ينشرها المعلم."}</span></div>}
           </section>}
