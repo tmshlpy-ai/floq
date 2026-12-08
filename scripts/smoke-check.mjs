@@ -13,7 +13,8 @@ const pages = [
   ["شهادات الطالب", "student/certificates/index.html", true],
   ["تحليلات المعلم", "teacher/insights/index.html", true],
   ["تقارير المعلم", "teacher/reports/index.html", true],
-  ["مركز مساعد فلوك", "ai/index.html", true],\n  ["التحقق من الشهادات", "verify/index.html", true],
+  ["مركز مساعد فلوك", "ai/index.html", true],
+  ["التحقق من الشهادات", "verify/index.html", true],
   ["استعادة كلمة المرور", "reset-password/index.html", true],
 ];
 
