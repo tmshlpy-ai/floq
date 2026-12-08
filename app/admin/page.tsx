@@ -250,6 +250,7 @@ export default function AdminPage() {
             <label>البريد الإلكتروني</label>
             <input
               className="field"
+              aria-label="البريد الإلكتروني"
               type="email"
               autoComplete="email"
               value={email}
@@ -259,6 +260,7 @@ export default function AdminPage() {
             <label>كلمة المرور</label>
             <input
               className="field"
+              aria-label="كلمة المرور"
               type="password"
               autoComplete="current-password"
               value={password}
