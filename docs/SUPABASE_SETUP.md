@@ -56,6 +56,12 @@ The live project migration ledger also includes the hardening steps applied duri
 - Teacher question-level analytics are returned as aggregates by a role- and ownership-checked RPC; only non-null selected answers are counted, and correct answer IDs are never returned to the browser.
 - Admin user listing, teacher-role activation, and audit-log viewing are restricted to the `admin` role and recorded in `audit_logs`. A teacher cannot be demoted while they still own classes, exams, or question banks. The first admin must be assigned through a trusted database operation after verifying the owner account; self-promotion is not available.
 
+## Password storage and strength
+
+Use Supabase Auth for all account passwords. Supabase Auth hashes passwords with bcrypt and stores the derived hash; FLOQ must never create a custom table for raw passwords, log passwords, or expose password hashes to the browser. A live aggregate-only check confirmed that the existing Auth account has a non-empty password hash. The original password cannot be retrieved from the hash; use the password-reset flow if it needs to be changed.
+
+Leaked-password protection through HaveIBeenPwned is available only on Supabase Pro and above, not the current Free plan. Keep the project on Free unless the owner explicitly approves a paid plan. As a free-plan mitigation, review the minimum password length and password requirements available under Authentication settings. These are dashboard controls, not SQL migrations.
+
 ## First administrator — completed
 
 The platform owner confirmed that the only confirmed Auth account belongs to them. The guarded first-admin bootstrap was executed successfully against this dedicated FLOQ project. A live verification query confirmed exactly one administrator profile and an email-confirmed Auth account.
@@ -78,8 +84,7 @@ Set:
 - Redirect URL: `https://tmshlpy-ai.github.io/floq/student/`
 - Redirect URL: `https://tmshlpy-ai.github.io/floq/reset-password/`
 
-Also enable leaked-password protection in the Supabase Auth password/security settings:
-https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+Also review the available minimum password length and password strength controls in Authentication settings. Do not follow prompts to upgrade to a paid plan for leaked-password protection.
 
 These are dashboard-level settings; they have not been changed through the database because they are not ordinary SQL settings.
 
