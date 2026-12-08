@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useEffect,useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { supabase } from "../../../lib/supabase";\nimport { isCertificateEligible } from "../../../lib/learning";
+import { supabase } from "../../../lib/supabase";
+import { isCertificateEligible } from "../../../lib/learning";
 type Cert={id:string;certificate_code:string;student_name:string;exam_title:string;score:number;max_score:number;issued_at:string};
 type Attempt={id:string;score:number|null;max_score:number|null;status:string;exams:{title:string}|null};
 export default function Certificates(){const [user,setUser]=useState<User|null>(null);const [items,setItems]=useState<Cert[]>([]);const [eligible,setEligible]=useState<Attempt[]>([]);const [msg,setMsg]=useState("جارٍ تحميل الشهادات...");const [busy,setBusy]=useState("");
