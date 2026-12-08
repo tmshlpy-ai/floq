@@ -1,0 +1,1 @@
+alter table public.questions add column if not exists question_config jsonb not null default '{}'::jsonb;
