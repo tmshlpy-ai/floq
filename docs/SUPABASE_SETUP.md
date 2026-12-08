@@ -30,7 +30,7 @@ The source SQL files are maintained in `supabase/migrations/`. Key migrations in
 16. `20261208104359_add_teacher_exam_question_analytics.sql`
 17. `20261208104737_revoke_direct_profile_inserts.sql`
 
-The live project migration ledger also includes the hardening steps applied during initial provisioning. The profile SELECT policies were consolidated to one owner/assigned-teacher/admin policy to avoid duplicate permissive SELECT policies. Do not execute these files against any other product database.
+The live project migration ledger also includes the hardening steps applied during initial provisioning. Database privilege checks and a rollback-only analytics/role-guard smoke test are documented in `docs/QA.md`. The profile SELECT policies were consolidated to one owner/assigned-teacher/admin policy to avoid duplicate permissive SELECT policies. Do not execute these files against any other product database.
 
 ## Security model
 
