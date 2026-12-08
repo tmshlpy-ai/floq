@@ -95,7 +95,7 @@ export default function TeacherPage(){
    }
   }
   if(rows.length===1){setMessage("لا توجد محاولات طلاب لتصديرها حتى الآن.");return;}
-  const csv="\\uFEFF"+rows.map(row=>row.map(value=>"\\""+String(value??"").replace(/\\"/g,'\\"\\"')+"\\"").join(",")).join("\\r\\n");
+  const csv="\uFEFF"+rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob);
   const linkElement=document.createElement("a");
