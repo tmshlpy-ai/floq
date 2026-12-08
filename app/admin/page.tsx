@@ -132,7 +132,7 @@ export default function AdminPage() {
       setMessage(authErrorArabic(error.message));
       return;
     }
-    if (data.user) setUser(data.user);
+    if (data.user) { void supabase.rpc("record_floq_auth_event", { p_action: "login_succeeded" }); setUser(data.user); }
   }
 
   async function sendPasswordReset() {
@@ -155,6 +155,7 @@ export default function AdminPage() {
     setLoading(true);
     setMessage("");
     try {
+      await supabase.rpc("record_floq_auth_event", { p_action: "logout_requested" });
       const { error } = await supabase.auth.signOut({ scope: "local" });
       if (error) {
         setMessage("تعذر تسجيل الخروج: " + error.message);
