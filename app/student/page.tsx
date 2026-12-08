@@ -606,9 +606,13 @@ export default function StudentPage() {
           <button className="btn btn-light" onClick={logout}>تسجيل الخروج</button>
         </header>
         <section className="panel">
-          <h1>لا يمكن فتح بوابة الطالب</h1>
-          <p>{message || "حسابك ليس حساب طالب."}</p>
-          <Link className="btn" href="/teacher">الانتقال إلى بوابة المعلم</Link>
+          <h1>حسابك الحالي ليس حساب طالب</h1>
+          <p>{message || "هذا الحساب مسجل بدور معلم، لذلك لا يمكنه استخدام اختبارات الطلاب."}</p>
+          <p className="muted">لن يتم تحويلك تلقائيًا إلى بوابة المعلم. إذا كنت تريد حل اختبارات الصف الرابع، سجّل الخروج ثم ادخل بحساب طالب، أو أنشئ حساب طالب جديدًا.</p>
+          <div className="row-between">
+            <Link className="btn btn-light" href="/">العودة للرئيسية</Link>
+            <button className="btn" onClick={logout}>تسجيل الخروج</button>
+          </div>
         </section>
       </main>
     );
