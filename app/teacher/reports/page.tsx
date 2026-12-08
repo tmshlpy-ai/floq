@@ -3,7 +3,7 @@ import Link from "next/link";
 import {useEffect,useMemo,useState} from "react";
 import type {User} from "@supabase/supabase-js";
 import {supabase} from "../../../lib/supabase";
-import {toCsv,percentage} from "../../../lib/learning";
+import {toCsv,percentage,filterAttemptsByPeriod} from "../../../lib/learning";
 
 type Attempt={
  score:number|null;
@@ -46,14 +46,9 @@ export default function TeacherReports(){
  }
 
  const filtered=useMemo(()=>{
-  const cutoff=period==="all"?null:Date.now()-Number(period)*24*60*60*1000;
   return rows.map(exam=>({
    ...exam,
-   attempts:exam.attempts.filter(a=>{
-    if(!cutoff)return true;
-    if(!a.submitted_at)return false;
-    return new Date(a.submitted_at).getTime()>=cutoff;
-   })
+   attempts:filterAttemptsByPeriod(exam.attempts,period)
   })).filter(exam=>exam.attempts.length>0);
  },[rows,period]);
 
