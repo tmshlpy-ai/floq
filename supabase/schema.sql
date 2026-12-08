@@ -1,9 +1,11 @@
 -- FLOQ schema source of truth
 -- The original draft in this file has been superseded.
 -- Do not execute this file as a migration.
--- The live FLOQ Supabase database is managed by these ordered migrations:
+-- The live FLOQ Supabase database was created with these ordered migrations:
 --   202612080001_initial_floq_schema.sql
 --   202612080002_harden_exam_attempt_permissions.sql
 --   202612080003_seed_catalog_and_indexes.sql
--- Apply them only to the dedicated FLOQ project (ref: oeurmdrvohdnhmsemgll).
--- Never run them against SMART-TEST, Riwaq Science, or any other project.
+--   202612080004_add_exam_submission_and_class_join.sql
+--   harden_submission_and_answer_key_management (follow-up SQL patch in project history)
+-- Apply only to the dedicated FLOQ Supabase project (ref: oeurmdrvohdnhmsemgll).
+-- Never run against SMART-TEST, Riwaq Science, or any other project.
