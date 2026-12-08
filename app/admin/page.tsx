@@ -137,11 +137,26 @@ export default function AdminPage() {
   }
 
   async function logout() {
-    await supabase.auth.signOut();
-    setUser(null);
-    setUsers([]);
-    setAuditLogs([]);
-    setIsAdmin(false);
+    setLoading(true);
+    setMessage("");
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) {
+        setMessage("تعذر تسجيل الخروج: " + error.message);
+        setLoading(false);
+        return;
+      }
+      setUser(null);
+      setPassword("");
+      setUsers([]);
+      setAuditLogs([]);
+      setIsAdmin(false);
+      setFilter("");
+      setLoading(false);
+    } catch (error) {
+      setMessage("حدث خطأ أثناء تسجيل الخروج. حاول مرة أخرى.");
+      setLoading(false);
+    }
   }
 
   async function changeRole(target: AdminUser, nextRole: "student" | "teacher") {
@@ -186,7 +201,7 @@ export default function AdminPage() {
           <span className="mark">F</span>FLOQ
         </Link>
         {user ? (
-          <button className="btn btn-light" onClick={logout}>تسجيل الخروج</button>
+          <button className="btn btn-light" type="button" disabled={loading} onClick={() => void logout()}>{loading ? "جارٍ الخروج..." : "تسجيل الخروج"}</button>
         ) : (
           <Link className="pill" href="/">الرئيسية</Link>
         )}
