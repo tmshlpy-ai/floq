@@ -10,6 +10,7 @@ type Subject = { id: string; name: string };
 type Resource = { id: string; title: string; resource_type: string; is_published: boolean; created_at: string; grades: { name: string } | null; subjects: { name: string } | null };
 type Assignment = { id: string; title: string; due_at: string | null; max_points: number; is_published: boolean; created_at: string; grades: { name: string } | null; subjects: { name: string } | null };
 type Submission = { id: string; assignment_id: string; student_id: string; answer_text: string | null; submitted_at: string; score: number | null; feedback: string | null; grading_status: string; profiles: { display_name: string } | null; assignments: { title: string; max_points: number } | null };
+type Challenge = { id: string; title: string; metric: "points" | "graded_exams"; goal_value: number; starts_at: string; ends_at: string; is_published: boolean; grades: { name: string } | null };
 
 export default function TeacherLearningManager() {
   const [user, setUser] = useState<User | null>(null);
@@ -19,6 +20,14 @@ export default function TeacherLearningManager() {
   const [resources, setResources] = useState<Resource[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [challenges, setChallenges] = useState<Challenge[]>([]);
+  const [challengeTitle, setChallengeTitle] = useState("");
+  const [challengeDescription, setChallengeDescription] = useState("");
+  const [challengeMetric, setChallengeMetric] = useState<"points" | "graded_exams">("points");
+  const [challengeGoal, setChallengeGoal] = useState("100");
+  const [challengeGrade, setChallengeGrade] = useState("");
+  const [challengeStarts, setChallengeStarts] = useState(() => new Date().toISOString().slice(0,16));
+  const [challengeEnds, setChallengeEnds] = useState(() => new Date(Date.now()+7*86400000).toISOString().slice(0,16));
   const [resourceTitle, setResourceTitle] = useState("");
   const [resourceDescription, setResourceDescription] = useState("");
   const [resourceType, setResourceType] = useState<"video" | "pdf" | "link" | "article">("video");
@@ -40,13 +49,14 @@ export default function TeacherLearningManager() {
 
   const load = useCallback(async (current: User) => {
     setBusy(true);
-    const [profileResult, gradeResult, subjectResult, resourceResult, assignmentResult, submissionResult] = await Promise.all([
+    const [profileResult, gradeResult, subjectResult, resourceResult, assignmentResult, submissionResult, challengeResult] = await Promise.all([
       supabase.from("profiles").select("role").eq("id", current.id).single(),
       supabase.from("grades").select("id,name").order("sort_order"),
       supabase.from("subjects").select("id,name").order("sort_order"),
       supabase.from("learning_resources").select("id,title,resource_type,is_published,created_at,grades(name),subjects(name)").eq("teacher_id", current.id).order("created_at", { ascending: false }),
       supabase.from("assignments").select("id,title,due_at,max_points,is_published,created_at,grades(name),subjects(name)").eq("teacher_id", current.id).order("created_at", { ascending: false }),
-      supabase.from("assignment_submissions").select("id,assignment_id,student_id,answer_text,submitted_at,score,feedback,grading_status,profiles!assignment_submissions_student_id_fkey(display_name),assignments!inner(title,max_points,teacher_id)").eq("assignments.teacher_id", current.id).order("submitted_at", { ascending: false })
+      supabase.from("assignment_submissions").select("id,assignment_id,student_id,answer_text,submitted_at,score,feedback,grading_status,profiles!assignment_submissions_student_id_fkey(display_name),assignments!inner(title,max_points,teacher_id)").eq("assignments.teacher_id", current.id).order("submitted_at", { ascending: false }),
+      supabase.from("learning_challenges").select("id,title,metric,goal_value,starts_at,ends_at,is_published,grades(name)").eq("teacher_id", current.id).order("created_at", { ascending: false })
     ]);
     setBusy(false);
     const currentRole = profileResult.data?.role ?? null;
@@ -60,7 +70,8 @@ export default function TeacherLearningManager() {
     setResources((resourceResult.data ?? []) as unknown as Resource[]);
     setAssignments((assignmentResult.data ?? []) as unknown as Assignment[]);
     setSubmissions((submissionResult.data ?? []) as unknown as Submission[]);
-    const errors = [gradeResult.error, subjectResult.error, resourceResult.error, assignmentResult.error, submissionResult.error].filter(Boolean);
+    setChallenges((challengeResult.data ?? []) as unknown as Challenge[]);
+    const errors = [gradeResult.error, subjectResult.error, resourceResult.error, assignmentResult.error, submissionResult.error, challengeResult.error].filter(Boolean);
     setMessage(errors.length ? "تم تحميل الصفحة مع تعذر تحميل بعض السجلات. حدّث الصفحة للمحاولة مرة أخرى." : "");
   }, []);
 
@@ -137,6 +148,27 @@ export default function TeacherLearningManager() {
     setMessage("تم حفظ درجة الواجب وملاحظات المعلم.");
   }
 
+  async function publishChallenge() {
+    if (!user) return;
+    const goal = Number(challengeGoal);
+    const startsAt = new Date(challengeStarts);
+    const endsAt = new Date(challengeEnds);
+    if (challengeTitle.trim().length < 3 || !challengeDescription.trim()) { setMessage("أدخل عنوان التحدي ووصفه."); return; }
+    if (!Number.isInteger(goal) || goal < 1 || goal > 100000) { setMessage("أدخل هدفًا صحيحًا للتحدي."); return; }
+    if (!Number.isFinite(startsAt.getTime()) || !Number.isFinite(endsAt.getTime()) || endsAt <= startsAt) { setMessage("تأكد من صحة تاريخ بداية التحدي ونهايته."); return; }
+    setBusy(true); setMessage("");
+    const { error } = await supabase.from("learning_challenges").insert({
+      teacher_id: user.id, grade_id: challengeGrade || null, title: challengeTitle.trim(),
+      description: challengeDescription.trim(), metric: challengeMetric, goal_value: goal,
+      starts_at: startsAt.toISOString(), ends_at: endsAt.toISOString(), is_published: true
+    });
+    setBusy(false);
+    if (error) { setMessage("تعذر نشر التحدي: " + error.message); return; }
+    setChallengeTitle(""); setChallengeDescription("");
+    setMessage("تم نشر التحدي. يمكن للطلاب المطابقين الانضمام ومتابعة تقدمهم.");
+    await load(user);
+  }
+
   return <main className="shell">
     <a className="skip-link" href="#teacher-learning-content">تخطي إلى إدارة المحتوى</a>
     <header className="topbar"><Link className="brand" href="/teacher/">FLOQ · المعلم</Link><Link className="pill" href="/teacher/">العودة للوحة المعلم</Link></header>
@@ -162,6 +194,16 @@ export default function TeacherLearningManager() {
           <button className="btn full" disabled={busy} onClick={() => void publishAssignment()}>{busy ? "جارٍ النشر..." : "نشر الواجب"}</button>
         </div>
       </section>
+      <section className="teacher-learning-card">
+        <h2>إنشاء تحدٍ للطلاب</h2>
+        <p className="muted">حدد هدفًا زمنيًا بالنقاط أو بعدد الاختبارات المصححة. تقدم الطلاب يُحدّث تلقائيًا.</p>
+        <label htmlFor="challenge-title">عنوان التحدي</label><input id="challenge-title" className="field" value={challengeTitle} onChange={e=>setChallengeTitle(e.target.value)} placeholder="مثال: تحدي 100 نقطة" />
+        <label htmlFor="challenge-description">وصف التحدي</label><textarea id="challenge-description" className="field" rows={3} value={challengeDescription} onChange={e=>setChallengeDescription(e.target.value)} />
+        <div className="form-grid"><div><label htmlFor="challenge-metric">نوع الهدف</label><select id="challenge-metric" className="field" value={challengeMetric} onChange={e=>setChallengeMetric(e.target.value as typeof challengeMetric)}><option value="points">جمع النقاط</option><option value="graded_exams">عدد الاختبارات المصححة</option></select></div><div><label htmlFor="challenge-goal">قيمة الهدف</label><input id="challenge-goal" className="field" type="number" min="1" max="100000" value={challengeGoal} onChange={e=>setChallengeGoal(e.target.value)} /></div><div><label htmlFor="challenge-grade">الصف المستهدف</label><select id="challenge-grade" className="field" value={challengeGrade} onChange={e=>setChallengeGrade(e.target.value)}><option value="">كل الصفوف</option>{grades.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div></div>
+        <div className="form-grid"><div><label htmlFor="challenge-starts">بداية التحدي</label><input id="challenge-starts" className="field" type="datetime-local" value={challengeStarts} onChange={e=>setChallengeStarts(e.target.value)} /></div><div><label htmlFor="challenge-ends">نهاية التحدي</label><input id="challenge-ends" className="field" type="datetime-local" value={challengeEnds} onChange={e=>setChallengeEnds(e.target.value)} /></div></div>
+        <button className="btn" disabled={busy} onClick={()=>void publishChallenge()}>{busy ? "جارٍ النشر..." : "نشر التحدي"}</button>
+      </section>
+      <section className="panel"><h2>تحدياتك المنشورة</h2>{challenges.length ? challenges.map(c=><article className="result-row" key={c.id}><div><strong>{c.title}</strong><p className="tiny">{c.grades?.name ?? "كل الصفوف"} · {c.metric==="points" ? "هدف بالنقاط" : "هدف بعدد الاختبارات"} · {c.goal_value} · {new Date(c.starts_at).toLocaleDateString("ar-EG")} – {new Date(c.ends_at).toLocaleDateString("ar-EG")}</p></div><span className="learning-badge">{c.is_published ? "منشور" : "مسودة"}</span></article>) : <p className="muted">لم تنشئ تحديات بعد.</p>}</section>
       <section className="panel"><h2>المحتوى المنشور</h2>{resources.length ? resources.map(r => <article className="result-row" key={r.id}><div><strong>{r.title}</strong><p className="tiny">{r.resource_type} · {r.grades?.name ?? "كل الصفوف"} · {r.subjects?.name ?? "مادة غير محددة"}</p></div><span className="learning-badge">{r.is_published ? "منشور" : "مسودة"}</span></article>) : <p className="muted">لم تنشر دروسًا بعد.</p>}</section>
       <section className="panel"><h2>الواجبات المنشورة</h2>{assignments.length ? assignments.map(a => <article className="result-row" key={a.id}><div><strong>{a.title}</strong><p className="tiny">{a.grades?.name ?? "كل الصفوف"} · {a.subjects?.name ?? "مادة غير محددة"} · {a.due_at ? new Date(a.due_at).toLocaleString("ar-EG") : "بلا موعد"}</p></div><strong>{a.max_points} درجة</strong></article>) : <p className="muted">لم تنشر واجبات بعد.</p>}</section>
       <section className="panel"><h2>تسليمات الطلاب والتصحيح</h2>{submissions.length ? submissions.map(item => <article className="teacher-submission" key={item.id}>

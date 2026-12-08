@@ -839,6 +839,7 @@ export default function StudentPage() {
         <nav className="student-nav" aria-label="روابط الطالب السريعة">
           <Link href="/student/learning/">مركز التعلم</Link>
           <Link href="/student/leaderboard/">لوحة الشرف</Link>
+          <Link href="/student/challenges/">التحديات</Link>
           <Link href="/student/insights/">تحليل تقدمي</Link>
           <Link href="/student/certificates/">شهاداتي</Link>
           <Link href="/ai/">المساعد التعليمي</Link>
@@ -873,6 +874,7 @@ export default function StudentPage() {
           <div className="student-section-heading"><div><span className="eyebrow">ابدأ من هنا</span><h2 id="student-tools-title">اختصاراتك</h2></div></div>
           <div className="student-shortcuts">
             <Link className="student-shortcut" href="/student/learning/"><span aria-hidden="true">📚</span><span><strong>مركز التعلم</strong><small>دروس وواجبات وتنبيهات</small></span><span aria-hidden="true">←</span></Link>
+            <Link className="student-shortcut" href="/student/challenges/"><span aria-hidden="true">🎯</span><span><strong>التحديات</strong><small>أهداف ومتابعة التقدم</small></span><span aria-hidden="true">←</span></Link>
             <Link className="student-shortcut" href="/student/leaderboard/"><span aria-hidden="true">🏆</span><span><strong>لوحة الشرف</strong><small>نقاطي وإنجازاتي والترتيب الاختياري</small></span><span aria-hidden="true">←</span></Link>
             <Link className="student-shortcut" href="/student/insights/"><span aria-hidden="true">📊</span><span><strong>تحليل مستواي</strong><small>نقاط القوة والنتائج</small></span><span aria-hidden="true">←</span></Link>
             <Link className="student-shortcut" href="/student/certificates/"><span aria-hidden="true">🏅</span><span><strong>شهاداتي</strong><small>إنجازاتك وشهاداتك</small></span><span aria-hidden="true">←</span></Link>
