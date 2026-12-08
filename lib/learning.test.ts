@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { csvCell, percentage, summarizeAttempts, toCsv } from "./learning";
+import { csvCell, isCertificateEligible, percentage, summarizeAttempts, toCsv } from "./learning";
 describe("FLOQ learning analytics", () => {
   it("calculates percentages safely", () => {
     expect(percentage(7, 10)).toBe(70);
     expect(percentage(null, 10)).toBeNull();
     expect(percentage(1, 0)).toBeNull();
   });
-  it("summarizes graded and active attempts", () => {
+  it("applies the 60 percent certificate threshold without rounding up", () => {\n    expect(isCertificateEligible(6, 10)).toBe(true);\n    expect(isCertificateEligible(59, 100)).toBe(false);\n    expect(isCertificateEligible(5, 10)).toBe(false);\n    expect(isCertificateEligible(null, 10)).toBe(false);\n  });\n  it("summarizes graded and active attempts", () => {
     expect(summarizeAttempts([
       { score: 8, max_score: 10, status: "graded" },
       { score: 4, max_score: 10, status: "graded" },
