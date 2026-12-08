@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { csvCell, isCertificateEligible, percentage, summarizeAttempts, toCsv } from "./learning";
+import { csvCell, filterAttemptsByPeriod, isCertificateEligible, percentage, summarizeAttempts, toCsv } from "./learning";
 describe("FLOQ learning analytics", () => {
   it("calculates percentages safely", () => {
     expect(percentage(7, 10)).toBe(70);
@@ -23,5 +23,19 @@ describe("FLOQ learning analytics", () => {
     expect(csvCell('a,"b"')).toBe('"a,""b"""');
     expect(csvCell("=HYPERLINK(\"https://example.com\")")).toContain("'=HYPERLINK");
     expect(toCsv([["اسم", "نتيجة"], ["طالب", 90]])).toContain('"طالب", "90"'.replace(", ",","));
+  });
+});
+
+describe("teacher report date filter", () => {
+  const now = Date.parse("2026-12-08T12:00:00.000Z");
+  const attempts = [
+    { id: "recent", submitted_at: "2026-12-01T12:00:00.000Z" },
+    { id: "old", submitted_at: "2026-09-01T12:00:00.000Z" },
+    { id: "active", submitted_at: null },
+  ];
+  it("filters the selected rolling window and excludes unsubmitted attempts", () => {
+    expect(filterAttemptsByPeriod(attempts, "30", now).map((a) => a.id)).toEqual(["recent"]);
+    expect(filterAttemptsByPeriod(attempts, "90", now).map((a) => a.id)).toEqual(["recent"]);
+    expect(filterAttemptsByPeriod(attempts, "all", now)).toHaveLength(3);
   });
 });
