@@ -1,5 +1,5 @@
 export type AttemptSummary = { score: number | null; max_score: number | null; status: string; submitted_at?: string | null };
-export function percentage(score: number | null, max: number | null): number | null {
+export function isCertificateEligible(score: number | null, max: number | null): boolean {\n  return score !== null && max !== null && max > 0 && score / max >= 0.6;\n}\nexport function percentage(score: number | null, max: number | null): number | null {
   if (score === null || max === null || max <= 0) return null;
   return Math.round((score / max) * 100);
 }
