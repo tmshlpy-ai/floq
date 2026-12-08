@@ -69,6 +69,13 @@ export default function TeacherPage(){
   if(error){setMessage("تعذر تسجيل الدخول: "+error.message);return;}
   if(data.user)setUser(data.user);
  }
+ async function sendPasswordReset(){
+  if(!email.trim()){setMessage("اكتب البريد الإلكتروني أولًا لاستلام رابط الاستعادة.");return;}
+  setBusy(true);setMessage("");
+  const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:"https://tmshlpy-ai.github.io/floq/reset-password/"});
+  setBusy(false);
+  setMessage(error?"تعذر إرسال رابط الاستعادة: "+error.message:"إذا كان البريد مسجلًا، فسيصلك رابط إعادة تعيين كلمة المرور. افحص البريد والرسائل غير المرغوب فيها.");
+ }
  async function logout(){await supabase.auth.signOut();setProfile(null);}
 
  async function createClass(){
@@ -241,7 +248,7 @@ export default function TeacherPage(){
   return {id:exam.id,title:exam.title,completed:completed.length,average};
  }).filter(report=>report.completed>0);
 
- if(!user)return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><Link className="pill" href="/">الرئيسية</Link></header><section className="auth-wrap"><div className="auth-card"><span className="feature-icon">👩‍🏫</span><span className="eyebrow">بوابة المعلم</span><h1>تسجيل دخول المعلم</h1><p className="muted">الدخول بحساب معلم تم تفعيله من إدارة FLOQ.</p><label>البريد الإلكتروني</label><input className="field" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="teacher@example.com"/><label>كلمة المرور</label><input className="field" type="password" value={password} onChange={e=>setPassword(e.target.value)}/><button className="btn full" disabled={busy||!email||password.length<6} onClick={login}>{busy?"جارٍ الدخول...":"دخول المعلم"}</button>{message&&<p className="tiny">{message}</p>}</div></section></main>;
+ if(!user)return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><Link className="pill" href="/">الرئيسية</Link></header><section className="auth-wrap"><div className="auth-card"><span className="feature-icon">👩‍🏫</span><span className="eyebrow">بوابة المعلم</span><h1>تسجيل دخول المعلم</h1><p className="muted">الدخول بحساب معلم تم تفعيله من إدارة FLOQ.</p><label>البريد الإلكتروني</label><input className="field" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="teacher@example.com"/><label>كلمة المرور</label><input className="field" type="password" value={password} onChange={e=>setPassword(e.target.value)}/><button className="btn full" disabled={busy||!email||password.length<6} onClick={login}>{busy?"جارٍ الدخول...":"دخول المعلم"}</button><button className="text-btn" disabled={busy||!email.trim()} onClick={sendPasswordReset}>نسيت كلمة المرور؟</button>{message&&<p className="tiny">{message}</p>}</div></section></main>;
 
  if(profile?.role!=="teacher"&&profile?.role!=="admin")return <main className="shell"><header className="topbar"><Link className="brand" href="/">FLOQ</Link><button className="btn btn-light" onClick={logout}>خروج</button></header><section className="panel"><h1>صلاحية المعلم غير مفعّلة</h1><p>{message||"اطلب من إدارة المنصة تفعيل حسابك كمعلم."}</p></section></main>;
 
