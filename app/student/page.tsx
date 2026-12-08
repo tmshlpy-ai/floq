@@ -319,9 +319,17 @@ export default function StudentPage() {
       redirectTo: "https://tmshlpy-ai.github.io/floq/reset-password/",
     });
     setBusy(false);
-    setMessage(error
-      ? "تعذر إرسال رابط الاستعادة: " + error.message
-      : "إذا كان البريد مسجلًا، فسيصلك رابط إعادة تعيين كلمة المرور. افحص البريد والرسائل غير المرغوب فيها.");
+    if (error) {
+      const rateLimited = /rate limit|too many requests/i.test(error.message);
+      if (rateLimited) {
+        setEmailCooldownRemaining(900);
+        setMessage("خدمة البريد وصلت إلى حد طلبات الاستعادة. انتظر 15 دقيقة قبل المحاولة التالية، ولا تكرر الضغط حتى لا يستمر الحظر.");
+      } else {
+        setMessage("تعذر إرسال رابط الاستعادة: " + error.message);
+      }
+      return;
+    }
+    setMessage("قبل الخادم طلب الاستعادة. افحص الوارد والرسائل غير المرغوب فيها؛ قبول الطلب لا يؤكد وحده وصول الرسالة إلى صندوق البريد.");
   }
 
   async function saveProfile() {
