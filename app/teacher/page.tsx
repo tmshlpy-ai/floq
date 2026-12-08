@@ -6,7 +6,6 @@ import { supabase } from "../../lib/supabase";
 
 type Grade={id:string;name:string};
 type Subject={id:string;name:string};
-type ClassItem={id:string;name:string;join_code:string;grade_id:string};
 type QuestionDraft={body:string;options:string[];correct:number;difficulty:number;attachment:File|null};
 type QuestionBank={id:string;title:string;grade_id:string|null;subject_id:string|null};
 type BankQuestion={id:string;body:string;difficulty:number;question_options:Array<{id:string;body:string;sort_order:number}>;question_attachments:Array<{id:string;file_name:string;mime_type:string;object_path:string;file_size:number}>};
@@ -33,15 +32,10 @@ export default function TeacherPage(){
  const [busy,setBusy]=useState(false);
  const [grades,setGrades]=useState<Grade[]>([]);
  const [subjects,setSubjects]=useState<Subject[]>([]);
- const [classes,setClasses]=useState<ClassItem[]>([]);
  const [exams,setExams]=useState<ExamItem[]>([]);
- const [className,setClassName]=useState("");
- const [classGrade,setClassGrade]=useState("");
- const [classSubject,setClassSubject]=useState("");
  const [title,setTitle]=useState("");
  const [gradeId,setGradeId]=useState("");
  const [subjectId,setSubjectId]=useState("");
- const [classId,setClassId]=useState("");
  const [duration,setDuration]=useState("20");
  const [questions,setQuestions]=useState<QuestionDraft[]>([{body:"",options:["","","",""],correct:0,difficulty:2,attachment:null}]);
  const [questionBanks,setQuestionBanks]=useState<QuestionBank[]>([]);
@@ -70,17 +64,16 @@ export default function TeacherPage(){
 
  async function loadTeacher(currentUser:User){
   setBusy(true);
-  const [{data:p,error:pError},{data:g},{data:s},{data:c},{data:e,error:eError},{data:b,error:bError}]=await Promise.all([
+  const [{data:p,error:pError},{data:g},{data:s},{data:e,error:eError},{data:b,error:bError}]=await Promise.all([
    supabase.from("profiles").select("id,role,display_name").eq("id",currentUser.id).single(),
    supabase.from("grades").select("id,name").order("sort_order"),
    supabase.from("subjects").select("id,name").order("sort_order"),
-   supabase.from("classes").select("id,name,join_code,grade_id").order("created_at",{ascending:false}),
    supabase.from("exams").select("id,title,status,grade_id,subject_id,duration_minutes,attempts(id,student_id,score,max_score,status,submitted_at,student:profiles!attempts_student_id_fkey(display_name))").order("created_at",{ascending:false}),
    supabase.from("question_banks").select("id,title,grade_id,subject_id").order("created_at",{ascending:false})
   ]);
   setProfile(p??null);setGrades(g??[]);
   const {data:applicationState}=await supabase.rpc("my_teacher_application_status");
-  setApplicationStatus((applicationState??"none") as "none"|"pending"|"approved"|"rejected");setSubjects(s??[]);setClasses((c??[]) as ClassItem[]);setExams((e??[]) as unknown as ExamItem[]);setQuestionBanks((b??[]) as QuestionBank[]);
+  setApplicationStatus((applicationState??"none") as "none"|"pending"|"approved"|"rejected");setSubjects(s??[]);setExams((e??[]) as unknown as ExamItem[]);setQuestionBanks((b??[]) as QuestionBank[]);
   if(pError)setMessage("تعذر تحميل الحساب: "+pError.message);
   else if(p?.role!=="teacher"&&p?.role!=="admin")setMessage("هذا الحساب غير مفعّل كحساب معلم. اطلب من إدارة FLOQ تفعيل صلاحية المعلم.");
   if(eError)setMessage("تعذر تحميل الاختبارات: "+eError.message);
@@ -134,15 +127,6 @@ export default function TeacherPage(){
  }
  async function logout(){await supabase.auth.signOut();setProfile(null);}
 
- async function createClass(){
-  if(!user||!className.trim()||!classGrade){setMessage("اكتب اسم الفصل واختر الصف.");return;}
-  setBusy(true);
-  const {data,error}=await supabase.from("classes").insert({teacher_id:user.id,name:className.trim(),grade_id:classGrade,subject_id:classSubject||null}).select("id,name,join_code,grade_id").single();
-  setBusy(false);
-  if(error){setMessage("تعذر إنشاء الفصل: "+error.message);return;}
-  setMessage("تم إنشاء الفصل. كود الانضمام: "+data.join_code);
-  setClassName("");await loadTeacher(user);
- }
 
  function updateQuestion(index:number,patch:Partial<QuestionDraft>){
   setQuestions(old=>old.map((q,i)=>i===index?{...q,...patch}:q));
@@ -242,7 +226,6 @@ export default function TeacherPage(){
   if(questions.some(q=>q.attachment&&(q.attachment.size>5*1024*1024||!["image/jpeg","image/png","image/webp","application/pdf"].includes(q.attachment.type)))){
    setMessage("المرفق يجب أن يكون صورة JPG أو PNG أو WebP أو ملف PDF، وبحجم لا يتجاوز 5 ميجابايت.");return;
   }
-  if(classId&&!classes.some(c=>c.id===classId&&c.grade_id===gradeId)){setMessage("الفصل المختار لا يتبع الصف المحدد.");return;}
   if(selectedExistingQuestionIds.length>0){
    const sourceBank=questionBanks.find(bank=>bank.id===selectedBankId);
    if(!sourceBank){setMessage("اختر بنك الأسئلة الذي يحتوي على الأسئلة المحددة.");return;}
@@ -278,7 +261,7 @@ export default function TeacherPage(){
    }
    const uniqueQuestionIds=[...new Set(questionIds)];
    if(uniqueQuestionIds.length===0)throw new Error("اختر سؤالًا واحدًا على الأقل");
-   const {data:exam,error:examError}=await supabase.from("exams").insert({teacher_id:user.id,grade_id:gradeId,subject_id:subjectId,class_id:classId||null,title:title.trim(),duration_minutes:Number(duration)||20,max_attempts:1,status:"draft"}).select("id").single();
+   const {data:exam,error:examError}=await supabase.from("exams").insert({teacher_id:user.id,grade_id:gradeId,subject_id:subjectId,title:title.trim(),duration_minutes:Number(duration)||20,max_attempts:1,status:"draft"}).select("id").single();
    if(examError||!exam)throw examError??new Error("تعذر إنشاء الاختبار");
    const {error:linkError}=await supabase.from("exam_questions").insert(uniqueQuestionIds.map((question_id,index)=>({exam_id:exam.id,question_id,points:1,sort_order:index})));
    if(linkError)throw linkError;
@@ -309,8 +292,8 @@ export default function TeacherPage(){
 
  if(profile?.role!=="teacher"&&profile?.role!=="admin")return <main className="shell"><header className="topbar"><Link className="brand" href="/">FLOQ</Link><button className="btn btn-light" onClick={logout}>تسجيل الخروج</button></header><section className="panel"><h1>هذه البوابة مخصصة للمعلمين فقط</h1><p>حسابك الحالي مسجل كطالب. يمكنك استخدام بوابة الطالب، أو إرسال طلب للانضمام كمعلم وانتظار موافقة الإدارة.</p>{applicationStatus==="pending"?<p className="notice">طلبك قيد المراجعة لدى مدير المنصة.</p>:<button className="btn" disabled={busy} onClick={()=>void requestTeacherRole()}>{busy?"جارٍ إرسال الطلب...":applicationStatus==="rejected"?"إعادة إرسال طلب الانضمام كمعلم":"إرسال طلب الانضمام كمعلم"}</button>}<p><Link href="/student/">الانتقال إلى بوابة الطالب</Link></p>{message&&<p className="tiny" role="status">{message}</p>}</section></main>;
 
- return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><button className="btn btn-light" onClick={logout}>تسجيل الخروج</button></header><section className="page-head"><span className="eyebrow">بوابة المعلم</span><h1>مرحبًا، {profile?.display_name||user.email}</h1><p className="muted">أنشئ الفصول والاختبارات وتابع محاولات الطلاب.</p></section>{message&&<section className="notice">{message}</section>}
- <section className="stats"><div><strong>{exams.length}</strong><span>اختبارات</span></div><div><strong>{classes.length}</strong><span>فصول</span></div><div><strong>{exams.reduce((n,e)=>n+e.attempts.length,0)}</strong><span>محاولات الطلاب</span></div></section>
+ return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><button className="btn btn-light" onClick={logout}>تسجيل الخروج</button></header><section className="page-head"><span className="eyebrow">بوابة المعلم</span><h1>مرحبًا، {profile?.display_name||user.email}</h1><p className="muted">أنشئ الاختبارات وتابع أداء الطلاب دون الحاجة إلى إنشاء فصول.</p></section>{message&&<section className="notice">{message}</section>}
+ <section className="stats"><div><strong>{exams.length}</strong><span>اختبارات</span></div><div><strong>{distinctStudents}</strong><span>طلاب</span></div><div><strong>{exams.reduce((n,e)=>n+e.attempts.length,0)}</strong><span>محاولات الطلاب</span></div></section>
  <section className="panel"><h2>تقارير الأداء</h2>
  <div className="stats report-summary"><div><strong>{allAttempts.length}</strong><span>كل المحاولات</span></div><div><strong>{submittedAttempts.length}</strong><span>تسليمات</span></div><div><strong>{distinctStudents}</strong><span>طلاب</span></div><div><strong>{averagePerformance.toFixed(1)}%</strong><span>متوسط الأداء</span></div></div>
  <h3>متوسط النتائج حسب الاختبار</h3>
@@ -329,9 +312,9 @@ export default function TeacherPage(){
   </div>)}</div>
  ):selectedAnalyticsExamId?<p className="muted">لا توجد إجابات مسلّمة لهذا الاختبار حتى الآن.</p>:<p className="muted">اختر اختبارًا لعرض نسبة الإجابات الصحيحة لكل سؤال.</p>}
  </section>
- <section className="panel"><h2>إنشاء فصل دراسي</h2><div className="form-grid"><div><label>اسم الفصل</label><input className="field" value={className} onChange={e=>setClassName(e.target.value)} placeholder="مثال: فصل 6/1"/></div><div><label>الصف</label><select className="field" value={classGrade} onChange={e=>setClassGrade(e.target.value)}><option value="">اختر الصف</option>{grades.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div><div><label>المادة (اختياري)</label><select className="field" value={classSubject} onChange={e=>setClassSubject(e.target.value)}><option value="">كل المواد</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></div></div><button className="btn" disabled={busy} onClick={createClass}>إنشاء الفصل وكود الانضمام</button>{classes.map(c=><div className="result-row" key={c.id}><span>{c.name}</span><strong>كود: {c.join_code}</strong></div>)}</section>
+
  <section className="panel"><h2>بنك الأسئلة المحفوظ</h2><p className="muted">اختَر بنكًا سابقًا واستخدم أسئلته في اختبار جديد بدل إعادة كتابتها.</p><label>اختر بنك الأسئلة</label><select className="field" value={selectedBankId} onChange={e=>void loadBankQuestions(e.target.value)}><option value="">اختر بنكًا محفوظًا</option>{questionBanks.map(bank=><option key={bank.id} value={bank.id}>{bank.title}</option>)}</select>{selectedBankId&&<><p className="tiny">تم تحديد {selectedExistingQuestionIds.length} من {bankQuestions.length} سؤال.</p>{bankQuestions.map(question=><label className="answer" key={question.id}><input type="checkbox" checked={selectedExistingQuestionIds.includes(question.id)} onChange={e=>toggleExistingQuestion(question.id,e.target.checked)}/><span><strong>{question.body}</strong><span className="tiny"> · {question.question_options.length} اختيارات · {question.difficulty===1?"سهل":question.difficulty===2?"متوسط":"صعب"}</span>{question.question_attachments?.map(file=><span className="tiny" key={file.id}>📎 {file.file_name}</span>)}</span></label>)}{bankQuestions.length===0&&!busy&&<p className="muted">هذا البنك لا يحتوي على أسئلة بعد.</p>}</>}</section>
- <section className="panel"><h2>إنشاء اختبار اختيار من متعدد</h2><p className="muted">أضف أكثر من سؤال، ولكل سؤال أربعة اختيارات وإجابة صحيحة محددة.</p><label>عنوان الاختبار</label><input className="field" value={title} onChange={e=>setTitle(e.target.value)} placeholder="مثال: مراجعة الوحدة الأولى"/><div className="form-grid"><div><label>الصف المستهدف</label><select className="field" value={gradeId} onChange={e=>{setGradeId(e.target.value);setClassId("");}}><option value="">اختر الصف</option>{grades.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div><div><label>المادة</label><select className="field" value={subjectId} onChange={e=>setSubjectId(e.target.value)}><option value="">اختر المادة</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></div><div><label>المدة بالدقائق</label><input className="field" type="number" min="1" max="600" value={duration} onChange={e=>setDuration(e.target.value)}/></div><div><label>تخصيص لفصل (اختياري)</label><select className="field" value={classId} onChange={e=>setClassId(e.target.value)}><option value="">كل طلاب الصف</option>{classes.filter(c=>c.grade_id===gradeId).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></div></div>
+ <section className="panel"><h2>إنشاء اختبار اختيار من متعدد</h2><p className="muted">أضف أكثر من سؤال، ولكل سؤال أربعة اختيارات وإجابة صحيحة محددة.</p><label>عنوان الاختبار</label><input className="field" value={title} onChange={e=>setTitle(e.target.value)} placeholder="مثال: مراجعة الوحدة الأولى"/><div className="form-grid"><div><label>الصف المستهدف</label><select className="field" value={gradeId} onChange={e=>{setGradeId(e.target.value);setClassId("");}}><option value="">اختر الصف</option>{grades.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div><div><label>المادة</label><select className="field" value={subjectId} onChange={e=>setSubjectId(e.target.value)}><option value="">اختر المادة</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></div><div><label>المدة بالدقائق</label><input className="field" type="number" min="1" max="600" value={duration} onChange={e=>setDuration(e.target.value)}/></div></div>
  {questions.map((q,index)=><article className="question" key={index}><div className="row-between"><h3>السؤال {index+1}</h3><button className="text-btn" disabled={questions.length===1} onClick={()=>setQuestions(old=>old.filter((_,i)=>i!==index))}>حذف السؤال</button></div><textarea className="field" rows={3} value={q.body} onChange={e=>updateQuestion(index,{body:e.target.value})} placeholder="اكتب السؤال هنا"/><label>مرفق السؤال (صورة أو PDF، حتى 5 ميجابايت)</label><input className="field" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" onChange={e=>updateQuestion(index,{attachment:e.target.files?.[0]??null})}/>{q.attachment&&<p className="tiny">المرفق المحدد: {q.attachment.name}</p>}<div className="form-grid"><div><label>الصعوبة</label><select className="field" value={q.difficulty} onChange={e=>updateQuestion(index,{difficulty:Number(e.target.value)})}><option value={1}>سهل</option><option value={2}>متوسط</option><option value={3}>صعب</option></select></div></div><label>الاختيارات وحدد الإجابة الصحيحة</label>{q.options.map((option,optionIndex)=><div className="row-between" key={optionIndex}><input className="field" value={option} onChange={e=>updateOption(index,optionIndex,e.target.value)} placeholder={"الاختيار "+(optionIndex+1)}/><label className="tiny"><input type="radio" name={"correct-"+index} checked={q.correct===optionIndex} onChange={()=>updateQuestion(index,{correct:optionIndex})}/> صحيحة</label></div>)}</article>)}
  <button className="btn btn-light" onClick={()=>setQuestions(old=>[...old,{body:"",options:["","","",""],correct:0,difficulty:2,attachment:null}])}>＋ إضافة سؤال آخر</button><button className="btn" disabled={busy} onClick={createExam}>{busy?"جارٍ الحفظ والنشر...":"حفظ الاختبار ونشره"}</button></section>
  <section className="panel"><h2>اختباراتك ونتائج الطلاب</h2><button className="btn btn-light" disabled={busy||exams.every(e=>e.attempts.length===0)} onClick={exportResults}>تصدير نتائج الطلاب CSV</button>{exams.length?exams.map(e=><article className="result-row" key={e.id}><div><strong>{e.title}</strong><p className="tiny">{e.status==="published"?"منشور":"مسودة"} · {e.duration_minutes??"—"} دقيقة · {e.attempts.length} محاولة</p>{e.attempts.map(a=><p className="tiny" key={a.id}>{a.student?.display_name||"طالب"} — {a.submitted_at?((a.score??0)+" / "+(a.max_score??0)):"لم يسلّم بعد"}</p>)}</div><div><strong>{e.attempts.filter(a=>a.submitted_at).length} تسليم</strong>{e.attempts.length===0&&<button className="btn btn-light" disabled={busy||selectedExistingQuestionIds.length===0} onClick={()=>void appendQuestionsToExam(e)}>إضافة أسئلة البنك المحددة</button>}{e.attempts.length>0&&<p className="tiny">الأسئلة مقفولة بعد بدء المحاولات</p>}</div></article>):<p className="muted">لم تنشئ اختبارات بعد.</p>}</section><footer className="footer">FLOQ — فلوك · بوابة المعلم</footer><section className="panel"><h2>أدوات المعلم</h2><div className="row-between"><Link className="btn btn-light" href="/teacher/insights/">تحليلات الاختبارات</Link><Link className="btn btn-light" href="/teacher/reports/">تقارير PDF وCSV</Link><Link className="btn btn-light" href="/ai/">مساعد فلوك الذكي</Link></div></section>
