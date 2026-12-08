@@ -178,7 +178,10 @@ export default function StudentPage() {
         ? await supabase.auth.signUp({
             email: email.trim(),
             password,
-            options: { data: { display_name: name.trim() } },
+            options: {
+              data: { display_name: name.trim() },
+              emailRedirectTo: "https://tmshlpy-ai.github.io/floq/student/",
+            },
           })
         : await supabase.auth.signInWithPassword({ email: email.trim(), password });
 
