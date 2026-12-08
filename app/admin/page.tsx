@@ -300,7 +300,7 @@ export default function AdminPage() {
               <section className="panel">
                 <h2>مركز أدوات الإدارة</h2>
                 <p className="muted">كل أدوات المتابعة وإدارة المحتوى والإشعارات من مكان واحد.</p>
-                <div className="admin-tools-grid">
+                <div className="row-between admin-tools-grid">
                   <Link className="btn btn-light" href="/admin/analytics/">📊 تحليلات المنصة</Link>
                   <Link className="btn btn-light" href="/admin/learning/">📚 إدارة مركز التعلم</Link>
                   <Link className="btn btn-light" href="/admin/notifications/">🔔 إشعارات المنصة</Link>
