@@ -22,7 +22,7 @@ Verified against the live FLOQ Supabase project:
 - Public RPC endpoints use `SECURITY INVOKER`; privileged `SECURITY DEFINER` implementations were moved into the non-exposed `private` schema. Their internal role and ownership checks were re-tested in a rollback-only transaction.
 - The profile read policies are consolidated into one SELECT policy for owners, assigned teachers, and admins.
 - The question attachment bucket is private and restricts uploads to JPG, PNG, WebP, and PDF files up to 5 MiB.
-- The admin portal RPCs were exercised inside a rollback-only transaction with temporary admin, teacher, and student users: admin listing returned all three, role activation updated the student and wrote an audit log, and self-demotion was rejected.
+- The admin portal RPCs were exercised inside a rollback-only transaction with temporary admin, teacher, and student users: admin listing returned all three, role activation updated the student and wrote an audit log, the audit-log RPC returned the recorded change, and self-demotion was rejected.
 - The public invoker wrappers for class-code enrollment, answer-key setting, attempt submission, and teacher question analytics were exercised end-to-end inside a rollback-only transaction using temporary Auth users, class, exam, question, answer key, attempt, and answer rows. The student joined the teacher's class, submitted a correct answer, and the teacher analytics returned one response, one correct answer, and 100% accuracy. The test also verified that a student cannot call teacher analytics. The transaction was rolled back, leaving no test users or content in the project.
 
 ## Remaining release checks
