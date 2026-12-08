@@ -54,11 +54,13 @@ The live project migration ledger also includes the hardening steps applied duri
 - Question attachments live in a private Storage bucket. RLS ties file access to readable questions; the bucket accepts only JPG/PNG/WebP/PDF files up to 5 MB each.
 - Public RPCs are `SECURITY INVOKER` wrappers; privileged implementations are kept in the non-exposed `private` schema, with role/ownership checks and execution revoked from `anon`/`public`.
 - Teacher question-level analytics are returned as aggregates by a role- and ownership-checked RPC; only non-null selected answers are counted, and correct answer IDs are never returned to the browser.
-- Admin user listing, teacher-role activation, and audit-log viewing are restricted to the `admin` role and recorded in `audit_logs`. A teacher cannot be demoted while they still own classes, exams, or question banks. The first admin must be assigned through a trusted database operation after the account exists; self-promotion is not available.
+- Admin user listing, teacher-role activation, and audit-log viewing are restricted to the `admin` role and recorded in `audit_logs`. A teacher cannot be demoted while they still own classes, exams, or question banks. The first admin must be assigned through a trusted database operation after verifying the owner account; self-promotion is not available.
 
 ## First administrator bootstrap
 
-There are no Auth users in the project yet. After the owner creates and confirms their account through the student signup page, run this one-time statement in the Supabase SQL Editor as the database owner. Replace the placeholder with the exact owner email. It refuses to proceed if an administrator already exists or the account has not been created.
+A confirmed Auth account now exists in the live project, and its profile currently has the `student` role. Before using the bootstrap, verify that this account belongs to the platform owner. Do not promote an account based only on its presence in the database.
+
+After verifying the owner account, run this one-time statement in the Supabase SQL Editor as the database owner. Replace the placeholder with the exact verified owner email. It refuses to proceed if an administrator already exists or the account has not been created.
 
 ```sql
 do $
