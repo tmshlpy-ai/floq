@@ -10,6 +10,7 @@ type Grade = { id: string; name: string };
 type Exam = {
   id: string;
   title: string;
+  grade_id: string | null;
   instructions: string | null;
   duration_minutes: number | null;
   subjects?: { name: string } | null;
@@ -59,7 +60,7 @@ function formatTime(totalSeconds: number) {
 }
 
 const EXAM_SELECT =
-  "id,title,instructions,duration_minutes,subjects(name),exam_questions(question_id,points,sort_order,questions(id,body,difficulty,question_options(id,body,sort_order),question_attachments(id,file_name,mime_type,object_path,file_size)))";
+  "id,title,grade_id,instructions,duration_minutes,subjects(name),exam_questions(question_id,points,sort_order,questions(id,body,difficulty,question_options(id,body,sort_order),question_attachments(id,file_name,mime_type,object_path,file_size)))";
 
 export default function StudentPage() {
   const [user, setUser] = useState<User | null>(null);
