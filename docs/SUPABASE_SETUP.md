@@ -10,7 +10,7 @@ The browser app uses the publishable key in `lib/supabase.ts`. Publishable keys 
 
 ## Database migrations
 
-The database was provisioned directly in the dedicated FLOQ project. Ordered source migrations are in `supabase/migrations/`:
+The source SQL files are maintained in `supabase/migrations/`. Key migrations include:
 
 1. `202612080001_initial_floq_schema.sql`
 2. `202612080002_harden_exam_attempt_permissions.sql`
@@ -18,8 +18,11 @@ The database was provisioned directly in the dedicated FLOQ project. Ordered sou
 4. `202612080004_add_exam_submission_and_class_join.sql`
 5. `202612080005_restrict_exam_visibility_to_assigned_students.sql`
 6. `202612080006_allow_teachers_to_view_their_students_profiles.sql`
+7. `20261208095348_enforce_exam_deadline_and_answer_integrity.sql`
+8. `20261208095528_enable_attempt_resume_and_answer_policy_hardening.sql`
+9. `20261208095822_allow_owners_to_see_expired_attempt_metadata.sql`
 
-The live project has also been checked against the security and performance advisors. The `SECURITY DEFINER` RPCs are intentional: each verifies the signed-in user, checks ownership/role, uses an empty search path, and has execution revoked from `anon`/`public`. Do not execute the migration files against any other product database.
+The live project migration ledger also includes the hardening steps applied during initial provisioning. Do not execute these files against any other product database.
 
 ## Security model
 
@@ -28,12 +31,15 @@ The live project has also been checked against the security and performance advi
 - Teacher/admin roles are assigned only by trusted administrative tooling.
 - Correct answers are stored in the non-exposed `private.answer_keys` schema.
 - Students cannot directly update attempt scores, statuses, or submission timestamps.
-- Exam submission is performed by the restricted `public.submit_attempt` RPC.
+- Attempt creation is validated by a database trigger that enforces the student's role, exam assignment, availability window, and maximum attempt count.
+- Answer writes are checked against the exact question and option in the active exam; database-side checks reject writes after the deadline.
+- Exam submission is performed by the restricted `public.submit_attempt` RPC. It calculates the score and marks an on-time submission as graded or a late submission as expired.
 - Teacher answer keys are written through the ownership-checked `public.set_question_answer_key` RPC.
 - Students can join a class through the restricted `public.join_class_by_code` RPC.
+- The owner of an active attempt can read the minimum parent exam metadata needed to resume or submit it; question text remains deadline-bound.
 
 ## Current MVP boundary
 
-The student portal supports Auth sign-up/sign-in, profile/grade setup, class-code enrollment, published MCQ exams, answer saving, submission, and results.
+The student portal supports Auth sign-up/sign-in, profile/grade setup, class-code enrollment, published MCQ exams, answer saving, a visible countdown, restoring any open attempt after a refresh, automatic time expiry, submission, and results.
 
-The teacher portal supports sign-in for accounts already assigned the teacher role, class creation, multi-question/four-option MCQ exam authoring, publishing, and basic student result review. Teacher account provisioning UI, expanded analytics, a visible countdown timer, and production-grade end-to-end tests remain follow-up work.
+The teacher portal supports sign-in for accounts already assigned the teacher role, class creation, multi-question/four-option MCQ exam authoring, publishing, basic student result review, and UTF-8 CSV export. Teacher account provisioning UI, expanded analytics, question images/attachments, a reusable question bank, and production-grade end-to-end tests remain follow-up work.
