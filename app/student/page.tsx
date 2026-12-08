@@ -40,8 +40,10 @@ type Attempt = {
 
 function authMessage(error: { message?: string; status?: number } | null | undefined) {
   const value = (error?.message ?? "").toLowerCase();
-  if (value.includes("password") && (value.includes("character") || value.includes("least"))) return "كلمة المرور لا تحقق الشروط: استخدم حرفًا إنجليزيًا صغيرًا وحرفًا كبيرًا على الأقل.";
-  if (value.includes("already registered") || value.includes("user already")) return "هذا البريد مسجل بالفعل. استخدم تسجيل الدخول أو بريدًا آخر لإنشاء حساب طالب.";
+  if (value.includes("password") && (value.includes("character") || value.includes("least") || value.includes("uppercase") || value.includes("lowercase") || value.includes("digit") || value.includes("symbol"))) {
+    return "كلمة المرور غير مستوفية للشروط. يجب أن تحتوي على 8 أحرف على الأقل، وحرف إنجليزي صغير (a-z)، وحرف كبير (A-Z)، ورقم، ورمز خاص مثل @ أو !.";
+  }
+  if (value.includes("already registered") || value.includes("user already") || value.includes("user_repeated_signup")) return "هذا البريد مسجل بالفعل. استخدم تسجيل الدخول أو بريدًا آخر لإنشاء حساب طالب.";
   if (value.includes("already confirmed")) return "هذا البريد مؤكد بالفعل. سجّل الدخول بدلًا من طلب رسالة تأكيد جديدة.";
   if (value.includes("invalid login credentials")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
   if (value.includes("email not confirmed")) return "لم يتم تأكيد البريد الإلكتروني بعد. افتح رسالة التأكيد ثم حاول تسجيل الدخول.";
@@ -552,12 +554,17 @@ export default function StudentPage() {
               onChange={(event) => setPassword(event.target.value)}
               placeholder="كلمة المرور"
             />
+            {mode === "signup" && (
+              <p className="password-hint">
+                شروط كلمة المرور: 8 أحرف على الأقل، حرف إنجليزي صغير وحرف كبير، رقم، ورمز خاص مثل @ أو !.
+              </p>
+            )}
             <button
               className="btn full"
               disabled={busy || !email || password.length < 8 || (mode === "signup" && !name.trim())}
               onClick={authenticate}
             >
-              {busy ? "جارٍ التنفيذ..." : mode === "login" ? "دخول الطالب" : "إنشاء الحساب"}
+              {busy ? (mode === "signup" ? "جارٍ إنشاء الحساب وإرسال رسالة التأكيد..." : "جارٍ تسجيل الدخول...") : mode === "login" ? "دخول الطالب" : "إنشاء الحساب"}
             </button>
             {mode === "login" && (
               <button className="text-btn" disabled={busy || !email.trim()} onClick={sendPasswordReset}>
@@ -578,7 +585,7 @@ export default function StudentPage() {
             >
               {mode === "login" ? "ليس لديك حساب؟ أنشئ حسابًا" : "لديك حساب؟ سجّل الدخول"}
             </button>
-            {message && <div className="auth-alert" role="status">{message}</div>}
+            {message && <div className="auth-alert" role="status" aria-live="polite">{message}</div>}
           </div>
         </section>
       </main>
