@@ -6,7 +6,13 @@ describe("FLOQ learning analytics", () => {
     expect(percentage(null, 10)).toBeNull();
     expect(percentage(1, 0)).toBeNull();
   });
-  it("applies the 60 percent certificate threshold without rounding up", () => {\n    expect(isCertificateEligible(6, 10)).toBe(true);\n    expect(isCertificateEligible(59, 100)).toBe(false);\n    expect(isCertificateEligible(5, 10)).toBe(false);\n    expect(isCertificateEligible(null, 10)).toBe(false);\n  });\n  it("summarizes graded and active attempts", () => {
+  it("applies the 60 percent certificate threshold without rounding up", () => {
+    expect(isCertificateEligible(6, 10)).toBe(true);
+    expect(isCertificateEligible(59, 100)).toBe(false);
+    expect(isCertificateEligible(5, 10)).toBe(false);
+    expect(isCertificateEligible(null, 10)).toBe(false);
+  });
+  it("summarizes graded and active attempts", () => {
     expect(summarizeAttempts([
       { score: 8, max_score: 10, status: "graded" },
       { score: 4, max_score: 10, status: "graded" },
