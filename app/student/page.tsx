@@ -937,4 +937,3 @@ export default function StudentPage() {
     </main>
   );
 }
-}
