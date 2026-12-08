@@ -30,6 +30,9 @@ type Exam = {
   }>;
 };
 
+type LocalExamAnswer = { value: string; kind: "option" | "text" | "json"; updatedAt: number };
+type LocalExamAnswerCache = { version: 1; attemptId: string; answers: Record<string, LocalExamAnswer> };
+
 type Attempt = {
   id: string;
   exam_id: string;
@@ -89,6 +92,59 @@ export default function StudentPage() {
   const submissionInFlight = useRef(false);
   const startInFlight = useRef(false);
   const autoSubmitStarted = useRef(false);
+
+  function examAnswerCacheKey(id: string) {
+    return user ? "floq_exam_answers_v1_" + user.id + "_" + id : null;
+  }
+
+  function readLocalExamAnswers(id: string): Record<string, LocalExamAnswer> {
+    const key = examAnswerCacheKey(id);
+    if (!key) return {};
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return {};
+      const cache = JSON.parse(raw) as LocalExamAnswerCache;
+      return cache?.version === 1 && cache.attemptId === id && cache.answers && typeof cache.answers === "object" ? cache.answers : {};
+    } catch { return {}; }
+  }
+
+  function persistLocalExamAnswer(id: string, questionId: string, value: string, kind: LocalExamAnswer["kind"]) {
+    const key = examAnswerCacheKey(id);
+    if (!key) return false;
+    try {
+      const answers = readLocalExamAnswers(id);
+      answers[questionId] = { value, kind, updatedAt: Date.now() };
+      const cache: LocalExamAnswerCache = { version: 1, attemptId: id, answers };
+      window.localStorage.setItem(key, JSON.stringify(cache));
+      return true;
+    } catch { return false; }
+  }
+
+  function clearLocalExamAnswers(id: string) {
+    const key = examAnswerCacheKey(id);
+    if (key) { try { window.localStorage.removeItem(key); } catch { /* storage may be unavailable */ } }
+  }
+
+  async function syncLocalExamAnswers(id: string): Promise<boolean> {
+    if (typeof navigator !== "undefined" && !navigator.onLine) return false;
+    const cached = readLocalExamAnswers(id);
+    const entries = Object.entries(cached);
+    if (!entries.length) return true;
+    for (const [questionId, answer] of entries) {
+      let payload: Record<string, unknown>;
+      if (answer.kind === "option") {
+        payload = { selected_option_id: answer.value, answer_text: null, answer_json: null };
+      } else if (answer.kind === "json") {
+        try { payload = { selected_option_id: null, answer_text: null, answer_json: JSON.parse(answer.value || "{}") }; }
+        catch { return false; }
+      } else {
+        payload = { selected_option_id: null, answer_text: answer.value, answer_json: null };
+      }
+      const { error } = await supabase.from("answers").upsert({ attempt_id: id, question_id: questionId, ...payload }, { onConflict: "attempt_id,question_id" });
+      if (error) return false;
+    }
+    return true;
+  }
 
   useEffect(() => {
     if (emailCooldownRemaining <= 0) return;
@@ -357,6 +413,15 @@ export default function StudentPage() {
 
     submissionInFlight.current = true;
     setBusy(true);
+    const synced = await syncLocalExamAnswers(id);
+    if (!synced) {
+      setBusy(false);
+      submissionInFlight.current = false;
+      setMessage(automatic
+        ? "انتهى الوقت، لكن تعذر مزامنة الإجابات بسبب انقطاع الاتصال. إجاباتك محفوظة على هذا الجهاز؛ أعد الاتصال ثم اضغط إعادة محاولة التسليم."
+        : "لم يتم التسليم بعد. إجاباتك محفوظة محليًا، أعد الاتصال بالإنترنت ثم حاول التسليم مرة أخرى.");
+      return;
+    }
     const { data, error } = await supabase.rpc("submit_attempt", { p_attempt_id: id });
     setBusy(false);
     submissionInFlight.current = false;
@@ -370,6 +435,7 @@ export default function StudentPage() {
       return;
     }
 
+    clearLocalExamAnswers(id);
     setResult(data);
     setMessage(data.pending_manual ? "تم تسليم الاختبار. توجد إجابات مقالية تنتظر مراجعة المعلم، وستظهر الدرجة النهائية بعد التصحيح." : "تم تسليم الاختبار وحساب النتيجة.");
     setAttempts((old) =>
@@ -526,7 +592,8 @@ export default function StudentPage() {
       autoSubmitStarted.current = false;
       setActiveExam(exam);
       setAttemptId(attempt.id);
-      setAnswers({});
+      const localAnswers = readLocalExamAnswers(attempt.id);
+      setAnswers(Object.fromEntries(Object.entries(localAnswers).map(([questionId, answer]) => [questionId, answer.value])));
       setResult(null);
       setDeadline(dueAt);
       setRemainingSeconds(dueAt === null ? null : Math.max(0, Math.ceil((dueAt - Date.now()) / 1000)));
@@ -546,7 +613,12 @@ export default function StudentPage() {
             else if (answer.answer_text !== null) restored[answer.question_id] = answer.answer_text;
             else if (answer.answer_json !== null) restored[answer.question_id] = JSON.stringify(answer.answer_json);
           }
+          const local = readLocalExamAnswers(attempt.id);
+          for (const [questionId, answer] of Object.entries(local)) restored[questionId] = answer.value;
           setAnswers(restored);
+          if (Object.keys(local).length && navigator.onLine) {
+            void syncLocalExamAnswers(attempt.id).then((ok) => { if (!ok) setMessage("تم استعادة إجاباتك المحلية، لكن تعذرت مزامنتها بعد."); });
+          }
         })
         .catch(() => setMessage("تم فتح الاختبار، لكن تعذر استعادة بعض الإجابات السابقة."));
 
@@ -560,42 +632,36 @@ export default function StudentPage() {
 
   async function chooseAnswer(questionId: string, optionId: string) {
     if (!attemptId) return;
-
     setAnswers((old) => ({ ...old, [questionId]: optionId }));
-
-    const { data: existing, error: lookupError } = await supabase
-      .from("answers")
-      .select("id")
-      .eq("attempt_id", attemptId)
-      .eq("question_id", questionId)
-      .maybeSingle();
-
-    if (lookupError) {
-      setMessage("تعذر التحقق من الإجابة المحفوظة: " + lookupError.message);
+    const localSaved = persistLocalExamAnswer(attemptId, questionId, optionId, "option");
+    if (!navigator.onLine) {
+      setMessage(localSaved ? "انقطع الإنترنت؛ تم حفظ الإجابة على هذا الجهاز وستتم مزامنتها عند عودة الاتصال." : "تعذر حفظ نسخة محلية من الإجابة. لا تغلق الاختبار.");
       return;
     }
-
-    const response = existing
-      ? await supabase.from("answers").update({ selected_option_id: optionId }).eq("id", existing.id)
-      : await supabase.from("answers").insert({
-          attempt_id: attemptId,
-          question_id: questionId,
-          selected_option_id: optionId,
-        });
-
-    if (response.error) setMessage("تعذر حفظ الإجابة: " + response.error.message);
+    const { error } = await supabase.from("answers").upsert({ attempt_id: attemptId, question_id: questionId, selected_option_id: optionId, answer_text: null, answer_json: null }, { onConflict: "attempt_id,question_id" });
+    if (error) setMessage(localSaved ? "تعذر تأكيد الحفظ على الخادم؛ النسخة المحلية محفوظة وستتم إعادة المزامنة." : "تعذر حفظ الإجابة على الخادم. حاول مرة أخرى.");
+    else setMessage("تم تأكيد حفظ الإجابة على الخادم.");
   }
 
-  async function saveTypedAnswer(questionId:string, value:string, structured=false) {
-    if(!attemptId)return;
-    setAnswers(old=>({...old,[questionId]:value}));
-    const {data:existing,error:lookupError}=await supabase.from("answers").select("id").eq("attempt_id",attemptId).eq("question_id",questionId).maybeSingle();
-    if(lookupError){setMessage("تعذر التحقق من الإجابة المحفوظة: "+lookupError.message);return;}
-    let parsed:any=null;
-    if(structured){try{parsed=JSON.parse(value||"{}");}catch{setMessage("صيغة الإجابة المنظمة غير صحيحة.");return;}}
-    const payload=structured?{answer_json:parsed,answer_text:null,selected_option_id:null}:{answer_text:value,answer_json:null,selected_option_id:null};
-    const response=existing?await supabase.from("answers").update(payload).eq("id",existing.id):await supabase.from("answers").insert({attempt_id:attemptId,question_id:questionId,...payload});
-    if(response.error)setMessage("تعذر حفظ الإجابة: "+response.error.message);
+  async function saveTypedAnswer(questionId: string, value: string, structured = false) {
+    if (!attemptId) return;
+    let normalized = value;
+    if (structured) {
+      try { normalized = JSON.stringify(JSON.parse(value || "{}")); }
+      catch { setMessage("صيغة الإجابة المنظمة غير صحيحة."); return; }
+    }
+    setAnswers((old) => ({ ...old, [questionId]: normalized }));
+    const localSaved = persistLocalExamAnswer(attemptId, questionId, normalized, structured ? "json" : "text");
+    if (!navigator.onLine) {
+      setMessage(localSaved ? "انقطع الإنترنت؛ تم حفظ الإجابة على هذا الجهاز وستتم مزامنتها عند عودة الاتصال." : "تعذر حفظ نسخة محلية من الإجابة. لا تغلق الاختبار.");
+      return;
+    }
+    const payload = structured
+      ? { answer_json: JSON.parse(normalized || "{}"), answer_text: null, selected_option_id: null }
+      : { answer_text: normalized, answer_json: null, selected_option_id: null };
+    const { error } = await supabase.from("answers").upsert({ attempt_id: attemptId, question_id: questionId, ...payload }, { onConflict: "attempt_id,question_id" });
+    if (error) setMessage(localSaved ? "تعذر تأكيد الحفظ على الخادم؛ النسخة المحلية محفوظة وستتم إعادة المزامنة." : "تعذر حفظ الإجابة على الخادم. حاول مرة أخرى.");
+    else setMessage("تم تأكيد حفظ الإجابة على الخادم.");
   }
 
   async function logout() {
@@ -609,6 +675,20 @@ export default function StudentPage() {
     setProfile(null);
     setProfileLoaded(false);
   }
+
+  useEffect(() => {
+    if (!activeExam || !attemptId) return;
+    const onOffline = () => setMessage("انقطع الإنترنت. ستُحفظ الإجابات الجديدة على هذا الجهاز مؤقتًا.");
+    const onOnline = () => {
+      void syncLocalExamAnswers(attemptId).then((ok) => {
+        if (ok) setMessage("عاد الاتصال وتمت مزامنة الإجابات المحفوظة. يمكنك متابعة الاختبار أو تسليمه.");
+        else setMessage("عاد الاتصال لكن تعذرت مزامنة بعض الإجابات؛ أعد المحاولة قبل التسليم.");
+      });
+    };
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("online", onOnline);
+    return () => { window.removeEventListener("offline", onOffline); window.removeEventListener("online", onOnline); };
+  }, [activeExam, attemptId]);
 
   useEffect(() => {
     if (!activeExam || deadline === null || !attemptId) {
