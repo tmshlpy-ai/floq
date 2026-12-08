@@ -64,7 +64,7 @@ Leaked-password protection through HaveIBeenPwned is available only on Supabase 
 
 ## First administrator — completed
 
-The platform owner confirmed that the only confirmed Auth account belongs to them. The guarded first-admin bootstrap was executed successfully against this dedicated FLOQ project. A live verification query confirmed exactly one administrator profile and an email-confirmed Auth account.
+At the time of the initial bootstrap, the platform owner confirmed that the confirmed Auth account belonged to them. The guarded first-admin bootstrap was executed successfully against this dedicated FLOQ project, and the owner's profile was verified as an email-confirmed administrator. Current account counts can change as accounts are added; see `docs/QA.md` for the latest live role and confirmation checks.
 
 The owner's account can now sign in through the admin portal:
 `https://tmshlpy-ai.github.io/floq/admin/`
