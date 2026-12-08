@@ -11,6 +11,14 @@ type QuestionDraft={body:string;options:string[];correct:number;difficulty:numbe
 type QuestionBank={id:string;title:string;grade_id:string|null;subject_id:string|null};
 type BankQuestion={id:string;body:string;difficulty:number;question_options:Array<{id:string;body:string;sort_order:number}>;question_attachments:Array<{id:string;file_name:string;mime_type:string;object_path:string;file_size:number}>};
 type ExamItem={id:string;title:string;status:string;grade_id:string|null;subject_id:string|null;duration_minutes:number|null;attempts:Array<{id:string;student_id:string;score:number|null;max_score:number|null;status:string;submitted_at:string|null;student?:{display_name:string}|null}>};
+function authErrorArabic(message:string){
+ const value=message.toLowerCase();
+ if(value.includes("invalid login credentials"))return "البريد الإلكتروني أو كلمة المرور غير صحيحة. راجع البيانات أو استخدم خيار نسيت كلمة المرور.";
+ if(value.includes("email not confirmed"))return "لم يتم تأكيد البريد الإلكتروني بعد. افتح رسالة التأكيد ثم حاول تسجيل الدخول.";
+ if(value.includes("too many requests")||value.includes("rate limit"))return "محاولات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.";
+ if(value.includes("network")||value.includes("fetch"))return "تعذر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.";
+ return "تعذر تسجيل الدخول حاليًا. راجع البيانات وحاول مرة أخرى.";
+}
 type QuestionAnalytics={question_id:string;question_text:string;difficulty:number;points:number;response_count:number;correct_count:number;accuracy_percent:number};
 
 export default function TeacherPage(){
@@ -80,7 +88,7 @@ export default function TeacherPage(){
   setBusy(true);setMessage("");
   const {data,error}=await supabase.auth.signInWithPassword({email:email.trim(),password});
   setBusy(false);
-  if(error){setMessage("تعذر تسجيل الدخول: "+error.message);return;}
+  if(error){setMessage(authErrorArabic(error.message));return;}
   if(data.user)setUser(data.user);
  }
  async function sendPasswordReset(){
@@ -263,7 +271,7 @@ export default function TeacherPage(){
   return {id:exam.id,title:exam.title,completed:completed.length,average};
  }).filter(report=>report.completed>0);
 
- if(!user)return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><Link className="pill" href="/">الرئيسية</Link></header><section className="auth-wrap"><div className="auth-card"><span className="feature-icon">👩‍🏫</span><span className="eyebrow">بوابة المعلم</span><h1>تسجيل دخول المعلم</h1><p className="muted">الدخول بحساب معلم تم تفعيله من إدارة FLOQ.</p><label>البريد الإلكتروني</label><input className="field" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="teacher@example.com"/><label>كلمة المرور</label><input className="field" type="password" value={password} onChange={e=>setPassword(e.target.value)}/><button className="btn full" disabled={busy||!email||password.length<6} onClick={login}>{busy?"جارٍ الدخول...":"دخول المعلم"}</button><button className="text-btn" disabled={busy||!email.trim()} onClick={sendPasswordReset}>نسيت كلمة المرور؟</button>{message&&<p className="tiny">{message}</p>}</div></section></main>;
+ if(!user)return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><Link className="pill" href="/">الرئيسية</Link></header><section className="auth-wrap"><div className="auth-card"><span className="feature-icon">👩‍🏫</span><span className="eyebrow">بوابة المعلم</span><h1>تسجيل دخول المعلم</h1><p className="muted">الدخول بحساب معلم تم تفعيله من إدارة FLOQ.</p><label>البريد الإلكتروني</label><input className="field" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="teacher@example.com"/><label>كلمة المرور</label><input className="field" type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)}/><button className="btn full" disabled={busy||!email||password.length<6} onClick={login}>{busy?"جارٍ الدخول...":"دخول المعلم"}</button><button className="text-btn" disabled={busy||!email.trim()} onClick={sendPasswordReset}>نسيت كلمة المرور؟</button>{message&&<p className="tiny">{message}</p>}</div></section></main>;
 
  if(profile?.role!=="teacher"&&profile?.role!=="admin")return <main className="shell"><header className="topbar"><Link className="brand" href="/">FLOQ</Link><button className="btn btn-light" onClick={logout}>خروج</button></header><section className="panel"><h1>صلاحية المعلم غير مفعّلة</h1><p>{message||"اطلب من إدارة المنصة تفعيل حسابك كمعلم."}</p></section></main>;
 
