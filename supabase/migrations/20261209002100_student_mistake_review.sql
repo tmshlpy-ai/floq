@@ -16,7 +16,7 @@ begin
  join public.exams e on e.id=a.exam_id
  join public.exam_questions eq on eq.exam_id=a.exam_id
  join public.questions q on q.id=eq.question_id
- join public.answers ans on ans.attempt_id=a.id and ans.question_id=q.id
+ left join public.answers ans on ans.attempt_id=a.id and ans.question_id=q.id
  left join public.question_options sel on sel.id=ans.selected_option_id
  left join private.answer_keys ak on ak.question_id=q.id
  left join public.question_options cor on cor.id=ak.correct_option_id
