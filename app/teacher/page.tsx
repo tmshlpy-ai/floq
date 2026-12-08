@@ -11,6 +11,7 @@ type QuestionDraft={body:string;options:string[];correct:number;difficulty:numbe
 type QuestionBank={id:string;title:string;grade_id:string|null;subject_id:string|null};
 type BankQuestion={id:string;body:string;difficulty:number;question_options:Array<{id:string;body:string;sort_order:number}>;question_attachments:Array<{id:string;file_name:string;mime_type:string;object_path:string;file_size:number}>};
 type ExamItem={id:string;title:string;status:string;grade_id:string|null;subject_id:string|null;duration_minutes:number|null;attempts:Array<{id:string;student_id:string;score:number|null;max_score:number|null;status:string;submitted_at:string|null;student?:{display_name:string}|null}>};
+type QuestionAnalytics={question_id:string;question_text:string;difficulty:number;points:number;response_count:number;correct_count:number;accuracy_percent:number};
 
 export default function TeacherPage(){
  const [user,setUser]=useState<User|null>(null);
@@ -36,12 +37,25 @@ export default function TeacherPage(){
  const [selectedBankId,setSelectedBankId]=useState("");
  const [bankQuestions,setBankQuestions]=useState<BankQuestion[]>([]);
  const [selectedExistingQuestionIds,setSelectedExistingQuestionIds]=useState<string[]>([]);
+ const [selectedAnalyticsExamId,setSelectedAnalyticsExamId]=useState("");
+ const [questionAnalytics,setQuestionAnalytics]=useState<QuestionAnalytics[]>([]);
+ const [analyticsBusy,setAnalyticsBusy]=useState(false);
 
  useEffect(()=>{
   supabase.auth.getSession().then(({data})=>setUser(data.session?.user??null));
   const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>setUser(session?.user??null));
   return ()=>subscription.unsubscribe();
  },[]);
+
+ async function loadQuestionAnalytics(examId:string){
+  setSelectedAnalyticsExamId(examId);
+  if(!examId){setQuestionAnalytics([]);return;}
+  setAnalyticsBusy(true);
+  const {data,error}=await supabase.rpc("teacher_exam_question_analytics",{p_exam_id:examId});
+  setAnalyticsBusy(false);
+  if(error){setQuestionAnalytics([]);setMessage("تعذر تحميل تحليل الأسئلة: "+error.message);return;}
+  setQuestionAnalytics((data??[]) as QuestionAnalytics[]);
+ }
 
  async function loadTeacher(currentUser:User){
   setBusy(true);
@@ -258,6 +272,19 @@ export default function TeacherPage(){
  <div className="stats report-summary"><div><strong>{allAttempts.length}</strong><span>كل المحاولات</span></div><div><strong>{submittedAttempts.length}</strong><span>تسليمات</span></div><div><strong>{distinctStudents}</strong><span>طلاب</span></div><div><strong>{averagePerformance.toFixed(1)}%</strong><span>متوسط الأداء</span></div></div>
  <h3>متوسط النتائج حسب الاختبار</h3>
  {examReports.length? <div className="report-list">{examReports.map(report=><div className="report-item" key={report.id}><div className="report-meta"><strong>{report.title}</strong><strong>{report.average.toFixed(1)}%</strong></div><div className="report-track"><div className="report-fill" style={{width:Math.min(100,Math.max(0,report.average))+"%"}}/></div><p className="tiny">{report.completed} تسليم مكتمل</p></div>)}</div>:<p className="muted">ستظهر الرسوم هنا بعد أن يبدأ الطلاب تسليم الاختبارات.</p>}
+ <h3>تحليل أداء كل سؤال</h3>
+ <label>اختر اختبارًا لتحليل أسئلته</label>
+ <select className="field" value={selectedAnalyticsExamId} onChange={e=>void loadQuestionAnalytics(e.target.value)}>
+  <option value="">اختر اختبارًا</option>
+  {exams.map(exam=><option key={exam.id} value={exam.id}>{exam.title}</option>)}
+ </select>
+ {analyticsBusy?<p className="muted">جارٍ تحميل تحليل الأسئلة...</p>:selectedAnalyticsExamId&&questionAnalytics.length?(
+  <div className="report-list">{questionAnalytics.map((item,index)=><div className="report-item" key={item.question_id}>
+   <div className="report-meta"><strong>السؤال {index+1}: {item.question_text}</strong><strong>{Number(item.accuracy_percent).toFixed(1)}%</strong></div>
+   <div className="report-track"><div className="report-fill" style={{width:Math.min(100,Math.max(0,Number(item.accuracy_percent)))+"%"}}/></div>
+   <p className="tiny">{item.correct_count} إجابة صحيحة من {item.response_count} إجابة · {item.difficulty===1?"سهل":item.difficulty===2?"متوسط":"صعب"} · {item.points} درجة</p>
+  </div>)}</div>
+ ):selectedAnalyticsExamId?<p className="muted">لا توجد إجابات مسلّمة لهذا الاختبار حتى الآن.</p>:<p className="muted">اختر اختبارًا لعرض نسبة الإجابات الصحيحة لكل سؤال.</p>}
  </section>
  <section className="panel"><h2>إنشاء فصل دراسي</h2><div className="form-grid"><div><label>اسم الفصل</label><input className="field" value={className} onChange={e=>setClassName(e.target.value)} placeholder="مثال: فصل 6/1"/></div><div><label>الصف</label><select className="field" value={classGrade} onChange={e=>setClassGrade(e.target.value)}><option value="">اختر الصف</option>{grades.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div><div><label>المادة (اختياري)</label><select className="field" value={classSubject} onChange={e=>setClassSubject(e.target.value)}><option value="">كل المواد</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></div></div><button className="btn" disabled={busy} onClick={createClass}>إنشاء الفصل وكود الانضمام</button>{classes.map(c=><div className="result-row" key={c.id}><span>{c.name}</span><strong>كود: {c.join_code}</strong></div>)}</section>
  <section className="panel"><h2>بنك الأسئلة المحفوظ</h2><p className="muted">اختَر بنكًا سابقًا واستخدم أسئلته في اختبار جديد بدل إعادة كتابتها.</p><label>اختر بنك الأسئلة</label><select className="field" value={selectedBankId} onChange={e=>void loadBankQuestions(e.target.value)}><option value="">اختر بنكًا محفوظًا</option>{questionBanks.map(bank=><option key={bank.id} value={bank.id}>{bank.title}</option>)}</select>{selectedBankId&&<><p className="tiny">تم تحديد {selectedExistingQuestionIds.length} من {bankQuestions.length} سؤال.</p>{bankQuestions.map(question=><label className="answer" key={question.id}><input type="checkbox" checked={selectedExistingQuestionIds.includes(question.id)} onChange={e=>toggleExistingQuestion(question.id,e.target.checked)}/><span><strong>{question.body}</strong><span className="tiny"> · {question.question_options.length} اختيارات · {question.difficulty===1?"سهل":question.difficulty===2?"متوسط":"صعب"}</span>{question.question_attachments?.map(file=><span className="tiny" key={file.id}>📎 {file.file_name}</span>)}</span></label>)}{bankQuestions.length===0&&!busy&&<p className="muted">هذا البنك لا يحتوي على أسئلة بعد.</p>}</>}</section>
