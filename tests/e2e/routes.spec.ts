@@ -89,6 +89,7 @@ test("student portal form controls expose accessible names", async ({ page }) =>
       || await control.evaluate(el => {
         const id = el.getAttribute("id");
         const label = id ? document.querySelector(`label[for="${CSS.escape(id)}"]`) : null;
+        if (el instanceof HTMLButtonElement) return el.innerText.trim();
         return label?.textContent?.trim() || el.closest("label")?.textContent?.trim() || "";
       });
     expect(name?.trim(), `Control ${i} has no accessible name`).not.toBe("");
