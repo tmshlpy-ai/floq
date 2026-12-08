@@ -84,6 +84,7 @@ export default function StudentPage() {
   const [result, setResult] = useState<any>(null);
 
   const submissionInFlight = useRef(false);
+  const startInFlight = useRef(false);
   const autoSubmitStarted = useRef(false);
 
   useEffect(() => {
@@ -345,42 +346,54 @@ export default function StudentPage() {
   }
 
   async function startExam(exam: Exam) {
-    if (!user) return;
-
-    const existingAttempt = attempts.find(
-      (attempt) => attempt.exam_id === exam.id && attempt.status === "in_progress" && !attempt.submitted_at,
-    );
-    if (existingAttempt) {
-      await resumeExam(existingAttempt);
-      return;
-    }
-
+    if (!user || startInFlight.current) return;
+    startInFlight.current = true;
     setBusy(true);
-    setMessage("");
-    const { data, error } = await supabase
-      .from("attempts")
-      .insert({ exam_id: exam.id, student_id: user.id })
-      .select("id,started_at")
-      .single();
-    setBusy(false);
+    setMessage("جارٍ فتح الاختبار...");
 
-    if (error) {
-      setMessage("تعذر بدء الاختبار: " + error.message);
-      return;
+    try {
+      const existingAttempt = attempts.find(
+        (attempt) => attempt.exam_id === exam.id && attempt.status === "in_progress" && !attempt.submitted_at,
+      );
+      if (existingAttempt) {
+        await resumeExam(existingAttempt);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("attempts")
+        .insert({ exam_id: exam.id, student_id: user.id })
+        .select("id,started_at")
+        .single();
+
+      if (error) {
+        setMessage("لم يبدأ الاختبار. السبب: " + error.message);
+        return;
+      }
+      if (!data?.id || !data.started_at) {
+        setMessage("لم يرجع الخادم بيانات محاولة الاختبار. حدّث الصفحة وحاول مرة أخرى.");
+        return;
+      }
+
+      autoSubmitStarted.current = false;
+      setActiveExam(exam);
+      setAttemptId(data.id);
+      setAnswers({});
+      setResult(null);
+      const examDeadline = exam.duration_minutes
+        ? new Date(data.started_at).getTime() + exam.duration_minutes * 60_000
+        : null;
+      setDeadline(examDeadline);
+      setRemainingSeconds(
+        examDeadline === null ? null : Math.max(0, Math.ceil((examDeadline - Date.now()) / 1000)),
+      );
+      setMessage("");
+    } catch (error) {
+      setMessage("حصل خطأ أثناء فتح الاختبار: " + (error instanceof Error ? error.message : "خطأ غير معروف"));
+    } finally {
+      startInFlight.current = false;
+      setBusy(false);
     }
-
-    autoSubmitStarted.current = false;
-    setActiveExam(exam);
-    setAttemptId(data.id);
-    setAnswers({});
-    setResult(null);
-    const examDeadline = exam.duration_minutes
-      ? new Date(data.started_at).getTime() + exam.duration_minutes * 60_000
-      : null;
-    setDeadline(examDeadline);
-    setRemainingSeconds(
-      examDeadline === null ? null : Math.max(0, Math.ceil((examDeadline - Date.now()) / 1000)),
-    );
   }
 
   async function resumeExam(attempt: Attempt) {
@@ -793,7 +806,8 @@ export default function StudentPage() {
               </p>
               <button
                 className="btn full"
-                disabled={busy || exam.exam_questions.length === 0}
+                disabled={exam.exam_questions.length === 0}
+                aria-label={"بدء " + exam.title}
                 onClick={() =>
                   void (existingAttempt ? resumeExam(existingAttempt) : startExam(exam))
                 }
