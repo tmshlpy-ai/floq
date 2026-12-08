@@ -342,6 +342,8 @@ export default function StudentPage() {
       exam = await addSignedUrlsToExam(data as unknown as Exam);
     }
 
+    exam=await addSignedUrlsToExam(exam);
+
     const { data: savedAnswers, error: answersError } = await supabase
       .from("answers")
       .select("question_id,selected_option_id")
