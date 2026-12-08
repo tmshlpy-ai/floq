@@ -16,5 +16,6 @@
 --   20261208101211_add_private_question_attachments.sql
 --   20261208101634_add_admin_user_management_rpcs.sql
 --   20261208101858_protect_teacher_owned_content_on_demotion.sql
+--   20261208103618_combine_profile_read_policies.sql
 -- Apply only to the dedicated FLOQ Supabase project (ref: oeurmdrvohdnhmsemgll).
 -- Never run against any other project.
