@@ -11,5 +11,7 @@
 --   20261208095348_enforce_exam_deadline_and_answer_integrity.sql
 --   20261208095528_enable_attempt_resume_and_answer_policy_hardening.sql
 --   20261208095822_allow_owners_to_see_expired_attempt_metadata.sql
+--   20261208100411_restrict_exam_question_links_to_bank_owner.sql
+--   20261208100547_lock_exam_question_edits_after_attempts.sql
 -- Apply only to the dedicated FLOQ Supabase project (ref: oeurmdrvohdnhmsemgll).
 -- Never run against any other project.
