@@ -17,7 +17,8 @@ export function summarizeAttempts(attempts: AttemptSummary[]) {
   };
 }
 export function csvCell(value: unknown): string {
-  const text = String(value ?? "");
+  let text = String(value ?? "");
+  if (/^[\\s=+\\-@]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 export function toCsv(rows: unknown[][]): string {
