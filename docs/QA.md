@@ -2,13 +2,13 @@
 
 ## Automated deployment checks
 
-The GitHub Actions workflow runs, in order:
+The GitHub Actions workflow is configured to run:
 
 1. `npm audit --audit-level=high`.
 2. `npm run build`.
 3. `node scripts/smoke-check.mjs` to verify the exported home, 404, student, teacher, admin, and password-reset pages.
 
-The workflow must complete both the build and GitHub Pages deploy jobs successfully before a release is considered published.
+A release is not considered published until the build and GitHub Pages deployment are confirmed successful. The latest documentation-only commits do not yet have a confirmed workflow result.
 
 ## Database security checks
 
@@ -19,21 +19,24 @@ Verified against the live FLOQ Supabase project:
 - Browser roles cannot insert profiles directly.
 - The `authenticated` role cannot update `profiles.role`.
 - `anon` cannot execute admin RPCs or the teacher question analytics RPC.
-- Public RPC endpoints use `SECURITY INVOKER`; privileged `SECURITY DEFINER` implementations were moved into the non-exposed `private` schema. Their internal role and ownership checks were re-tested in a rollback-only transaction.
+- Public RPC endpoints use `SECURITY INVOKER`; privileged `SECURITY DEFINER` implementations are in the non-exposed `private` schema, with internal role and ownership checks.
 - The profile read policies are consolidated into one SELECT policy for owners, assigned teachers, and admins.
 - The question attachment bucket is private and restricts uploads to JPG, PNG, WebP, and PDF files up to 5 MiB.
-- The admin portal RPCs were exercised inside a rollback-only transaction with temporary admin, teacher, and student users: admin listing returned all three, role activation updated the student and wrote an audit log, the audit-log RPC returned the recorded change, and self-demotion was rejected.
-- The public invoker wrappers for class-code enrollment, answer-key setting, attempt submission, and teacher question analytics were exercised end-to-end inside a rollback-only transaction using temporary Auth users, class, exam, question, answer key, attempt, and answer rows. The student joined the teacher's class, submitted a correct answer, and the teacher analytics returned one response, one correct answer, and 100% accuracy. The test also verified that a student cannot call teacher analytics. The transaction was rolled back, leaving no test users or content in the project.
-- Latest live issue scan: one warning remains — Supabase Auth leaked-password protection is disabled. Enable it in the Supabase Dashboard before production use: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+- Admin RPCs and role-guard paths were previously exercised in rollback-only tests with temporary admin, teacher, and student users.
+- Class-code enrollment, answer-key setting, attempt submission, and teacher question analytics were previously exercised end-to-end in a rollback-only transaction. The test verified correct grading and that students cannot call teacher analytics.
+- The live first-admin bootstrap has now been completed after the platform owner confirmed that the sole confirmed account belongs to them. The live profile role is `admin`; the account is email-confirmed.
+- Latest live security advisor scan: one warning remains — Supabase Auth leaked-password protection is disabled. Enable it in Supabase Dashboard: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+- One informational advisor finding is intentional: `private.answer_keys` has RLS enabled with no policies and no direct browser-role grants.
 
 ## Remaining release checks
 
-- One confirmed Auth account now exists and its profile role is `student`. Verify that this account belongs to the platform owner before using the one-time first-admin bootstrap in `docs/SUPABASE_SETUP.md`; do not promote an unverified account.
-- Add the exact Auth redirect URLs in Supabase Dashboard as documented in `docs/SUPABASE_SETUP.md`, then test confirmation and password recovery using the real account.
-- Create separate teacher and student test accounts and run full browser end-to-end tests for signup, login, class enrollment, exam publication, timed submission, grading, and reports.
+- Confirm the Supabase Auth Site URL and Redirect URL allow-list exactly as documented in `docs/SUPABASE_SETUP.md`; then test email confirmation and password recovery.
+- Enable leaked-password protection in Supabase Auth settings.
+- Sign in through the admin portal using the owner's existing credentials; the database role is active, but a browser session test has not been performed by this workflow.
+- Create a separate teacher account through student signup, then activate it from the protected admin portal. Do not share the owner's admin credentials with teachers.
+- Create a student test account and run browser end-to-end tests for signup, login, class enrollment, exam publication, timed submission, grading, and reports.
+- Create a test class and publish a test exam only after a separate teacher account has been activated.
 - Run a broader accessibility audit and mobile-device review.
-- Create a real class and publish a test exam only after a verified teacher account exists.
-
-The `private.answer_keys` schema is intentionally inaccessible to browser roles; no direct grants are provided.
+- Confirm a successful GitHub Pages deployment for the latest commit before announcing the latest release.
 
 No service-role key is included in the browser bundle. No paid service or paid deployment has been introduced.
