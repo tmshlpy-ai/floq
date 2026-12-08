@@ -1,0 +1,4 @@
+"use client";
+import Link from "next/link";
+import {useState} from "react";
+export default function Student(){const [code,setCode]=useState("");return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><Link className="pill" href="/">الرئيسية</Link></header><section className="page-head"><span className="eyebrow">مساحة الطالب</span><h1>بوابة الطالب</h1><p className="lead" style={{margin:0}}>تابع اختباراتك وتقدمك الدراسي من مكان واحد.</p></section><section className="panel"><h2>الدخول إلى حسابك</h2><p className="muted">واجهة أولية. تسجيل الدخول الآمن يتطلب إعداد قاعدة البيانات والمصادقة.</p><label htmlFor="code">كود الطالب</label><input id="code" className="field" value={code} onChange={e=>setCode(e.target.value)} placeholder="اكتب كود الطالب"/><button className="btn" style={{marginTop:14}} onClick={()=>alert("تسجيل الدخول غير مفعّل في النسخة التأسيسية.")}>متابعة</button></section></main>}
