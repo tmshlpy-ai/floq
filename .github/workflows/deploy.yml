@@ -30,8 +30,14 @@ jobs:
         run: npm install
       - name: Audit dependencies
         run: npm audit --audit-level=high
+      - name: Unit tests
+        run: npm test
       - name: Build static site
         run: npm run build
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end browser tests
+        run: npm run test:e2e
       - name: Smoke test exported pages
         run: node scripts/smoke-check.mjs
       - name: Disable Jekyll processing
