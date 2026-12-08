@@ -41,7 +41,8 @@ type Attempt = {
 function authMessage(error: { message?: string; status?: number } | null | undefined) {
   const value = (error?.message ?? "").toLowerCase();
   if (value.includes("password") && (value.includes("character") || value.includes("least"))) return "كلمة المرور لا تحقق الشروط: استخدم حرفًا إنجليزيًا صغيرًا وحرفًا كبيرًا على الأقل.";
-  if (value.includes("already registered") || value.includes("user already")) return "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.";
+  if (value.includes("already registered") || value.includes("user already")) return "هذا البريد مسجل بالفعل. استخدم تسجيل الدخول أو بريدًا آخر لإنشاء حساب طالب.";
+  if (value.includes("already confirmed")) return "هذا البريد مؤكد بالفعل. سجّل الدخول بدلًا من طلب رسالة تأكيد جديدة.";
   if (value.includes("invalid login credentials")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
   if (value.includes("email not confirmed")) return "لم يتم تأكيد البريد الإلكتروني بعد. افتح رسالة التأكيد ثم حاول تسجيل الدخول.";
   if (value.includes("rate limit") || value.includes("too many requests")) return "طلبات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.";
@@ -234,7 +235,7 @@ export default function StudentPage() {
     }
     if (mode === "signup" && !response.data.session) {
       setNeedsConfirmation(true);
-      setMessage("الحساب موجود أو تم إنشاء طلبه، لكنه يحتاج تأكيد البريد. استخدم زر إعادة إرسال رسالة التأكيد بدل إنشاء حساب جديد.");
+      setMessage("هذا البريد قد يكون مرتبطًا بحساب موجود. لو هو بريد المدير، ارجع لتسجيل الدخول؛ ولو تريد حساب طالب جديدًا فاستخدم بريدًا آخر. وإذا كان الحساب الجديد غير مؤكد، استخدم زر إعادة إرسال رسالة التأكيد.");
       return;
     }
     setMessage(mode === "signup" ? "تم إنشاء الحساب بنجاح." : "تم تسجيل الدخول بنجاح.");
