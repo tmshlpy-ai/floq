@@ -929,6 +929,7 @@ export default function StudentPage() {
           <Link href="/student/challenges/">التحديات</Link>
           <Link href="/student/insights/">تحليل تقدمي</Link>
           <Link href="/student/certificates/">شهاداتي</Link>
+          <Link href="/verify/">التحقق من الشهادات</Link>
           <Link href="/ai/">المساعد التعليمي</Link>
           <button className="btn btn-light" onClick={logout}>تسجيل الخروج</button>
         </nav>
@@ -965,7 +966,12 @@ export default function StudentPage() {
             <Link className="student-shortcut" href="/student/challenges/"><span aria-hidden="true">🎯</span><span><strong>التحديات</strong><small>أهداف ومتابعة التقدم</small></span><span aria-hidden="true">←</span></Link>
             <Link className="student-shortcut" href="/student/leaderboard/"><span aria-hidden="true">🏆</span><span><strong>لوحة الشرف</strong><small>نقاطي وإنجازاتي والترتيب الاختياري</small></span><span aria-hidden="true">←</span></Link>
             <Link className="student-shortcut" href="/student/insights/"><span aria-hidden="true">📊</span><span><strong>تحليل مستواي</strong><small>نقاط القوة والنتائج</small></span><span aria-hidden="true">←</span></Link>
+            <Link className="student-shortcut" href="/student/classes/"><span aria-hidden="true">🏫</span><span><strong>فصولي</strong><small>فصولي والمواد المرتبطة بها</small></span><span aria-hidden="true">←</span></Link>
+            <Link className="student-shortcut" href="/student/activity/"><span aria-hidden="true">🕘</span><span><strong>سجل نشاطي</strong><small>تابع ما أنجزته مؤخرًا</small></span><span aria-hidden="true">←</span></Link>
+            <Link className="student-shortcut" href="/student/mistakes/"><span aria-hidden="true">🧠</span><span><strong>مراجعة أخطائي</strong><small>افهم أخطاءك وأعد التدريب عليها</small></span><span aria-hidden="true">←</span></Link>
+            <Link className="student-shortcut" href="/student/parent-link/"><span aria-hidden="true">👨‍👩‍👧</span><span><strong>ربط ولي الأمر</strong><small>شارك تقدمك مع ولي أمرك بأمان</small></span><span aria-hidden="true">←</span></Link>
             <Link className="student-shortcut" href="/student/certificates/"><span aria-hidden="true">🏅</span><span><strong>شهاداتي</strong><small>إنجازاتك وشهاداتك</small></span><span aria-hidden="true">←</span></Link>
+            <Link className="student-shortcut" href="/verify/"><span aria-hidden="true">🔎</span><span><strong>التحقق من الشهادات</strong><small>تحقق من صحة شهادة FLOQ</small></span><span aria-hidden="true">←</span></Link>
             <Link className="student-shortcut" href="/ai/"><span aria-hidden="true">💡</span><span><strong>المساعد التعليمي</strong><small>مساعدة في الفهم والمراجعة</small></span><span aria-hidden="true">←</span></Link>
           </div>
         </section>

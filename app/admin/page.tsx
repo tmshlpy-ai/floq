@@ -297,6 +297,17 @@ export default function AdminPage() {
 
               <section className="panel"><h2>اعتماد المحتوى</h2><p className="muted">راجع الدروس والواجبات قبل ظهورها للطلاب.</p><Link className="btn" href="/admin/review/">فتح قائمة مراجعة المحتوى</Link></section>
               <section className="panel">
+                <h2>مركز أدوات الإدارة</h2>
+                <p className="muted">كل أدوات المتابعة وإدارة المحتوى والإشعارات من مكان واحد.</p>
+                <div className="admin-tools-grid">
+                  <Link className="btn btn-light" href="/admin/analytics/">📊 تحليلات المنصة</Link>
+                  <Link className="btn btn-light" href="/admin/learning/">📚 إدارة مركز التعلم</Link>
+                  <Link className="btn btn-light" href="/admin/notifications/">🔔 إشعارات المنصة</Link>
+                  <Link className="btn btn-light" href="/admin/challenges/">🎯 إدارة التحديات</Link>
+                  <Link className="btn btn-light" href="/admin/review/">✓ اعتماد المحتوى</Link>
+                </div>
+              </section>
+              <section className="panel">
                 <h2>طلبات الانضمام كمعلم ({teacherApplications.length})</h2>
                 <p className="muted">الطلبات الجديدة تظهر هنا. الموافقة تفعّل صلاحية المعلم، والرفض لا يغيّر حساب الطالب.</p>
                 {teacherApplications.length ? teacherApplications.map(application => (
