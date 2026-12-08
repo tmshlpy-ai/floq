@@ -27,3 +27,16 @@ export function csvCell(value: unknown): string {
 export function toCsv(rows: unknown[][]): string {
   return "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
 }
+
+export type ReportPeriod = "all" | "30" | "90";
+export function filterAttemptsByPeriod<T extends { submitted_at: string | null }>(
+  attempts: T[],
+  period: ReportPeriod,
+  now = Date.now(),
+): T[] {
+  if (period === "all") return attempts;
+  const cutoff = now - Number(period) * 24 * 60 * 60 * 1000;
+  return attempts.filter((attempt) =>
+    attempt.submitted_at !== null && new Date(attempt.submitted_at).getTime() >= cutoff
+  );
+}
