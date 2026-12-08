@@ -817,135 +817,124 @@ export default function StudentPage() {
     );
   }
 
+  const submittedAttempts = attempts.filter((attempt) => Boolean(attempt.submitted_at));
+  const scoredAttempts = submittedAttempts.filter((attempt) => attempt.score !== null && (attempt.max_score ?? 0) > 0);
+  const averagePercent = scoredAttempts.length
+    ? Math.round(scoredAttempts.reduce((sum, attempt) => sum + ((attempt.score ?? 0) / (attempt.max_score ?? 1)) * 100, 0) / scoredAttempts.length)
+    : null;
+  const inProgressCount = resumableAttempts.length;
+  const studentGradeName = grades.find((grade) => grade.id === profile?.grade_id)?.name ?? "لم يُحدد الصف";
+
   return (
-    <main className="shell">
-      <header className="topbar">
-        <Link className="brand" href="/">
-          <span className="mark">F</span>FLOQ
+    <main className="shell student-dashboard">
+      <a className="skip-link" href="#student-content">تخطي إلى محتوى الطالب</a>
+      <header className="topbar student-topbar">
+        <Link className="brand" href="/" aria-label="فلوك، الصفحة الرئيسية">
+          <span className="mark" aria-hidden="true">F</span>FLOQ
         </Link>
-        <button className="btn btn-light" onClick={logout}>تسجيل الخروج</button>
+        <nav className="student-nav" aria-label="روابط الطالب السريعة">
+          <Link href="/student/insights/">تحليل تقدمي</Link>
+          <Link href="/student/certificates/">شهاداتي</Link>
+          <Link href="/ai/">المساعد التعليمي</Link>
+          <button className="btn btn-light" onClick={logout}>تسجيل الخروج</button>
+        </nav>
       </header>
 
-      <section className="page-head">
-        <span className="eyebrow">بوابة الطالب</span>
-        <h1>أهلًا، {profile?.display_name || user.email} 👋</h1>
-        <p className="muted">اختباراتك ونتائجك محفوظة على حسابك.</p>
-      </section>
-
-      {message && <section className="notice">{message}</section>}
-
-      <section className="panel">
-        <h2>بياناتك الدراسية</h2>
-        <label>اسم الطالب</label>
-        <input
-          className="field"
-          value={profile?.display_name ?? ""}
-          onChange={(event) => setProfile({ ...profile, display_name: event.target.value })}
-        />
-        <label>الصف الدراسي</label>
-        <select
-          className="field"
-          value={profile?.grade_id ?? ""}
-          onChange={(event) => setProfile({ ...profile, grade_id: event.target.value })}
-        >
-          <option value="">اختر الصف</option>
-          {grades.map((grade) => <option key={grade.id} value={grade.id}>{grade.name}</option>)}
-        </select>
-        <label>المدرسة (اختياري)</label>
-        <input
-          className="field"
-          value={profile?.school_name ?? ""}
-          onChange={(event) => setProfile({ ...profile, school_name: event.target.value })}
-        />
-        <button className="btn" disabled={busy || !profile?.grade_id} onClick={saveProfile}>
-          حفظ البيانات
-        </button>
-      </section>
-
-      {resumableAttempts.length > 0 && (
-        <section className="panel">
-          <h2>اختبارات لم تكتمل بعد</h2>
-          <p className="muted">
-            ارجع لأي محاولة مفتوحة. إجاباتك المحفوظة هتظهر زي ما تركتها، والوقت محسوب من بداية الاختبار.
-          </p>
-          {resumableAttempts.map((attempt) => {
-            const duration = attempt.exams?.duration_minutes ?? null;
-            const dueAt = duration
-              ? new Date(attempt.started_at).getTime() + duration * 60_000
-              : null;
-            const expired = dueAt !== null && Date.now() >= dueAt;
-            return (
-              <div className="result-row" key={attempt.id}>
-                <span>{attempt.exams?.title ?? "اختبار جارٍ"}</span>
-                <button
-                  className="btn btn-light"
-                  disabled={busy}
-                  onClick={() => void resumeExam(attempt)}
-                >
-                  {expired ? "تسليم المحاولة المنتهية" : "استكمال الاختبار"}
-                </button>
-              </div>
-            );
-          })}
+      <div id="student-content" tabIndex={-1}>
+        <section className="student-welcome" aria-labelledby="student-welcome-title">
+          <div>
+            <span className="eyebrow">مساحتك التعليمية</span>
+            <h1 id="student-welcome-title">أهلًا، {profile?.display_name || user.email} 👋</h1>
+            <p>كل ما تحتاجه لمتابعة تعلمك وبدء اختبارك القادم في مكان واحد.</p>
+            <div className="student-welcome-meta">
+              <span>الصف الدراسي: <strong>{studentGradeName}</strong></span>
+              <span>الاختبارات المتاحة: <strong>{exams.length}</strong></span>
+            </div>
+          </div>
+          <div className="student-welcome-art" aria-hidden="true">✦</div>
         </section>
-      )}
 
-      <section className="section-heading">
-        <h2>الاختبارات المتاحة</h2>
-        <p className="muted">الاختبارات المنشورة لصفك أو للفصول التي انضممت إليها.</p>
-      </section>
+        {message && <section className="notice" role="status" aria-live="polite">{message}</section>}
 
-      <div className="exam-grid">
-        {exams.map((exam) => {
-          const existingAttempt = resumableAttempts.find((attempt) => attempt.exam_id === exam.id);
-          return (
-            <article className="exam-card" key={exam.id}>
-              <span className="subject-tag">{exam.subjects?.name ?? "مادة"}</span>
-              <h3>{exam.title}</h3>
-              <p className="muted">
-                {exam.exam_questions.length} سؤال · {exam.duration_minutes ?? "بدون"} دقيقة
-              </p>
-              <button
-                type="button"
-                className="btn full"
-                disabled={exam.exam_questions.length === 0 || startingExamId === exam.id}
-                aria-label={"بدء " + exam.title}
-                aria-busy={startingExamId === exam.id}
-                onClick={() => void startExam(exam)}
-              >
-                {startingExamId === exam.id ? "جارٍ فتح الاختبار..." : existingAttempt ? "استكمال الاختبار" : "ابدأ الاختبار"}
-              </button>
-            </article>
-          );
-        })}
-      </div>
-
-      {exams.length === 0 && (
-        <section className="empty">
-          <h3>لا توجد اختبارات منشورة حاليًا</h3>
-          <p className="muted">ستظهر اختبارات صفك هنا عندما ينشرها المعلم.</p>
+        <section className="student-overview" aria-label="ملخص أدائك">
+          <article className="student-stat-card"><span className="student-stat-icon" aria-hidden="true">📝</span><div><span>اختبارات متاحة</span><strong>{exams.length}</strong></div></article>
+          <article className="student-stat-card"><span className="student-stat-icon" aria-hidden="true">✓</span><div><span>اختبارات تم تسليمها</span><strong>{submittedAttempts.length}</strong></div></article>
+          <article className="student-stat-card"><span className="student-stat-icon" aria-hidden="true">⏱</span><div><span>محاولات قيد الاستكمال</span><strong>{inProgressCount}</strong></div></article>
+          <article className="student-stat-card"><span className="student-stat-icon" aria-hidden="true">↗</span><div><span>متوسط نتائجك</span><strong>{averagePercent === null ? "—" : averagePercent + "%"}</strong></div></article>
         </section>
-      )}
 
-      <section className="panel">
-        <h2>نتائجك السابقة</h2>
-        {attempts.filter((attempt) => attempt.submitted_at).length ? (
-          attempts
-            .filter((attempt) => attempt.submitted_at)
-            .map((attempt) => (
-              <div className="result-row" key={attempt.id}>
-                <span>{attempt.exams?.title ?? "اختبار"}</span>
-                <strong>{attempt.score ?? 0} / {attempt.max_score ?? 0}</strong>
-              </div>
-            ))
-        ) : (
-          <p className="muted">لم تسلّم أي اختبار بعد.</p>
+        <section className="student-section" aria-labelledby="student-tools-title">
+          <div className="student-section-heading"><div><span className="eyebrow">ابدأ من هنا</span><h2 id="student-tools-title">اختصاراتك</h2></div></div>
+          <div className="student-shortcuts">
+            <Link className="student-shortcut" href="/student/insights/"><span aria-hidden="true">📊</span><span><strong>تحليل مستواي</strong><small>نقاط القوة والنتائج</small></span><span aria-hidden="true">←</span></Link>
+            <Link className="student-shortcut" href="/student/certificates/"><span aria-hidden="true">🏅</span><span><strong>شهاداتي</strong><small>إنجازاتك وشهاداتك</small></span><span aria-hidden="true">←</span></Link>
+            <Link className="student-shortcut" href="/ai/"><span aria-hidden="true">💡</span><span><strong>المساعد التعليمي</strong><small>مساعدة في الفهم والمراجعة</small></span><span aria-hidden="true">←</span></Link>
+          </div>
+        </section>
+
+        {resumableAttempts.length > 0 && (
+          <section className="student-section" aria-labelledby="student-resume-title">
+            <div className="student-section-heading"><div><span className="eyebrow">تابع من حيث توقفت</span><h2 id="student-resume-title">اختبارات لم تكتمل</h2></div><span className="student-count">{resumableAttempts.length} محاولة</span></div>
+            <div className="student-resume-list">
+              {resumableAttempts.map((attempt) => {
+                const duration = attempt.exams?.duration_minutes ?? null;
+                const dueAt = duration ? new Date(attempt.started_at).getTime() + duration * 60_000 : null;
+                const expired = dueAt !== null && Date.now() >= dueAt;
+                return <article className="student-resume-card" key={attempt.id}><div><strong>{attempt.exams?.title ?? "اختبار جارٍ"}</strong><p>{expired ? "انتهى وقت هذه المحاولة، يمكنك إعادة محاولة التسليم." : "إجاباتك محفوظة ويمكنك استكمال المحاولة."}</p></div><button className="btn btn-light" disabled={busy} onClick={() => void resumeExam(attempt)}>{expired ? "تسليم المحاولة" : "استكمال الاختبار"}</button></article>;
+              })}
+            </div>
+          </section>
         )}
-        {result && <p className="notice">آخر نتيجة: {result.score} من {result.max_score}</p>}
-      </section>
 
-      <footer className="footer">FLOQ — فلوك · بوابة الطالب</footer>
-    <section className="panel"><h2>أدوات الطالب</h2><div className="row-between"><Link className="btn btn-light" href="/student/insights/">تحليلات تقدمي</Link><Link className="btn btn-light" href="/student/certificates/">شهاداتي</Link><Link className="btn btn-light" href="/verify/">التحقق من شهادة</Link><Link className="btn btn-light" href="/ai/">مساعد فلوك الذكي</Link></div></section>
-      </main>
+        <section className="student-section" aria-labelledby="student-exams-title">
+          <div className="student-section-heading"><div><span className="eyebrow">تدرب وقيّم مستواك</span><h2 id="student-exams-title">الاختبارات المتاحة</h2><p>الاختبارات المنشورة المناسبة لصفك أو للفصول التي انضممت إليها.</p></div><span className="student-count">{exams.length} اختبار</span></div>
+          {exams.length > 0 ? (
+            <div className="student-exam-grid">
+              {exams.map((exam) => {
+                const existingAttempt = resumableAttempts.find((attempt) => attempt.exam_id === exam.id);
+                return <article className="student-exam-card" key={exam.id}>
+                  <div className="student-exam-card-top"><span className="subject-tag">{exam.subjects?.name ?? "مادة"}</span><span className="student-exam-symbol" aria-hidden="true">✎</span></div>
+                  <h3>{exam.title}</h3>
+                  <div className="student-exam-meta"><span>{exam.exam_questions.length} سؤال</span><span>{exam.duration_minutes ?? "بدون"} دقيقة</span></div>
+                  <button type="button" className="btn full" disabled={exam.exam_questions.length === 0 || startingExamId === exam.id} aria-label={(existingAttempt ? "استكمال " : "بدء ") + exam.title} aria-busy={startingExamId === exam.id} onClick={() => void startExam(exam)}>{startingExamId === exam.id ? "جارٍ فتح الاختبار..." : existingAttempt ? "استكمال الاختبار" : "ابدأ الاختبار"}</button>
+                </article>;
+              })}
+            </div>
+          ) : <div className="student-empty"><span aria-hidden="true">📚</span><h3>لا توجد اختبارات منشورة حاليًا</h3><p>عندما ينشر المعلم اختبارًا مناسبًا لصفك سيظهر هنا تلقائيًا.</p></div>}
+        </section>
+
+        <section className="student-section" aria-labelledby="student-results-title">
+          <div className="student-section-heading"><div><span className="eyebrow">إنجازاتك</span><h2 id="student-results-title">أحدث النتائج</h2></div><Link className="student-inline-link" href="/student/insights/">عرض التحليل الكامل ←</Link></div>
+          {submittedAttempts.length ? (
+            <div className="student-results-list">
+              {submittedAttempts.slice(0, 6).map((attempt) => <article className="student-result-card" key={attempt.id}>
+                <span className="student-result-icon" aria-hidden="true">✓</span>
+                <div className="student-result-name"><strong>{attempt.exams?.title ?? "اختبار"}</strong><small>{attempt.submitted_at ? new Date(attempt.submitted_at).toLocaleDateString("ar-EG") : "تم التسليم"}</small></div>
+                <strong className="student-result-score">{attempt.score === null ? "بانتظار التصحيح" : (attempt.score + " / " + (attempt.max_score ?? 0))}</strong>
+              </article>)}
+            </div>
+          ) : <div className="student-empty student-empty-compact"><h3>نتيجتك الأولى في انتظارك</h3><p>ابدأ أحد الاختبارات المتاحة، وستظهر نتائجك هنا بعد التسليم.</p></div>}
+        </section>
+
+        <details className="student-profile-details">
+          <summary>إدارة بياناتي الدراسية</summary>
+          <div className="student-profile-form">
+            <p className="muted">تأكد من صحة الصف الدراسي حتى تظهر لك الاختبارات المناسبة.</p>
+            <label htmlFor="student-display-name">اسم الطالب</label>
+            <input id="student-display-name" className="field" value={profile?.display_name ?? ""} onChange={(event) => setProfile({ ...profile, display_name: event.target.value })} />
+            <label htmlFor="student-grade">الصف الدراسي</label>
+            <select id="student-grade" className="field" value={profile?.grade_id ?? ""} onChange={(event) => setProfile({ ...profile, grade_id: event.target.value })}>
+              <option value="">اختر الصف</option>
+              {grades.map((grade) => <option key={grade.id} value={grade.id}>{grade.name}</option>)}
+            </select>
+            <label htmlFor="student-school">المدرسة (اختياري)</label>
+            <input id="student-school" className="field" value={profile?.school_name ?? ""} onChange={(event) => setProfile({ ...profile, school_name: event.target.value })} />
+            <button className="btn" disabled={busy || !profile?.grade_id} onClick={() => void saveProfile()}>حفظ البيانات</button>
+          </div>
+        </details>
+      </div>
+      <footer className="footer">FLOQ — فلوك · مساحة الطالب التعليمية</footer>
+    </main>
   );
+}
 }
