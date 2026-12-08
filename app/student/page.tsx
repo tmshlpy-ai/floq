@@ -1,13 +1,130 @@
 "use client";
 import Link from "next/link";
-import {useEffect,useMemo,useState} from "react";
-type Exam={id:string,title:string,subject:string,grade:string,questions:number,minutes:number,level:string};
-const starter:Exam[]=[{id:"math-01",title:"مراجعة الوحدة الأولى",subject:"الرياضيات",grade:"الصف السادس الابتدائي",questions:10,minutes:20,level:"متوسط"},{id:"science-01",title:"اختبار المفاهيم الأساسية",subject:"العلوم",grade:"الصف الأول الإعدادي",questions:15,minutes:25,level:"سهل"},{id:"arabic-01",title:"مهارات القراءة والنحو",subject:"اللغة العربية",grade:"الصف الثاني الإعدادي",questions:12,minutes:20,level:"متوسط"}];
-const sample=[{q:"ما ناتج 7 × 8؟",a:["54","56","64","48"],correct:1},{q:"أي الكواكب أقرب إلى الشمس؟",a:["الأرض","المريخ","عطارد","الزهرة"],correct:2},{q:"جمع كلمة «كتاب» هو:",a:["كاتب","كتابات","كتب","مكتبة"],correct:2}];
-export default function Student(){const [name,setName]=useState("");const [code,setCode]=useState("");const [signed,setSigned]=useState(false);const [grade,setGrade]=useState("الصف السادس الابتدائي");const [exam,setExam]=useState<Exam|null>(null);const [answers,setAnswers]=useState<number[]>([]);const [done,setDone]=useState(false);const [score,setScore]=useState(0);const [extra,setExtra]=useState<Exam[]>([]);const [results,setResults]=useState<{title:string,score:number,total:number}[]>([]);
-useEffect(()=>{try{const u=localStorage.getItem("floq_student");if(u){const p=JSON.parse(u);setName(p.name);setCode(p.code);setGrade(p.grade);setSigned(true)}const e=localStorage.getItem("floq_exams");if(e)setExtra(JSON.parse(e));const r=localStorage.getItem("floq_results");if(r)setResults(JSON.parse(r))}catch{}},[]);
-const exams=useMemo(()=>[...starter,...extra].filter(e=>e.grade===grade||grade==="كل الصفوف"),[extra,grade]);
-function login(){if(!name.trim()||!code.trim())return alert("اكتب اسمك وكود الطالب.");localStorage.setItem("floq_student",JSON.stringify({name,code,grade}));setSigned(true)}
-function start(e:Exam){setExam(e);setAnswers(Array(sample.length).fill(-1));setDone(false)}
-function submit(){const s=answers.reduce((n,a,i)=>n+(a===sample[i].correct?1:0),0);setScore(s);setDone(true);const next=[{title:exam?.title||"اختبار",score:s,total:sample.length},...results];setResults(next);localStorage.setItem("floq_results",JSON.stringify(next))}
-return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><Link className="pill" href="/">الرئيسية</Link></header>{!signed?<section className="auth-wrap"><div className="auth-card"><span className="feature-icon">🎓</span><span className="eyebrow">مساحة الطالب</span><h1>أهلًا بك في فلوك</h1><p className="muted">سجّل بياناتك لعرض الاختبارات المناسبة لصفك.</p><label>اسم الطالب</label><input className="field" value={name} onChange={e=>setName(e.target.value)} placeholder="اكتب اسمك"/><label>كود الطالب</label><input className="field" value={code} onChange={e=>setCode(e.target.value)} placeholder="كود الطالب"/><label>الصف الدراسي</label><select className="field" value={grade} onChange={e=>setGrade(e.target.value)}><option>الصف السادس الابتدائي</option><option>الصف الأول الإعدادي</option><option>الصف الثاني الإعدادي</option><option>الصف الثالث الإعدادي</option><option>الصف الأول الثانوي</option><option>الصف الثاني الثانوي</option><option>الصف الثالث الثانوي</option></select><button className="btn full" onClick={login}>دخول إلى بوابة الطالب</button><p className="tiny">نسخة عرض أولية: البيانات محفوظة على هذا الجهاز فقط، وليست حسابًا سحابيًا بعد.</p></div></section>:<><section className="page-head row-between"><div><span className="eyebrow">مساحة الطالب</span><h1>مرحبًا، {name} 👋</h1><p className="muted">اختر اختبارًا وابدأ التدريب. بالتوفيق!</p></div><button className="btn btn-light" onClick={()=>{localStorage.removeItem("floq_student");setSigned(false);setExam(null)}}>تسجيل الخروج</button></section>{exam?<section className="panel"><div className="row-between"><div><span className="eyebrow">{exam.subject}</span><h2>{exam.title}</h2></div><span className="pill">{sample.length} أسئلة تجريبية</span></div>{!done? <>{sample.map((q,i)=><div className="question" key={q.q}><h3>{i+1}. {q.q}</h3><div className="answers">{q.a.map((a,j)=><label className={answers[i]===j?"answer selected":"answer"} key={a}><input type="radio" name={"q"+i} checked={answers[i]===j} onChange={()=>setAnswers(old=>old.map((v,k)=>k===i?j:v))}/>{a}</label>)}</div></div>)}<button className="btn" onClick={submit} disabled={answers.some(a=>a<0)}>تسليم الاختبار</button><button className="text-btn" onClick={()=>setExam(null)}>إلغاء</button></>:<div className="result"><span className="result-mark">✓</span><h2>انتهى الاختبار</h2><p>درجتك: <strong>{score} من {sample.length}</strong></p><button className="btn" onClick={()=>setExam(null)}>العودة للاختبارات</button></div>}</section>:<><section className="stats student-stats"><div><strong>{exams.length}</strong><span>اختبارات متاحة</span></div><div><strong>{results.length}</strong><span>محاولاتك</span></div><div><strong>{results.length?Math.round(results.reduce((a,r)=>a+r.score/r.total,0)/results.length*100):"—"}%</strong><span>متوسط النتائج</span></div></section><div className="row-between section-heading"><div><h2>اختباراتك</h2><p className="muted">الصف: {grade}</p></div><select className="field compact" value={grade} onChange={e=>{setGrade(e.target.value);localStorage.setItem("floq_student",JSON.stringify({name,code,grade:e.target.value}))}}><option>الصف السادس الابتدائي</option><option>الصف الأول الإعدادي</option><option>الصف الثاني الإعدادي</option><option>الصف الثالث الإعدادي</option><option>الصف الأول الثانوي</option><option>الصف الثاني الثانوي</option><option>الصف الثالث الثانوي</option><option>كل الصفوف</option></select></div><div className="exam-grid">{exams.map(e=><article className="exam-card" key={e.id}><span className="subject-tag">{e.subject}</span><h3>{e.title}</h3><p className="muted">{e.grade}</p><div className="exam-meta"><span>📝 {e.questions} سؤال</span><span>⏱ {e.minutes} دقيقة</span></div><button className="btn full" onClick={()=>start(e)}>ابدأ الاختبار</button></article>)}</div><section className="panel"><h2>آخر النتائج</h2>{results.length?results.slice(0,5).map((r,i)=><div className="result-row" key={i}><span>{r.title}</span><strong>{r.score}/{r.total}</strong></div>):<p className="muted">لم تؤدِّ أي اختبار بعد. ابدأ أول اختبار لك!</p>}</section></>}</>}</main>}
+import { useEffect, useState } from "react";
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "../../lib/supabase";
+
+type Grade = { id: string; name: string };
+type Exam = {
+  id: string; title: string; instructions: string | null; duration_minutes: number | null;
+  subjects?: { name: string } | null;
+  exam_questions: Array<{
+    question_id: string; points: number; sort_order: number;
+    questions: { id: string; body: string; difficulty: number; question_options: Array<{id:string;body:string;sort_order:number}> };
+  }>;
+};
+type Attempt = { id:string; score:number|null; max_score:number|null; status:string; submitted_at:string|null; exams:{title:string}|null };
+
+export default function StudentPage() {
+  const [user,setUser]=useState<User|null>(null);
+  const [email,setEmail]=useState("");
+  const [password,setPassword]=useState("");
+  const [name,setName]=useState("");
+  const [mode,setMode]=useState<"login"|"signup">("login");
+  const [message,setMessage]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [profile,setProfile]=useState<any>(null);
+  const [grades,setGrades]=useState<Grade[]>([]);
+  const [exams,setExams]=useState<Exam[]>([]);
+  const [attempts,setAttempts]=useState<Attempt[]>([]);
+  const [joinCode,setJoinCode]=useState("");
+  const [activeExam,setActiveExam]=useState<Exam|null>(null);
+  const [attemptId,setAttemptId]=useState("");
+  const [answers,setAnswers]=useState<Record<string,string>>({});
+  const [result,setResult]=useState<any>(null);
+
+  useEffect(()=>{
+    supabase.auth.getSession().then(({data})=>setUser(data.session?.user??null));
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>setUser(session?.user??null));
+    return ()=>subscription.unsubscribe();
+  },[]);
+
+  async function loadStudent(currentUser:User) {
+    setBusy(true); setMessage("");
+    const [{data:profileData,error:profileError},{data:gradeData},{data:examData,error:examError},{data:attemptData}] = await Promise.all([
+      supabase.from("profiles").select("id,role,display_name,grade_id,school_name").eq("id",currentUser.id).single(),
+      supabase.from("grades").select("id,name").order("sort_order"),
+      supabase.from("exams").select("id,title,instructions,duration_minutes,subjects(name),exam_questions(question_id,points,sort_order,questions(id,body,difficulty,question_options(id,body,sort_order)))").eq("status","published").not("published_at","is",null).order("created_at",{ascending:false}),
+      supabase.from("attempts").select("id,score,max_score,status,submitted_at,exams(title)").eq("student_id",currentUser.id).order("started_at",{ascending:false}).limit(20)
+    ]);
+    if(profileError) setMessage("تعذر تحميل ملف الطالب: "+profileError.message);
+    else if(profileData.role!=="student") setMessage("هذه البوابة مخصصة للطلاب فقط. استخدم بوابة المعلم إذا كان حسابك معلّمًا.");
+    setProfile(profileData??null);
+    setGrades(gradeData??[]);
+    if(examError) setMessage("تعذر تحميل الاختبارات: "+examError.message);
+    setExams((examData??[]) as unknown as Exam[]);
+    setAttempts((attemptData??[]) as unknown as Attempt[]);
+    setBusy(false);
+  }
+
+  useEffect(()=>{ if(user) void loadStudent(user); else {setProfile(null);setExams([]);setAttempts([]);} },[user]);
+
+  async function authenticate() {
+    setBusy(true); setMessage("");
+    const result = mode==="signup"
+      ? await supabase.auth.signUp({email:email.trim(),password,options:{data:{display_name:name.trim()}}})
+      : await supabase.auth.signInWithPassword({email:email.trim(),password});
+    setBusy(false);
+    if(result.error){setMessage(result.error.message);return;}
+    if(mode==="signup" && !result.data.session){setMessage("تم إنشاء طلب الحساب. افتح بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.");return;}
+    setMessage(mode==="signup"?"تم إنشاء الحساب بنجاح.":"تم تسجيل الدخول.");
+    if(result.data.user) setUser(result.data.user);
+  }
+
+  async function saveProfile() {
+    if(!user || !profile) return;
+    setBusy(true);
+    const {error}=await supabase.from("profiles").update({display_name:profile.display_name,grade_id:profile.grade_id,school_name:profile.school_name}).eq("id",user.id);
+    setBusy(false);
+    setMessage(error?"تعذر حفظ البيانات: "+error.message:"تم حفظ بياناتك.");
+    if(!error) await loadStudent(user);
+  }
+
+  async function joinClass() {
+    setBusy(true);
+    const {error}=await supabase.rpc("join_class_by_code",{p_join_code:joinCode});
+    setBusy(false);
+    setMessage(error?"تعذر الانضمام للفصل: "+error.message:"تم الانضمام للفصل بنجاح.");
+    if(!error){setJoinCode("");if(user) await loadStudent(user);}
+  }
+
+  async function startExam(exam:Exam) {
+    if(!user) return;
+    setBusy(true); setMessage("");
+    const {data,error}=await supabase.from("attempts").insert({exam_id:exam.id,student_id:user.id}).select("id").single();
+    setBusy(false);
+    if(error){setMessage("تعذر بدء الاختبار: "+error.message);return;}
+    setActiveExam(exam); setAttemptId(data.id); setAnswers({}); setResult(null);
+  }
+
+  async function chooseAnswer(questionId:string,optionId:string) {
+    if(!attemptId) return;
+    setAnswers(old=>({...old,[questionId]:optionId}));
+    const {data:existing}=await supabase.from("answers").select("id").eq("attempt_id",attemptId).eq("question_id",questionId).maybeSingle();
+    const response=existing
+      ? await supabase.from("answers").update({selected_option_id:optionId}).eq("id",existing.id)
+      : await supabase.from("answers").insert({attempt_id:attemptId,question_id:questionId,selected_option_id:optionId});
+    if(response.error) setMessage("تعذر حفظ الإجابة: "+response.error.message);
+  }
+
+  async function submitExam() {
+    if(!attemptId) return;
+    setBusy(true);
+    const {data,error}=await supabase.rpc("submit_attempt",{p_attempt_id:attemptId});
+    setBusy(false);
+    if(error){setMessage("تعذر تسليم الاختبار: "+error.message);return;}
+    setResult(data);
+    setActiveExam(null);
+    if(user) await loadStudent(user);
+  }
+
+  async function logout(){await supabase.auth.signOut();setActiveExam(null);setProfile(null);}
+
+  if(!user) return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><Link className="pill" href="/">الرئيسية</Link></header><section className="auth-wrap"><div className="auth-card"><span className="feature-icon">🎓</span><span className="eyebrow">بوابة الطالب</span><h1>{mode==="login"?"تسجيل دخول الطالب":"إنشاء حساب طالب"}</h1><p className="muted">حسابك يعمل على قاعدة بيانات FLOQ ويمكنك الدخول من أي جهاز.</p>{mode==="signup"&&<><label>اسم الطالب</label><input className="field" value={name} onChange={e=>setName(e.target.value)} placeholder="الاسم بالكامل"/></>}<label>البريد الإلكتروني</label><input className="field" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/><label>كلمة المرور</label><input className="field" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="كلمة المرور"/><button className="btn full" disabled={busy||!email||password.length<6||(mode==="signup"&&!name.trim())} onClick={authenticate}>{busy?"جارٍ التنفيذ...":mode==="login"?"دخول الطالب":"إنشاء الحساب"}</button><button className="text-btn" onClick={()=>{setMode(mode==="login"?"signup":"login");setMessage("");}}>{mode==="login"?"ليس لديك حساب؟ أنشئ حسابًا":"لديك حساب؟ سجّل الدخول"}</button>{message&&<p className="tiny">{message}</p>}</div></section></main>;
+
+  if(profile?.role!=="student") return <main className="shell"><header className="topbar"><Link className="brand" href="/">FLOQ</Link><button className="btn btn-light" onClick={logout}>تسجيل الخروج</button></header><section className="panel"><h1>لا يمكن فتح بوابة الطالب</h1><p>{message||"حسابك ليس حساب طالب."}</p><Link className="btn" href="/teacher">الانتقال إلى بوابة المعلم</Link></section></main>;
+
+  if(activeExam) return <main className="shell"><header className="topbar"><Link className="brand" href="/">FLOQ</Link><span className="pill">الاختبار جارٍ</span></header><section className="panel"><div className="row-between"><div><span className="eyebrow">{activeExam.subjects?.name??"اختبار"}</span><h1>{activeExam.title}</h1></div><span className="pill">{activeExam.duration_minutes??"—"} دقيقة</span></div>{activeExam.instructions&&<p className="muted">{activeExam.instructions}</p>}{[...activeExam.exam_questions].sort((a,b)=>a.sort_order-b.sort_order).map((item,index)=><div className="question" key={item.question_id}><h3>{index+1}. {item.questions.body}</h3><div className="answers">{[...item.questions.question_options].sort((a,b)=>a.sort_order-b.sort_order).map(option=><label className={answers[item.question_id]===option.id?"answer selected":"answer"} key={option.id}><input type="radio" name={item.question_id} checked={answers[item.question_id]===option.id} onChange={()=>void chooseAnswer(item.question_id,option.id)}/>{option.body}</label>)}</div></div>)}<button className="btn" disabled={busy||activeExam.exam_questions.length===0} onClick={submitExam}>{busy?"جارٍ التسليم...":"تسليم الاختبار وحساب النتيجة"}</button>{message&&<p className="tiny">{message}</p>}</section></main>;
+
+  return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><button className="btn btn-light" onClick={logout}>تسجيل الخروج</button></header><section className="page-head"><span className="eyebrow">بوابة الطالب</span><h1>أهلًا، {profile?.display_name||user.email} 👋</h1><p className="muted">اختباراتك ونتائجك محفوظة على حسابك.</p></section>{message&&<section className="notice">{message}</section>}<section className="panel"><h2>بياناتك الدراسية</h2><label>اسم الطالب</label><input className="field" value={profile?.display_name??""} onChange={e=>setProfile({...profile,display_name:e.target.value})}/><label>الصف الدراسي</label><select className="field" value={profile?.grade_id??""} onChange={e=>setProfile({...profile,grade_id:e.target.value})}><option value="">اختر الصف</option>{grades.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select><label>المدرسة (اختياري)</label><input className="field" value={profile?.school_name??""} onChange={e=>setProfile({...profile,school_name:e.target.value})}/><button className="btn" disabled={busy||!profile?.grade_id} onClick={saveProfile}>حفظ البيانات</button></section><section className="panel"><h2>الانضمام إلى فصل</h2><p className="muted">أدخل كود الفصل الذي أرسله لك المعلم.</p><div className="row-between"><input className="field" value={joinCode} onChange={e=>setJoinCode(e.target.value.toUpperCase())} placeholder="كود الفصل"/><button className="btn" disabled={busy||!joinCode.trim()} onClick={joinClass}>انضمام</button></div></section><section className="section-heading"><h2>الاختبارات المتاحة</h2><p className="muted">الاختبارات المنشورة لصفك أو للفصول التي انضممت إليها.</p></section><div className="exam-grid">{exams.map(exam=><article className="exam-card" key={exam.id}><span className="subject-tag">{exam.subjects?.name??"مادة"}</span><h3>{exam.title}</h3><p className="muted">{exam.exam_questions.length} سؤال · {exam.duration_minutes??"بدون"} دقيقة</p><button className="btn full" disabled={busy||exam.exam_questions.length===0} onClick={()=>void startExam(exam)}>ابدأ الاختبار</button></article>)}</div>{exams.length===0&&<section className="empty"><h3>لا توجد اختبارات منشورة حاليًا</h3><p className="muted">ستظهر اختبارات صفك هنا عندما ينشرها المعلم.</p></section>}<section className="panel"><h2>نتائجك السابقة</h2>{attempts.filter(a=>a.submitted_at).length?attempts.filter(a=>a.submitted_at).map(a=><div className="result-row" key={a.id}><span>{a.exams?.title??"اختبار"}</span><strong>{a.score??0} / {a.max_score??0}</strong></div>):<p className="muted">لم تسلّم أي اختبار بعد.</p>}{result&&<p className="notice">آخر نتيجة: {result.score} من {result.max_score}</p>}</section><footer className="footer">FLOQ — فلوك · بوابة الطالب</footer></main>;
+}
