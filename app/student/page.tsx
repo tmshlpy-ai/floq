@@ -66,6 +66,7 @@ export default function StudentPage() {
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const [profile, setProfile] = useState<any>(null);
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [grades, setGrades] = useState<Grade[]>([]);
@@ -189,6 +190,18 @@ export default function StudentPage() {
       setMessage("كلمة المرور لازم تحتوي على حرف إنجليزي كبير واحد على الأقل (A-Z).");
       return;
     }
+    if (mode === "signup" && !/[0-9]/.test(password)) {
+      setMessage("كلمة المرور لازم تحتوي على رقم واحد على الأقل (0-9).");
+      return;
+    }
+    if (mode === "signup" && !/[^A-Za-z0-9]/.test(password)) {
+      setMessage("كلمة المرور لازم تحتوي على رمز خاص واحد على الأقل، مثل @ أو !.");
+      return;
+    }
+    if (mode === "signup" && password.length < 8) {
+      setMessage("كلمة المرور لازم تكون 8 أحرف على الأقل.");
+      return;
+    }
     setBusy(true);
     setMessage("");
     const request = mode === "signup"
@@ -220,7 +233,8 @@ export default function StudentPage() {
       return;
     }
     if (mode === "signup" && !response.data.session) {
-      setMessage("تم إرسال طلب إنشاء الحساب. لم نتأكد بعد من وصول رسالة البريد؛ افحص الوارد والرسائل غير المرغوب فيها، ولا تكرر التسجيل مباشرة.");
+      setNeedsConfirmation(true);
+      setMessage("الحساب موجود أو تم إنشاء طلبه، لكنه يحتاج تأكيد البريد. استخدم زر إعادة إرسال رسالة التأكيد بدل إنشاء حساب جديد.");
       return;
     }
     setMessage(mode === "signup" ? "تم إنشاء الحساب بنجاح." : "تم تسجيل الدخول بنجاح.");
@@ -228,6 +242,17 @@ export default function StudentPage() {
       setProfileLoaded(false);
       setUser(response.data.user);
     }
+  }
+
+  async function resendConfirmation() {
+    if (!email.trim()) return;
+    setBusy(true);
+    setMessage("");
+    const { error } = await supabase.auth.resend({ type: "signup", email: email.trim() });
+    setBusy(false);
+    setMessage(error
+      ? authMessage(error)
+      : "تم قبول طلب إعادة إرسال رسالة التأكيد. افحص البريد الوارد والرسائل غير المرغوب فيها.");
   }
 
   async function sendPasswordReset() {
@@ -536,6 +561,11 @@ export default function StudentPage() {
             {mode === "login" && (
               <button className="text-btn" disabled={busy || !email.trim()} onClick={sendPasswordReset}>
                 نسيت كلمة المرور؟
+              </button>
+            )}
+            {mode === "signup" && needsConfirmation && (
+              <button className="btn btn-light full" disabled={busy || !email.trim()} onClick={resendConfirmation}>
+                {busy ? "جارٍ الإرسال..." : "إعادة إرسال رسالة التأكيد"}
               </button>
             )}
             <button
