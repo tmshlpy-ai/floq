@@ -28,6 +28,7 @@ export default function TeacherPage(){
  const [displayName,setDisplayName]=useState("");
  const [authMode,setAuthMode]=useState<"login"|"signup">("login");
  const [profile,setProfile]=useState<any>(null);
+ const [applicationStatus,setApplicationStatus]=useState<"none"|"pending"|"approved"|"rejected">("none");
  const [message,setMessage]=useState("");
  const [busy,setBusy]=useState(false);
  const [grades,setGrades]=useState<Grade[]>([]);
@@ -77,7 +78,9 @@ export default function TeacherPage(){
    supabase.from("exams").select("id,title,status,grade_id,subject_id,duration_minutes,attempts(id,student_id,score,max_score,status,submitted_at,student:profiles!attempts_student_id_fkey(display_name))").order("created_at",{ascending:false}),
    supabase.from("question_banks").select("id,title,grade_id,subject_id").order("created_at",{ascending:false})
   ]);
-  setProfile(p??null);setGrades(g??[]);setSubjects(s??[]);setClasses((c??[]) as ClassItem[]);setExams((e??[]) as unknown as ExamItem[]);setQuestionBanks((b??[]) as QuestionBank[]);
+  setProfile(p??null);setGrades(g??[]);
+  const {data:applicationState}=await supabase.rpc("my_teacher_application_status");
+  setApplicationStatus((applicationState??"none") as "none"|"pending"|"approved"|"rejected");setSubjects(s??[]);setClasses((c??[]) as ClassItem[]);setExams((e??[]) as unknown as ExamItem[]);setQuestionBanks((b??[]) as QuestionBank[]);
   if(pError)setMessage("تعذر تحميل الحساب: "+pError.message);
   else if(p?.role!=="teacher"&&p?.role!=="admin")setMessage("هذا الحساب غير مفعّل كحساب معلم. اطلب من إدارة FLOQ تفعيل صلاحية المعلم.");
   if(eError)setMessage("تعذر تحميل الاختبارات: "+eError.message);
@@ -113,6 +116,14 @@ export default function TeacherPage(){
   }else{
    setMessage("تم إرسال طلب إنشاء الحساب. افحص بريدك لتأكيده، وبعدها سيظهر الحساب في لوحة الإدارة ليتم تفعيل صلاحية المعلم.");
   }
+ }
+ async function requestTeacherRole(){
+  setBusy(true);setMessage("");
+  const {data,error}=await supabase.rpc("submit_teacher_application",{p_note:""});
+  setBusy(false);
+  if(error){setMessage("تعذر إرسال طلب المعلم: "+error.message);return;}
+  setApplicationStatus((data??"pending") as "none"|"pending"|"approved"|"rejected");
+  setMessage(data==="pending"?"تم إرسال طلبك بنجاح. سيظهر للمدير في لوحة الإدارة، ولن تُفعّل صلاحية المعلم إلا بعد موافقته.":data==="approved"?"حسابك مفعّل بالفعل كمعلم.":"يوجد طلب سابق قيد المراجعة.");
  }
  async function sendPasswordReset(){
   if(!email.trim()){setMessage("اكتب البريد الإلكتروني أولًا لاستلام رابط الاستعادة.");return;}
@@ -296,7 +307,7 @@ export default function TeacherPage(){
 
  if(!user)return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><Link className="pill" href="/">الرئيسية</Link></header><section className="auth-wrap"><div className="auth-card"><span className="feature-icon">👩‍🏫</span><span className="eyebrow">بوابة المعلم</span><h1>{authMode==="login"?"تسجيل دخول المعلم":"إنشاء حساب معلم"}</h1><p className="muted">{authMode==="login"?"الدخول بحساب معلم تم تفعيله من إدارة FLOQ.":"أنشئ حسابك، ثم يراجع المدير الحساب ويفعّل صلاحية المعلم."}</p>{authMode==="signup"&&<><label>الاسم بالكامل</label><input className="field" autoComplete="name" value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="اسم المعلم"/></>}<label>البريد الإلكتروني</label><input className="field" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="teacher@example.com"/><label>كلمة المرور</label><input className="field" type="password" autoComplete={authMode==="login"?"current-password":"new-password"} value={password} onChange={e=>setPassword(e.target.value)}/><button className="btn full" disabled={busy||!email||password.length<(authMode==="login"?6:8)||(authMode==="signup"&&!displayName.trim())} onClick={authMode==="login"?login:signupTeacher}>{busy?"جارٍ المعالجة...":authMode==="login"?"دخول المعلم":"إنشاء الحساب"}</button>{authMode==="login"&&<button className="text-btn" disabled={busy||!email.trim()} onClick={sendPasswordReset}>نسيت كلمة المرور؟</button>}<button className="text-btn" disabled={busy} onClick={()=>{setAuthMode(authMode==="login"?"signup":"login");setMessage("");}}>{authMode==="login"?"ليس لديك حساب معلم؟ إنشاء حساب جديد":"لديك حساب بالفعل؟ تسجيل الدخول"}</button>{message&&<p className="tiny" role="status">{message}</p>}</div></section></main>;
 
- if(profile?.role!=="teacher"&&profile?.role!=="admin")return <main className="shell"><header className="topbar"><Link className="brand" href="/">FLOQ</Link><button className="btn btn-light" onClick={logout}>خروج</button></header><section className="panel"><h1>صلاحية المعلم غير مفعّلة</h1><p>{message||"اطلب من إدارة المنصة تفعيل حسابك كمعلم."}</p></section></main>;
+ if(profile?.role!=="teacher"&&profile?.role!=="admin")return <main className="shell"><header className="topbar"><Link className="brand" href="/">FLOQ</Link><button className="btn btn-light" onClick={logout}>تسجيل الخروج</button></header><section className="panel"><h1>هذه البوابة مخصصة للمعلمين فقط</h1><p>حسابك الحالي مسجل كطالب. يمكنك استخدام بوابة الطالب، أو إرسال طلب للانضمام كمعلم وانتظار موافقة الإدارة.</p>{applicationStatus==="pending"?<p className="notice">طلبك قيد المراجعة لدى مدير المنصة.</p>:<button className="btn" disabled={busy} onClick={()=>void requestTeacherRole()}>{busy?"جارٍ إرسال الطلب...":applicationStatus==="rejected"?"إعادة إرسال طلب الانضمام كمعلم":"إرسال طلب الانضمام كمعلم"}</button>}<p><Link href="/student/">الانتقال إلى بوابة الطالب</Link></p>{message&&<p className="tiny" role="status">{message}</p>}</section></main>;
 
  return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><button className="btn btn-light" onClick={logout}>تسجيل الخروج</button></header><section className="page-head"><span className="eyebrow">بوابة المعلم</span><h1>مرحبًا، {profile?.display_name||user.email}</h1><p className="muted">أنشئ الفصول والاختبارات وتابع محاولات الطلاب.</p></section>{message&&<section className="notice">{message}</section>}
  <section className="stats"><div><strong>{exams.length}</strong><span>اختبارات</span></div><div><strong>{classes.length}</strong><span>فصول</span></div><div><strong>{exams.reduce((n,e)=>n+e.attempts.length,0)}</strong><span>محاولات الطلاب</span></div></section>
