@@ -193,7 +193,8 @@ export default function TeacherPage(){
  }
 
  async function createExam(){
-  if(!user||!title.trim()||!gradeId||!subjectId||(questions.length===0&&selectedExistingQuestionIds.length===0)||questions.some(q=>!q.body.trim()||q.options.some(x=>!x.trim()))){
+  const hasNewQuestions=questions.some(q=>q.body.trim()||q.options.some(x=>x.trim())||q.attachment!==null);
+  if(!user||!title.trim()||!gradeId||!subjectId||(!hasNewQuestions&&selectedExistingQuestionIds.length===0)||(hasNewQuestions&&questions.some(q=>!q.body.trim()||q.options.some(x=>!x.trim())))){
    setMessage("أكمل عنوان الاختبار والصف والمادة، وأضف سؤالًا جديدًا أو اختر أسئلة من بنك سابق.");return;
   }
   if(questions.some(q=>q.attachment&&(q.attachment.size>5*1024*1024||!["image/jpeg","image/png","image/webp","application/pdf"].includes(q.attachment.type)))){
@@ -209,7 +210,7 @@ export default function TeacherPage(){
   setBusy(true);setMessage("");
   try{
    const questionIds:string[]=[...selectedExistingQuestionIds];
-   if(questions.length>0){
+   if(hasNewQuestions){
     const {data:bank,error:bankError}=await supabase.from("question_banks").insert({teacher_id:user.id,grade_id:gradeId,subject_id:subjectId,title:"بنك أسئلة "+title.trim()}).select("id").single();
     if(bankError||!bank)throw bankError??new Error("تعذر إنشاء بنك الأسئلة");
     for(const draft of questions){
