@@ -25,7 +25,7 @@ Verified against the live FLOQ Supabase project:
 - Admin RPCs and role-guard paths were previously exercised in rollback-only tests with temporary admin, teacher, and student users.
 - Class-code enrollment, answer-key setting, attempt submission, and teacher question analytics were previously exercised end-to-end in a rollback-only transaction. The test verified correct grading and that students cannot call teacher analytics.
 - The live first-admin bootstrap has now been completed after the platform owner confirmed that the sole confirmed account belongs to them. The live profile role is `admin`; the account is email-confirmed.
-- Latest live security advisor scan: one warning remains — Supabase Auth leaked-password protection is disabled. Enable it in Supabase Dashboard: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+- Latest live security advisor scan: one warning remains — Supabase Auth leaked-password protection is disabled. Supabase documents this feature as Pro-plan-and-above only, so it cannot be enabled while FLOQ remains on the Free plan. Do not upgrade or incur charges without the owner's explicit approval. Free-plan mitigation: configure the Email provider's minimum password length and password character requirements; retain strong client-side password validation. Docs: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
 - One informational advisor finding is intentional: `private.answer_keys` has RLS enabled with no policies and no direct browser-role grants.
 
 ## Remaining release checks
