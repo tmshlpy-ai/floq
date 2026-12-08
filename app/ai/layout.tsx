@@ -1,3 +1,4 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 export const metadata: Metadata = { title: "مركز مساعد فلوك الذكي", robots: { index: false, follow: false } };
-export default function AILayout({ children }: Readonly<{ children: React.ReactNode }>) { return children; }
+export default function AILayout({ children }: Readonly<{ children: ReactNode }>) { return children; }
