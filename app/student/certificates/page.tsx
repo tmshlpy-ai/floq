@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { useEffect,useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { supabase } from "../../../lib/supabase";
+import { supabase } from "../../../lib/supabase";\nimport { isCertificateEligible } from "../../../lib/learning";
 type Cert={id:string;certificate_code:string;student_name:string;exam_title:string;score:number;max_score:number;issued_at:string};
 type Attempt={id:string;score:number|null;max_score:number|null;status:string;exams:{title:string}|null};
 export default function Certificates(){const [user,setUser]=useState<User|null>(null);const [items,setItems]=useState<Cert[]>([]);const [eligible,setEligible]=useState<Attempt[]>([]);const [msg,setMsg]=useState("جارٍ تحميل الشهادات...");const [busy,setBusy]=useState("");
-async function load(id:string){const [c,a]=await Promise.all([supabase.from("certificates").select("*").eq("student_id",id).order("issued_at",{ascending:false}),supabase.from("attempts").select("id,score,max_score,status,exams(title)").eq("student_id",id).eq("status","graded").order("submitted_at",{ascending:false})]);if(c.error||a.error){setMsg("تعذر تحميل الشهادات: "+(c.error??a.error)?.message);return;}setItems((c.data??[]) as Cert[]);setEligible(((a.data??[]) as unknown as Attempt[]).filter(x=>x.max_score&&x.score!==null&&x.score/x.max_score>=.6));setMsg("");}
+async function load(id:string){const [c,a]=await Promise.all([supabase.from("certificates").select("*").eq("student_id",id).order("issued_at",{ascending:false}),supabase.from("attempts").select("id,score,max_score,status,exams(title)").eq("student_id",id).eq("status","graded").order("submitted_at",{ascending:false})]);if(c.error||a.error){setMsg("تعذر تحميل الشهادات: "+(c.error??a.error)?.message);return;}setItems((c.data??[]) as Cert[]);setEligible(((a.data??[]) as unknown as Attempt[]).filter(x=>isCertificateEligible(x.score,x.max_score)));setMsg("");}
 useEffect(()=>{supabase.auth.getUser().then(({data})=>{setUser(data.user??null);if(data.user)void load(data.user.id);else setMsg("سجّل الدخول من بوابة الطالب لعرض شهاداتك.");});},[]);
 async function issue(id:string){setBusy(id);const {error}=await supabase.rpc("issue_certificate",{p_attempt_id:id});setBusy("");if(error){setMsg(error.message.includes("60 percent")?"تحتاج إلى 60% على الأقل لإصدار الشهادة.":"تعذر إصدار الشهادة: "+error.message);return;}if(user)await load(user.id);}
 function escapeHtml(value:unknown){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]??ch));}
