@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
-import {useState} from "react";
-import {useSearchParams} from "next/navigation";
+import {useEffect,useState} from "react";
 import {supabase} from "../../lib/supabase";
 type Result={valid:boolean;certificate_code:string;student_name:string;exam_title:string;score:number;max_score:number;issued_at:string};
 export default function VerifyCertificate(){const [code,setCode]=useState("");const [result,setResult]=useState<Result|null>(null);const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);useEffect(()=>{setCode(new URLSearchParams(window.location.search).get("code")??"");},[]);
