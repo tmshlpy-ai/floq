@@ -32,6 +32,8 @@ jobs:
         run: npm audit --audit-level=high
       - name: Build static site
         run: npm run build
+      - name: Smoke test exported pages
+        run: node scripts/smoke-check.mjs
       - name: Disable Jekyll processing
         run: touch out/.nojekyll
       - name: Upload Pages artifact
