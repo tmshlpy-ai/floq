@@ -24,6 +24,7 @@ The source SQL files are maintained in `supabase/migrations/`. Key migrations in
 10. `20261208100411_restrict_exam_question_links_to_bank_owner.sql`
 11. `20261208100547_lock_exam_question_edits_after_attempts.sql`
 12. `20261208101211_add_private_question_attachments.sql`
+13. `20261208101634_add_admin_user_management_rpcs.sql`
 
 The live project migration ledger also includes the hardening steps applied during initial provisioning. Do not execute these files against any other product database.
 
@@ -41,6 +42,7 @@ The live project migration ledger also includes the hardening steps applied duri
 - Students can join a class through the restricted `public.join_class_by_code` RPC.
 - The owner of an active attempt can read the minimum parent exam metadata needed to resume or submit it; question text remains deadline-bound.
 - Question attachments live in a private Storage bucket. RLS ties file access to readable questions; the bucket accepts only JPG/PNG/WebP/PDF files up to 5 MB each.
+- Admin user listing and teacher-role activation are restricted to the `admin` role and recorded in `audit_logs`. The first admin must be assigned through a trusted database operation after the account exists; self-promotion is not available.
 
 ## Current MVP boundary
 
