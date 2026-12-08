@@ -14,5 +14,6 @@
 --   20261208100411_restrict_exam_question_links_to_bank_owner.sql
 --   20261208100547_lock_exam_question_edits_after_attempts.sql
 --   20261208101211_add_private_question_attachments.sql
+--   20261208101634_add_admin_user_management_rpcs.sql
 -- Apply only to the dedicated FLOQ Supabase project (ref: oeurmdrvohdnhmsemgll).
 -- Never run against any other project.
