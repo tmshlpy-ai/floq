@@ -56,40 +56,32 @@ The live project migration ledger also includes the hardening steps applied duri
 - Teacher question-level analytics are returned as aggregates by a role- and ownership-checked RPC; only non-null selected answers are counted, and correct answer IDs are never returned to the browser.
 - Admin user listing, teacher-role activation, and audit-log viewing are restricted to the `admin` role and recorded in `audit_logs`. A teacher cannot be demoted while they still own classes, exams, or question banks. The first admin must be assigned through a trusted database operation after verifying the owner account; self-promotion is not available.
 
-## First administrator bootstrap
+## First administrator — completed
 
-A confirmed Auth account now exists in the live project, and its profile currently has the `student` role. Before using the bootstrap, verify that this account belongs to the platform owner. Do not promote an account based only on its presence in the database.
+The platform owner confirmed that the only confirmed Auth account belongs to them. The guarded first-admin bootstrap was executed successfully against this dedicated FLOQ project. A live verification query confirmed exactly one administrator profile and an email-confirmed Auth account.
 
-After verifying the owner account, run this one-time statement in the Supabase SQL Editor as the database owner. Replace the placeholder with the exact verified owner email. It refuses to proceed if an administrator already exists or the account has not been created.
+The owner's account can now sign in through the admin portal:
+`https://tmshlpy-ai.github.io/floq/admin/`
 
-```sql
-do $$
-declare
-  v_user_id uuid;
-begin
-  if exists (
-    select 1 from public.profiles where role = 'admin'::public.account_role
-  ) then
-    raise exception 'An administrator already exists; bootstrap is closed.';
-  end if;
+Do not expose the bootstrap as a public RPC or share the owner's admin credentials. New accounts are students by default; create a separate teacher account through the signup page and activate it from the protected admin portal.
 
-  select id into v_user_id
-  from auth.users
-  where lower(email) = lower('OWNER_EMAIL_HERE');
+For a future recovery only, if the admin profile is intentionally removed and no admin remains, use the guarded procedure in `supabase/bootstrap_first_admin.sql` after verifying the owner's identity. Never run it against another product database.
 
-  if v_user_id is null then
-    raise exception 'Create and confirm the owner account before bootstrap.';
-  end if;
+## Auth dashboard settings still required
 
-  update public.profiles
-  set role = 'admin'::public.account_role,
-      updated_at = now()
-  where id = v_user_id;
-end;
-$$;
-```
+Open the Auth URL Configuration page:
+https://supabase.com/dashboard/project/oeurmdrvohdnhmsemgll/auth/url-configuration
 
-The same guarded SQL is available as `supabase/bootstrap_first_admin.sql`; edit the placeholder email before running it. Do not expose this operation as a public RPC. After the first administrator exists, all teacher activation is performed from the protected admin portal.
+Set:
+
+- Site URL: `https://tmshlpy-ai.github.io/floq/`
+- Redirect URL: `https://tmshlpy-ai.github.io/floq/student/`
+- Redirect URL: `https://tmshlpy-ai.github.io/floq/reset-password/`
+
+Also enable leaked-password protection in the Supabase Auth password/security settings:
+https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+
+These are dashboard-level settings; they have not been changed through the database because they are not ordinary SQL settings.
 
 ## Current MVP boundary
 
