@@ -21,7 +21,7 @@ Verified against the live FLOQ Supabase project:
 - `anon` cannot execute admin RPCs or the teacher question analytics RPC.
 - The profile read policies are consolidated into one SELECT policy for owners, assigned teachers, and admins.
 - The question attachment bucket is private and restricts uploads to JPG, PNG, WebP, and PDF files up to 5 MiB.
-- The teacher question analytics RPC was exercised inside a transaction using temporary Auth users, exam, question, answer key, attempt, and answer rows. It returned one response, one correct answer, and 100% accuracy. The same test verified that a teacher cannot call the admin user-list RPC and a student cannot call teacher analytics. The transaction was rolled back, leaving no test users or content in the project.
+- The teacher question analytics RPC was exercised inside a transaction using temporary Auth users, exam, question, answer key, attempt, and answer rows. It returned one response, one correct answer, and 100% accuracy. It counts only non-null selected options. The same test verified that a teacher cannot call the admin user-list RPC and a student cannot call teacher analytics. The transaction was rolled back, leaving no test users or content in the project.
 
 ## Remaining release checks
 
