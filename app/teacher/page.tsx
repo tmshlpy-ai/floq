@@ -25,6 +25,8 @@ export default function TeacherPage(){
  const [user,setUser]=useState<User|null>(null);
  const [email,setEmail]=useState("");
  const [password,setPassword]=useState("");
+ const [displayName,setDisplayName]=useState("");
+ const [authMode,setAuthMode]=useState<"login"|"signup">("login");
  const [profile,setProfile]=useState<any>(null);
  const [message,setMessage]=useState("");
  const [busy,setBusy]=useState(false);
@@ -90,6 +92,27 @@ export default function TeacherPage(){
   setBusy(false);
   if(error){setMessage(authErrorArabic(error.message));return;}
   if(data.user)setUser(data.user);
+ }
+ async function signupTeacher(){
+  if(!displayName.trim()){setMessage("اكتب الاسم بالكامل.");return;}
+  if(password.length<8||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||!/[^A-Za-z0-9]/.test(password)){
+   setMessage("كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي على حرف كبير وصغير ورقم ورمز.");
+   return;
+  }
+  setBusy(true);setMessage("");
+  const {data,error}=await supabase.auth.signUp({
+   email:email.trim(),
+   password,
+   options:{data:{display_name:displayName.trim()}}
+  });
+  setBusy(false);
+  if(error){setMessage(authErrorArabic(error.message));return;}
+  if(data.user&&data.session){
+   setUser(data.user);
+   setMessage("تم إنشاء الحساب. الحساب يبدأ بصلاحية طالب، ويجب على مدير فلوك تفعيل صلاحية المعلم من لوحة الإدارة قبل استخدام أدوات المعلم.");
+  }else{
+   setMessage("تم إرسال طلب إنشاء الحساب. افحص بريدك لتأكيده، وبعدها سيظهر الحساب في لوحة الإدارة ليتم تفعيل صلاحية المعلم.");
+  }
  }
  async function sendPasswordReset(){
   if(!email.trim()){setMessage("اكتب البريد الإلكتروني أولًا لاستلام رابط الاستعادة.");return;}
@@ -271,7 +294,7 @@ export default function TeacherPage(){
   return {id:exam.id,title:exam.title,completed:completed.length,average};
  }).filter(report=>report.completed>0);
 
- if(!user)return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><Link className="pill" href="/">الرئيسية</Link></header><section className="auth-wrap"><div className="auth-card"><span className="feature-icon">👩‍🏫</span><span className="eyebrow">بوابة المعلم</span><h1>تسجيل دخول المعلم</h1><p className="muted">الدخول بحساب معلم تم تفعيله من إدارة FLOQ.</p><label>البريد الإلكتروني</label><input className="field" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="teacher@example.com"/><label>كلمة المرور</label><input className="field" type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)}/><button className="btn full" disabled={busy||!email||password.length<6} onClick={login}>{busy?"جارٍ الدخول...":"دخول المعلم"}</button><button className="text-btn" disabled={busy||!email.trim()} onClick={sendPasswordReset}>نسيت كلمة المرور؟</button>{message&&<p className="tiny">{message}</p>}</div></section></main>;
+ if(!user)return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><Link className="pill" href="/">الرئيسية</Link></header><section className="auth-wrap"><div className="auth-card"><span className="feature-icon">👩‍🏫</span><span className="eyebrow">بوابة المعلم</span><h1>{authMode==="login"?"تسجيل دخول المعلم":"إنشاء حساب معلم"}</h1><p className="muted">{authMode==="login"?"الدخول بحساب معلم تم تفعيله من إدارة FLOQ.":"أنشئ حسابك، ثم يراجع المدير الحساب ويفعّل صلاحية المعلم."}</p>{authMode==="signup"&&<><label>الاسم بالكامل</label><input className="field" autoComplete="name" value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="اسم المعلم"/></>}<label>البريد الإلكتروني</label><input className="field" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="teacher@example.com"/><label>كلمة المرور</label><input className="field" type="password" autoComplete={authMode==="login"?"current-password":"new-password"} value={password} onChange={e=>setPassword(e.target.value)}/><button className="btn full" disabled={busy||!email||password.length<(authMode==="login"?6:8)||(authMode==="signup"&&!displayName.trim())} onClick={authMode==="login"?login:signupTeacher}>{busy?"جارٍ المعالجة...":authMode==="login"?"دخول المعلم":"إنشاء الحساب"}</button>{authMode==="login"&&<button className="text-btn" disabled={busy||!email.trim()} onClick={sendPasswordReset}>نسيت كلمة المرور؟</button>}<button className="text-btn" disabled={busy} onClick={()=>{setAuthMode(authMode==="login"?"signup":"login");setMessage("");}}>{authMode==="login"?"ليس لديك حساب معلم؟ إنشاء حساب جديد":"لديك حساب بالفعل؟ تسجيل الدخول"}</button>{message&&<p className="tiny" role="status">{message}</p>}</div></section></main>;
 
  if(profile?.role!=="teacher"&&profile?.role!=="admin")return <main className="shell"><header className="topbar"><Link className="brand" href="/">FLOQ</Link><button className="btn btn-light" onClick={logout}>خروج</button></header><section className="panel"><h1>صلاحية المعلم غير مفعّلة</h1><p>{message||"اطلب من إدارة المنصة تفعيل حسابك كمعلم."}</p></section></main>;
 
