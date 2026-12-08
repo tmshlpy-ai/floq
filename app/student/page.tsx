@@ -531,9 +531,9 @@ export default function StudentPage() {
       setRemainingSeconds(dueAt === null ? null : Math.max(0, Math.ceil((dueAt - Date.now()) / 1000)));
       setMessage("");
 
-      void supabase.from("answers")
+      void Promise.resolve(supabase.from("answers")
         .select("question_id,selected_option_id")
-        .eq("attempt_id", attempt.id)
+        .eq("attempt_id", attempt.id))
         .then(({ data, error }) => {
           if (error) {
             setMessage("تم فتح الاختبار، لكن تعذر تحميل الإجابات السابقة: " + error.message);
