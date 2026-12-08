@@ -8,7 +8,7 @@ The GitHub Actions workflow is configured to run:
 2. `npm run build`.
 3. `node scripts/smoke-check.mjs` to verify the exported home, 404, student, teacher, admin, and password-reset pages.
 
-A release is not considered published until the build and GitHub Pages deployment are confirmed successful. The latest documentation-only commits do not yet have a confirmed workflow result.
+A release is not considered published until the build and GitHub Pages deployment are confirmed successful. The latest documentation-only commit `ea1876ad5f11eb6c840cc63a2f7d44c7ad224107` was confirmed by GitHub Actions run #192: dependency audit, static build, exported-page smoke tests, artifact upload, and GitHub Pages deployment all completed successfully.
 
 ## Database security checks
 
