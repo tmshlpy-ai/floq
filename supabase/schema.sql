@@ -8,6 +8,6 @@
 --   202612080004_add_exam_submission_and_class_join.sql
 --   202612080005_restrict_exam_visibility_to_assigned_students.sql
 --   202612080006_allow_teachers_to_view_their_students_profiles.sql
---   harden_submission_and_answer_key_management (follow-up SQL patch in project history)
+--   202612080004_add_exam_submission_and_class_join.sql includes the hardened RPC implementations
 -- Apply only to the dedicated FLOQ Supabase project (ref: oeurmdrvohdnhmsemgll).
 -- Never run against SMART-TEST, Riwaq Science, or any other project.
