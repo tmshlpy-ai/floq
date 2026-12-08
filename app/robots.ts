@@ -1,5 +1,19 @@
 import type { MetadataRoute } from "next";
+
 export const dynamic = "force-static";
+
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", allow: "/" }, sitemap: "https://tmshlpy-ai.github.io/floq/sitemap.xml" };
+  return {
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: [
+        "/student/",
+        "/teacher/",
+        "/admin/",
+        "/reset-password/",
+      ],
+    },
+    sitemap: "https://tmshlpy-ai.github.io/floq/sitemap.xml",
+  };
 }
