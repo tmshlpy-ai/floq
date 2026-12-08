@@ -28,12 +28,14 @@ The source SQL files are maintained in `supabase/migrations/`. Key migrations in
 14. `20261208101858_protect_teacher_owned_content_on_demotion.sql`
 15. `20261208103617_combine_profile_read_policies.sql`
 16. `20261208104359_add_teacher_exam_question_analytics.sql`
+17. `20261208104737_revoke_direct_profile_inserts.sql`
 
 The live project migration ledger also includes the hardening steps applied during initial provisioning. The profile SELECT policies were consolidated to one owner/assigned-teacher/admin policy to avoid duplicate permissive SELECT policies. Do not execute these files against any other product database.
 
 ## Security model
 
 - Every public table has Row Level Security enabled.
+- Browser roles cannot insert profiles or update the role column; the trusted Auth trigger creates student profiles.
 - New Auth accounts are students by default.
 - Teacher/admin roles are assigned only by trusted administrative tooling.
 - Correct answers are stored in the non-exposed `private.answer_keys` schema.
