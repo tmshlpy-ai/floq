@@ -86,9 +86,10 @@ export default function AdminPage() {
       return;
     }
 
-    const [{ data, error }, { data: logs, error: logsError }] = await Promise.all([
+    const [{ data, error }, { data: logs, error: logsError }, { data: applications, error: applicationsError }] = await Promise.all([
       supabase.rpc("admin_list_users"),
       supabase.rpc("admin_list_audit_logs", { p_limit: 50 }),
+      supabase.rpc("admin_list_teacher_applications"),
     ]);
     setLoading(false);
     if (error) {
@@ -98,7 +99,9 @@ export default function AdminPage() {
     }
 
     setIsAdmin(true);
-    setUsers((data ?? []) as AdminUser[]);\n    setTeacherApplications((applications ?? []) as TeacherApplication[]);\n    if (applicationsError) setMessage("تعذر تحميل طلبات المعلمين: " + applicationsError.message);
+    setUsers((data ?? []) as AdminUser[]);
+    setTeacherApplications((applications ?? []) as TeacherApplication[]);
+    if (applicationsError) setMessage("تعذر تحميل طلبات المعلمين: " + applicationsError.message);
     if (logsError) {
       setAuditLogs([]);
       setMessage("تم تحميل المستخدمين، لكن تعذر تحميل سجل العمليات: " + logsError.message);
@@ -192,7 +195,19 @@ export default function AdminPage() {
     setMessage("تم تحديث صلاحية " + (target.display_name || target.email) + " بنجاح.");
   }
 
-  async function reviewTeacherApplication(application: TeacherApplication, approve: boolean) {\n    if (busyUserId) return;\n    setBusyUserId(application.user_id); setMessage("");\n    const { error } = await supabase.rpc("admin_review_teacher_application", { p_application_id: application.application_id, p_approve: approve });\n    setBusyUserId("");\n    if (error) { setMessage("تعذر معالجة الطلب: " + error.message); return; }\n    setTeacherApplications(old => old.filter(item => item.application_id !== application.application_id));\n    if (approve) setUsers(old => old.map(item => item.user_id === application.user_id ? { ...item, role: "teacher" } : item));\n    setMessage(approve ? "تمت الموافقة وتفعيل حساب المعلم." : "تم رفض طلب الانضمام.");\n  }\n\n  const filteredUsers = useMemo(() => {
+  async function reviewTeacherApplication(application: TeacherApplication, approve: boolean) {
+    if (busyUserId) return;
+    setBusyUserId(application.user_id);
+    setMessage("");
+    const { error } = await supabase.rpc("admin_review_teacher_application", { p_application_id: application.application_id, p_approve: approve });
+    setBusyUserId("");
+    if (error) { setMessage("تعذر معالجة الطلب: " + error.message); return; }
+    setTeacherApplications(old => old.filter(item => item.application_id !== application.application_id));
+    if (approve) setUsers(old => old.map(item => item.user_id === application.user_id ? { ...item, role: "teacher" } : item));
+    setMessage(approve ? "تمت الموافقة وتفعيل حساب المعلم." : "تم رفض طلب الانضمام.");
+  }
+
+  const filteredUsers = useMemo(() => {
     const query = filter.trim().toLowerCase();
     if (!query) return users;
     return users.filter(
