@@ -61,3 +61,36 @@ test("password reset route rejects a missing recovery session",async({page})=>{
  await page.goto("reset-password/");
  await expect(page.locator("body")).toContainText("رابط الاستعادة غير صالح");
 });
+
+import AxeBuilder from "@axe-core/playwright";
+
+for (const route of ["", "student/", "teacher/", "admin/"]) {
+  test(`WCAG 2.1 AA automated accessibility scan: ${route || "home"}`, async ({ page }) => {
+    await page.goto(route);
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(results.violations, JSON.stringify(results.violations.map(v => ({
+      id: v.id, impact: v.impact, description: v.description,
+      nodes: v.nodes.map(n => n.target)
+    })), null, 2)).toEqual([]);
+  });
+}
+
+test("student portal form controls expose accessible names", async ({ page }) => {
+  await page.goto("student/");
+  const controls = page.locator("input:not([type=hidden]), select, textarea, button");
+  const count = await controls.count();
+  for (let i = 0; i < count; i++) {
+    const control = controls.nth(i);
+    if (!(await control.isVisible())) continue;
+    const name = await control.getAttribute("aria-label")
+      || await control.getAttribute("title")
+      || await control.evaluate(el => {
+        const id = el.getAttribute("id");
+        const label = id ? document.querySelector(`label[for="${CSS.escape(id)}"]`) : null;
+        return label?.textContent?.trim() || el.closest("label")?.textContent?.trim() || "";
+      });
+    expect(name?.trim(), `Control ${i} has no accessible name`).not.toBe("");
+  }
+});
