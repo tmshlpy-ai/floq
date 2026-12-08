@@ -98,6 +98,22 @@ export default function AdminPage() {
     if (data.user) setUser(data.user);
   }
 
+  async function sendPasswordReset() {
+    if (!email.trim()) {
+      setMessage("اكتب البريد الإلكتروني أولًا لاستلام رابط الاستعادة.");
+      return;
+    }
+    setLoading(true);
+    setMessage("");
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: "https://tmshlpy-ai.github.io/floq/reset-password/",
+    });
+    setLoading(false);
+    setMessage(error
+      ? "تعذر إرسال رابط الاستعادة: " + error.message
+      : "إذا كان البريد مسجلًا، فسيصلك رابط إعادة تعيين كلمة المرور. افحص البريد والرسائل غير المرغوب فيها.");
+  }
+
   async function logout() {
     await supabase.auth.signOut();
     setUser(null);
@@ -182,6 +198,9 @@ export default function AdminPage() {
             />
             <button className="btn full" disabled={loading || !email || password.length < 6} onClick={login}>
               {loading ? "جارٍ الدخول..." : "دخول المدير"}
+            </button>
+            <button className="text-btn" disabled={loading || !email.trim()} onClick={sendPasswordReset}>
+              نسيت كلمة المرور؟
             </button>
             {message && <p className="tiny">{message}</p>}
           </div>
