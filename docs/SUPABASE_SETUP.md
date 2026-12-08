@@ -63,7 +63,7 @@ A confirmed Auth account now exists in the live project, and its profile current
 After verifying the owner account, run this one-time statement in the Supabase SQL Editor as the database owner. Replace the placeholder with the exact verified owner email. It refuses to proceed if an administrator already exists or the account has not been created.
 
 ```sql
-do $
+do $$
 declare
   v_user_id uuid;
 begin
@@ -86,7 +86,7 @@ begin
       updated_at = now()
   where id = v_user_id;
 end;
-$;
+$$;
 ```
 
 The same guarded SQL is available as `supabase/bootstrap_first_admin.sql`; edit the placeholder email before running it. Do not expose this operation as a public RPC. After the first administrator exists, all teacher activation is performed from the protected admin portal.
