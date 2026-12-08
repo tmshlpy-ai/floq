@@ -19,6 +19,7 @@ Verified against the live FLOQ Supabase project:
 - Browser roles cannot insert profiles directly.
 - The `authenticated` role cannot update `profiles.role`.
 - `anon` cannot execute admin RPCs or the teacher question analytics RPC.
+- Public RPC endpoints use `SECURITY INVOKER`; privileged `SECURITY DEFINER` implementations were moved into the non-exposed `private` schema. Their internal role and ownership checks were re-tested in a rollback-only transaction.
 - The profile read policies are consolidated into one SELECT policy for owners, assigned teachers, and admins.
 - The question attachment bucket is private and restricts uploads to JPG, PNG, WebP, and PDF files up to 5 MiB.
 - The teacher question analytics RPC was exercised inside a transaction using temporary Auth users, exam, question, answer key, attempt, and answer rows. It returned one response, one correct answer, and 100% accuracy. It counts only non-null selected options. The same test verified that a teacher cannot call the admin user-list RPC and a student cannot call teacher analytics. The transaction was rolled back, leaving no test users or content in the project.
@@ -29,5 +30,7 @@ Verified against the live FLOQ Supabase project:
 - Add the two exact Auth redirect URLs in Supabase Dashboard as documented in `docs/SUPABASE_SETUP.md`, then test confirmation and password recovery using a real account.
 - Run full browser end-to-end tests with separate student, teacher, and admin accounts.
 - Complete a broader accessibility audit and mobile-device review.
+
+The only remaining Supabase Advisor security note is informational: `private.answer_keys` has RLS enabled with no policies and no direct grants to browser roles, intentionally keeping the answer key inaccessible.
 
 No service-role key is included in the browser bundle. No paid service or paid deployment has been introduced.
