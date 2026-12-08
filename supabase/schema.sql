@@ -1,13 +1,15 @@
 -- FLOQ schema source of truth
 -- The original draft in this file has been superseded.
 -- Do not execute this file as a migration.
--- The live FLOQ Supabase database was created with these ordered migrations:
+-- Ordered source migrations are maintained in supabase/migrations/:
 --   202612080001_initial_floq_schema.sql
 --   202612080002_harden_exam_attempt_permissions.sql
 --   202612080003_seed_catalog_and_indexes.sql
 --   202612080004_add_exam_submission_and_class_join.sql
 --   202612080005_restrict_exam_visibility_to_assigned_students.sql
 --   202612080006_allow_teachers_to_view_their_students_profiles.sql
---   202612080004_add_exam_submission_and_class_join.sql includes the hardened RPC implementations
+--   20261208095348_enforce_exam_deadline_and_answer_integrity.sql
+--   20261208095528_enable_attempt_resume_and_answer_policy_hardening.sql
+--   20261208095822_allow_owners_to_see_expired_attempt_metadata.sql
 -- Apply only to the dedicated FLOQ Supabase project (ref: oeurmdrvohdnhmsemgll).
--- Never run against SMART-TEST, Riwaq Science, or any other project.
+-- Never run against any other project.
