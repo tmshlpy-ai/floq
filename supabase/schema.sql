@@ -19,5 +19,6 @@
 --   20261208103617_combine_profile_read_policies.sql
 --   20261208104359_add_teacher_exam_question_analytics.sql
 --   20261208104737_revoke_direct_profile_inserts.sql
+--   20261208105153_count_only_selected_answers_in_analytics.sql
 -- Apply only to the dedicated FLOQ Supabase project (ref: oeurmdrvohdnhmsemgll).
 -- Never run against any other project.
