@@ -69,6 +69,7 @@ export default function StudentPage() {
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [startingExamId, setStartingExamId] = useState<string | null>(null);
   const [emailCooldownRemaining, setEmailCooldownRemaining] = useState(0);
   const [profile, setProfile] = useState<any>(null);
   const [profileLoaded, setProfileLoaded] = useState(false);
@@ -396,11 +397,40 @@ export default function StudentPage() {
   async function startExam(exam: Exam) {
     if (!user || startInFlight.current) return;
     startInFlight.current = true;
+    setStartingExamId(exam.id);
     setBusy(true);
-    setMessage("جارٍ فتح الاختبار...");
+    setMessage("جارٍ بدء الاختبار والتحقق من بياناتك...");
 
     try {
-      const existingAttempt = attempts.find(
+      if (profile?.role !== "student") {
+        setMessage("هذا الحساب ليس حساب طالب. سجّل الدخول بحساب طالب لبدء الاختبار.");
+        return;
+      }
+      if (exam.grade_id && profile?.grade_id !== exam.grade_id) {
+        setMessage("الاختبار مخصص لصف دراسي مختلف. اختر الصف الصحيح من بياناتك الدراسية ثم اضغط «حفظ البيانات».");
+        return;
+      }
+      if (!exam.exam_questions?.length) {
+        setMessage("هذا الاختبار لا يحتوي على أسئلة متاحة حاليًا. أبلغ المعلم.");
+        return;
+      }
+
+      // Always read the latest attempts from Supabase; cached dashboard data may be stale.
+      const { data: latestAttempts, error: attemptsError } = await supabase
+        .from("attempts")
+        .select("id,exam_id,started_at,score,max_score,status,submitted_at,exams(title,duration_minutes)")
+        .eq("student_id", user.id)
+        .order("started_at", { ascending: false })
+        .limit(30);
+
+      if (attemptsError) {
+        setMessage("تعذر التحقق من محاولاتك السابقة: " + attemptsError.message);
+        return;
+      }
+
+      const freshAttempts = (latestAttempts ?? []) as unknown as Attempt[];
+      setAttempts(freshAttempts);
+      const existingAttempt = freshAttempts.find(
         (attempt) => attempt.exam_id === exam.id && attempt.status === "in_progress" && !attempt.submitted_at,
       );
       if (existingAttempt) {
@@ -415,11 +445,24 @@ export default function StudentPage() {
         .single();
 
       if (error) {
-        setMessage("لم يبدأ الاختبار. السبب: " + error.message);
+        const reason = error.message || "سبب غير معروف";
+        if (reason.includes("Maximum number of attempts")) {
+          setMessage("وصلت للحد الأقصى من محاولات هذا الاختبار.");
+        } else if (reason.includes("not assigned to your grade")) {
+          setMessage("الاختبار غير مخصص للصف المسجل في حسابك. راجع بياناتك الدراسية.");
+        } else if (reason.includes("not a member of this class")) {
+          setMessage("يجب الانضمام إلى فصل المعلم أولًا قبل بدء هذا الاختبار.");
+        } else if (reason.includes("Only student accounts")) {
+          setMessage("هذا الحساب ليس بدور طالب. استخدم حساب الطالب.");
+        } else if (reason.includes("Exam is not available") || reason.includes("Exam has ended") || reason.includes("Exam has not started")) {
+          setMessage("الاختبار غير متاح حاليًا؛ قد يكون المعلم أوقفه أو حدّد له موعدًا.");
+        } else {
+          setMessage("لم يبدأ الاختبار. تفاصيل الخطأ: " + reason);
+        }
         return;
       }
       if (!data?.id || !data.started_at) {
-        setMessage("لم يرجع الخادم بيانات محاولة الاختبار. حدّث الصفحة وحاول مرة أخرى.");
+        setMessage("الخادم لم يُرجع بيانات بدء الاختبار. حدّث الصفحة وحاول مرة أخرى.");
         return;
       }
 
@@ -437,9 +480,10 @@ export default function StudentPage() {
       );
       setMessage("");
     } catch (error) {
-      setMessage("حصل خطأ أثناء فتح الاختبار: " + (error instanceof Error ? error.message : "خطأ غير معروف"));
+      setMessage("تعذر فتح الاختبار: " + (error instanceof Error ? error.message : "خطأ غير معروف") + ". حاول مرة أخرى.");
     } finally {
       startInFlight.current = false;
+      setStartingExamId(null);
       setBusy(false);
     }
   }
@@ -853,14 +897,14 @@ export default function StudentPage() {
                 {exam.exam_questions.length} سؤال · {exam.duration_minutes ?? "بدون"} دقيقة
               </p>
               <button
+                type="button"
                 className="btn full"
-                disabled={exam.exam_questions.length === 0}
+                disabled={exam.exam_questions.length === 0 || startingExamId === exam.id}
                 aria-label={"بدء " + exam.title}
-                onClick={() =>
-                  void (existingAttempt ? resumeExam(existingAttempt) : startExam(exam))
-                }
+                aria-busy={startingExamId === exam.id}
+                onClick={() => void startExam(exam)}
               >
-                {existingAttempt ? "استكمال الاختبار" : "ابدأ الاختبار"}
+                {startingExamId === exam.id ? "جارٍ فتح الاختبار..." : existingAttempt ? "استكمال الاختبار" : "ابدأ الاختبار"}
               </button>
             </article>
           );
