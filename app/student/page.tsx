@@ -38,6 +38,17 @@ type Attempt = {
   exams: { title: string; duration_minutes: number | null } | null;
 };
 
+function authMessage(error: { message?: string; status?: number } | null | undefined) {
+  const value = (error?.message ?? "").toLowerCase();
+  if (value.includes("password") && (value.includes("character") || value.includes("least"))) return "كلمة المرور لا تحقق الشروط: استخدم حرفًا إنجليزيًا صغيرًا وحرفًا كبيرًا على الأقل.";
+  if (value.includes("already registered") || value.includes("user already")) return "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.";
+  if (value.includes("invalid login credentials")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+  if (value.includes("email not confirmed")) return "لم يتم تأكيد البريد الإلكتروني بعد. افتح رسالة التأكيد ثم حاول تسجيل الدخول.";
+  if (value.includes("rate limit") || value.includes("too many requests")) return "طلبات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.";
+  if (value.includes("network") || value.includes("fetch")) return "تعذر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.";
+  return "تعذر إكمال العملية حاليًا. راجع البيانات والاتصال ثم حاول مرة أخرى.";
+}
+
 function formatTime(totalSeconds: number) {
   const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
   const seconds = (totalSeconds % 60).toString().padStart(2, "0");
@@ -170,33 +181,49 @@ export default function StudentPage() {
   }, [user]);
 
   async function authenticate() {
+    if (mode === "signup" && !/[a-z]/.test(password)) {
+      setMessage("كلمة المرور لازم تحتوي على حرف إنجليزي صغير واحد على الأقل (a-z).");
+      return;
+    }
+    if (mode === "signup" && !/[A-Z]/.test(password)) {
+      setMessage("كلمة المرور لازم تحتوي على حرف إنجليزي كبير واحد على الأقل (A-Z).");
+      return;
+    }
     setBusy(true);
     setMessage("");
-
-    const response =
-      mode === "signup"
-        ? await supabase.auth.signUp({
-            email: email.trim(),
-            password,
-            options: {
-              data: { display_name: name.trim() },
-              emailRedirectTo: "https://tmshlpy-ai.github.io/floq/student/",
-            },
-          })
-        : await supabase.auth.signInWithPassword({ email: email.trim(), password });
-
+    const request = mode === "signup"
+      ? supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            data: { display_name: name.trim() },
+            emailRedirectTo: "https://tmshlpy-ai.github.io/floq/student/",
+          },
+        })
+      : supabase.auth.signInWithPassword({ email: email.trim(), password });
+    const timeout = new Promise<never>((_, reject) => {
+      window.setTimeout(() => reject(new Error("FLOQ_REQUEST_TIMEOUT")), 18000);
+    });
+    let response;
+    try {
+      response = await Promise.race([request, timeout]);
+    } catch (error) {
+      setBusy(false);
+      setMessage(error instanceof Error && error.message === "FLOQ_REQUEST_TIMEOUT"
+        ? "استغرق الاتصال وقتًا أطول من المعتاد. قد يكون طلب التسجيل وصل بالفعل؛ انتظر وافحص بريدك قبل إعادة المحاولة."
+        : "حدث خطأ غير متوقع أثناء الاتصال. حاول مرة أخرى.");
+      return;
+    }
     setBusy(false);
     if (response.error) {
-      setMessage(response.error.message);
+      setMessage(authMessage(response.error));
       return;
     }
-
     if (mode === "signup" && !response.data.session) {
-      setMessage("تم إنشاء طلب الحساب. افتح بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.");
+      setMessage("تم إرسال طلب إنشاء الحساب. لم نتأكد بعد من وصول رسالة البريد؛ افحص الوارد والرسائل غير المرغوب فيها، ولا تكرر التسجيل مباشرة.");
       return;
     }
-
-    setMessage(mode === "signup" ? "تم إنشاء الحساب بنجاح." : "تم تسجيل الدخول.");
+    setMessage(mode === "signup" ? "تم إنشاء الحساب بنجاح." : "تم تسجيل الدخول بنجاح.");
     if (response.data.user) {
       setProfileLoaded(false);
       setUser(response.data.user);
@@ -501,7 +528,7 @@ export default function StudentPage() {
             />
             <button
               className="btn full"
-              disabled={busy || !email || password.length < 6 || (mode === "signup" && !name.trim())}
+              disabled={busy || !email || password.length < 8 || (mode === "signup" && !name.trim())}
               onClick={authenticate}
             >
               {busy ? "جارٍ التنفيذ..." : mode === "login" ? "دخول الطالب" : "إنشاء الحساب"}
@@ -520,7 +547,7 @@ export default function StudentPage() {
             >
               {mode === "login" ? "ليس لديك حساب؟ أنشئ حسابًا" : "لديك حساب؟ سجّل الدخول"}
             </button>
-            {message && <p className="tiny">{message}</p>}
+            {message && <div className="auth-alert" role="status">{message}</div>}
           </div>
         </section>
       </main>
