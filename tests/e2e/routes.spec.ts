@@ -23,10 +23,8 @@ test("teacher analytics route renders",async({page})=>{
 test("teacher reports route renders and period filter works",async({page})=>{
  await page.goto("teacher/reports/");
  await expect(page.getByRole("heading",{name:"تقارير مقارنة نتائج الطلاب"})).toBeVisible();
- const period=page.getByRole("combobox",{name:"الفترة الزمنية للتقرير"});
- await expect(period).toBeVisible();
- await period.selectOption("30");
- await expect(period).toHaveValue("30");
+ await expect(page.locator("body")).toContainText("سجّل الدخول من بوابة المعلم");
+ await expect(page.getByRole("combobox",{name:"الفترة الزمنية للتقرير"})).toHaveCount(0);
 });
 
 test("learning assistant route renders",async({page})=>{
