@@ -21,6 +21,7 @@ Verified against the dedicated FLOQ Supabase project:
 - The 15 tables in the exposed `public` schema all have RLS enabled (15/15); no public table was found without RLS.
 - The public education catalog currently contains 3 stages, 12 grades, and 7 subjects.
 - Current profiles: 2 administrators and 1 teacher; all 3 corresponding Auth accounts are email-confirmed. This verifies database roles and email-confirmation state only, not successful browser sign-in.
+- The platform owner confirmed that the teacher profile `محمد سامي` / `sodaje4124@kruat.com` is the intended teacher account. Its live profile role is `teacher` and its Auth email is confirmed. The teacher portal still needs an actual sign-in and workflow test by the account holder.
 - No classes, question banks, questions, options, exams, exam-question links, attempts, answers, or question attachments currently exist. The platform therefore has no live educational content or real exam history yet.
 - `anon` and `authenticated` have no direct read/write grants on `private.answer_keys`.
 - Browser roles cannot insert profiles directly or update `profiles.role`.
