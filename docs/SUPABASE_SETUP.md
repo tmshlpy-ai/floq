@@ -48,6 +48,39 @@ The live project migration ledger also includes the hardening steps applied duri
 - Question attachments live in a private Storage bucket. RLS ties file access to readable questions; the bucket accepts only JPG/PNG/WebP/PDF files up to 5 MB each.
 - Admin user listing and teacher-role activation are restricted to the `admin` role and recorded in `audit_logs`. A teacher cannot be demoted while they still own classes, exams, or question banks. The first admin must be assigned through a trusted database operation after the account exists; self-promotion is not available.
 
+## First administrator bootstrap
+
+There are no Auth users in the project yet. After the owner creates and confirms their account through the student signup page, run this one-time statement in the Supabase SQL Editor as the database owner. Replace the placeholder with the exact owner email. It refuses to proceed if an administrator already exists or the account has not been created.
+
+```sql
+do $
+declare
+  v_user_id uuid;
+begin
+  if exists (
+    select 1 from public.profiles where role = 'admin'::public.account_role
+  ) then
+    raise exception 'An administrator already exists; bootstrap is closed.';
+  end if;
+
+  select id into v_user_id
+  from auth.users
+  where lower(email) = lower('OWNER_EMAIL_HERE');
+
+  if v_user_id is null then
+    raise exception 'Create and confirm the owner account before bootstrap.';
+  end if;
+
+  update public.profiles
+  set role = 'admin'::public.account_role,
+      updated_at = now()
+  where id = v_user_id;
+end;
+$;
+```
+
+Do not expose this operation as a public RPC. After the first administrator exists, all teacher activation is performed from the protected admin portal.
+
 ## Current MVP boundary
 
 The student portal supports Auth sign-up/sign-in, profile/grade setup, class-code enrollment, published MCQ exams, answer saving, a visible countdown, restoring any open attempt after a refresh, automatic time expiry, submission, and results.
