@@ -112,3 +112,7 @@ html[data-theme="dark"] .subject-tag,html[data-theme="dark"] .learning-badge,htm
 html[data-theme="dark"] .result-row,html[data-theme="dark"] .question,html[data-theme="dark"] .learning-notice{border-color:var(--line)}
 
 .challenge-progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:8px 0 14px}.challenge-progress>div{height:100%;background:var(--brand);border-radius:999px;transition:width .25s}.challenge-progress-label{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-top:18px}.challenge-progress-label span{color:var(--muted)}
+
+
+.network-status{position:fixed;z-index:1100;top:10px;right:50%;transform:translateX(50%);max-width:calc(100% - 24px);padding:10px 16px;border-radius:999px;background:#fff3d8;border:1px solid #edcf83;color:#6e5014;font-size:12px;font-weight:800;box-shadow:0 6px 22px #17203318;text-align:center}
+html[data-theme="dark"] .network-status{background:#3a3020;color:#f5dba2;border-color:#66502c}

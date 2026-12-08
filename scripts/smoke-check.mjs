@@ -49,4 +49,12 @@ for (const privatePath of ["/student/", "/teacher/", "/admin/", "/reset-password
   assert.ok(!sitemap.includes(privatePath), `مسار خاص موجود في sitemap: ${privatePath}`);
 }
 
-console.log("نجحت اختبارات الصفحات وSEO الأساسية.");
+
+for (const asset of ["manifest.webmanifest", "sw.js", "offline.html"]) {
+  assert.ok(existsSync(join(output, asset)), `ملف PWA غير موجود: ${asset}`);
+}
+const manifest = JSON.parse(readFileSync(join(output, "manifest.webmanifest"), "utf8"));
+assert.equal(manifest.start_url, "/floq/");
+assert.equal(manifest.scope, "/floq/");
+assert.match(readFileSync(join(output, "sw.js"), "utf8"), /OFFLINE_URL/);
+console.log("نجحت اختبارات الصفحات وSEO وملفات PWA الأساسية.");

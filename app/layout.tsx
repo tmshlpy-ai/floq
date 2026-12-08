@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import AppearanceToggle from "./components/appearance-toggle";
+import ServiceWorkerRegistration from "./components/service-worker-registration";
 export const metadata: Metadata = {
   metadataBase: new URL("https://tmshlpy-ai.github.io/floq/"),
   title: { default: "FLOQ | فلوك — منصة تعليمية عربية", template: "%s | FLOQ" },
   description: "فلوك منصة تعليمية عربية مجانية للطلاب والمعلمين، تضم بوابات منفصلة واختبارات تفاعلية ومتابعة للتقدم الدراسي.",
   applicationName: "FLOQ",
+  manifest: "/floq/manifest.webmanifest",
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "FLOQ" },
   keywords: ["فلوك","FLOQ","منصة تعليمية مجانية","اختبارات إلكترونية","تعليم عربي","اختبارات الطلاب","المرحلة الابتدائية","المرحلة الإعدادية","المرحلة الثانوية"],
   alternates: { canonical: "https://tmshlpy-ai.github.io/floq/" },
   openGraph: { title: "FLOQ | فلوك", description: "منصة تعليمية عربية مجانية للطلاب والمعلمين في المراحل الابتدائية والإعدادية والثانوية.", url: "https://tmshlpy-ai.github.io/floq/", siteName: "FLOQ | فلوك", locale: "ar_EG", type: "website" },
   twitter: { card: "summary", title: "FLOQ | فلوك", description: "منصة تعليمية عربية مجانية للطلاب والمعلمين." },
-  icons: { icon: "/floq/icon.svg" },
+  icons: { icon: "/floq/icon.svg", apple: "/floq/icon.svg" },
 };
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="ar" dir="rtl"><body>{children}<AppearanceToggle /></body></html>; }
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="ar" dir="rtl"><body>{children}<AppearanceToggle /><ServiceWorkerRegistration /></body></html>; }
