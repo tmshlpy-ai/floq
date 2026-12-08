@@ -6,7 +6,7 @@ The GitHub Actions workflow runs, in order:
 
 1. `npm audit --audit-level=high`.
 2. `npm run build`.
-3. `node scripts/smoke-check.mjs` to verify the exported home, student, teacher, admin, and password-reset pages.
+3. `node scripts/smoke-check.mjs` to verify the exported home, 404, student, teacher, admin, and password-reset pages.
 
 The workflow must complete both the build and GitHub Pages deploy jobs successfully before a release is considered published.
 
