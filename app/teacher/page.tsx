@@ -221,7 +221,7 @@ export default function TeacherPage(){
 
  async function createExam(){
   const hasNewQuestions=questions.some(q=>q.body.trim()||q.options.some(x=>x.trim())||q.attachment!==null);
-  if(!user||!title.trim()||!gradeId||!subjectId||(!hasNewQuestions&&selectedExistingQuestionIds.length===0)||(hasNewQuestions&&questions.some(q=>!q.body.trim()||q.options.some(x=>!x.trim())))){
+  if(!user||!title.trim()||!gradeId||!subjectId||(!hasNewQuestions&&selectedExistingQuestionIds.length===0)||(hasNewQuestions&&questions.some(q=>!q.body.trim()||(q.type==="multiple_choice"&&q.options.some(x=>!x.trim()))||(q.type==="short_answer"&&!q.acceptedAnswers.trim())||(q.type==="matching"&&!q.matchingPairs.split("\\n").some(x=>x.includes("=")))))){
    setMessage("أكمل عنوان الاختبار والصف والمادة، وأضف سؤالًا جديدًا أو اختر أسئلة من بنك سابق.");return;
   }
   if(questions.some(q=>q.attachment&&(q.attachment.size>5*1024*1024||!["image/jpeg","image/png","image/webp","application/pdf"].includes(q.attachment.type)))){
