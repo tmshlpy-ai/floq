@@ -26,6 +26,7 @@ The source SQL files are maintained in `supabase/migrations/`. Key migrations in
 12. `20261208101211_add_private_question_attachments.sql`
 13. `20261208101634_add_admin_user_management_rpcs.sql`
 14. `20261208101858_protect_teacher_owned_content_on_demotion.sql`
+15. `20261208103618_combine_profile_read_policies.sql`
 
 The live project migration ledger also includes the hardening steps applied during initial provisioning. Do not execute these files against any other product database.
 
@@ -41,6 +42,8 @@ The live project migration ledger also includes the hardening steps applied duri
 - Exam submission is performed by the restricted `public.submit_attempt` RPC. It calculates the score and marks an on-time submission as graded or a late submission as expired.
 - Teacher answer keys are written through the ownership-checked `public.set_question_answer_key` RPC.
 - Students can join a class through the restricted `public.join_class_by_code` RPC.
+- Student, teacher, and admin login screens provide password-reset email requests; the shared reset page accepts the recovery session and updates the password.
+- Supabase Auth URL Configuration must allow `https://tmshlpy-ai.github.io/floq/student/` and `https://tmshlpy-ai.github.io/floq/reset-password/`. Set the Site URL to `https://tmshlpy-ai.github.io/floq/`. This dashboard allow-list step is required before email confirmation and password recovery redirects work.
 - The owner of an active attempt can read the minimum parent exam metadata needed to resume or submit it; question text remains deadline-bound.
 - Question attachments live in a private Storage bucket. RLS ties file access to readable questions; the bucket accepts only JPG/PNG/WebP/PDF files up to 5 MB each.
 - Admin user listing and teacher-role activation are restricted to the `admin` role and recorded in `audit_logs`. A teacher cannot be demoted while they still own classes, exams, or question banks. The first admin must be assigned through a trusted database operation after the account exists; self-promotion is not available.
@@ -49,4 +52,4 @@ The live project migration ledger also includes the hardening steps applied duri
 
 The student portal supports Auth sign-up/sign-in, profile/grade setup, class-code enrollment, published MCQ exams, answer saving, a visible countdown, restoring any open attempt after a refresh, automatic time expiry, submission, and results.
 
-The teacher portal supports sign-in for accounts already assigned the teacher role, class creation, multi-question/four-option MCQ exam authoring, reusable question banks, private image/PDF question attachments, publishing, basic student result review, and UTF-8 CSV export. Teacher account provisioning UI, expanded analytics, additional question types, and production-grade end-to-end tests remain follow-up work. The current question-bank flow supports reusing saved questions in new exams and appending them to existing exams before the first attempt; question links are locked once attempts exist.
+The teacher portal supports sign-in for accounts already assigned the teacher role, class creation, multi-question/four-option MCQ exam authoring, reusable question banks, private image/PDF question attachments, publishing, basic student result review, and UTF-8 CSV export. Student/teacher/admin password recovery UI and a shared reset page are implemented. Teacher account provisioning UI, expanded analytics, additional question types, and production-grade end-to-end tests remain follow-up work. The current question-bank flow supports reusing saved questions in new exams and appending them to existing exams before the first attempt; question links are locked once attempts exist.
