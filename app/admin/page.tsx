@@ -296,6 +296,7 @@ export default function AdminPage() {
               </section>
 
               <section className="panel"><h2>اعتماد المحتوى</h2><p className="muted">راجع الدروس والواجبات قبل ظهورها للطلاب.</p><Link className="btn" href="/admin/review/">فتح قائمة مراجعة المحتوى</Link></section>
+              <section className="panel"><h2>تقارير النظام</h2><p className="muted">إحصائيات الحسابات والفصول والاختبارات والنشاط خلال آخر 7 أيام.</p><Link className="btn btn-light" href="/admin/analytics/">فتح تقارير المنصة</Link></section>
               <section className="panel">
                 <h2>مركز أدوات الإدارة</h2>
                 <p className="muted">كل أدوات المتابعة وإدارة المحتوى والإشعارات من مكان واحد.</p>
