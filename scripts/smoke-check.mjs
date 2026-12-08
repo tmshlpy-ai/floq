@@ -4,20 +4,42 @@ import { join } from "node:path";
 
 const output = join(process.cwd(), "out");
 const pages = [
-  ["الرئيسية", "index.html"],
-  ["بوابة الطالب", "student/index.html"],
-  ["بوابة المعلم", "teacher/index.html"],
-  ["بوابة الإدارة", "admin/index.html"],
-  ["استعادة كلمة المرور", "reset-password/index.html"],
+  ["الرئيسية", "index.html", false],
+  ["بوابة الطالب", "student/index.html", true],
+  ["بوابة المعلم", "teacher/index.html", true],
+  ["بوابة الإدارة", "admin/index.html", true],
+  ["استعادة كلمة المرور", "reset-password/index.html", true],
 ];
 
-for (const [label, relativePath] of pages) {
+const htmlByPath = new Map();
+for (const [label, relativePath, shouldNoindex] of pages) {
   const file = join(output, relativePath);
   assert.ok(existsSync(file), `الصفحة غير موجودة بعد التصدير: ${label} (${relativePath})`);
   const html = readFileSync(file, "utf8");
   assert.match(html, /<html[^>]*lang="ar"/i, `لغة الصفحة ليست عربية: ${label}`);
   assert.match(html, /FLOQ|فلوك/i, `اسم المنصة غير موجود في الصفحة: ${label}`);
+  if (shouldNoindex) {
+    assert.match(html, /noindex/i, `الصفحة الخاصة يجب ألا تُفهرس: ${label}`);
+  }
+  htmlByPath.set(relativePath, html);
   console.log(`✓ ${label}`);
 }
 
-console.log("نجحت جميع اختبارات التصدير الأساسية.");
+const home = htmlByPath.get("index.html") ?? "";
+assert.match(home, /schema\.org/i, "بيانات Schema.org غير موجودة في الصفحة العامة");
+assert.match(home, /EducationalOrganization/i, "تعريف المؤسسة التعليمية غير موجود");
+
+const robotsFile = join(output, "robots.txt");
+const sitemapFile = join(output, "sitemap.xml");
+assert.ok(existsSync(robotsFile), "ملف robots.txt غير موجود");
+assert.ok(existsSync(sitemapFile), "ملف sitemap.xml غير موجود");
+
+const robots = readFileSync(robotsFile, "utf8");
+const sitemap = readFileSync(sitemapFile, "utf8");
+assert.match(robots, /sitemap\.xml/i, "robots.txt لا يشير إلى sitemap");
+assert.match(sitemap, /https:\/\/tmshlpy-ai\.github\.io\/floq\//i, "رابط الصفحة العامة غير موجود في sitemap");
+for (const privatePath of ["/student/", "/teacher/", "/admin/", "/reset-password/"]) {
+  assert.ok(!sitemap.includes(privatePath), `مسار خاص موجود في sitemap: ${privatePath}`);
+}
+
+console.log("نجحت اختبارات الصفحات وSEO الأساسية.");
