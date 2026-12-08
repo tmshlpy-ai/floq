@@ -146,3 +146,5 @@ for(const route of ["student/","teacher/","admin/","student/learning/","student/
   test(`responsive viewport ${width}px has no horizontal overflow on ${route}`,async({page})=>{await page.setViewportSize({width,height:820});await page.goto(route);const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);expect(overflow).toBe(false);});
  }
 }
+
+test("admin content review route renders",async({page})=>{await page.goto("admin/review/");await expect(page.getByRole("heading",{name:"اعتماد المحتوى"})).toBeVisible();await expect(page.locator("body")).toContainText("سجّل الدخول");});

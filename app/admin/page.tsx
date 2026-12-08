@@ -221,6 +221,7 @@ export default function AdminPage() {
 
   const teacherCount = users.filter((item) => item.role === "teacher").length;
   const studentCount = users.filter((item) => item.role === "student").length;
+  const parentCount = users.filter((item) => item.role === "parent").length;
 
   return (
     <main className="shell">
@@ -291,8 +292,10 @@ export default function AdminPage() {
                 <div><strong>{users.length}</strong><span>كل الحسابات</span></div>
                 <div><strong>{studentCount}</strong><span>طلاب</span></div>
                 <div><strong>{teacherCount}</strong><span>معلمون</span></div>
+                <div><strong>{parentCount}</strong><span>أولياء أمور</span></div>
               </section>
 
+              <section className="panel"><h2>اعتماد المحتوى</h2><p className="muted">راجع الدروس والواجبات قبل ظهورها للطلاب.</p><Link className="btn" href="/admin/review/">فتح قائمة مراجعة المحتوى</Link></section>
               <section className="panel">
                 <h2>طلبات الانضمام كمعلم ({teacherApplications.length})</h2>
                 <p className="muted">الطلبات الجديدة تظهر هنا. الموافقة تفعّل صلاحية المعلم، والرفض لا يغيّر حساب الطالب.</p>
