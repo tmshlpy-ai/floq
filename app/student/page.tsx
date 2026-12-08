@@ -399,8 +399,7 @@ export default function StudentPage() {
     if (!user || startInFlight.current) return;
     startInFlight.current = true;
     setStartingExamId(exam.id);
-    setBusy(true);
-    setMessage("جارٍ بدء الاختبار والتحقق من بياناتك...");
+    setMessage("جارٍ إنشاء محاولة الاختبار...");
 
     try {
       if (profile?.role !== "student") {
@@ -408,46 +407,52 @@ export default function StudentPage() {
         return;
       }
       if (exam.grade_id && profile?.grade_id !== exam.grade_id) {
-        setMessage("الاختبار مخصص لصف دراسي مختلف. اختر الصف الصحيح من بياناتك الدراسية ثم اضغط «حفظ البيانات».");
+        setMessage("الاختبار مخصص لصف دراسي مختلف. راجع الصف الدراسي واحفظه أولًا.");
         return;
       }
       if (!exam.exam_questions?.length) {
-        setMessage("هذا الاختبار لا يحتوي على أسئلة متاحة حاليًا. أبلغ المعلم.");
+        setMessage("هذا الاختبار لا يحتوي على أسئلة متاحة حاليًا.");
         return;
       }
 
-      // Always read the latest attempts from Supabase; cached dashboard data may be stale.
-      const { data: latestAttempts, error: attemptsError } = await supabase
-        .from("attempts")
-        .select("id,exam_id,started_at,score,max_score,status,submitted_at,exams(title,duration_minutes)")
-        .eq("student_id", user.id)
-        .order("started_at", { ascending: false })
-        .limit(30);
-
-      if (attemptsError) {
-        setMessage("تعذر التحقق من محاولاتك السابقة: " + attemptsError.message);
-        return;
-      }
-
-      const freshAttempts = (latestAttempts ?? []) as unknown as Attempt[];
-      setAttempts(freshAttempts);
-      const existingAttempt = freshAttempts.find(
-        (attempt) => attempt.exam_id === exam.id && attempt.status === "in_progress" && !attempt.submitted_at,
+      // Resume a locally known unfinished attempt without an extra round trip.
+      const localAttempt = attempts.find(
+        (item) => item.exam_id === exam.id && item.status === "in_progress" && !item.submitted_at,
       );
-      if (existingAttempt) {
-        await resumeExam(existingAttempt);
+      if (localAttempt) {
+        await resumeExam(localAttempt);
         return;
       }
 
-      const { data, error } = await supabase
+      // Create the attempt directly. Avoid a preliminary attempts query that delayed opening.
+      const insertRequest = supabase
         .from("attempts")
         .insert({ exam_id: exam.id, student_id: user.id })
         .select("id,started_at")
         .single();
+      const timeout = new Promise<never>((_, reject) =>
+        window.setTimeout(() => reject(new Error("انتهت مهلة الاتصال بالخادم بعد 15 ثانية")), 15000),
+      );
+      const { data, error } = await Promise.race([insertRequest, timeout]) as any;
 
       if (error) {
         const reason = error.message || "سبب غير معروف";
         if (reason.includes("Maximum number of attempts")) {
+          // A previous attempt may exist but not be present in the browser cache.
+          const { data: latest } = await supabase
+            .from("attempts")
+            .select("id,exam_id,started_at,score,max_score,status,submitted_at")
+            .eq("student_id", user.id)
+            .eq("exam_id", exam.id)
+            .eq("status", "in_progress")
+            .is("submitted_at", null)
+            .order("started_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (latest) {
+            await resumeExam({ ...latest, exams: { title: exam.title, duration_minutes: exam.duration_minutes } } as Attempt);
+            return;
+          }
           setMessage("وصلت للحد الأقصى من محاولات هذا الاختبار.");
         } else if (reason.includes("not assigned to your grade")) {
           setMessage("الاختبار غير مخصص للصف المسجل في حسابك. راجع بياناتك الدراسية.");
@@ -456,102 +461,98 @@ export default function StudentPage() {
         } else if (reason.includes("Only student accounts")) {
           setMessage("هذا الحساب ليس بدور طالب. استخدم حساب الطالب.");
         } else if (reason.includes("Exam is not available") || reason.includes("Exam has ended") || reason.includes("Exam has not started")) {
-          setMessage("الاختبار غير متاح حاليًا؛ قد يكون المعلم أوقفه أو حدّد له موعدًا.");
+          setMessage("الاختبار غير متاح حاليًا؛ راجع المعلم بشأن موعده أو حالة نشره.");
         } else {
-          setMessage("لم يبدأ الاختبار. تفاصيل الخطأ: " + reason);
+          setMessage("لم يبدأ الاختبار: " + reason);
         }
         return;
       }
       if (!data?.id || !data.started_at) {
-        setMessage("الخادم لم يُرجع بيانات بدء الاختبار. حدّث الصفحة وحاول مرة أخرى.");
+        setMessage("الخادم لم يُرجع بيانات بدء الاختبار. حاول مرة أخرى.");
         return;
       }
 
+      const dueAt = exam.duration_minutes
+        ? new Date(data.started_at).getTime() + exam.duration_minutes * 60_000
+        : null;
       autoSubmitStarted.current = false;
       setActiveExam(exam);
       setAttemptId(data.id);
       setAnswers({});
       setResult(null);
-      const examDeadline = exam.duration_minutes
-        ? new Date(data.started_at).getTime() + exam.duration_minutes * 60_000
-        : null;
-      setDeadline(examDeadline);
-      setRemainingSeconds(
-        examDeadline === null ? null : Math.max(0, Math.ceil((examDeadline - Date.now()) / 1000)),
-      );
+      setDeadline(dueAt);
+      setRemainingSeconds(dueAt === null ? null : Math.max(0, Math.ceil((dueAt - Date.now()) / 1000)));
       setMessage("");
+
+      // Attachments are prepared after the exam is already visible.
+      void addSignedUrlsToExam(exam).then((readyExam) => setActiveExam((current) =>
+        current?.id === exam.id ? readyExam : current
+      )).catch(() => undefined);
     } catch (error) {
       setMessage("تعذر فتح الاختبار: " + (error instanceof Error ? error.message : "خطأ غير معروف") + ". حاول مرة أخرى.");
     } finally {
       startInFlight.current = false;
       setStartingExamId(null);
-      setBusy(false);
     }
   }
 
   async function resumeExam(attempt: Attempt) {
     if (!user) return;
+    setMessage("جارٍ استعادة الاختبار وإجاباتك...");
+    try {
+      let exam = exams.find((item) => item.id === attempt.exam_id) ?? null;
+      if (!exam) {
+        const request = supabase.from("exams").select(EXAM_SELECT).eq("id", attempt.exam_id).maybeSingle();
+        const timeout = new Promise<never>((_, reject) =>
+          window.setTimeout(() => reject(new Error("انتهت مهلة تحميل الاختبار")), 15000),
+        );
+        const { data, error } = await Promise.race([request, timeout]) as any;
+        if (error || !data) throw new Error(error?.message || "بيانات الاختبار غير متاحة");
+        exam = data as Exam;
+      }
 
-    const duration = attempt.exams?.duration_minutes ?? null;
-    const examDeadline = duration
-      ? new Date(attempt.started_at).getTime() + duration * 60_000
-      : null;
-
-    if (examDeadline !== null && Date.now() >= examDeadline) {
-      await finishAttempt(attempt.id, true);
-      return;
-    }
-
-    setBusy(true);
-    setMessage("");
-
-    let exam = exams.find((item) => item.id === attempt.exam_id) ?? null;
-    if (!exam) {
-      const { data, error } = await supabase
-        .from("exams")
-        .select(EXAM_SELECT)
-        .eq("id", attempt.exam_id)
-        .maybeSingle();
-
-      if (error || !data) {
-        setBusy(false);
-        setMessage("تعذر استكمال الاختبار الآن. حاول تحديث الصفحة أو تواصل مع المعلم.");
+      const dueAt = attempt.exams?.duration_minutes
+        ? new Date(attempt.started_at).getTime() + attempt.exams.duration_minutes * 60_000
+        : exam.duration_minutes
+          ? new Date(attempt.started_at).getTime() + exam.duration_minutes * 60_000
+          : null;
+      if (dueAt !== null && Date.now() >= dueAt) {
+        await finishAttempt(attempt.id, true);
         return;
       }
-      exam = await addSignedUrlsToExam(data as unknown as Exam);
+
+      // Open the exam immediately; restoring answers and attachment URLs happens in the background.
+      autoSubmitStarted.current = false;
+      setActiveExam(exam);
+      setAttemptId(attempt.id);
+      setAnswers({});
+      setResult(null);
+      setDeadline(dueAt);
+      setRemainingSeconds(dueAt === null ? null : Math.max(0, Math.ceil((dueAt - Date.now()) / 1000)));
+      setMessage("");
+
+      void supabase.from("answers")
+        .select("question_id,selected_option_id")
+        .eq("attempt_id", attempt.id)
+        .then(({ data, error }) => {
+          if (error) {
+            setMessage("تم فتح الاختبار، لكن تعذر تحميل الإجابات السابقة: " + error.message);
+            return;
+          }
+          const restored: Record<string, string> = {};
+          for (const answer of data ?? []) {
+            if (answer.selected_option_id) restored[answer.question_id] = answer.selected_option_id;
+          }
+          setAnswers(restored);
+        })
+        .catch(() => setMessage("تم فتح الاختبار، لكن تعذر استعادة بعض الإجابات السابقة."));
+
+      void addSignedUrlsToExam(exam).then((readyExam) => setActiveExam((current) =>
+        current?.id === exam!.id ? readyExam : current
+      )).catch(() => undefined);
+    } catch (error) {
+      setMessage("تعذر استكمال الاختبار: " + (error instanceof Error ? error.message : "خطأ غير معروف"));
     }
-
-    exam=await addSignedUrlsToExam(exam);
-
-    const { data: savedAnswers, error: answersError } = await supabase
-      .from("answers")
-      .select("question_id,selected_option_id")
-      .eq("attempt_id", attempt.id);
-
-    if (answersError) {
-      setBusy(false);
-      setMessage("تعذر استعادة إجاباتك: " + answersError.message);
-      return;
-    }
-
-    const restoredAnswers: Record<string, string> = {};
-    for (const answer of savedAnswers ?? []) {
-      if (answer.selected_option_id) {
-        restoredAnswers[answer.question_id] = answer.selected_option_id;
-      }
-    }
-
-    autoSubmitStarted.current = false;
-    setActiveExam(exam);
-    setAttemptId(attempt.id);
-    setAnswers(restoredAnswers);
-    setResult(null);
-    setDeadline(examDeadline);
-    setRemainingSeconds(
-      examDeadline === null ? null : Math.max(0, Math.ceil((examDeadline - Date.now()) / 1000)),
-    );
-    setBusy(false);
-    setMessage("تم استعادة الاختبار والإجابات المحفوظة.");
   }
 
   async function chooseAnswer(questionId: string, optionId: string) {
