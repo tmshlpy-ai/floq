@@ -297,6 +297,7 @@ export default function StudentPage() {
     }
     setMessage(mode === "signup" ? "تم إنشاء الحساب بنجاح." : "تم تسجيل الدخول بنجاح.");
     if (response.data.user) {
+      void supabase.rpc("record_floq_auth_event", { p_action: mode === "signup" ? "signup_completed" : "login_succeeded" });
       setProfileLoaded(false);
       setUser(response.data.user);
     }
@@ -573,6 +574,7 @@ export default function StudentPage() {
   }
 
   async function logout() {
+    await supabase.rpc("record_floq_auth_event", { p_action: "logout_requested" });
     await supabase.auth.signOut();
     setActiveExam(null);
     setAttemptId("");
