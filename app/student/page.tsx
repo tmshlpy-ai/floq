@@ -22,6 +22,7 @@ type Exam = {
       body: string;
       difficulty: number;
       question_options: Array<{ id: string; body: string; sort_order: number }>;
+      question_attachments: Array<{id:string;file_name:string;mime_type:string;object_path:string;file_size:number;signedUrl?:string|null}>;
     };
   }>;
 };
@@ -44,7 +45,7 @@ function formatTime(totalSeconds: number) {
 }
 
 const EXAM_SELECT =
-  "id,title,instructions,duration_minutes,subjects(name),exam_questions(question_id,points,sort_order,questions(id,body,difficulty,question_options(id,body,sort_order)))";
+  "id,title,instructions,duration_minutes,subjects(name),exam_questions(question_id,points,sort_order,questions(id,body,difficulty,question_options(id,body,sort_order),question_attachments(id,file_name,mime_type,object_path,file_size)))";
 
 export default function StudentPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -80,6 +81,30 @@ export default function StudentPage() {
     });
     return () => subscription.unsubscribe();
   }, []);
+
+  async function addSignedUrlsToExam(exam:Exam):Promise<Exam>{
+    const paths=exam.exam_questions.flatMap(item=>item.questions.question_attachments??[]).map(file=>file.object_path);
+    if(paths.length===0)return exam;
+    const {data,error}=await supabase.storage.from("question-attachments").createSignedUrls([...new Set(paths)],12*60*60);
+    if(error){
+      setMessage("تعذر تجهيز روابط بعض مرفقات الأسئلة: "+error.message);
+      return exam;
+    }
+    const signedByPath=new Map((data??[]).map(item=>[item.path,item.signedUrl]));
+    return {
+      ...exam,
+      exam_questions:exam.exam_questions.map(item=>({
+        ...item,
+        questions:{
+          ...item.questions,
+          question_attachments:(item.questions.question_attachments??[]).map(file=>({
+            ...file,
+            signedUrl:signedByPath.get(file.object_path)??null
+          }))
+        }
+      }))
+    };
+  }
 
   async function loadStudent(currentUser: User) {
     setBusy(true);
@@ -121,7 +146,9 @@ export default function StudentPage() {
 
     setProfile(profileData ?? null);
     setGrades(gradeData ?? []);
-    setExams((examData ?? []) as unknown as Exam[]);
+    const loadedExams=(examData ?? []) as unknown as Exam[];
+    const examsWithAttachments=await Promise.all(loadedExams.map(addSignedUrlsToExam));
+    setExams(examsWithAttachments);
     setAttempts((attemptData ?? []) as unknown as Attempt[]);
     setProfileLoaded(true);
     setBusy(false);
@@ -312,7 +339,7 @@ export default function StudentPage() {
         setMessage("تعذر استكمال الاختبار الآن. حاول تحديث الصفحة أو تواصل مع المعلم.");
         return;
       }
-      exam = data as unknown as Exam;
+      exam = await addSignedUrlsToExam(data as unknown as Exam);
     }
 
     const { data: savedAnswers, error: answersError } = await supabase
@@ -525,6 +552,15 @@ export default function StudentPage() {
             .map((item, index) => (
               <div className="question" key={item.question_id}>
                 <h3>{index + 1}. {item.questions.body}</h3>
+                {(item.questions.question_attachments??[]).map(file=>(
+                  <div className="question-attachment" key={file.id}>
+                    {file.mime_type.startsWith("image/")&&file.signedUrl
+                      ? <img src={file.signedUrl} alt={file.file_name} style={{maxWidth:"100%",maxHeight:"320px",objectFit:"contain",borderRadius:"12px"}}/>
+                      : file.signedUrl
+                        ? <a href={file.signedUrl} target="_blank" rel="noreferrer">فتح المرفق: {file.file_name}</a>
+                        : <span className="tiny">المرفق غير متاح مؤقتًا: {file.file_name}</span>}
+                  </div>
+                ))}
                 <div className="answers">
                   {[...item.questions.question_options]
                     .sort((a, b) => a.sort_order - b.sort_order)
