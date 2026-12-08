@@ -13,8 +13,9 @@ describe("FLOQ learning analytics", () => {
       { score: null, max_score: 10, status: "in_progress" },
     ])).toEqual({ total: 3, graded: 2, inProgress: 1, average: 60, best: 80, passed: 1 });
   });
-  it("escapes CSV cells", () => {
+  it("escapes CSV cells and blocks formula injection", () => {
     expect(csvCell('a,"b"')).toBe('"a,""b"""');
+    expect(csvCell("=HYPERLINK(\"https://example.com\")")).toContain("'=HYPERLINK");
     expect(toCsv([["اسم", "نتيجة"], ["طالب", 90]])).toContain('"طالب", "90"'.replace(", ",","));
   });
 });
