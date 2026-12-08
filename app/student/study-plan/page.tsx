@@ -33,7 +33,7 @@ export default function StudentStudyPlan() {
     const assignments=((assignmentResult.data??[]) as unknown as Assignment[]).filter(a=>!submitted.has(a.id));
     const resources=(resourceResult.data??[]) as unknown as Resource[];
     const topics=(topicResult.data??[]) as Topic[];
-    const exams=(examResult.data??[]) as Array<{id:string;title:string;subjects:{name:string}|null}>;
+    const exams=(examResult.data??[]) as unknown as Array<{id:string;title:string;subjects:{name:string}|null}>;
     const next:Task[]=[];
     assignments.slice(0,3).forEach(a=>next.push({id:"assignment-"+a.id,title:"حل واجب: "+a.title,detail:(a.subjects?.name??"مادة دراسية")+(a.due_at?" · آخر موعد "+new Date(a.due_at).toLocaleDateString("ar-EG"):""),href:"/student/learning/",kind:"واجب",priority:a.due_at?new Date(a.due_at).getTime():Number.MAX_SAFE_INTEGER}));
     topics.filter(t=>Number(t.weak_count)>0).slice(0,3).forEach(t=>next.push({id:"topic-"+t.topic_name+"-"+t.subject_name,title:"راجع: "+t.topic_name,detail:t.subject_name+" · "+t.weak_count+" إجابة تحتاج مراجعة · دقة "+Number(t.accuracy_percent).toFixed(0)+"%",href:"/student/insights/",kind:"مراجعة",priority:Date.now()+1}));
