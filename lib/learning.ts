@@ -40,3 +40,19 @@ export function filterAttemptsByPeriod<T extends { submitted_at: string | null }
     attempt.submitted_at !== null && new Date(attempt.submitted_at).getTime() >= cutoff
   );
 }
+
+export function scoreFillBlank(expected: string[][], actual: string[]): number {
+  if (expected.length === 0 || actual.length !== expected.length) return 0;
+  const correct = expected.filter((accepted, index) =>
+    accepted.some((value) => value.trim().toLocaleLowerCase() === (actual[index] ?? "").trim().toLocaleLowerCase())
+  ).length;
+  return Math.round((correct / expected.length) * 100) / 100;
+}
+export function isExactOrdering(expected: string[], actual: string[]): boolean {
+  return expected.length >= 2 && expected.length === actual.length && expected.every((value, index) => value === actual[index]);
+}
+export function isExactMultiSelect(expected: string[], actual: string[]): boolean {
+  if (expected.length === 0 || expected.length !== actual.length) return false;
+  const expectedSet = new Set(expected);
+  return expectedSet.size === expected.length && new Set(actual).size === actual.length && actual.every((value) => expectedSet.has(value));
+}

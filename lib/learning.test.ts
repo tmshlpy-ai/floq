@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { csvCell, filterAttemptsByPeriod, isCertificateEligible, percentage, summarizeAttempts, toCsv } from "./learning";
+import { csvCell, filterAttemptsByPeriod, isCertificateEligible, percentage, summarizeAttempts, toCsv, scoreFillBlank, isExactOrdering, isExactMultiSelect } from "./learning";
 describe("FLOQ learning analytics", () => {
   it("calculates percentages safely", () => {
     expect(percentage(7, 10)).toBe(70);
@@ -37,5 +37,24 @@ describe("teacher report date filter", () => {
     expect(filterAttemptsByPeriod(attempts, "30", now).map((a) => a.id)).toEqual(["recent"]);
     expect(filterAttemptsByPeriod(attempts, "90", now).map((a) => a.id)).toEqual(["recent"]);
     expect(filterAttemptsByPeriod(attempts, "all", now)).toHaveLength(3);
+  });
+});
+
+describe("advanced question grading rules", () => {
+  it("awards proportional credit for independently correct blanks", () => {
+    expect(scoreFillBlank([["Cairo", "القاهرة"], ["Nile"]], ["القاهرة", "wrong"])).toBe(0.5);
+    expect(scoreFillBlank([["one"], ["two"]], ["one"])).toBe(0);
+    expect(scoreFillBlank([], [])).toBe(0);
+  });
+  it("requires an exact sequence for ordering questions", () => {
+    expect(isExactOrdering(["one", "two", "three"], ["one", "two", "three"])).toBe(true);
+    expect(isExactOrdering(["one", "two", "three"], ["three", "two", "one"])).toBe(false);
+    expect(isExactOrdering(["one"], ["one"])).toBe(false);
+  });
+  it("requires exactly the complete correct set for multi-select", () => {
+    expect(isExactMultiSelect(["a", "c"], ["c", "a"])).toBe(true);
+    expect(isExactMultiSelect(["a", "c"], ["a"])).toBe(false);
+    expect(isExactMultiSelect(["a", "c"], ["a", "c", "d"])).toBe(false);
+    expect(isExactMultiSelect(["a", "a"], ["a", "a"])).toBe(false);
   });
 });
