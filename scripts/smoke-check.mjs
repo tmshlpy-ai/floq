@@ -9,6 +9,11 @@ const pages = [
   ["بوابة الطالب", "student/index.html", true],
   ["بوابة المعلم", "teacher/index.html", true],
   ["بوابة الإدارة", "admin/index.html", true],
+  ["تحليلات الطالب", "student/insights/index.html", true],
+  ["شهادات الطالب", "student/certificates/index.html", true],
+  ["تحليلات المعلم", "teacher/insights/index.html", true],
+  ["تقارير المعلم", "teacher/reports/index.html", true],
+  ["مركز مساعد فلوك", "ai/index.html", true],
   ["استعادة كلمة المرور", "reset-password/index.html", true],
 ];
 
