@@ -371,6 +371,7 @@ export default function StudentPage() {
     }
 
     setResult(data);
+    setMessage(data.pending_manual ? "تم تسليم الاختبار. توجد إجابات مقالية تنتظر مراجعة المعلم، وستظهر الدرجة النهائية بعد التصحيح." : "تم تسليم الاختبار وحساب النتيجة.");
     setAttempts((old) =>
       old.map((attempt) =>
         attempt.id === id
