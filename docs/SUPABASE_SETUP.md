@@ -87,7 +87,7 @@ end;
 $;
 ```
 
-Do not expose this operation as a public RPC. After the first administrator exists, all teacher activation is performed from the protected admin portal.
+The same guarded SQL is available as `supabase/bootstrap_first_admin.sql`; edit the placeholder email before running it. Do not expose this operation as a public RPC. After the first administrator exists, all teacher activation is performed from the protected admin portal.
 
 ## Current MVP boundary
 
