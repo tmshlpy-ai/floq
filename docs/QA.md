@@ -24,14 +24,16 @@ Verified against the live FLOQ Supabase project:
 - The question attachment bucket is private and restricts uploads to JPG, PNG, WebP, and PDF files up to 5 MiB.
 - The admin portal RPCs were exercised inside a rollback-only transaction with temporary admin, teacher, and student users: admin listing returned all three, role activation updated the student and wrote an audit log, the audit-log RPC returned the recorded change, and self-demotion was rejected.
 - The public invoker wrappers for class-code enrollment, answer-key setting, attempt submission, and teacher question analytics were exercised end-to-end inside a rollback-only transaction using temporary Auth users, class, exam, question, answer key, attempt, and answer rows. The student joined the teacher's class, submitted a correct answer, and the teacher analytics returned one response, one correct answer, and 100% accuracy. The test also verified that a student cannot call teacher analytics. The transaction was rolled back, leaving no test users or content in the project.
+- Latest live issue scan: one warning remains — Supabase Auth leaked-password protection is disabled. Enable it in the Supabase Dashboard before production use: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
 
 ## Remaining release checks
 
-- Create and confirm the owner's first real account, then assign the first admin using the one-time SQL bootstrap in `docs/SUPABASE_SETUP.md`.
-- Add the two exact Auth redirect URLs in Supabase Dashboard as documented in `docs/SUPABASE_SETUP.md`, then test confirmation and password recovery using a real account.
-- Run full browser end-to-end tests with separate student, teacher, and admin accounts.
-- Complete a broader accessibility audit and mobile-device review.
+- One confirmed Auth account now exists and its profile role is `student`. Verify that this account belongs to the platform owner before using the one-time first-admin bootstrap in `docs/SUPABASE_SETUP.md`; do not promote an unverified account.
+- Add the exact Auth redirect URLs in Supabase Dashboard as documented in `docs/SUPABASE_SETUP.md`, then test confirmation and password recovery using the real account.
+- Create separate teacher and student test accounts and run full browser end-to-end tests for signup, login, class enrollment, exam publication, timed submission, grading, and reports.
+- Run a broader accessibility audit and mobile-device review.
+- Create a real class and publish a test exam only after a verified teacher account exists.
 
-The only remaining Supabase Advisor security note is informational: `private.answer_keys` has RLS enabled with no policies and no direct grants to browser roles, intentionally keeping the answer key inaccessible.
+The `private.answer_keys` schema is intentionally inaccessible to browser roles; no direct grants are provided.
 
 No service-role key is included in the browser bundle. No paid service or paid deployment has been introduced.
