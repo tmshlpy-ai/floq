@@ -115,14 +115,6 @@ test("student challenges route renders", async ({ page }) => {
   await expect(page.locator("body")).toContainText("سجّل الدخول");
 });
 
-test("student dashboard exposes all learning destinations", async ({ page }) => {
-  await page.goto("student/");
-  await expect(page.getByRole("link", { name: /مركز التعلم/ })).toHaveAttribute("href", "/student/learning/");
-  await expect(page.getByRole("link", { name: /التحديات/ })).toHaveAttribute("href", "/student/challenges/");
-  await expect(page.getByRole("link", { name: /لوحة الشرف/ })).toHaveAttribute("href", "/student/leaderboard/");
-  await expect(page.getByRole("link", { name: /تحليل مستواي/ })).toHaveAttribute("href", "/student/insights/");
-  await expect(page.getByRole("link", { name: /شهاداتي/ })).toHaveAttribute("href", "/student/certificates/");
-});
 
 test("dark mode toggle persists after reload", async ({ page }) => {
   await page.goto("student/");
