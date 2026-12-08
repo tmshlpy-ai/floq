@@ -7,6 +7,8 @@ import { supabase } from "../../lib/supabase";
 type Grade={id:string;name:string};
 type Subject={id:string;name:string};
 type ClassItem={id:string;name:string;join_code:string;grade_id:string};
+type ExamItem={id:string;title:string;status:string;duration_minutes:number|null;attempts:Array<{id:string;score:number|null;max_score:number|null;status:string;submitted_at:string|null}>};
+type ClassItem={id:string;name:string;join_code:string;grade_id:string};
 type ExamItem={id:string;title:string;status:string;duration_minutes:number|null;attempts:Array<{id:string;score:number|null;max_score:number|null;status:string}>};
 
 export default function TeacherPage(){
