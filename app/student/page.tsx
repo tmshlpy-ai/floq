@@ -70,7 +70,6 @@ export default function StudentPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [emailCooldownRemaining, setEmailCooldownRemaining] = useState(0);
-  const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const [profile, setProfile] = useState<any>(null);
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [grades, setGrades] = useState<Grade[]>([]);
@@ -192,10 +191,6 @@ export default function StudentPage() {
   }, [user]);
 
   async function authenticate() {
-    if (mode === "signup" && emailCooldownRemaining > 0) {
-      setMessage(`انتظر ${emailCooldownRemaining} ثانية قبل محاولة إرسال رسالة أخرى.`);
-      return;
-    }
     if (mode === "signup" && !/[a-z]/.test(password)) {
       setMessage("كلمة المرور لازم تحتوي على حرف إنجليزي صغير واحد على الأقل (a-z).");
       return;
@@ -216,7 +211,6 @@ export default function StudentPage() {
       setMessage("كلمة المرور لازم تكون 8 أحرف على الأقل.");
       return;
     }
-    if (mode === "signup") setEmailCooldownRemaining(60);
     setBusy(true);
     setMessage("");
     const request = mode === "signup"
@@ -248,8 +242,7 @@ export default function StudentPage() {
       return;
     }
     if (mode === "signup" && !response.data.session) {
-      setNeedsConfirmation(true);
-      setMessage("هذا البريد قد يكون مرتبطًا بحساب موجود. لو هو بريد المدير، ارجع لتسجيل الدخول؛ ولو تريد حساب طالب جديدًا فاستخدم بريدًا آخر. وإذا كان الحساب الجديد غير مؤكد، استخدم زر إعادة إرسال رسالة التأكيد.");
+      setMessage("تم إنشاء الحساب. يمكنك تسجيل الدخول بالبريد الإلكتروني وكلمة المرور.");
       return;
     }
     setMessage(mode === "signup" ? "تم إنشاء الحساب بنجاح." : "تم تسجيل الدخول بنجاح.");
@@ -257,22 +250,6 @@ export default function StudentPage() {
       setProfileLoaded(false);
       setUser(response.data.user);
     }
-  }
-
-  async function resendConfirmation() {
-    if (!email.trim()) return;
-    if (emailCooldownRemaining > 0) {
-      setMessage(`انتظر ${emailCooldownRemaining} ثانية قبل إعادة الإرسال.`);
-      return;
-    }
-    setEmailCooldownRemaining(60);
-    setBusy(true);
-    setMessage("");
-    const { error } = await supabase.auth.resend({ type: "signup", email: email.trim() });
-    setBusy(false);
-    setMessage(error
-      ? authMessage(error)
-      : "تم قبول طلب إعادة إرسال رسالة التأكيد. افحص البريد الوارد والرسائل غير المرغوب فيها.");
   }
 
   async function sendPasswordReset() {
@@ -583,19 +560,14 @@ export default function StudentPage() {
             )}
             <button
               className="btn full"
-              disabled={busy || !email || password.length < 8 || (mode === "signup" && (!name.trim() || emailCooldownRemaining > 0))}
+              disabled={busy || !email || password.length < 8 || (mode === "signup" && !name.trim())}
               onClick={authenticate}
             >
-              {busy ? (mode === "signup" ? "جارٍ إنشاء الحساب وإرسال رسالة التأكيد..." : "جارٍ تسجيل الدخول...") : mode === "login" ? "دخول الطالب" : emailCooldownRemaining > 0 ? `انتظر ${emailCooldownRemaining} ث` : "إنشاء الحساب"}
+              {busy ? (mode === "signup" ? "جارٍ إنشاء الحساب..." : "جارٍ تسجيل الدخول...") : mode === "login" ? "دخول الطالب" : "إنشاء الحساب"}
             </button>
             {mode === "login" && (
               <button className="text-btn" disabled={busy || !email.trim() || emailCooldownRemaining > 0} onClick={sendPasswordReset}>
                 نسيت كلمة المرور؟
-              </button>
-            )}
-            {mode === "signup" && needsConfirmation && (
-              <button className="btn btn-light full" disabled={busy || !email.trim() || emailCooldownRemaining > 0} onClick={resendConfirmation}>
-                {busy ? "جارٍ الإرسال..." : emailCooldownRemaining > 0 ? `انتظر ${emailCooldownRemaining} ثانية` : "إعادة إرسال رسالة التأكيد"}
               </button>
             )}
             <button
