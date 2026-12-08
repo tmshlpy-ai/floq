@@ -9,3 +9,13 @@
 
 .auth-alert{margin:16px 0 4px;padding:13px 15px;border-radius:13px;border:1px solid #f0d58c;background:#fff7df;color:#805b0b;font-size:13px;font-weight:700;line-height:1.9;text-align:right;box-shadow:0 5px 16px #8a641012}
 .password-hint{margin:-8px 0 12px;color:#59647a;font-size:12px;line-height:1.8}
+
+
+@media print {
+  body { background: #fff !important; color: #111 !important; }
+  .topbar, .btn, .text-btn, .footer { display: none !important; }
+  .shell { max-width: none !important; padding: 0 !important; }
+  .panel { box-shadow: none !important; break-inside: avoid; border: 1px solid #ddd !important; }
+  .page-head { margin-top: 0 !important; }
+  a { color: #111 !important; text-decoration: none !important; }
+}
