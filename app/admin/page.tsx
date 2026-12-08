@@ -1,2 +1,250 @@
+"use client";
+
 import Link from "next/link";
-export default function Admin(){return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><Link className="pill" href="/">الرئيسية</Link></header><section className="page-head"><span className="eyebrow">إدارة المنصة</span><h1>بوابة المدير</h1><p className="lead" style={{margin:0}}>إدارة المستخدمين والمراحل والإعدادات العامة.</p></section><section className="panel"><h2>لوحة الإدارة</h2><p>ستُضاف إدارة الحسابات والصلاحيات والمحتوى والإحصاءات بعد إعداد المصادقة وقاعدة البيانات.</p><p className="muted">هذه صفحة تأسيسية وليست لوحة إدارة محمية بعد.</p></section></main>}
+import { useEffect, useMemo, useState } from "react";
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "../../lib/supabase";
+
+type AdminUser = {
+  user_id: string;
+  email: string;
+  display_name: string;
+  role: "student" | "teacher" | "admin";
+  grade_name: string | null;
+  created_at: string;
+};
+
+export default function AdminPage() {
+  const [user, setUser] = useState<User | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [busyUserId, setBusyUserId] = useState("");
+  const [message, setMessage] = useState("");
+  const [filter, setFilter] = useState("");
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setIsAdmin(false);
+      setUsers([]);
+      setMessage("");
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  async function loadAdmin(currentUser: User) {
+    setLoading(true);
+    setMessage("");
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("id,role,display_name")
+      .eq("id", currentUser.id)
+      .single();
+
+    if (profileError) {
+      setIsAdmin(false);
+      setMessage("تعذر التحقق من صلاحية الحساب: " + profileError.message);
+      setLoading(false);
+      return;
+    }
+
+    if (profile?.role !== "admin") {
+      setIsAdmin(false);
+      setUsers([]);
+      setMessage("هذا الحساب ليس مديرًا للمنصة. لا يمكن تفعيل أول مدير من داخل هذه الصفحة؛ يجب تعيينه مرة واحدة من إدارة قاعدة البيانات.");
+      setLoading(false);
+      return;
+    }
+
+    const { data, error } = await supabase.rpc("admin_list_users");
+    setLoading(false);
+    if (error) {
+      setIsAdmin(false);
+      setMessage("تعذر تحميل المستخدمين: " + error.message);
+      return;
+    }
+
+    setIsAdmin(true);
+    setUsers((data ?? []) as AdminUser[]);
+  }
+
+  useEffect(() => {
+    if (user) {
+      void loadAdmin(user);
+    } else {
+      setIsAdmin(false);
+      setUsers([]);
+    }
+  }, [user]);
+
+  async function login() {
+    setLoading(true);
+    setMessage("");
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    setLoading(false);
+    if (error) {
+      setMessage("تعذر تسجيل الدخول: " + error.message);
+      return;
+    }
+    if (data.user) setUser(data.user);
+  }
+
+  async function logout() {
+    await supabase.auth.signOut();
+    setUser(null);
+    setUsers([]);
+    setIsAdmin(false);
+  }
+
+  async function changeRole(target: AdminUser, nextRole: "student" | "teacher") {
+    if (!user || busyUserId) return;
+    setBusyUserId(target.user_id);
+    setMessage("");
+    const { error } = await supabase.rpc("admin_set_user_role", {
+      p_user_id: target.user_id,
+      p_role: nextRole,
+    });
+    setBusyUserId("");
+    if (error) {
+      setMessage("تعذر تحديث الصلاحية: " + error.message);
+      return;
+    }
+    setUsers((old) =>
+      old.map((item) =>
+        item.user_id === target.user_id ? { ...item, role: nextRole } : item,
+      ),
+    );
+    setMessage("تم تحديث صلاحية " + (target.display_name || target.email) + " بنجاح.");
+  }
+
+  const filteredUsers = useMemo(() => {
+    const query = filter.trim().toLowerCase();
+    if (!query) return users;
+    return users.filter(
+      (item) =>
+        item.email.toLowerCase().includes(query) ||
+        item.display_name.toLowerCase().includes(query) ||
+        (item.grade_name ?? "").toLowerCase().includes(query),
+    );
+  }, [users, filter]);
+
+  const teacherCount = users.filter((item) => item.role === "teacher").length;
+  const studentCount = users.filter((item) => item.role === "student").length;
+
+  return (
+    <main className="shell">
+      <header className="topbar">
+        <Link className="brand" href="/">
+          <span className="mark">F</span>FLOQ
+        </Link>
+        {user ? (
+          <button className="btn btn-light" onClick={logout}>تسجيل الخروج</button>
+        ) : (
+          <Link className="pill" href="/">الرئيسية</Link>
+        )}
+      </header>
+
+      <section className="page-head">
+        <span className="eyebrow">إدارة المنصة</span>
+        <h1>بوابة المدير</h1>
+        <p className="muted">إدارة حسابات الطلاب والمعلمين وصلاحياتهم.</p>
+      </section>
+
+      {!user ? (
+        <section className="auth-wrap">
+          <div className="auth-card">
+            <span className="feature-icon">🛡️</span>
+            <h2>دخول الإدارة</h2>
+            <p className="muted">هذه البوابة للمديرين الذين تم تعيين صلاحيتهم مسبقًا.</p>
+            <label>البريد الإلكتروني</label>
+            <input
+              className="field"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="admin@example.com"
+            />
+            <label>كلمة المرور</label>
+            <input
+              className="field"
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+            <button className="btn full" disabled={loading || !email || password.length < 6} onClick={login}>
+              {loading ? "جارٍ الدخول..." : "دخول المدير"}
+            </button>
+            {message && <p className="tiny">{message}</p>}
+          </div>
+        </section>
+      ) : (
+        <>
+          {message && <section className="notice">{message}</section>}
+          {loading && <section className="panel"><p className="muted">جارٍ تحميل بيانات الإدارة...</p></section>}
+          {!loading && !isAdmin && (
+            <section className="panel">
+              <h2>الصلاحية غير مفعّلة</h2>
+              <p className="muted">{message}</p>
+            </section>
+          )}
+          {isAdmin && (
+            <>
+              <section className="stats student-stats">
+                <div><strong>{users.length}</strong><span>كل الحسابات</span></div>
+                <div><strong>{studentCount}</strong><span>طلاب</span></div>
+                <div><strong>{teacherCount}</strong><span>معلمون</span></div>
+              </section>
+
+              <section className="panel">
+                <h2>إدارة المستخدمين</h2>
+                <p className="muted">يمكن للمدير تفعيل المعلم أو إعادة حسابه إلى طالب. لا يمكن إنشاء مدير جديد من هذه الواجهة.</p>
+                <input
+                  className="field"
+                  value={filter}
+                  onChange={(event) => setFilter(event.target.value)}
+                  placeholder="ابحث بالاسم أو البريد أو الصف"
+                />
+                {filteredUsers.length ? (
+                  filteredUsers.map((item) => (
+                    <article className="result-row" key={item.user_id}>
+                      <div>
+                        <strong>{item.display_name || "بدون اسم"}</strong>
+                        <p className="tiny">{item.email}</p>
+                        <p className="tiny">الصف: {item.grade_name || "غير محدد"} · الدور: {item.role === "admin" ? "مدير" : item.role === "teacher" ? "معلم" : "طالب"}</p>
+                      </div>
+                      <div>
+                        {item.role === "student" && (
+                          <button className="btn btn-light" disabled={Boolean(busyUserId)} onClick={() => void changeRole(item, "teacher")}>
+                            {busyUserId === item.user_id ? "جارٍ التحديث..." : "تفعيل كمعلم"}
+                          </button>
+                        )}
+                        {item.role === "teacher" && (
+                          <button className="btn btn-light" disabled={Boolean(busyUserId)} onClick={() => void changeRole(item, "student")}>
+                            {busyUserId === item.user_id ? "جارٍ التحديث..." : "إرجاع لطالب"}
+                          </button>
+                        )}
+                        {item.role === "admin" && <span className="pill">مدير محمي</span>}
+                      </div>
+                    </article>
+                  ))
+                ) : (
+                  <p className="muted">لا توجد حسابات مطابقة للبحث.</p>
+                )}
+              </section>
+            </>
+          )}
+        </>
+      )}
+      <footer className="footer">FLOQ — فلوك · بوابة الإدارة</footer>
+    </main>
+  );
+}
