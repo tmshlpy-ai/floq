@@ -29,6 +29,7 @@ The source SQL files are maintained in `supabase/migrations/`. Key migrations in
 15. `20261208103617_combine_profile_read_policies.sql`
 16. `20261208104359_add_teacher_exam_question_analytics.sql`
 17. `20261208104737_revoke_direct_profile_inserts.sql`
+18. `20261208105153_count_only_selected_answers_in_analytics.sql`
 
 The live project migration ledger also includes the hardening steps applied during initial provisioning. Database privilege checks and a rollback-only analytics/role-guard smoke test are documented in `docs/QA.md`. The profile SELECT policies were consolidated to one owner/assigned-teacher/admin policy to avoid duplicate permissive SELECT policies. Do not execute these files against any other product database.
 
@@ -49,7 +50,7 @@ The live project migration ledger also includes the hardening steps applied duri
 - Supabase Auth URL Configuration must allow `https://tmshlpy-ai.github.io/floq/student/` and `https://tmshlpy-ai.github.io/floq/reset-password/`. Set the Site URL to `https://tmshlpy-ai.github.io/floq/`. This dashboard allow-list step is required before email confirmation and password recovery redirects work.
 - The owner of an active attempt can read the minimum parent exam metadata needed to resume or submit it; question text remains deadline-bound.
 - Question attachments live in a private Storage bucket. RLS ties file access to readable questions; the bucket accepts only JPG/PNG/WebP/PDF files up to 5 MB each.
-- Teacher question-level analytics are returned as aggregates by a role- and ownership-checked RPC; correct answer IDs are never returned to the browser.
+- Teacher question-level analytics are returned as aggregates by a role- and ownership-checked RPC; only non-null selected answers are counted, and correct answer IDs are never returned to the browser.
 - Admin user listing and teacher-role activation are restricted to the `admin` role and recorded in `audit_logs`. A teacher cannot be demoted while they still own classes, exams, or question banks. The first admin must be assigned through a trusted database operation after the account exists; self-promotion is not available.
 
 ## First administrator bootstrap
