@@ -200,6 +200,22 @@ export default function StudentPage() {
     }
   }
 
+  async function sendPasswordReset() {
+    if (!email.trim()) {
+      setMessage("اكتب البريد الإلكتروني أولًا لاستلام رابط إعادة تعيين كلمة المرور.");
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: "https://tmshlpy-ai.github.io/floq/reset-password/",
+    });
+    setBusy(false);
+    setMessage(error
+      ? "تعذر إرسال رابط الاستعادة: " + error.message
+      : "إذا كان البريد مسجلًا، فسيصلك رابط إعادة تعيين كلمة المرور. افحص البريد والرسائل غير المرغوب فيها.");
+  }
+
   async function saveProfile() {
     if (!user || !profile) return;
     setBusy(true);
@@ -487,6 +503,11 @@ export default function StudentPage() {
             >
               {busy ? "جارٍ التنفيذ..." : mode === "login" ? "دخول الطالب" : "إنشاء الحساب"}
             </button>
+            {mode === "login" && (
+              <button className="text-btn" disabled={busy || !email.trim()} onClick={sendPasswordReset}>
+                نسيت كلمة المرور؟
+              </button>
+            )}
             <button
               className="text-btn"
               onClick={() => {
