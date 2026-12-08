@@ -95,3 +95,42 @@ test("student portal form controls expose accessible names", async ({ page }) =>
     expect(name?.trim(), `Control ${i} has no accessible name`).not.toBe("");
   }
 });
+
+
+test("student learning center route renders and requires a student session", async ({ page }) => {
+  await page.goto("student/learning/");
+  await expect(page.getByRole("heading", { name: "مركز التعلم" })).toBeVisible();
+  await expect(page.locator("body")).toContainText("سجّل الدخول");
+});
+
+test("student leaderboard route renders with privacy-first copy", async ({ page }) => {
+  await page.goto("student/leaderboard/");
+  await expect(page.getByRole("heading", { name: "لوحة الشرف" })).toBeVisible();
+  await expect(page.locator("body")).toContainText("تسجيل الدخول مطلوب");
+});
+
+test("student challenges route renders", async ({ page }) => {
+  await page.goto("student/challenges/");
+  await expect(page.getByRole("heading", { name: "التحديات التعليمية" })).toBeVisible();
+  await expect(page.locator("body")).toContainText("سجّل الدخول");
+});
+
+test("student dashboard exposes all learning destinations", async ({ page }) => {
+  await page.goto("student/");
+  await expect(page.getByRole("link", { name: /مركز التعلم/ })).toHaveAttribute("href", "/student/learning/");
+  await expect(page.getByRole("link", { name: /التحديات/ })).toHaveAttribute("href", "/student/challenges/");
+  await expect(page.getByRole("link", { name: /لوحة الشرف/ })).toHaveAttribute("href", "/student/leaderboard/");
+  await expect(page.getByRole("link", { name: /تحليل مستواي/ })).toHaveAttribute("href", "/student/insights/");
+  await expect(page.getByRole("link", { name: /شهاداتي/ })).toHaveAttribute("href", "/student/certificates/");
+});
+
+test("dark mode toggle persists after reload", async ({ page }) => {
+  await page.goto("student/");
+  const toggle = page.getByRole("button", { name: "تفعيل الوضع الليلي" });
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "تفعيل الوضع النهاري" })).toBeVisible();
+});
