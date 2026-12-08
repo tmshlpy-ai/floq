@@ -1,0 +1,2 @@
+"use client";import {useEffect,useState} from "react";import {supabase} from "../../lib/supabase";
+export default function PlatformAnnouncement(){const [announcement,setAnnouncement]=useState("");useEffect(()=>{let active=true;supabase.rpc("get_platform_announcement").then(({data})=>{if(!active)return;const row=data?.[0];if(row?.enabled&&row.message)setAnnouncement(row.message);});return()=>{active=false;};},[]);if(!announcement)return null;return <aside className="platform-announcement" role="status"><span aria-hidden="true">ⓘ</span><p>{announcement}</p></aside>;}

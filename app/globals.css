@@ -134,3 +134,13 @@ html[data-theme="dark"] .network-status{background:#3a3020;color:#f5dba2;border-
 
 .admin-tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:stretch}
 .admin-tools-grid .btn{min-height:48px}
+
+.platform-announcement{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;background:#eef4ff;color:#173b72;border-bottom:1px solid #d6e4ff;font-weight:700;text-align:center}
+.platform-announcement p{margin:0;overflow-wrap:anywhere}
+.platform-announcement span{flex:0 0 auto}
+.check-row{display:flex;align-items:flex-start;gap:12px;margin:12px 0 20px;cursor:pointer}
+.check-row input{width:22px;height:22px;accent-color:var(--brand);flex:0 0 22px}
+.check-row span{display:grid;gap:4px}
+.check-row small{color:var(--muted)}
+.field-label{display:block;font-weight:800;margin:14px 0 8px}
+.field{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);color:var(--text);font:inherit;resize:vertical}

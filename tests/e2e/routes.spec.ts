@@ -152,3 +152,5 @@ test("admin content review route renders",async({page})=>{await page.goto("admin
 test("student mistakes review route renders",async({page})=>{await page.goto("student/mistakes/");await expect(page.getByRole("heading",{name:"أخطائي وتدريباتي"})).toBeVisible();await expect(page.locator("body")).toContainText("سجّل الدخول");});
 
 test("admin analytics route renders",async({page})=>{await page.goto("admin/analytics/");await expect(page.getByRole("heading",{name:"تقارير وإحصائيات المنصة"})).toBeVisible();await expect(page.locator("body")).toContainText("سجّل الدخول");});
+
+test("admin settings route renders",async({page})=>{await page.goto("admin/settings/");await expect(page.getByRole("heading",{name:"إعدادات المنصة"})).toBeVisible();await expect(page.locator("body")).toContainText("سجّل الدخول");});
