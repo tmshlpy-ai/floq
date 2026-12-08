@@ -654,6 +654,7 @@ export default function StudentPage() {
                 <label>اسم الطالب</label>
                 <input
                   className="field"
+                  aria-label="اسم الطالب"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   placeholder="الاسم بالكامل"
@@ -663,6 +664,7 @@ export default function StudentPage() {
             <label>البريد الإلكتروني</label>
             <input
               className="field"
+              aria-label="البريد الإلكتروني"
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
@@ -671,6 +673,7 @@ export default function StudentPage() {
             <label>كلمة المرور</label>
             <input
               className="field"
+              aria-label="كلمة المرور"
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
