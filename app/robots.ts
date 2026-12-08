@@ -7,12 +7,6 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: [
-        "/student/",
-        "/teacher/",
-        "/admin/",
-        "/reset-password/",
-      ],
     },
     sitemap: "https://tmshlpy-ai.github.io/floq/sitemap.xml",
   };
