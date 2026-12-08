@@ -22,7 +22,7 @@ type QuestionAnalytics={question_id:string;question_text:string;difficulty:numbe
 type PendingEssay={attempt_id:string;question_id:string;student_name:string;exam_title:string;question_body:string;answer_text:string|null;points:number};
 
 function parseQuestionCsv(source:string):string[][]{
- const text=source.replace(/^\\uFEFF/,"");
+ const text=source.replace(/^\uFEFF/,"");
  const rows:string[][]=[];let row:string[]=[];let cell="";let quoted=false;
  for(let i=0;i<text.length;i++){
   const char=text[i];
@@ -30,8 +30,8 @@ function parseQuestionCsv(source:string):string[][]{
    if(quoted&&text[i+1]==='"'){cell+='"';i++;}
    else quoted=!quoted;
   }else if(char===","&&!quoted){row.push(cell);cell="";}
-  else if((char==="\\n"||char==="\\r")&&!quoted){
-   if(char==="\\r"&&text[i+1]==="\\n")i++;
+  else if((char==="\n"||char==="\r")&&!quoted){
+   if(char==="\r"&&text[i+1]==="\n")i++;
    row.push(cell);cell="";
    if(row.some(value=>value.trim()!==""))rows.push(row);
    row=[];
@@ -207,7 +207,7 @@ export default function TeacherPage(){
  }
 
  function downloadQuestionCsvTemplate(){
-  const csv="\\uFEFFquestion,option_a,option_b,option_c,option_d,correct_option,difficulty\\r\\n";
+  const csv="\uFEFFquestion,option_a,option_b,option_c,option_d,correct_option,difficulty\r\n";
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob);
   const anchor=document.createElement("a");anchor.href=url;anchor.download="floq-question-bank-template.csv";
@@ -254,8 +254,9 @@ export default function TeacherPage(){
    setMessage("تم استيراد "+parsed.length+" سؤالًا إلى بنك الأسئلة بنجاح. يمكنك استخدامه عند إنشاء الاختبارات.");
    await loadTeacher(user);
   }catch(error:any){
-   if(createdBankId)await supabase.from("question_banks").delete().eq("id",createdBankId);
-   setMessage("لم يكتمل الاستيراد: "+(error?.message??"خطأ غير معروف")+" لم نترك بنكًا جزئيًا مقصودًا في حسابك.");
+   let cleanupMessage="";
+   if(createdBankId){const {error:cleanupError}=await supabase.from("question_banks").delete().eq("id",createdBankId);cleanupMessage=cleanupError?" تعذر التراجع الآلي عن البنك الجزئي؛ راجع قائمة البنوك قبل إعادة المحاولة.":" تم التراجع عن البنك الجزئي."}
+   setMessage("لم يكتمل الاستيراد: "+(error?.message??"خطأ غير معروف")+"."+cleanupMessage);
   }finally{setCsvImportBusy(false);}
  }
 
