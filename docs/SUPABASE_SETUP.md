@@ -17,8 +17,9 @@ The database was provisioned directly in the dedicated FLOQ project. Ordered sou
 3. `202612080003_seed_catalog_and_indexes.sql`
 4. `202612080004_add_exam_submission_and_class_join.sql`
 5. `202612080005_restrict_exam_visibility_to_assigned_students.sql`
+6. `202612080006_allow_teachers_to_view_their_students_profiles.sql`
 
-A follow-up hardening patch named `harden_submission_and_answer_key_management` was also applied to the live project. Do not execute the migration files against any other product database.
+The live project has also been checked against the security and performance advisors. The `SECURITY DEFINER` RPCs are intentional: each verifies the signed-in user, checks ownership/role, uses an empty search path, and has execution revoked from `anon`/`public`. Do not execute the migration files against any other product database.
 
 ## Security model
 
