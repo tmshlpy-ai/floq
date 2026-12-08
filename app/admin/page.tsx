@@ -15,6 +15,15 @@ type AdminAuditLog = {
   created_at: string;
 };
 
+function authErrorArabic(message: string) {
+  const value = message.toLowerCase();
+  if (value.includes("invalid login credentials")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة. راجع البيانات أو استخدم خيار نسيت كلمة المرور.";
+  if (value.includes("email not confirmed")) return "لم يتم تأكيد البريد الإلكتروني بعد. افتح رسالة التأكيد ثم حاول تسجيل الدخول.";
+  if (value.includes("too many requests") || value.includes("rate limit")) return "محاولات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.";
+  if (value.includes("network") || value.includes("fetch")) return "تعذر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.";
+  return "تعذر تسجيل الدخول حاليًا. راجع البيانات وحاول مرة أخرى.";
+}
+
 type AdminUser = {
   user_id: string;
   email: string;
@@ -114,7 +123,7 @@ export default function AdminPage() {
     });
     setLoading(false);
     if (error) {
-      setMessage("تعذر تسجيل الدخول: " + error.message);
+      setMessage(authErrorArabic(error.message));
       return;
     }
     if (data.user) setUser(data.user);
@@ -223,6 +232,7 @@ export default function AdminPage() {
             <input
               className="field"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="admin@example.com"
@@ -231,6 +241,7 @@ export default function AdminPage() {
             <input
               className="field"
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
