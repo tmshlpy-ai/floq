@@ -36,4 +36,4 @@ The live project has also been checked against the security and performance advi
 
 The student portal supports Auth sign-up/sign-in, profile/grade setup, class-code enrollment, published MCQ exams, answer saving, submission, and results.
 
-The teacher portal supports sign-in for accounts already assigned the teacher role, class creation, and publishing a one-question/four-option MCQ exam. Multi-question exam authoring, teacher account provisioning UI, expanded analytics, and production-grade end-to-end tests remain follow-up work.
+The teacher portal supports sign-in for accounts already assigned the teacher role, class creation, multi-question/four-option MCQ exam authoring, publishing, and basic student result review. Teacher account provisioning UI, expanded analytics, a visible countdown timer, and production-grade end-to-end tests remain follow-up work.
