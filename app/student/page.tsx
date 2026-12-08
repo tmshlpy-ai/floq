@@ -93,15 +93,51 @@ export default function StudentPage() {
     return () => window.clearTimeout(timer);
   }, [emailCooldownRemaining]);
 
+  function restoreStudentCache(currentUser: User): boolean {
+    try {
+      const raw = window.sessionStorage.getItem("floq_student_cache_" + currentUser.id);
+      if (!raw) return false;
+      const cached = JSON.parse(raw);
+      if (!cached || cached.profile?.id !== currentUser.id) return false;
+      setProfile(cached.profile);
+      setGrades(Array.isArray(cached.grades) ? cached.grades : []);
+      setExams(Array.isArray(cached.exams) ? cached.exams : []);
+      setAttempts(Array.isArray(cached.attempts) ? cached.attempts : []);
+      setProfileLoaded(true);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      const currentUser = data.session?.user ?? null;
+      if (currentUser) restoreStudentCache(currentUser);
+      setUser(currentUser);
+      if (!currentUser) setProfileLoaded(false);
+    });
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      setProfileLoaded(false);
+      const currentUser = session?.user ?? null;
+      if (currentUser) {
+        restoreStudentCache(currentUser);
+      } else {
+        setProfile(null);
+        setGrades([]);
+        setExams([]);
+        setAttempts([]);
+        setProfileLoaded(false);
+      }
+      setUser(currentUser);
     });
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   async function addSignedUrlsToExam(exam:Exam):Promise<Exam>{
@@ -170,9 +206,21 @@ export default function StudentPage() {
     setGrades(gradeData ?? []);
     const loadedExams=(examData ?? []) as unknown as Exam[];
     const examsWithAttachments=await Promise.all(loadedExams.map(addSignedUrlsToExam));
+    const loadedAttempts=(attemptData ?? []) as unknown as Attempt[];
     setExams(examsWithAttachments);
-    setAttempts((attemptData ?? []) as unknown as Attempt[]);
+    setAttempts(loadedAttempts);
     setProfileLoaded(true);
+    try {
+      window.sessionStorage.setItem("floq_student_cache_" + currentUser.id, JSON.stringify({
+        profile: profileData ?? null,
+        grades: gradeData ?? [],
+        exams: examsWithAttachments,
+        attempts: loadedAttempts,
+        savedAt: Date.now(),
+      }));
+    } catch {
+      // Cache is an optimization only; the live database remains the source of truth.
+    }
     setBusy(false);
   }
 
