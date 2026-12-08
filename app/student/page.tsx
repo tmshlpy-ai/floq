@@ -715,6 +715,7 @@ export default function StudentPage() {
   if (!profileLoaded) {
     return (
       <main className="shell">
+        <a className="skip-link" href="#exam-content">تخطي إلى أسئلة الاختبار</a>
         <header className="topbar">
           <Link className="brand" href="/">FLOQ</Link>
           <span className="pill">بوابة الطالب</span>
@@ -753,11 +754,11 @@ export default function StudentPage() {
             {remainingSeconds === null ? "اختبار بلا مؤقت" : "الوقت المتبقي: " + formatTime(remainingSeconds)}
           </span>
         </header>
-        <section className="panel">
+        <section className="panel" id="exam-content" tabIndex={-1} aria-labelledby="active-exam-title">
           <div className="row-between">
             <div>
               <span className="eyebrow">{activeExam.subjects?.name ?? "اختبار"}</span>
-              <h1>{activeExam.title}</h1>
+              <h1 id="active-exam-title">{activeExam.title}</h1>
             </div>
             <span className="pill">{activeExam.duration_minutes ?? "—"} دقيقة</span>
           </div>
@@ -765,8 +766,8 @@ export default function StudentPage() {
           {[...activeExam.exam_questions]
             .sort((a, b) => a.sort_order - b.sort_order)
             .map((item, index) => (
-              <div className="question" key={item.question_id}>
-                <h3>{index + 1}. {item.questions.body}</h3>
+              <div className="question" key={item.question_id} role="group" aria-labelledby={"question-title-" + item.question_id}>
+                <h3 id={"question-title-" + item.question_id}>{index + 1}. {item.questions.body}</h3>
                 {(item.questions.question_attachments??[]).map(file=>(
                   <div className="question-attachment" key={file.id}>
                     {file.mime_type.startsWith("image/")&&file.signedUrl
@@ -811,7 +812,7 @@ export default function StudentPage() {
                 ? "إعادة محاولة التسليم"
                 : "تسليم الاختبار وحساب النتيجة"}
           </button>
-          {message && <p className="tiny">{message}</p>}
+          {message && <p className="tiny" role="status" aria-live="polite">{message}</p>}
         </section>
       </main>
     );
