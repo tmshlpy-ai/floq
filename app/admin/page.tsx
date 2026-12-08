@@ -5,6 +5,16 @@ import { useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
 
+type AdminAuditLog = {
+  log_id: number;
+  actor_email: string;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+};
+
 type AdminUser = {
   user_id: string;
   email: string;
@@ -19,6 +29,7 @@ export default function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [users, setUsers] = useState<AdminUser[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(false);
   const [busyUserId, setBusyUserId] = useState("");
@@ -57,12 +68,16 @@ export default function AdminPage() {
     if (profile?.role !== "admin") {
       setIsAdmin(false);
       setUsers([]);
+      setAuditLogs([]);
       setMessage("هذا الحساب ليس مديرًا للمنصة. لا يمكن تفعيل أول مدير من داخل هذه الصفحة؛ يجب تعيينه مرة واحدة من إدارة قاعدة البيانات.");
       setLoading(false);
       return;
     }
 
-    const { data, error } = await supabase.rpc("admin_list_users");
+    const [{ data, error }, { data: logs, error: logsError }] = await Promise.all([
+      supabase.rpc("admin_list_users"),
+      supabase.rpc("admin_list_audit_logs", { p_limit: 50 }),
+    ]);
     setLoading(false);
     if (error) {
       setIsAdmin(false);
@@ -72,6 +87,12 @@ export default function AdminPage() {
 
     setIsAdmin(true);
     setUsers((data ?? []) as AdminUser[]);
+    if (logsError) {
+      setAuditLogs([]);
+      setMessage("تم تحميل المستخدمين، لكن تعذر تحميل سجل العمليات: " + logsError.message);
+    } else {
+      setAuditLogs((logs ?? []) as AdminAuditLog[]);
+    }
   }
 
   useEffect(() => {
@@ -80,6 +101,7 @@ export default function AdminPage() {
     } else {
       setIsAdmin(false);
       setUsers([]);
+      setAuditLogs([]);
     }
   }, [user]);
 
@@ -118,6 +140,7 @@ export default function AdminPage() {
     await supabase.auth.signOut();
     setUser(null);
     setUsers([]);
+    setAuditLogs([]);
     setIsAdmin(false);
   }
 
@@ -257,6 +280,30 @@ export default function AdminPage() {
                   ))
                 ) : (
                   <p className="muted">لا توجد حسابات مطابقة للبحث.</p>
+                )}
+              </section>
+
+              <section className="panel">
+                <div className="row-between">
+                  <h2>سجل عمليات الإدارة</h2>
+                  <button className="btn btn-light" disabled={loading} onClick={() => user && void loadAdmin(user)}>
+                    تحديث السجل
+                  </button>
+                </div>
+                <p className="muted">آخر 50 عملية مسجلة، مثل تفعيل المعلمين وتغيير الصلاحيات.</p>
+                {auditLogs.length ? (
+                  auditLogs.map((log) => (
+                    <article className="result-row" key={log.log_id}>
+                      <div>
+                        <strong>{log.action === "user_role_updated" ? "تغيير صلاحية مستخدم" : log.action}</strong>
+                        <p className="tiny">بواسطة: {log.actor_email || "مدير"} · الهدف: {log.entity_type}</p>
+                        <p className="tiny">الدور الجديد: {String(log.metadata?.new_role ?? "—")}</p>
+                      </div>
+                      <span className="tiny">{new Date(log.created_at).toLocaleString("ar-EG")}</span>
+                    </article>
+                  ))
+                ) : (
+                  <p className="muted">لا توجد عمليات مسجلة حتى الآن.</p>
                 )}
               </section>
             </>
