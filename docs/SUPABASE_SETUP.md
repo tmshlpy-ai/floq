@@ -27,6 +27,7 @@ The source SQL files are maintained in `supabase/migrations/`. Key migrations in
 13. `20261208101634_add_admin_user_management_rpcs.sql`
 14. `20261208101858_protect_teacher_owned_content_on_demotion.sql`
 15. `20261208103617_combine_profile_read_policies.sql`
+16. `20261208104359_add_teacher_exam_question_analytics.sql`
 
 The live project migration ledger also includes the hardening steps applied during initial provisioning. The profile SELECT policies were consolidated to one owner/assigned-teacher/admin policy to avoid duplicate permissive SELECT policies. Do not execute these files against any other product database.
 
@@ -46,6 +47,7 @@ The live project migration ledger also includes the hardening steps applied duri
 - Supabase Auth URL Configuration must allow `https://tmshlpy-ai.github.io/floq/student/` and `https://tmshlpy-ai.github.io/floq/reset-password/`. Set the Site URL to `https://tmshlpy-ai.github.io/floq/`. This dashboard allow-list step is required before email confirmation and password recovery redirects work.
 - The owner of an active attempt can read the minimum parent exam metadata needed to resume or submit it; question text remains deadline-bound.
 - Question attachments live in a private Storage bucket. RLS ties file access to readable questions; the bucket accepts only JPG/PNG/WebP/PDF files up to 5 MB each.
+- Teacher question-level analytics are returned as aggregates by a role- and ownership-checked RPC; correct answer IDs are never returned to the browser.
 - Admin user listing and teacher-role activation are restricted to the `admin` role and recorded in `audit_logs`. A teacher cannot be demoted while they still own classes, exams, or question banks. The first admin must be assigned through a trusted database operation after the account exists; self-promotion is not available.
 
 ## First administrator bootstrap
