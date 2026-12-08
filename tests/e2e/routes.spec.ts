@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("public home loads",async({page})=>{await page.goto("/");await expect(page.locator("body")).toContainText("FLOQ");});
+test("public home loads",async({page})=>{await page.goto("/floq/");await expect(page.locator("body")).toContainText("FLOQ");});
 test("student analytics route renders",async({page})=>{await page.goto("/student/insights/");await expect(page.getByRole("heading",{name:"تحليلات تقدّمك"})).toBeVisible();});
 test("certificate route renders",async({page})=>{await page.goto("/student/certificates/");await expect(page.getByRole("heading",{name:"شهاداتي"})).toBeVisible();});
 test("teacher analytics route renders",async({page})=>{await page.goto("/teacher/insights/");await expect(page.getByRole("heading",{name:"تحليلات الاختبارات والطلاب"})).toBeVisible();});
