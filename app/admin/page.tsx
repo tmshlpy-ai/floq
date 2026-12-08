@@ -30,7 +30,7 @@ type AdminUser = {
   user_id: string;
   email: string;
   display_name: string;
-  role: "student" | "teacher" | "admin";
+  role: "student" | "teacher" | "admin" | "parent";
   grade_name: string | null;
   created_at: string;
 };
@@ -319,7 +319,7 @@ export default function AdminPage() {
                       <div>
                         <strong>{item.display_name || "بدون اسم"}</strong>
                         <p className="tiny">{item.email}</p>
-                        <p className="tiny">الصف: {item.grade_name || "غير محدد"} · الدور: {item.role === "admin" ? "مدير" : item.role === "teacher" ? "معلم" : "طالب"}</p>
+                        <p className="tiny">الصف: {item.grade_name || "غير محدد"} · الدور: {item.role === "admin" ? "مدير" : item.role === "teacher" ? "معلم" : item.role === "parent" ? "ولي أمر" : "طالب"}</p>
                       </div>
                       <div>
                         {item.role === "student" && (

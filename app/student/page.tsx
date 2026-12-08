@@ -839,6 +839,8 @@ export default function StudentPage() {
         <nav className="student-nav" aria-label="روابط الطالب السريعة">
           <Link href="/student/learning/">مركز التعلم</Link>
           <Link href="/student/study-plan/">خطة مذاكرتي</Link>
+          <Link href="/student/classes/">فصولي</Link>
+          <Link href="/student/parent-link/">ربط ولي الأمر</Link>
           <Link href="/student/leaderboard/">لوحة الشرف</Link>
           <Link href="/student/challenges/">التحديات</Link>
           <Link href="/student/insights/">تحليل تقدمي</Link>

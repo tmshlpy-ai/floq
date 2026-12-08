@@ -134,3 +134,8 @@ test("student daily study plan renders and protects its data", async ({ page }) 
   await expect(page.locator("body")).toContainText("سجّل الدخول");
 });
 
+
+test("parent portal route is responsive and renders",async({page})=>{await page.setViewportSize({width:320,height:800});await page.goto("parent/");await expect(page.getByRole("heading",{name:"متابعة الأبناء"})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);});
+test("student parent-link route renders",async({page})=>{await page.goto("student/parent-link/");await expect(page.getByRole("heading",{name:"ربط حساب ولي الأمر"})).toBeVisible();});
+test("teacher class management route renders",async({page})=>{await page.goto("teacher/classes/");await expect(page.getByRole("heading",{name:"فصولي وطلابي"})).toBeVisible();});
+test("student classes route renders",async({page})=>{await page.goto("student/classes/");await expect(page.getByRole("heading",{name:"الفصول الدراسية"})).toBeVisible();});
