@@ -139,3 +139,10 @@ test("parent portal route is responsive and renders",async({page})=>{await page.
 test("student parent-link route renders",async({page})=>{await page.goto("student/parent-link/");await expect(page.getByRole("heading",{name:"ربط حساب ولي الأمر"})).toBeVisible();});
 test("teacher class management route renders",async({page})=>{await page.goto("teacher/classes/");await expect(page.getByRole("heading",{name:"فصولي وطلابي"})).toBeVisible();});
 test("student classes route renders",async({page})=>{await page.goto("student/classes/");await expect(page.getByRole("heading",{name:"الفصول الدراسية"})).toBeVisible();});
+
+test("student activity history route renders",async({page})=>{await page.goto("student/activity/");await expect(page.getByRole("heading",{name:"سجل نشاطي"})).toBeVisible();await expect(page.locator("body")).toContainText("سجّل الدخول");});
+for(const route of ["student/","teacher/","admin/","student/learning/","student/study-plan/","student/activity/","student/classes/","student/parent-link/","teacher/classes/","parent/"]){
+ for(const width of [320,360,768]){
+  test(`responsive viewport ${width}px has no horizontal overflow on ${route}`,async({page})=>{await page.setViewportSize({width,height:820});await page.goto(route);const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);expect(overflow).toBe(false);});
+ }
+}

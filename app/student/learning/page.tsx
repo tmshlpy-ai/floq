@@ -32,7 +32,7 @@ export default function StudentLearningCenter() {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [tab, setTab] = useState<"all" | "lessons" | "assignments" | "notifications">("all");
+  const [tab, setTab] = useState<"all" | "lessons" | "favorites" | "assignments" | "notifications">("all");
   const [message, setMessage] = useState("جارٍ تحميل مركز التعلم...");
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -70,7 +70,8 @@ export default function StudentLearningCenter() {
 
   const submissionByAssignment = useMemo(() => new Map(submissions.map((item) => [item.assignment_id, item])), [submissions]);
   const unreadCount = notices.filter((notice) => !notice.read_at).length;
-  const visibleResources = tab === "all" || tab === "lessons";
+  const visibleResources = tab === "all" || tab === "lessons" || tab === "favorites";
+  const filteredResources = tab === "favorites" ? resources.filter(resource => resourceProgress[resource.id]?.is_favorite) : resources;
   const visibleAssignments = tab === "all" || tab === "assignments";
   const visibleNotices = tab === "all" || tab === "notifications";
 
@@ -116,6 +117,7 @@ export default function StudentLearningCenter() {
             <div className="learning-tabs" role="group" aria-label="تصفية مركز التعلم">
               <button className="learning-tab" aria-pressed={tab === "all"} onClick={() => setTab("all")}>الكل</button>
               <button className="learning-tab" aria-pressed={tab === "lessons"} onClick={() => setTab("lessons")}>الدروس</button>
+              <button className="learning-tab" aria-pressed={tab === "favorites"} onClick={() => setTab("favorites")}>المفضلة</button>
               <button className="learning-tab" aria-pressed={tab === "assignments"} onClick={() => setTab("assignments")}>الواجبات</button>
               <button className="learning-tab" aria-pressed={tab === "notifications"} onClick={() => setTab("notifications")}>الإشعارات ({unreadCount})</button>
             </div>
@@ -124,14 +126,14 @@ export default function StudentLearningCenter() {
 
           {visibleResources && <section className="student-section" aria-labelledby="learning-lessons-title">
             <div className="student-section-heading"><div><span className="eyebrow">تعلم في أي وقت</span><h2 id="learning-lessons-title">الدروس والمواد</h2></div><span className="student-count">{resources.length} مورد</span></div>
-            {resources.length ? <div className="learning-grid">{resources.map((resource) => <article className="learning-card" key={resource.id}>
+            {filteredResources.length ? <div className="learning-grid">{filteredResources.map((resource) => <article className="learning-card" key={resource.id}>
               <span className="learning-badge">{kindLabels[resource.resource_type]}{resource.subjects?.name ? " · " + resource.subjects.name : ""}</span>
               <h3>{resource.title}</h3>
               {resource.description && <p>{resource.description}</p>}
               {resource.resource_type === "article" && resource.body && <details><summary>قراءة الدرس</summary><p>{resource.body}</p></details>}
               {resource.content_url && <div className="learning-card-actions"><a className="btn btn-light" href={resource.content_url} target="_blank" rel="noopener noreferrer">{resource.resource_type === "video" ? "مشاهدة الدرس" : resource.resource_type === "pdf" ? "فتح الملف" : "فتح المورد"}</a></div>}
               <div className="learning-card-meta"><span>{resource.published_at ? new Date(resource.published_at).toLocaleDateString("ar-EG") : "محتوى منشور"}</span></div>
-            </article>)}</div> : <div className="learning-empty"><strong>لا توجد دروس منشورة حتى الآن</strong><span>ستظهر هنا الفيديوهات والملخصات والملفات التي ينشرها المعلم.</span></div>}
+            </article>)}</div> : <div className="learning-empty"><strong>{tab === "favorites" ? "لا توجد دروس في المفضلة" : "لا توجد دروس منشورة حتى الآن"}</strong><span>{tab === "favorites" ? "أضف الدروس إلى المفضلة لتصل إليها بسرعة." : "ستظهر هنا الفيديوهات والملخصات والملفات التي ينشرها المعلم."}</span></div>}
           </section>}
 
           {visibleAssignments && <section className="student-section" aria-labelledby="learning-assignments-title">

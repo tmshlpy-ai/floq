@@ -840,6 +840,7 @@ export default function StudentPage() {
           <Link href="/student/learning/">مركز التعلم</Link>
           <Link href="/student/study-plan/">خطة مذاكرتي</Link>
           <Link href="/student/classes/">فصولي</Link>
+          <Link href="/student/activity/">سجل نشاطي</Link>
           <Link href="/student/parent-link/">ربط ولي الأمر</Link>
           <Link href="/student/leaderboard/">لوحة الشرف</Link>
           <Link href="/student/challenges/">التحديات</Link>
