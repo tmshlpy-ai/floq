@@ -913,7 +913,7 @@ export default function StudentPage() {
       </section>
 
       <footer className="footer">FLOQ — فلوك · بوابة الطالب</footer>
-    <section className="panel"><h2>أدوات الطالب</h2><div className="row-between"><Link className="btn btn-light" href="/student/insights/">تحليلات تقدمي</Link><Link className="btn btn-light" href="/student/certificates/">شهاداتي</Link><Link className="btn btn-light" href="/ai/">مساعد فلوك الذكي</Link></div></section>
+    <section className="panel"><h2>أدوات الطالب</h2><div className="row-between"><Link className="btn btn-light" href="/student/insights/">تحليلات تقدمي</Link><Link className="btn btn-light" href="/student/certificates/">شهاداتي</Link><Link className="btn btn-light" href="/verify/">التحقق من شهادة</Link><Link className="btn btn-light" href="/ai/">مساعد فلوك الذكي</Link></div></section>
       </main>
   );
 }
