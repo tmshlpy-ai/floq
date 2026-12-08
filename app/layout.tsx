@@ -5,8 +5,10 @@ export const metadata: Metadata = {
   title: { default: "FLOQ | فلوك — منصة تعليمية عربية", template: "%s | FLOQ" },
   description: "فلوك منصة تعليمية عربية مجانية للطلاب والمعلمين، تضم بوابات منفصلة واختبارات تفاعلية ومتابعة للتقدم الدراسي.",
   applicationName: "FLOQ",
-  keywords: ["فلوك","FLOQ","منصة تعليمية","اختبارات إلكترونية","تعليم عربي","اختبارات الطلاب"],
-  openGraph: { title: "FLOQ | فلوك", description: "منصة تعليمية عربية مجانية للطلاب والمعلمين.", locale: "ar_EG", type: "website" },
+  keywords: ["فلوك","FLOQ","منصة تعليمية مجانية","اختبارات إلكترونية","تعليم عربي","اختبارات الطلاب","المرحلة الابتدائية","المرحلة الإعدادية","المرحلة الثانوية"],
+  alternates: { canonical: "https://tmshlpy-ai.github.io/floq/" },
+  openGraph: { title: "FLOQ | فلوك", description: "منصة تعليمية عربية مجانية للطلاب والمعلمين في المراحل الابتدائية والإعدادية والثانوية.", url: "https://tmshlpy-ai.github.io/floq/", siteName: "FLOQ | فلوك", locale: "ar_EG", type: "website" },
+  twitter: { card: "summary", title: "FLOQ | فلوك", description: "منصة تعليمية عربية مجانية للطلاب والمعلمين." },
   icons: { icon: "/floq/icon.svg" },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="ar" dir="rtl"><body>{children}</body></html>; }
