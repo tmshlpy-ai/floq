@@ -35,6 +35,7 @@ export default function StudentPage() {
   const [deadline,setDeadline]=useState<number|null>(null);
   const [remainingSeconds,setRemainingSeconds]=useState<number|null>(null);
   const autoSubmitting=useRef(false);
+  const autoSubmitFailed=useRef(false);
   const submitExamRef=useRef<((automatic?:boolean)=>Promise<void>)|null>(null);
 
   useEffect(()=>{
@@ -76,6 +77,7 @@ export default function StudentPage() {
       setActiveExam(resumableExam);
       setAttemptId(resumableAttempt.id);
       autoSubmitting.current=false;
+      autoSubmitFailed.current=false;
       const examDeadline=resumableExam.duration_minutes
         ? new Date(resumableAttempt.started_at).getTime()+resumableExam.duration_minutes*60000
         : null;
@@ -132,6 +134,7 @@ export default function StudentPage() {
     if(error){setMessage("تعذر بدء الاختبار: "+error.message);return;}
     setActiveExam(exam); setAttemptId(data.id); setAnswers({}); setResult(null);
     autoSubmitting.current=false;
+    autoSubmitFailed.current=false;
     const examDeadline=exam.duration_minutes
       ? new Date(data.started_at).getTime()+exam.duration_minutes*60000
       : null;
@@ -158,6 +161,7 @@ export default function StudentPage() {
     setBusy(false);
     if(error) {
       autoSubmitting.current=false;
+      if(automatic) autoSubmitFailed.current=true;
       setMessage(automatic
         ? "انتهى الوقت، لكن تعذر التسليم التلقائي بسبب الاتصال. اضغط تسليم للمحاولة مرة أخرى."
         : "تعذر تسليم الاختبار: "+error.message);
@@ -183,7 +187,7 @@ export default function StudentPage() {
     const tick=()=>{
       const next=Math.max(0,Math.ceil((deadline-Date.now())/1000));
       setRemainingSeconds(next);
-      if(next===0) void submitExamRef.current?.(true);
+      if(next===0 && !autoSubmitFailed.current) void submitExamRef.current?.(true);
     };
     tick();
     const timer=window.setInterval(tick,1000);
