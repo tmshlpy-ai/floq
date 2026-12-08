@@ -20,7 +20,7 @@ test("teacher analytics route renders",async({page})=>{
  await expect(page.getByRole("heading",{name:"تحليلات الاختبارات والطلاب"})).toBeVisible();
 });
 
-test("teacher reports route renders and period filter works",async({page})=>{
+test("teacher reports route stays protected before sign-in",async({page})=>{
  await page.goto("teacher/reports/");
  await expect(page.getByRole("heading",{name:"تقارير مقارنة نتائج الطلاب"})).toBeVisible();
  await expect(page.locator("body")).toContainText("سجّل الدخول من بوابة المعلم");
@@ -55,4 +55,9 @@ test("student sign-in controls are keyboard reachable",async({page})=>{
  await page.keyboard.press("Tab");
  const focused=await page.evaluate(()=>document.activeElement?.tagName.toLowerCase());
  expect(focused).not.toBe("body");
+});
+
+test("password reset route rejects a missing recovery session",async({page})=>{
+ await page.goto("reset-password/");
+ await expect(page.locator("body")).toContainText("رابط الاستعادة غير صالح");
 });
