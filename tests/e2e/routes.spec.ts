@@ -148,3 +148,5 @@ for(const route of ["student/","teacher/","admin/","student/learning/","student/
 }
 
 test("admin content review route renders",async({page})=>{await page.goto("admin/review/");await expect(page.getByRole("heading",{name:"اعتماد المحتوى"})).toBeVisible();await expect(page.locator("body")).toContainText("سجّل الدخول");});
+
+test("student mistakes review route renders",async({page})=>{await page.goto("student/mistakes/");await expect(page.getByRole("heading",{name:"أخطائي وتدريباتي"})).toBeVisible();await expect(page.locator("body")).toContainText("سجّل الدخول");});

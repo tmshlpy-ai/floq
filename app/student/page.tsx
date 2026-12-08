@@ -154,7 +154,7 @@ export default function StudentPage() {
 
   function restoreStudentCache(currentUser: User): boolean {
     try {
-      const raw = window.sessionStorage.getItem("floq_student_cache_" + currentUser.id);
+      const raw = window.localStorage.getItem("floq_student_cache_" + currentUser.id);
       if (!raw) return false;
       const cached = JSON.parse(raw);
       if (!cached || cached.profile?.id !== currentUser.id) return false;
@@ -270,7 +270,7 @@ export default function StudentPage() {
     setAttempts(loadedAttempts);
     setProfileLoaded(true);
     try {
-      window.sessionStorage.setItem("floq_student_cache_" + currentUser.id, JSON.stringify({
+      window.localStorage.setItem("floq_student_cache_" + currentUser.id, JSON.stringify({
         profile: profileData ?? null,
         grades: gradeData ?? [],
         exams: examsWithAttachments,
@@ -413,7 +413,8 @@ export default function StudentPage() {
 
     submissionInFlight.current = true;
     setBusy(true);
-    const synced = await syncLocalExamAnswers(id);
+    let synced = false;
+    try { synced = await syncLocalExamAnswers(id); } catch { synced = false; }
     if (!synced) {
       setBusy(false);
       submissionInFlight.current = false;
@@ -437,7 +438,10 @@ export default function StudentPage() {
 
     clearLocalExamAnswers(id);
     setResult(data);
-    setMessage(data.pending_manual ? "تم تسليم الاختبار. توجد إجابات مقالية تنتظر مراجعة المعلم، وستظهر الدرجة النهائية بعد التصحيح." : "تم تسليم الاختبار وحساب النتيجة.");
+    const completionMessage = data.pending_manual
+      ? "تم تسليم الاختبار. توجد إجابات مقالية تنتظر مراجعة المعلم، وستظهر الدرجة النهائية بعد التصحيح."
+      : automatic ? "انتهى الوقت وتم تسليم الاختبار تلقائيًا." : "تم تسليم الاختبار وحساب النتيجة.";
+    setMessage(completionMessage);
     setAttempts((old) =>
       old.map((attempt) =>
         attempt.id === id
@@ -457,9 +461,7 @@ export default function StudentPage() {
     setDeadline(null);
     setRemainingSeconds(null);
     setAnswers({});
-    setMessage(
-      automatic ? "انتهى الوقت وتم تسليم الاختبار تلقائيًا." : "تم تسليم الاختبار بنجاح.",
-    );
+    setMessage(completionMessage);
   }
 
   async function startExam(exam: Exam) {
@@ -683,7 +685,7 @@ export default function StudentPage() {
       void syncLocalExamAnswers(attemptId).then((ok) => {
         if (ok) setMessage("عاد الاتصال وتمت مزامنة الإجابات المحفوظة. يمكنك متابعة الاختبار أو تسليمه.");
         else setMessage("عاد الاتصال لكن تعذرت مزامنة بعض الإجابات؛ أعد المحاولة قبل التسليم.");
-      });
+      }).catch(() => setMessage("تعذر مزامنة الإجابات بعد عودة الاتصال. حاول مرة أخرى."));
     };
     window.addEventListener("offline", onOffline);
     window.addEventListener("online", onOnline);
@@ -921,6 +923,7 @@ export default function StudentPage() {
           <Link href="/student/study-plan/">خطة مذاكرتي</Link>
           <Link href="/student/classes/">فصولي</Link>
           <Link href="/student/activity/">سجل نشاطي</Link>
+          <Link href="/student/mistakes/">مراجعة أخطائي</Link>
           <Link href="/student/parent-link/">ربط ولي الأمر</Link>
           <Link href="/student/leaderboard/">لوحة الشرف</Link>
           <Link href="/student/challenges/">التحديات</Link>
