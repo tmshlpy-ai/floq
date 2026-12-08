@@ -34,10 +34,27 @@ test("learning assistant route renders",async({page})=>{
  await expect(page.getByRole("heading",{name:"مساعد فلوك التعليمي"})).toBeVisible();
 });
 
-test("student analytics remains usable on a narrow mobile viewport",async({page})=>{
- await page.setViewportSize({width:360,height:800});
- await page.goto("student/insights/");
- await expect(page.getByRole("heading",{name:"تحليلات تقدّمك"})).toBeVisible();
- const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);
- expect(overflow).toBe(false);
+for(const route of ["student/","teacher/","admin/"]){
+ test(`portal route ${route} loads without a saved login session`,async({page})=>{
+  await page.goto(route);
+  await expect(page.locator("body")).toContainText("البريد الإلكتروني");
+  await expect(page.locator("body")).toContainText("كلمة المرور");
+ });
+}
+
+for(const route of ["student/","teacher/","admin/","student/insights/","student/certificates/","teacher/insights/","teacher/reports/","ai/"]){
+ test(`mobile viewport has no horizontal overflow on ${route}`,async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.goto(route);
+  await expect(page.locator("body")).toContainText("FLOQ");
+  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);
+  expect(overflow).toBe(false);
+ });
+}
+
+test("student sign-in controls are keyboard reachable",async({page})=>{
+ await page.goto("student/");
+ await page.keyboard.press("Tab");
+ const focused=await page.evaluate(()=>document.activeElement?.tagName.toLowerCase());
+ expect(focused).not.toBe("body");
 });
