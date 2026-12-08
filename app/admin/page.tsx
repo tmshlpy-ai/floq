@@ -24,6 +24,8 @@ function authErrorArabic(message: string) {
   return "تعذر تسجيل الدخول حاليًا. راجع البيانات وحاول مرة أخرى.";
 }
 
+type TeacherApplication = { application_id:string; user_id:string; email:string; display_name:string; note:string; created_at:string; status:string; };
+
 type AdminUser = {
   user_id: string;
   email: string;
@@ -38,6 +40,7 @@ export default function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [users, setUsers] = useState<AdminUser[]>([]);
+  const [teacherApplications, setTeacherApplications] = useState<TeacherApplication[]>([]);
   const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -95,7 +98,7 @@ export default function AdminPage() {
     }
 
     setIsAdmin(true);
-    setUsers((data ?? []) as AdminUser[]);
+    setUsers((data ?? []) as AdminUser[]);\n    setTeacherApplications((applications ?? []) as TeacherApplication[]);\n    if (applicationsError) setMessage("تعذر تحميل طلبات المعلمين: " + applicationsError.message);
     if (logsError) {
       setAuditLogs([]);
       setMessage("تم تحميل المستخدمين، لكن تعذر تحميل سجل العمليات: " + logsError.message);
@@ -189,7 +192,7 @@ export default function AdminPage() {
     setMessage("تم تحديث صلاحية " + (target.display_name || target.email) + " بنجاح.");
   }
 
-  const filteredUsers = useMemo(() => {
+  async function reviewTeacherApplication(application: TeacherApplication, approve: boolean) {\n    if (busyUserId) return;\n    setBusyUserId(application.user_id); setMessage("");\n    const { error } = await supabase.rpc("admin_review_teacher_application", { p_application_id: application.application_id, p_approve: approve });\n    setBusyUserId("");\n    if (error) { setMessage("تعذر معالجة الطلب: " + error.message); return; }\n    setTeacherApplications(old => old.filter(item => item.application_id !== application.application_id));\n    if (approve) setUsers(old => old.map(item => item.user_id === application.user_id ? { ...item, role: "teacher" } : item));\n    setMessage(approve ? "تمت الموافقة وتفعيل حساب المعلم." : "تم رفض طلب الانضمام.");\n  }\n\n  const filteredUsers = useMemo(() => {
     const query = filter.trim().toLowerCase();
     if (!query) return users;
     return users.filter(
@@ -270,6 +273,17 @@ export default function AdminPage() {
                 <div><strong>{users.length}</strong><span>كل الحسابات</span></div>
                 <div><strong>{studentCount}</strong><span>طلاب</span></div>
                 <div><strong>{teacherCount}</strong><span>معلمون</span></div>
+              </section>
+
+              <section className="panel">
+                <h2>طلبات الانضمام كمعلم ({teacherApplications.length})</h2>
+                <p className="muted">الطلبات الجديدة تظهر هنا. الموافقة تفعّل صلاحية المعلم، والرفض لا يغيّر حساب الطالب.</p>
+                {teacherApplications.length ? teacherApplications.map(application => (
+                  <article className="result-row" key={application.application_id}>
+                    <div><strong>{application.display_name || "بدون اسم"}</strong><p className="tiny">{application.email}</p><p className="tiny">تاريخ الطلب: {new Date(application.created_at).toLocaleString("ar-EG")}</p>{application.note && <p className="tiny">{application.note}</p>}</div>
+                    <div className="row-between"><button className="btn" disabled={Boolean(busyUserId)} onClick={() => void reviewTeacherApplication(application, true)}>{busyUserId === application.user_id ? "جارٍ التنفيذ..." : "موافقة وتفعيل"}</button><button className="btn btn-light" disabled={Boolean(busyUserId)} onClick={() => void reviewTeacherApplication(application, false)}>رفض</button></div>
+                  </article>
+                )) : <p className="muted">لا توجد طلبات معلمين معلّقة حاليًا.</p>}
               </section>
 
               <section className="panel">
