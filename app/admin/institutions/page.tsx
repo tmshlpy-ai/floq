@@ -7,7 +7,7 @@ import { adminSupabase as supabase } from "../../../lib/supabase";
 type University = { id: string; university: string; governorate: string; institution_type: string };
 type Faculty = { id: string; university_id: string; faculty_name: string; branch: string; verification_status: string; source_url: string | null };
 type Teacher = { id: string; display_name: string; university_id: string | null };
-type School = { id: string; governorate: string; educational_directorate: string; school_name: string; school_type: string; active: boolean; verified: boolean };
+type School = { id: string; governorate: string; educational_directorate: string; school_name: string; school_type: string; active: boolean; verified: boolean; source_url: string | null };
 
 export default function AdminInstitutionsPage() {
   const [allowed, setAllowed] = useState(false);
@@ -26,6 +26,7 @@ export default function AdminInstitutionsPage() {
   const [schoolDirectorate, setSchoolDirectorate] = useState("");
   const [schoolName, setSchoolName] = useState("");
   const [schoolType, setSchoolType] = useState("government");
+  const [schoolSourceUrl, setSchoolSourceUrl] = useState("");
 
   async function load() {
     setLoading(true);
@@ -37,7 +38,7 @@ export default function AdminInstitutionsPage() {
       supabase.from("universities_directory").select("id,university,governorate,institution_type").eq("active",true).order("university"),
       supabase.from("institution_faculties").select("id,university_id,faculty_name,branch,verification_status,source_url").order("faculty_name"),
       supabase.from("profiles").select("id,display_name,university_id").eq("role","teacher").order("display_name"),
-      supabase.from("school_directory").select("id,governorate,educational_directorate,school_name,school_type,active,verified").order("governorate").limit(300),
+      supabase.from("school_directory").select("id,governorate,educational_directorate,school_name,school_type,active,verified,source_url").order("governorate").limit(300),
     ]);
     const error = u.error || f.error || t.error || s.error;
     if (error) setMessage("تعذر تحميل بعض بيانات المؤسسات: " + error.message);
@@ -84,7 +85,7 @@ export default function AdminInstitutionsPage() {
   }
 
   async function addSchool() {
-    if (!schoolGovernorate || schoolName.trim().length < 3) { setMessage("اختر المحافظة واكتب اسم المدرسة."); return; }
+    if (!schoolGovernorate || schoolName.trim().length < 3 || !/^https:\/\//i.test(schoolSourceUrl.trim())) { setMessage("اختر المحافظة واكتب اسم المدرسة وأضف رابط مصدر رسمي يبدأ بـ https://."); return; }
     const { error } = await supabase.from("school_directory").insert({
       governorate: schoolGovernorate,
       educational_directorate: schoolDirectorate.trim(),
@@ -95,7 +96,7 @@ export default function AdminInstitutionsPage() {
       verified: false,
     });
     if (error) setMessage("تعذر إضافة المدرسة: " + error.message);
-    else { setSchoolName(""); setSchoolDirectorate(""); setMessage("أُضيفت المدرسة بانتظار التحقق قبل إظهارها في الدليل العام."); await load(); }
+    else { setSchoolName(""); setSchoolDirectorate(""); setSchoolSourceUrl(""); setMessage("أُضيفت المدرسة بانتظار التحقق من المصدر الرسمي قبل إظهارها للطلاب."); await load(); }
   }
 
   async function verifySchool(id: string, verified: boolean) {
@@ -136,9 +137,9 @@ export default function AdminInstitutionsPage() {
         <label>المحافظة</label><input className="field" value={schoolGovernorate} onChange={e=>setSchoolGovernorate(e.target.value)} />
         <label>الإدارة التعليمية</label><input className="field" value={schoolDirectorate} onChange={e=>setSchoolDirectorate(e.target.value)} />
         <label>اسم المدرسة</label><input className="field" value={schoolName} onChange={e=>setSchoolName(e.target.value)} />
-        <label>نوع المدرسة</label><select className="field" value={schoolType} onChange={e=>setSchoolType(e.target.value)}><option value="government">حكومي</option><option value="private">خاص</option><option value="official_language">رسمي لغات</option><option value="distinguished_language">رسمي متميز لغات</option><option value="international">دولي</option><option value="al_azhar">أزهري</option><option value="technical">فني</option><option value="other">أخرى</option></select>
+        <label>رابط مصدر رسمي للمدرسة (مطلوب)</label><input className="field" type="url" value={schoolSourceUrl} onChange={e=>setSchoolSourceUrl(e.target.value)} placeholder="https://moe.gov.eg/... أو صفحة الإدارة التعليمية"/><label>نوع المدرسة</label><select className="field" value={schoolType} onChange={e=>setSchoolType(e.target.value)}><option value="government">حكومي</option><option value="private">خاص</option><option value="official_language">رسمي لغات</option><option value="distinguished_language">رسمي متميز لغات</option><option value="international">دولي</option><option value="al_azhar">أزهري</option><option value="technical">فني</option><option value="other">أخرى</option></select>
         <button className="btn" onClick={()=>void addSchool()}>إضافة المدرسة</button>
-        <div className="table-wrap"><table><thead><tr><th>المدرسة</th><th>المحافظة</th><th>النوع</th><th>التحقق</th><th>الإجراء</th></tr></thead><tbody>{schools.map(item=><tr key={item.id}><td>{item.school_name}</td><td>{item.governorate}</td><td>{item.school_type}</td><td>{item.verified?"معتمدة":"قيد التحقق"}</td><td><button className="btn btn-light" onClick={()=>void verifySchool(item.id,!item.verified)}>{item.verified?"إلغاء الاعتماد":"اعتماد"}</button></td></tr>)}</tbody></table></div>
+        <div className="table-wrap"><table><thead><tr><th>المدرسة</th><th>المحافظة</th><th>النوع</th><th>المصدر</th><th>التحقق</th><th>الإجراء</th></tr></thead><tbody>{schools.map(item=><tr key={item.id}><td>{item.school_name}</td><td>{item.governorate}</td><td>{item.school_type}</td><td>{item.source_url?<a href={item.source_url} target="_blank" rel="noreferrer">فتح المصدر</a>:"غير موثق"}</td><td>{item.verified?"معتمدة":"قيد التحقق"}</td><td><button className="btn btn-light" onClick={()=>void verifySchool(item.id,!item.verified)}>{item.verified?"إلغاء الاعتماد":"اعتماد"}</button></td></tr>)}</tbody></table></div>
       </section>
     </>}
     <footer className="footer">FLOQ · إدارة المؤسسات التعليمية</footer>
