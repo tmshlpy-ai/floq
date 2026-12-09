@@ -619,7 +619,7 @@ async function saveManualReview(attemptId){
   };
   const previousRenderAdmin=window.renderAdmin;
   window.renderAdmin=async function(){
-    if(!profile||!profile.role==='admin')return;
+    if(!profile||profile.role!=='admin')return;
     if(typeof previousRenderAdmin==='function')previousRenderAdmin.apply(this,arguments);
     await window.renderUsers(true);
     updateGradeOverview();
