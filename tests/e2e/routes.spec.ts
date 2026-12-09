@@ -263,9 +263,9 @@ test("admin institution directory remains protected before sign-in",async({page}
 
 test("SMART TEST homepage presents the main student and teacher entry points", async ({ page }) => {
   await page.goto("./");
-  await expect(page.getByRole("heading", { name: /تعلّم بوضوح/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /ابدأ رحلتك التعليمية/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /دخول المعلم/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /كل خطوة في تعلّمك/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /تسجيل طالب/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /تسجيل معلم/ })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "القائمة الرئيسية" })).toBeVisible();
 });
 
@@ -273,7 +273,7 @@ for (const width of [320, 360, 390, 768]) {
   test(`homepage has no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 820 });
     await page.goto("./");
-    await expect(page.getByRole("heading", { name: /تعلّم بوضوح/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /كل خطوة في تعلّمك/ })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
