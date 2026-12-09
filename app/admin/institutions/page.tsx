@@ -94,12 +94,15 @@ export default function AdminInstitutionsPage() {
       education_track: schoolType === "al_azhar" ? "al_azhar" : schoolType === "technical" ? "technical" : "general",
       active: true,
       verified: false,
+      source_url: schoolSourceUrl.trim(),
     });
     if (error) setMessage("تعذر إضافة المدرسة: " + error.message);
     else { setSchoolName(""); setSchoolDirectorate(""); setSchoolSourceUrl(""); setMessage("أُضيفت المدرسة بانتظار التحقق من المصدر الرسمي قبل إظهارها للطلاب."); await load(); }
   }
 
   async function verifySchool(id: string, verified: boolean) {
+    const school = schools.find((item) => item.id === id);
+    if (verified && !school?.source_url?.startsWith("https://")) { setMessage("لا يمكن اعتماد المدرسة دون رابط مصدر رسمي موثق."); return; }
     const { error } = await supabase.from("school_directory").update({ verified }).eq("id",id);
     if (error) setMessage("تعذر تحديث حالة المدرسة: " + error.message);
     else setSchools(old=>old.map(item=>item.id===id?{...item,verified}:item));
