@@ -33,7 +33,7 @@ export default function StudentPastExamsPage() {
     </section>
     <section className="panel">
       <h2>الفرقة الأولى – كلية علوم الرياضة جامعة بنها</h2>
-      <p className="muted">الخطة التفصيلية أدناه من دليل الطالب الرسمي للكلية إصدار 2023/2024، وتمت مراجعتها مع جداول الفرقة الأولى المنشورة للعام 2025/2026. هذه هي أحدث خطة تفصيلية كاملة عثرت عليها منشورة في الدليل؛ يجب مطابقتها مع جدول 2026/2027 النهائي قبل اعتمادها كمرجع رسمي للدفعة الحالية.</p>
+      <p className="muted">الخطة التفصيلية أدناه من دليل الطالب الرسمي للكلية إصدار 2023/2024، وتمت مراجعتها مع جداول الفرقة الأولى المنشورة للعام 2025/2026. هذه أحدث خطة تفصيلية كاملة عثرت عليها منشورة في الدليل. صفحة الكلية الحالية تعرض جداول وشُعب 2026/2027، لكن جدول الشُعب لا يثبت وحده أسماء المقررات؛ لذلك يجب مطابقة الخطة التفصيلية مع جدول المواد النهائي قبل اعتمادها رسميًا للدفعة الحالية.</p>
       {benhaSemesters.map(semester=><div className="semester-block" key={semester.name}>
         <h3>{semester.name} · {semester.courses.length} مقررًا</h3>
         <ol>{semester.courses.map(course=><li key={course}>{course}</li>)}</ol>
@@ -43,6 +43,9 @@ export default function StudentPastExamsPage() {
         <a className="btn btn-light" href="https://fphe.bu.edu.eg/images/2025/20252026_-_1.pdf" target="_blank" rel="noreferrer">جدول الفرقة الأولى – الفصل الأول 2025/2026</a>
         <a className="btn btn-light" href="https://fphe.bu.edu.eg/images/%D8%A7%D9%84%D9%81%D8%B1%D9%82%D8%A9_%D8%A7%D9%84%D8%A7%D9%88%D9%84%D9%89.pdf" target="_blank" rel="noreferrer">جدول الفرقة الأولى – الفصل الثاني 2025/2026</a>
         <a className="btn btn-light" href="https://fphe.bu.edu.eg/model-answers" target="_blank" rel="noreferrer">نماذج امتحانات السنوات السابقة – بنها</a>
+        <a className="btn btn-light" href="https://fphe.bu.edu.eg/index.php/study-schedules" target="_blank" rel="noreferrer">جداول الدراسة الرسمية – صفحة العام 2026/2027</a>
+        <a className="btn btn-light" href="https://fphe.bu.edu.eg/item/10493-2027-2026" target="_blank" rel="noreferrer">شُعب الفرقة الأولى بنين 2026/2027</a>
+        <a className="btn btn-light" href="https://mail.fphe.bu.edu.eg/item/10494-2027-2026" target="_blank" rel="noreferrer">شُعب الفرقة الأولى بنات 2026/2027</a>
         <a className="btn btn-light" href="https://fphe.bu.edu.eg/" target="_blank" rel="noreferrer">الموقع الرسمي لكلية علوم الرياضة ببنها</a>
       </div>
       <p className="notice">تم إنشاء اختبار تدريبي شامل من 50 سؤالًا للفرقة الأولى ببنها داخل فلوك. الأسئلة تدريبية أصلية وليست نسخًا من امتحانات سنوات سابقة؛ ستظهر للطالب بعد تسجيله بجامعة بنها واختيار الفرقة الأولى.</p>
