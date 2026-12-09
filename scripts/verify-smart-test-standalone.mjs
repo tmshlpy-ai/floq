@@ -53,7 +53,13 @@ const assertions = [
   ["teacher-only controls are hidden", teacherHtml.includes("button.classList.toggle('hidden',teacherMode)")],
   ["login audit remains admin-only", teacherHtml.includes("if(!ADMIN_MODE||profile?.role!=='admin')return;")],
   ["teacher data refresh enters the staff dashboard", teacherHtml.includes("if(ADMIN_MODE&&['admin','teacher'].includes(profile.role))renderAdmin();")],
-  ["student role management stays admin-only", teacherHtml.includes("if(!profile||profile.role!=='admin')return;")]
+  ["student role management stays admin-only", teacherHtml.includes("if(!profile||profile.role!=='admin')return;")],
+  ["student submit has no confirmation popup", !studentHtml.includes("if(!auto&&!confirm('هل أنت متأكد من تسليم الاختبار؟'))return;")],
+  ["teacher submit has no confirmation popup", !teacherHtml.includes("if(!auto&&!confirm('هل أنت متأكد من تسليم الاختبار؟'))return;")],
+  ["student login records last-seen presence", studentHtml.includes("client.rpc('record_profile_presence'")],
+  ["staff login records last-seen presence", teacherHtml.includes("client.rpc('record_profile_presence'")],
+  ["teacher attempt query includes student last-seen", teacherHtml.includes("profiles(full_name,grade,last_seen_at)")],
+  ["teacher result lists show last login", teacherHtml.includes("a.profiles?.last_seen_at")]
 ];
 for (const [label, passed] of assertions) {
   if (!passed) throw new Error("Failed portal requirement: " + label);
