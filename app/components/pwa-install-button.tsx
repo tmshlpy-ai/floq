@@ -31,6 +31,6 @@ export default function PWAInstallButton(){
    setShowHelp(true);
   }
  }
- if(installed)return <span className="tiny" role="status">تطبيق فلوك مثبت على هذا الجهاز</span>;
- return <div className="pwa-install-wrap"><button type="button" className="btn btn-light" onClick={()=>void install()}>{promptEvent?"تثبيت تطبيق فلوك":"طريقة تثبيت فلوك"}</button>{showHelp&&<div className="notice" role="dialog" aria-label="طريقة تثبيت فلوك"><p>{ios?"على iPhone أو iPad: افتح قائمة المشاركة في Safari ثم اختر إضافة إلى الشاشة الرئيسية.":"من قائمة المتصفح اختر تثبيت التطبيق أو إضافة الصفحة إلى الشاشة الرئيسية إذا كان متاحًا."}</p><button className="text-btn" onClick={()=>setShowHelp(false)}>إغلاق</button></div>}</div>;
+ if(installed)return <span className="tiny" role="status">تطبيق اختبر بذكاء مثبت على هذا الجهاز</span>;
+ return <div className="pwa-install-wrap"><button type="button" className="btn btn-light" onClick={()=>void install()}>{promptEvent?"تثبيت تطبيق اختبر بذكاء":"طريقة تثبيت اختبر بذكاء"}</button>{showHelp&&<div className="notice" role="dialog" aria-label="طريقة تثبيت اختبر بذكاء"><p>{ios?"على iPhone أو iPad: افتح قائمة المشاركة في Safari ثم اختر إضافة إلى الشاشة الرئيسية.":"من قائمة المتصفح اختر تثبيت التطبيق أو إضافة الصفحة إلى الشاشة الرئيسية إذا كان متاحًا."}</p><button className="text-btn" onClick={()=>setShowHelp(false)}>إغلاق</button></div>}</div>;
 }
