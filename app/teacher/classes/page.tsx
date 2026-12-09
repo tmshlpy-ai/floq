@@ -108,8 +108,10 @@ export default function TeacherClasses() {
     if (!user || !editingId || !editName.trim() || !editGrade) return;
     const currentClass = classes.find((item) => item.id === editingId);
     const currentMembers = members.filter((item) => item.class_id === editingId).length;
-    if (currentClass && currentClass.grade_id !== editGrade && currentMembers > 0) {
-      setMessage("لا يمكن تغيير صف الفصل بعد انضمام الطلاب حتى لا تتأثر سجلاتهم. أنشئ فصلًا جديدًا بالصف الصحيح.");
+    const { count: linkedExams, error: examCountError } = await supabase.from("exams").select("id", { count: "exact", head: true }).eq("class_id", editingId);
+    if (examCountError) { setMessage("تعذر التحقق من الاختبارات المرتبطة بالفصل: " + examCountError.message); return; }
+    if (currentClass && currentClass.grade_id !== editGrade && (currentMembers > 0 || (linkedExams ?? 0) > 0)) {
+      setMessage("لا يمكن تغيير صف الفصل بعد ارتباطه بطلاب أو اختبارات حتى لا تتأثر السجلات. أنشئ فصلًا جديدًا بالصف الصحيح.");
       return;
     }
     setBusy(true);
@@ -130,8 +132,10 @@ export default function TeacherClasses() {
   async function removeClass(item: ClassRow) {
     if (!user) return;
     const count = members.filter((member) => member.class_id === item.id).length;
-    if (count > 0) {
-      setMessage("لا يمكن حذف فصل به طلاب من هذه الشاشة حتى لا تضيع سجلات الانضمام. يمكنك تعديل اسم الفصل أو صفه.");
+    const { count: linkedExams, error: examCountError } = await supabase.from("exams").select("id", { count: "exact", head: true }).eq("class_id", item.id);
+    if (examCountError) { setMessage("تعذر التحقق من الاختبارات المرتبطة بالفصل: " + examCountError.message); return; }
+    if (count > 0 || (linkedExams ?? 0) > 0) {
+      setMessage("لا يمكن حذف فصل مرتبط بطلاب أو اختبارات حتى لا تضيع سجلاتهم.");
       return;
     }
     setBusy(true);
