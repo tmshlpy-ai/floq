@@ -57,6 +57,13 @@ test("student sign-in controls are keyboard reachable",async({page})=>{
  expect(focused).not.toBe("body");
 });
 
+
+test("email confirmation callback route renders and is not indexed",async({page})=>{
+ await page.goto("auth/callback/?portal=student&next=%2Fstudent%2F");
+ await expect(page.getByRole("heading",{name:"تأكيد حسابك"})).toBeVisible();
+ await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content",/noindex/);
+});
+
 test("password reset route rejects a missing recovery session",async({page})=>{
  await page.goto("reset-password/");
  await expect(page.locator("body")).toContainText("رابط الاستعادة غير صالح");
