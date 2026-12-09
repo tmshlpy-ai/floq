@@ -91,3 +91,10 @@ https://www.w3.org/TR/WCAG22/
 
 A learner-dashboard research paper also recommends customizability, helping students make sense of their data, actionable insights, and embedding the dashboard in actual learning workflows:
 https://doi.org/10.1108/JARHE-11-2018-0251
+
+
+## Public school directory and current verified coverage
+- Public search page: `/schools/`; it reads only active, verified school rows and exposes governorate, directorate, type, source link, and coverage status.
+- The page lists all 27 governorates but explicitly marks a governorate as pending when it has no verified records. It does not imply that no schools exist there.
+- Current verified records remain 11 schools in Kafr El Sheikh only. Do not publish unverified CSV rows as official directory entries.
+- Admin import supports up to 20,000 CSV rows per file; imported records remain unverified until an administrator reviews their official HTTPS source.
