@@ -848,6 +848,7 @@ export default function StudentPage() {
               className="field"
               aria-label="كلمة المرور"
               type="password"
+              maxLength={72}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="كلمة المرور"
