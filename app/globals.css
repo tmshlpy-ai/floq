@@ -485,3 +485,15 @@ body{background:radial-gradient(ellipse at 12% 0%,#e9efff 0,transparent 34%),lin
 
 .schools-governorates>div{align-items:flex-start;flex-direction:column;justify-content:flex-start}
 .schools-governorates small{color:var(--muted);font-size:10px;line-height:1.6}
+
+
+/* Guided learning journey section inspired by clear course-discovery flows. */
+.home-steps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.home-step-card{position:relative;min-height:205px;padding:22px;border:1px solid #e4eaf4;border-radius:18px;background:#fff;box-shadow:0 10px 28px #1c315008}
+.home-step-number{position:absolute;top:15px;left:17px;color:#8190aa;font-size:18px;font-weight:900;letter-spacing:.04em}
+.home-step-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#eef3ff;font-size:23px}
+.home-step-card h3{margin:18px 0 7px;color:#273a5c;font-size:14px;font-weight:900}
+.home-step-card p{margin:0;color:#5b687e;font-size:11px;line-height:1.95}
+@media(max-width:1050px){.home-steps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.home-steps-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.home-step-card{min-height:180px;padding:15px}.home-step-number{top:11px;left:12px;font-size:15px}.home-step-icon{width:40px;height:40px;font-size:19px}.home-step-card h3{font-size:12px}.home-step-card p{font-size:10px;line-height:1.8}}
+@media(max-width:360px){.home-steps-grid{grid-template-columns:1fr}.home-step-card{min-height:0}}
