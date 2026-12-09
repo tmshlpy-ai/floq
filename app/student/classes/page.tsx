@@ -51,7 +51,7 @@ export default function StudentClasses() {
     }
     setBusy(true);
     setMessage("");
-    const { error } = await supabase.rpc("join_class_by_code", { p_code: code.trim() });
+    const { error } = await supabase.rpc("join_class_by_code", { p_join_code: code.trim() });
     setBusy(false);
     if (error) {
       const detail = error.message || "";
