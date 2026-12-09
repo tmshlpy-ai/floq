@@ -19,7 +19,7 @@ const benhaSemesters = [
 const archives = [
   { university: "جامعة بنها – كلية علوم الرياضة", url: "https://fphe.bu.edu.eg/model-answers", years: "نماذج امتحانات السنوات السابقة – الأرشيف المنشور", note: "صفحة الكلية الرسمية تشير إلى نماذج امتحانات السنوات السابقة. يلزم فتح المرفقات ومراجعة السنة والفرقة لكل ملف قبل نسبته لمقرر بعينه." },
   { university: "جامعة كفر الشيخ – كلية علوم الرياضة", url: "https://www.kfs.edu.eg/sports/display.aspx?topic=18556", years: "2013/2014، 2014/2015، 2015/2016", note: "يتضمن روابط لامتحانات سابقة للفرق الأولى حتى الرابعة، ومنها روابط PDF." },
-  { university: "جامعة أسيوط – كلية علوم الرياضة", url: "https://aun.gov.eg/physical_education/ar/stu/previous%20exams", years: "أرشيف امتحانات سابقة لسنوات وفرق متعددة", note: "صفحة أرشيف الامتحانات السابقة؛ وتذكر خدمات الكلية توفير ملازم امتحانات سابقة لجميع الفرق ورقيًا وإلكترونيًا." },
+  { university: "جامعة أسيوط – كلية علوم الرياضة", url: "https://b.aun.edu.eg/physical_education/ar/stu/previous%20exams", years: "2008/2009، 2019–2022، 2023/2024، 2024/2025", note: "أرشيف رسمي يضم امتحانات الفرقة الأولى للفصلين 2024/2025، وامتحانات سنوات 2019–2022، ونماذج أقدم 2008/2009." },
   { university: "جامعة أسيوط – جداول الامتحانات", url: "https://serverdell.aun.edu.eg/physical_education/index.php/ar/node/39381", years: "2021/2022، 2022/2023، 2023/2024، 2024/2025، 2026/2027", note: "مصدر رسمي إضافي للجداول النظرية والعملية وتوزيعات اللجان؛ الجداول ليست أوراق أسئلة." },
 ];
 
@@ -62,6 +62,9 @@ export default function StudentPastExamsPage() {
     <section className="panel">
       <h2>امتحانات سابقة منشورة رسميًا</h2>
       <p className="muted">لم أعثر في صفحات بني سويف المتاحة على أرشيف واضح لأوراق أسئلة الأعوام السابقة؛ الموقع يعرض مقررات إلكترونية ولوائح وجداول امتحانات. عثرت على صفحة نماذج سابقة في بنها، وأرشيفات في كفر الشيخ وأسيوط، إضافة إلى خدمة أسيوط التي تشير إلى ملازم سابقة ورقيًا وإلكترونيًا. هذه المواد لا تُنسب إلى بني سويف ولا تُخلط بلوائحه.</p>
+      <article className="result-row"><div><strong>جامعة كفر الشيخ – الفرقة الأولى – الفصل الأول 2013/2014</strong><p className="tiny">ملف PDF مباشر من موقع الكلية.</p></div><a className="btn btn-light" href="https://kfs.edu.eg/sports/display_pdf.aspx?pdf=3210" target="_blank" rel="noreferrer">فتح ملف الامتحانات</a></article>
+      <article className="result-row"><div><strong>جامعة كفر الشيخ – الفرقة الأولى – الفصل الثاني 2015/2016</strong><p className="tiny">ملف PDF مباشر من موقع الكلية.</p></div><a className="btn btn-light" href="https://kfs.edu.eg/sports/display_pdf.aspx?pdf=5514" target="_blank" rel="noreferrer">فتح ملف الامتحانات</a></article>
+      <article className="result-row"><div><strong>جامعة أسيوط – الفرقة الأولى – الفصل الأول 2024/2025</strong><p className="tiny">صفحة امتحانات فعلية منشورة للفرقة الأولى.</p></div><a className="btn btn-light" href="https://b.aun.edu.eg/physical_education/index.php/ar/amthanat-alfrqt-alawly-llfsl-aldrasy-alawl-llam-aljamy-20252024m" target="_blank" rel="noreferrer">فتح الامتحانات</a></article>
       {archives.map(item=><article className="result-row" key={item.university}>
         <div><strong>{item.university}</strong><p className="tiny">السنوات الظاهرة: {item.years}</p><p className="muted">{item.note}</p></div>
         <a className="btn btn-light" href={item.url} target="_blank" rel="noreferrer">فتح الأرشيف</a>
