@@ -169,7 +169,7 @@ export default function TeacherPage(){
   const {data,error}=await recoverySupabase.auth.signUp({
    email:email.trim(),
    password,
-   options:{data:{display_name:displayName.trim(),portal_hint:"teacher",auth_flow_hint:"confirm"},emailRedirectTo:`${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/reset-password/`}
+   options:{data:{display_name:displayName.trim(),portal_hint:"teacher",auth_flow_hint:"confirm"},emailRedirectTo:`${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/auth/callback/?portal=teacher&next=%2Fteacher%2F`}
   });
   setBusy(false);
   if(error){window.localStorage.removeItem("floq-auth-flow");setMessage(authErrorArabic(error.message));return;}
@@ -207,7 +207,7 @@ export default function TeacherPage(){
   if(emailCooldownRemaining>0){setMessage(`انتظر ${emailCooldownRemaining} ثانية قبل إعادة الإرسال.`);return;}
   setBusy(true);setMessage("");
   window.localStorage.setItem("floq-auth-flow",JSON.stringify({portal:"teacher",mode:"confirm"}));
-  const {error}=await recoverySupabase.auth.resend({type:"signup",email:email.trim().toLowerCase(),options:{emailRedirectTo:"https://tmshlpy-ai.github.io/floq/reset-password/"}});
+  const {error}=await recoverySupabase.auth.resend({type:"signup",email:email.trim().toLowerCase(),options:{emailRedirectTo:`${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/auth/callback/?portal=teacher&next=%2Fteacher%2F`}});
   setBusy(false);setEmailCooldownRemaining(error?.code==="over_email_send_rate_limit"?900:60);
   if(error){window.localStorage.removeItem("floq-auth-flow");setMessage(error.message.toLowerCase().includes("rate")?"وصلت إلى حد إرسال الرسائل مؤقتًا. انتظر 15 دقيقة قبل المحاولة التالية.":"تعذر إعادة إرسال رسالة التأكيد: "+error.message);}
   else setMessage("تم إرسال رسالة تأكيد جديدة. افتح بريدك لتفعيل الحساب ثم اطلب اعتماد صلاحية المعلم.");
