@@ -289,8 +289,8 @@ test("PWA manifest exposes standalone install metadata", async ({ page, request 
 test("service worker registers with the SMART TEST app scope", async ({ page }) => {
   await page.goto("./");
   await page.waitForFunction(() => "serviceWorker" in navigator);
-  await page.waitForFunction(async () => Boolean(await navigator.serviceWorker.getRegistration(APP_BASE_PATH + "/")), null, { timeout: 10000 });
-  const scope = await page.evaluate(async () => (await navigator.serviceWorker.getRegistration(APP_BASE_PATH + "/"))?.scope ?? "");
+  await page.waitForFunction(async (basePath) => Boolean(await navigator.serviceWorker.getRegistration(basePath + "/")), APP_BASE_PATH, { timeout: 10000 });
+  const scope = await page.evaluate(async (basePath) => (await navigator.serviceWorker.getRegistration(basePath + "/"))?.scope ?? "", APP_BASE_PATH);
   expect(scope).toContain(APP_BASE_PATH + "/");
 });
 
