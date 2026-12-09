@@ -59,3 +59,24 @@ The Ministry's school directory should be imported only from an official, reusab
 
 ## Free-service constraint
 No paid AI API, paid domain, paid hosting plan, or auto-billed integration is required by this architecture. Keep the public deployment on the current free GitHub Pages setup and Supabase free-tier project until the owner explicitly authorizes a different cost model. Free-tier limits must be monitored before any nationwide campaign.
+
+## Student interface and learning design
+The student dashboard should prioritize:
+- A single clear next action (continue a lesson, resume an unfinished exam, or open the next scheduled activity).
+- A short progress summary with meaningful next steps, not just scores.
+- Student-controlled privacy settings for public leaderboards and sharing.
+- Multiple ways to access and demonstrate learning (text, video, downloadable material, practical assessment, and keyboard-accessible interactions).
+- Feedback that explains what to improve and links directly to a practice activity.
+- Responsive, uncluttered navigation with visible focus, clear labels, keyboard support, and sufficient touch targets.
+
+These choices follow the CAST UDL 3.0 principles of engagement, representation, and action/expression:
+https://udlguidelines.cast.org/
+https://udlguidelines.cast.org/engagement/
+https://udlguidelines.cast.org/representation/
+https://udlguidelines.cast.org/action-expression/
+
+Accessibility acceptance should use WCAG 2.2 as the reference, especially keyboard focus, visible labels, target size, and focus not being obscured:
+https://www.w3.org/TR/WCAG22/
+
+A learner-dashboard research paper also recommends customizability, helping students make sense of their data, actionable insights, and embedding the dashboard in actual learning workflows:
+https://doi.org/10.1108/JARHE-11-2018-0251
