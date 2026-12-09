@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
   const basePath = onPages ? "/floq" : "";
   const siteUrl = onPages
     ? "https://tmshlpy-ai.github.io/floq"
-    : (process.env.NEXT_PUBLIC_SITE_URL || "https://smart-test-unified.vercel.app").replace(/\\/$/, "");
+    : (process.env.NEXT_PUBLIC_SITE_URL || "https://smart-test-unified.vercel.app").replace(/\/$/, "");
   return {
     rules: {
       userAgent: "*",
