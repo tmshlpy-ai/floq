@@ -307,7 +307,14 @@ export default function AdminPage() {
                   <Link className="btn btn-light" href="/admin/learning/">📚 إدارة مركز التعلم</Link>
                   <Link className="btn btn-light" href="/admin/notifications/">🔔 إشعارات المنصة</Link>
                   <Link className="btn btn-light" href="/admin/challenges/">🎯 إدارة التحديات</Link>
-                  <Link className="btn btn-light" href="/admin/review/">✓ اعتماد المحتوى</Link>\n                  <Link className="btn btn-light" href="/admin/institutions/">🏫 الجامعات والكليات والمدارس</Link>\n                  <Link className="btn btn-light" href="/admin/courses/">📖 دليل المقررات الجامعية</Link>\n                  <Link className="btn btn-light" href="/admin/question-banks/">🧠 بنوك الأسئلة والاختبارات</Link>\n                  <Link className="btn btn-light" href="/admin/roadmap/">🧾 مراجعة الاكتمال وخطة التطوير</Link>\n                  <Link className="btn btn-light" href="/admin/services/">🛟 مركز الخدمة والبلاغات</Link>\n                  <Link className="btn btn-light" href="/admin/health/">🩺 صحة المنصة</Link>\n                  <Link className="btn btn-light" href="/admin/settings/">⚙️ إعدادات المنصة</Link>
+                  <Link className="btn btn-light" href="/admin/review/">✓ اعتماد المحتوى</Link>
+                  <Link className="btn btn-light" href="/admin/institutions/">🏫 الجامعات والكليات والمدارس</Link>
+                  <Link className="btn btn-light" href="/admin/courses/">📖 دليل المقررات الجامعية</Link>
+                  <Link className="btn btn-light" href="/admin/question-banks/">🧠 بنوك الأسئلة والاختبارات</Link>
+                  <Link className="btn btn-light" href="/admin/roadmap/">🧾 مراجعة الاكتمال وخطة التطوير</Link>
+                  <Link className="btn btn-light" href="/admin/services/">🛟 مركز الخدمة والبلاغات</Link>
+                  <Link className="btn btn-light" href="/admin/health/">🩺 صحة المنصة</Link>
+                  <Link className="btn btn-light" href="/admin/settings/">⚙️ إعدادات المنصة</Link>
                 </div>
               </section>
               <section className="panel">
