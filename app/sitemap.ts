@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: base + "/student/register/", lastModified, changeFrequency: "monthly", priority: 0.9 },
     { url: base + "/student/past-exams/", lastModified, changeFrequency: "weekly", priority: 0.85 },
     { url: base + "/resources/", lastModified, changeFrequency: "weekly", priority: 0.75 },
+    { url: base + "/schools/", lastModified, changeFrequency: "weekly", priority: 0.8 },
     { url: base + "/ai/", lastModified, changeFrequency: "monthly", priority: 0.7 },
     { url: base + "/verify/", lastModified, changeFrequency: "monthly", priority: 0.5 },
   ];
