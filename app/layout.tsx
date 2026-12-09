@@ -4,7 +4,7 @@ import AppearanceToggle from "./components/appearance-toggle";
 import ServiceWorkerRegistration from "./components/service-worker-registration";
 import PlatformAnnouncement from "./components/platform-announcement";
 import PWAInstallButton from "./components/pwa-install-button";
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.GITHUB_PAGES === "true" ? "https://tmshlpy-ai.github.io/floq/smart-test/" : "https://smart-test-unified.vercel.app/");
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.GITHUB_PAGES === "true" ? "https://tmshlpy-ai.github.io/floq/smart-test/" : "https://smart-test-seven.vercel.app/");
 const pagesBase = process.env.GITHUB_PAGES === "true" ? (process.env.NEXT_BASE_PATH || "/floq/smart-test") : "";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
