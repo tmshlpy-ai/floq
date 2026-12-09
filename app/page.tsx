@@ -81,7 +81,8 @@ export default function Home() {
         </Link>
         <nav className="smart-nav" aria-label="القائمة الرئيسية">
           <a href="#smart-paths">المراحل الدراسية</a>
-          <a href="#smart-features">مميزات المنصة</a>\n          <a href="#smart-library">المكتبة</a>
+          <a href="#smart-features">مميزات المنصة</a>
+          <a href="#smart-library">المكتبة</a>
           <a href="#smart-faq">الأسئلة الشائعة</a>
           <Link href="/schools/">دليل المدارس</Link>
         </nav>
