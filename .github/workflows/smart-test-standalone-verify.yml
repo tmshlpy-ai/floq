@@ -1,0 +1,24 @@
+name: SMART TEST standalone verification
+
+on:
+  push:
+    branches:
+      - smart-test-standalone-*
+    paths:
+      - "smart-test-standalone/**"
+      - ".github/workflows/smart-test-standalone-verify.yml"
+  pull_request:
+    paths:
+      - "smart-test-standalone/**"
+      - ".github/workflows/smart-test-standalone-verify.yml"
+
+jobs:
+  verify-static-portals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse inline JavaScript and verify routes
+        run: node scripts/verify-smart-test-standalone.mjs
