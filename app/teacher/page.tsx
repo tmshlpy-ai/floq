@@ -164,7 +164,7 @@ export default function TeacherPage(){
   const {data,error}=await recoverySupabase.auth.signUp({
    email:email.trim(),
    password,
-   options:{data:{display_name:displayName.trim()},emailRedirectTo:`${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/reset-password/`}
+   options:{data:{display_name:displayName.trim(),portal_hint:"teacher",auth_flow_hint:"confirm"},emailRedirectTo:`${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/reset-password/`}
   });
   setBusy(false);
   if(error){window.localStorage.removeItem("floq-auth-flow");setMessage(authErrorArabic(error.message));return;}
