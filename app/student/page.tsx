@@ -778,15 +778,9 @@ export default function StudentPage() {
                 نسيت كلمة المرور؟
               </button>
             )}
-            <button
-              className="text-btn"
-              onClick={() => {
-                setMode(mode === "login" ? "signup" : "login");
-                setMessage("");
-              }}
-            >
-              {mode === "login" ? "ليس لديك حساب؟ أنشئ حسابًا" : "لديك حساب؟ سجّل الدخول"}
-            </button>
+            <Link className="text-btn" href="/student/register/">
+              ليس لديك حساب؟ أنشئ حسابًا جديدًا خطوة بخطوة
+            </Link>
             {message && <div className="auth-alert" role="status" aria-live="polite">{message}</div>}
           </div>
         </section>
