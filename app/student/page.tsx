@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase, restoreLegacyStudentSession } from "../../lib/supabase";
-import { isLeakedPassword } from "../../lib/password-security";
+import { isLeakedPassword, passwordIsWithinSupabaseLimit } from "../../lib/password-security";
 import { getExamWindowState, getExamDeadline } from "../../lib/exam-availability";
 
 type Grade = { id: string; name: string };
@@ -322,6 +322,7 @@ export default function StudentPage() {
   }, [user]);
 
   async function authenticate() {
+    if (!passwordIsWithinSupabaseLimit(password)) { setMessage("كلمة المرور تتجاوز الحد المدعوم. استخدم كلمة أقصر لا تتجاوز 72 بايتًا."); return; }
     if (mode === "signup" && !/[a-z]/.test(password)) {
       setMessage("كلمة المرور لازم تحتوي على حرف إنجليزي صغير واحد على الأقل (a-z).");
       return;
@@ -342,6 +343,7 @@ export default function StudentPage() {
       setMessage("كلمة المرور لازم تكون 8 أحرف على الأقل.");
       return;
     }
+    let passwordCheckUnavailable = false;
     setBusy(true);
     setMessage(mode === "signup" ? "جارٍ فحص كلمة المرور بأمان..." : "");
     if (mode === "signup") {
@@ -352,12 +354,10 @@ export default function StudentPage() {
           return;
         }
       } catch {
-        setBusy(false);
-        setMessage("تعذر التحقق الآمن من كلمة المرور حاليًا. لم نرسل كلمة المرور؛ حاول مرة أخرى بعد استقرار الاتصال.");
-        return;
+        passwordCheckUnavailable = true;
       }
     }
-    setMessage("");
+    setMessage(passwordCheckUnavailable ? "تعذر الوصول إلى فحص كلمات المرور المسربة؛ سنكمل مع اشتراط كلمة مرور قوية وفريدة." : "");
     const request = mode === "signup"
       ? supabase.auth.signUp({
           email: email.trim(),
@@ -864,6 +864,7 @@ export default function StudentPage() {
               className="field"
               aria-label="كلمة المرور"
               type="password"
+              maxLength={128}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="كلمة المرور"
