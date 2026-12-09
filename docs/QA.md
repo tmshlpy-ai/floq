@@ -223,3 +223,9 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - Added 20 original questions based on the Ministry's Week 1 2026/2027 Arabic assessment file.
 - Scope: Mu'allaqat literature, antithesis and مقابلة, present-tense mood, and functional writing (comment and invitation).
 - Verified in the live database: 20 questions, 80 answer options, and 20 private answer keys; 30 minutes and two attempts. This is a weekly-topic practice test, not a full-semester exam.
+
+
+## Published exam catalog integrity — 2026-12-09
+- Live database check: 14 published exams total, including 12 grade-specific curriculum/topic sets and two general practice tests.
+- Coverage: 11 of 12 school grade levels; Grade 3 Secondary is the only grade without a 2026/2027 curriculum-specific set because a verified current-year Ministry assessment/model source was not available at the time of this check.
+- Integrity query returned no issues: every question in the published catalog has exactly four distinct options and exactly one private answer key.
