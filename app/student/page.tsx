@@ -1028,14 +1028,28 @@ export default function StudentPage() {
             <p className="muted">تأكد من صحة الصف الدراسي حتى تظهر لك الاختبارات المناسبة.</p>
             <label htmlFor="student-display-name">اسم الطالب</label>
             <input id="student-display-name" className="field" value={profile?.display_name ?? ""} onChange={(event) => setProfile({ ...profile, display_name: event.target.value })} />
-            <label htmlFor="student-grade">الصف الدراسي</label>
-            <select id="student-grade" className="field" value={profile?.grade_id ?? ""} onChange={(event) => setProfile({ ...profile, grade_id: event.target.value })}>
-              <option value="">اختر الصف</option>
-              {grades.map((grade) => <option key={grade.id} value={grade.id}>{grade.name}</option>)}
-            </select>
-            <label htmlFor="student-school">المدرسة (اختياري)</label>
-            <input id="student-school" className="field" value={profile?.school_name ?? ""} onChange={(event) => setProfile({ ...profile, school_name: event.target.value })} />
-            <button className="btn" disabled={busy || !profile?.grade_id} onClick={() => void saveProfile()}>حفظ البيانات</button>
+            {profile?.education_track === "university" ? (
+              <div className="registration-summary">
+                <strong>بياناتك الجامعية</strong>
+                <span>الجامعة: {profile?.universities_directory?.university ?? "غير محددة"}</span>
+                <span>الكلية: {profile?.institution_faculties?.faculty_name ?? "غير محددة"} {profile?.institution_faculties?.branch ?? ""}</span>
+                <span>الفرقة: {profile?.academic_year ? "الأولى" : "غير محددة"}</span>
+                <span>الشعبة / المجموعة: {profile?.division || "لم تحدد بعد"}</span>
+                <span>الرقم الجامعي: {profile?.student_number || "لم يضاف بعد"}</span>
+                <p className="tiny">لتعديل الجامعة أو الكلية أو الرقم الجامعي، أرسل طلب تحديث إلى الإدارة.</p>
+              </div>
+            ) : (
+              <>
+                <label htmlFor="student-grade">الصف الدراسي</label>
+                <select id="student-grade" className="field" value={profile?.grade_id ?? ""} onChange={(event) => setProfile({ ...profile, grade_id: event.target.value })}>
+                  <option value="">اختر الصف</option>
+                  {grades.map((grade) => <option key={grade.id} value={grade.id}>{grade.name}</option>)}
+                </select>
+                <label htmlFor="student-school">المدرسة (اختياري)</label>
+                <input id="student-school" className="field" value={profile?.school_name ?? ""} onChange={(event) => setProfile({ ...profile, school_name: event.target.value })} />
+              </>
+            )}
+            <button className="btn" disabled={busy || !profile?.display_name?.trim() || (profile?.education_track !== "university" && !profile?.grade_id)} onClick={() => void saveProfile()}>حفظ البيانات</button>
           </div>
         </details>
       </div>
