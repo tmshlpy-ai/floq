@@ -56,7 +56,7 @@ export default function AdminInstitutionsPage() {
     setLoading(false);
   }
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [schoolPage]);
 
   const universityNames = useMemo(() => new Map(universities.map((item)=>[item.id,item.university])),[universities]);
 
