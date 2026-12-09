@@ -158,7 +158,7 @@ export default function Home() {
         </section>
 
         <section className="home-roles">
-          <div className="home-roles-copy"><span className="home-overline">كل شخص له مساحته</span><h2>بوابة الطالب وبوابة المعلم، كل واحدة بتجربتها.</h2><p>الطالب يركز على التعلّم والاختبارات والنتائج. والمعلم يدير فصوله وأسئلته ومحتواه وتقاريره من مساحة مستقلة.</p></div>
+          <div className="home-roles-copy"><span className="home-overline">كل شخص له مساحته</span><h2>بوابة الطالب وبوابة المعلم، كل واحدة بتجربتها.</h2><p>الطالب يركز على التعلّم والاختبارات والنتائج، والمعلم يدير فصوله وأسئلته ومحتواه وتقاريره، وولي الأمر يتابع تقدم الأبناء من مساحة مستقلة وآمنة.</p></div>
           <div className="home-role-cards">
             <Link href="/student/" className="home-role-card"><span>🎒</span><div><strong>مساحة الطالب</strong><small>اختباراتك، نتائجك، إنجازاتك</small></div><b>←</b></Link>
             <Link href="/teacher/" className="home-role-card"><span>👩‍🏫</span><div><strong>مساحة المعلم</strong><small>فصولك، أسئلتك، تقاريرك</small></div><b>←</b></Link>
