@@ -172,3 +172,9 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - Added a 50-question original Arabic exam for Grade 2 Primary, Term 1 2026/2027, based on the Ministry's official assessment book.
 - Verified in the live database: 50 questions, 200 distinct options, 50 private answer keys; 60 minutes and two attempts.
 - Scope includes reading and manners, healthy habits, singular/dual, solar/lunar lam, distant demonstratives, and imperative forms. It is explicitly a selected-topics practice test, not the full semester.
+
+
+## Grade-specific exam expansion — Grade 3 Preparatory Arabic — 2026-12-09
+- Added 50 original Arabic questions aligned to selected Grade 3 Preparatory Term 1 topics in the Ministry assessment book.
+- The question set covers family respect, sportsmanship in «أغلى من الذهب», friendship, youth, active/passive participles, transitive/intransitive verbs, weak alif, and persuasive writing.
+- Scope is explicitly selected topics, not the full semester. The exam is published for the matching grade and subject.
