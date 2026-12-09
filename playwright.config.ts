@@ -10,6 +10,9 @@ export default defineConfig({
     { name: "chromium", use: { ...devices["Desktop Chrome"], ...common } },
     { name: "firefox", use: { ...devices["Desktop Firefox"], ...common } },
     { name: "webkit", use: { ...devices["Desktop Safari"], ...common } },
+    { name: "edge", testMatch: "**/browser-compat.spec.ts", use: { ...devices["Desktop Edge"], ...common, channel: "msedge" } },
+    { name: "mobile-chromium", testMatch: "**/mobile.spec.ts", use: { ...devices["Pixel 7"], ...common } },
+    { name: "mobile-webkit", testMatch: "**/mobile.spec.ts", use: { ...devices["iPhone 13"], ...common } },
   ],
   webServer: { command: "node scripts/serve-static.mjs", url: "http://127.0.0.1:4173/floq/", reuseExistingServer: !process.env.CI, timeout: 30000 },
 });
