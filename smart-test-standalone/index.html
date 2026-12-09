@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172B4D">
+<meta name="description" content="منصة اختبر بذكاء للاختبارات المدرسية التفاعلية للمرحلة الابتدائية.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23172B4D%22/%3E%3Ctext x=%228%22 y=%2243%22 font-size=%2226%22 font-family=%22Arial%22 font-weight=%22900%22 fill=%22%23F5F6F8%22%3EST%3C/text%3E%3Cpath d=%22M36 43l8 8 15-20%22 fill=%22none%22 stroke=%22%23D6B982%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<title>اختبر بذكاء | SMART TEST</title>
+<style>
+:root{--navy:#172B4D;--blue:#315B78;--cyan:#477C78;--gold:#D6B982;--ink:#243449;--muted:#718096;--paper:#F5F6F8;--line:#E3E7EC;--green:#477C78;--red:#A84E4E;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.7}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+header{background:var(--navy);color:white;padding:12px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5;box-shadow:0 5px 18px #102a4320}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px}.brand-logo{width:42px;height:42px;object-fit:contain;border-radius:10px;background:#fff}.brand-svg{display:block}.auth-logo-svg{width:112px;height:112px;display:block;margin:auto}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--gold),#ff9e52);color:var(--navy);display:grid;place-items:center}
+nav{display:flex;gap:8px;flex-wrap:wrap}nav button{border:0;background:transparent;color:#e3edf5;padding:8px 12px;border-radius:9px}nav button:hover,nav button.active{background:#ffffff1c;color:var(--gold)}
+.wrap{max-width:1160px;margin:auto;padding:25px 4% 65px}.hero{background:linear-gradient(120deg,#172B4D 0%,#244760 72%,#477C78 130%);color:white;border-radius:22px;padding:30px;display:grid;grid-template-columns:1.5fr .5fr;gap:20px;align-items:center}.hero h1{font-size:clamp(28px,4vw,43px);line-height:1.3;margin:10px 0}.hero p{color:#d8e7f1;margin:0}.hero-art{font-size:65px;text-align:center}.eyebrow{font-size:13px;color:#b9d8e8}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;background:var(--blue);color:white}.btn:hover{filter:brightness(.94)}.btn.gold{background:var(--gold);color:var(--navy)}.btn.light{background:#e9f2f8;color:var(--navy)}.btn.danger{background:#a83d3d}.btn.ghost{background:transparent;color:var(--blue);border:1px solid #b8cfdf}.btn.small{padding:6px 10px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.stat,.card,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 5px 18px #102a4308}.stat b{display:block;font-size:25px;color:var(--blue)}.stat span{font-size:13px;color:var(--muted)}
+h2{margin:0 0 14px;font-size:23px}.section{margin-top:30px}.muted{color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card h3{margin:5px 0}.card p{color:var(--muted);font-size:14px;margin:4px 0 12px}.tag{display:inline-block;padding:3px 10px;border-radius:20px;background:#eaf4fa;color:var(--blue);font-size:12px;font-weight:bold}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 17px}
+input,select,textarea{width:100%;border:1px solid #cddbe5;border-radius:9px;padding:10px;background:white;color:var(--ink)}textarea{min-height:75px;resize:vertical}label{font-size:13px;font-weight:bold;display:block;margin:9px 0 5px}.field{min-width:160px;flex:1}.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:180px}
+.hidden{display:none!important}.notice{background:#f1f5f7;border:1px solid #dce5ea;color:#385266;padding:11px 14px;border-radius:10px;margin:12px 0;font-size:13px}.success{background:#f1f5f7;border-color:#dce5ea;color:#385266}.danger-note{background:#fff0ef;border-color:#f1c8c4;color:#8e3934}
+.tablewrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:13px}table{width:100%;border-collapse:collapse;min-width:600px}th,td{padding:11px 13px;text-align:right;border-bottom:1px solid var(--line);font-size:13px}th{background:#eef4f8;color:#3d5a70}
+.exam-q{padding:16px;border:1px solid var(--line);border-radius:13px;background:white;margin:12px 0}.exam-q h3{font-size:17px;margin:0 0 10px}.option{display:flex;gap:9px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin:7px 0;cursor:pointer}.option input{width:auto}.timer{font-weight:900;color:#9a4a10;background:#fff1d9;padding:8px 13px;border-radius:9px}
+.progress{height:9px;background:#e7eef3;border-radius:20px;overflow:hidden}.progress span{height:100%;display:block;background:var(--cyan);width:0}
+.empty{text-align:center;padding:28px;color:var(--muted);border:1px dashed #b7cbd9;border-radius:13px;background:#fff}
+footer{text-align:center;background:#0b2033;color:#cbdbe6;padding:25px;font-size:13px}footer b{color:var(--gold)}
+.modalback{position:fixed;inset:0;background:#071b2acc;display:grid;place-items:center;padding:18px;z-index:20}.modal{background:white;border-radius:17px;padding:22px;max-width:720px;width:100%;max-height:90vh;overflow:auto}.modal h2{margin-top:0}
+.auth-shell{max-width:510px;margin:7vh auto}.auth-card{background:white;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 12px 40px #102a4312}.auth-logo{font-size:38px;text-align:center}.auth-logo img{width:112px;height:112px;object-fit:contain}.auth-card{max-width:510px}.auth-card label{text-align:right}.auth-card h1{text-align:center;margin:5px 0}.auth-card p{text-align:center;color:var(--muted);font-size:14px}.auth-switch{display:flex;gap:8px;margin:16px 0}.auth-switch button{flex:1}.user-pill{font-size:13px;color:#fff;background:#ffffff18;padding:7px 12px;border-radius:20px}.student-welcome{background:#eaf5ef;border:1px solid #cfe8d9;color:#145c3b;padding:14px 18px;border-radius:14px;margin:0 0 18px;font-weight:800;font-size:18px}
+@media(max-width:800px){.grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.hero{grid-template-columns:1fr}.hero-art{display:none}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.wrap{padding:16px 4% 45px}.hero{padding:22px}.brand{font-size:16px}nav{width:100%;justify-content:space-between}nav button{padding:7px;font-size:12px}.stats{gap:8px}.stat{padding:12px}}
+
+/* SMART TEST — Modern Premium visual identity */
+body{font-family:"Tahoma","Arial",sans-serif;background:var(--paper);color:var(--ink)}
+header{background:#172B4D;box-shadow:0 8px 28px rgba(23,43,77,.12);padding-top:13px;padding-bottom:13px}
+.brand{gap:12px;letter-spacing:.1px}.brand-logo{width:44px;height:44px;border-radius:13px;background:transparent}
+.brand small{display:block;letter-spacing:1.5px;font-weight:600}
+nav button{border-radius:11px;transition:background .18s ease,color .18s ease}
+nav button:hover,nav button.active{background:rgba(197,166,106,.18);color:#E0C995}
+.wrap{max-width:1180px}
+.hero{background:linear-gradient(118deg,#172B4D 0%,#244760 72%,#477C78 130%);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:34px;box-shadow:0 14px 34px rgba(23,43,77,.12)}
+.hero h1{letter-spacing:-.5px}.hero-art{display:grid;place-items:center}
+.eyebrow{color:#D8C49C}
+.btn{background:#315B78;border-radius:11px;padding:11px 17px;box-shadow:0 3px 9px rgba(23,43,77,.08);transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+.btn:hover{filter:brightness(1.04);transform:translateY(-1px);box-shadow:0 6px 14px rgba(23,43,77,.12)}
+.btn.gold{background:#D6B982;color:#172B4D}.btn.light{background:#EDF1F4;color:#243449}.btn.ghost{color:#315B78;border-color:#CBD5DE}
+.stat,.card,.panel{border:1px solid #E3E7EC;border-radius:18px;box-shadow:0 5px 20px rgba(23,43,77,.045);transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(23,43,77,.08)}
+.stat b{color:#477C78}
+.tag{background:#EEF3F1;color:#477C78;border:1px solid #DCE8E3}
+input,select,textarea{border-color:#D7DEE5;border-radius:11px;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+input:focus,select:focus,textarea:focus{border-color:#477C78;box-shadow:0 0 0 3px rgba(71,124,120,.12)}
+.notice{background:#F1F4F5;border-color:#E0E6E8;color:#536777;border-radius:12px}
+.student-welcome{background:#EEF4F1;border:1px solid #D7E5DE;color:#315F56;border-radius:15px}
+.exam-q{border-radius:16px;box-shadow:0 4px 16px rgba(23,43,77,.035)}
+.option{border-radius:11px}.option:has(input:checked){border-color:#477C78;background:#F1F6F3}
+.progress{background:#E7ECEF}.progress span{background:#477C78}
+.timer{color:#725A32;background:#F5F0E6;border:1px solid #E9DEC8;border-radius:10px}
+.tablewrap{border-radius:15px;box-shadow:0 4px 16px rgba(23,43,77,.035)}
+th{background:#F0F3F5;color:#43576B}
+footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
+.auth-card{border-radius:22px;box-shadow:0 14px 38px rgba(23,43,77,.08)}
+.auth-logo-svg{width:104px;height:104px}
+.modal{border-radius:20px}
+@media(prefers-reduced-motion:no-preference){.student-welcome{animation:softIn .35s ease-out}@keyframes softIn{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
+<style id="smart-test-written-answer-fix">.written-answer{display:block;width:100%;min-height:220px;padding:14px;line-height:1.9;font-size:16px;border:1px solid #cddbe5;border-radius:12px;background:#fff;resize:vertical}.written-answer:focus{outline:none;border-color:#477c78;box-shadow:0 0 0 3px rgba(71,124,120,.12)}#submitBtn{display:inline-flex;align-items:center;justify-content:center}</style>
+<style id="teacher-question-tools">.qrow{margin:14px 0}.qrow .row{gap:12px}.qrow input,.qrow select,.qrow textarea{width:100%}.matchPair{margin:8px 0}.matching-student-row{align-items:center;margin:10px 0;padding:10px;border:1px solid #d8e3eb;border-radius:10px}.match-left-label{font-weight:700;flex:1}.matching-student-row>div{flex:1}.student-written-answer{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fa;padding:14px;border-radius:10px;line-height:1.9}.question-review-options{display:grid;gap:7px}.review-option{padding:9px;border:1px solid #dbe4ea;border-radius:8px}.review-option.is-correct{border-color:#23845b;background:#eef9f2;font-weight:700}.manual-score-input{max-width:180px}</style>
+</head>
+<body dir="rtl">
+<header>
+ <a class="brand" href="#" onclick="if(profile?.role==='admin')showView('admin');else showView('exams');return false"><svg class="brand-logo brand-svg" viewBox="0 0 120 120" role="img" aria-label="SMART TEST ST" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="114" height="114" rx="27" fill="#172B4D"/><path d="M25 38c5-8 14-12 25-12 8 0 15 2 21 6l-8 12c-4-3-8-4-13-4-6 0-10 2-10 5 0 4 6 5 15 8 13 4 21 10 21 22 0 15-13 25-31 25-12 0-23-4-31-11l9-12c7 5 14 8 22 8 7 0 12-2 12-6 0-4-5-6-15-9-13-4-21-9-21-21 0-4 1-8 4-11z" fill="#F5F6F8"/><path d="M65 62l12 12 24-29" fill="none" stroke="#D6B982" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 91h26" stroke="#477C78" stroke-width="5" stroke-linecap="round"/></svg><span>اختبر بذكاء <small style="font-size:10px;color:#b9d8e8">SMART TEST</small></span></a>
+ <nav id="mainNav" class="hidden">
+ <button id="nav-home" class="active" onclick="showView('home')">الرئيسية</button>
+ <button id="nav-subjects" onclick="showView('subjects')">المواد</button>
+ <button id="nav-exams" onclick="showView('exams')">الامتحانات</button>
+ <button id="nav-results" onclick="showView('results')">نتائجي</button>
+ <button id="logoutBtn" onclick="logout()">خروج</button>
+ </nav>
+ <span id="userPill" class="user-pill hidden"></span>
+</header>
+<main class="wrap">
+<section id="view-auth" class="auth-shell">
+ <div id="student-register" class="auth-card">
+ <div class="auth-logo"><svg class="auth-logo-svg" viewBox="0 0 120 120" role="img" aria-label="SMART TEST ST" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="114" height="114" rx="27" fill="#172B4D"/><path d="M25 38c5-8 14-12 25-12 8 0 15 2 21 6l-8 12c-4-3-8-4-13-4-6 0-10 2-10 5 0 4 6 5 15 8 13 4 21 10 21 22 0 15-13 25-31 25-12 0-23-4-31-11l9-12c7 5 14 8 22 8 7 0 12-2 12-6 0-4-5-6-15-9-13-4-21-9-21-21 0-4 1-8 4-11z" fill="#F5F6F8"/><path d="M65 62l12 12 24-29" fill="none" stroke="#D6B982" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 91h26" stroke="#477C78" stroke-width="5" stroke-linecap="round"/></svg></div>
+ <h1>تسجيل الطالب</h1><p>اكتب اسمك واختر صفك أو مستواك الدراسي مرة واحدة. سيتم حفظ دخولك وبيانات صفك على هذا الجهاز.</p>
+ <label for="authName">اسم الطالب بالكامل</label><input id="authName" autocomplete="name" maxlength="100" placeholder="اكتب اسمك بالكامل">
+ <label for="authGrade">الصف الدراسي</label><select id="authGrade" required><option value="7" selected>سنة أولى تربية رياضية</option><option value="1">الصف الأول الابتدائي</option><option value="2">الصف الثاني الابتدائي</option><option value="3">الصف الثالث الابتدائي</option><option value="4">الصف الرابع الابتدائي</option><option value="5">الصف الخامس الابتدائي</option><option value="6">الصف السادس الابتدائي</option></select>
+ <button id="authSubmit" class="btn" style="width:100%;margin-top:18px" onclick="submitAuth()">دخول إلى الاختبارات</button>
+ <div id="authMessage" class="notice hidden" role="status" aria-live="polite"></div>
+ </div>
+ <div id="admin-login" class="auth-card hidden">
+ <div class="auth-logo"><svg class="auth-logo-svg" viewBox="0 0 120 120" role="img" aria-label="SMART TEST ST" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="114" height="114" rx="27" fill="#172B4D"/><path d="M25 38c5-8 14-12 25-12 8 0 15 2 21 6l-8 12c-4-3-8-4-13-4-6 0-10 2-10 5 0 4 6 5 15 8 13 4 21 10 21 22 0 15-13 25-31 25-12 0-23-4-31-11l9-12c7 5 14 8 22 8 7 0 12-2 12-6 0-4-5-6-15-9-13-4-21-9-21-21 0-4 1-8 4-11z" fill="#F5F6F8"/><path d="M65 62l12 12 24-29" fill="none" stroke="#D6B982" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 91h26" stroke="#477C78" stroke-width="5" stroke-linecap="round"/></svg></div>
+ <h1>دخول الإدارة</h1><p>هذه الصفحة مخصصة لمدير المنصة فقط.</p>
+ <label for="adminEmail">البريد الإلكتروني للمدير</label><input id="adminEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني">
+ <label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="كلمة مرور المدير">
+ <button class="btn" style="width:100%;margin-top:18px" onclick="submitAdminLogin()">دخول الإدارة</button>
+ <div id="adminMessage" class="notice hidden" role="status" aria-live="polite"></div>
+ </div>
+</section>
+<div id="appViews" class="hidden">
+<section id="view-home" class="hidden">
+ <div class="hero"><div><div class="eyebrow">منصات اختبارات</div><h1 id="studentGreeting">مرحباً بك في SMART TEST</h1><p id="studentGradeLine">اتعلّم، اختبر نفسك، وتقدّم بثقة!</p><div class="actions"><button class="btn gold" onclick="showView('subjects')">عرض المواد المتاحة</button></div></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 180 150" width="150" height="130" xmlns="http://www.w3.org/2000/svg"><path d="M20 51Q52 34 88 53V126Q52 108 20 122Z" fill="#fff" stroke="#D6B982" stroke-width="4"/><path d="M90 53Q126 34 160 51V122Q126 108 90 126Z" fill="#fff" stroke="#D6B982" stroke-width="4"/><path d="M89 53V126" stroke="#477C78" stroke-width="3"/><path d="M99 29l13 13 28-31" fill="none" stroke="#D6B982" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+ <div class="stats"><div class="stat"><b id="stat-exams">0</b><span>اختبارات منشورة</span></div><div class="stat"><b id="stat-questions">0</b><span>سؤال متاح</span></div><div class="stat"><b id="stat-results">0</b><span>الامتحانات التي أنهيتها</span></div><div class="stat"><b id="stat-grade">—</b><span>صفك الدراسي</span></div></div>
+ <div id="homeGrades" class="student-home-content">
+ <div class="home-intro"><h2 id="homeSubjectsHeading">قناتك الدراسية</h2><p id="homeGradeDescription"></p></div>
+ <div class="home-section"><div class="home-section-head"><div><h2>الاختبارات المتاحة الآن</h2><p class="muted">اختبارات مستواك الدراسي فقط</p></div></div><div class="home-feature-grid" id="homeExamCards"></div><div id="homeNoExams" class="empty hidden">لا توجد اختبارات منشورة لمستواك حاليًا.</div></div>
+ <div class="home-section"><h2>كيف تبدأ؟</h2><div class="home-steps"><div class="home-step"><strong>١. اختر المادة</strong><span>افتح المادة التي تريد التدريب عليها.</span></div><div class="home-step"><strong>٢. ابدأ الاختبار</strong><span>أجب عن الأسئلة قبل انتهاء الوقت المحدد.</span></div><div class="home-step"><strong>٣. راجع نتيجتك</strong><span>شاهد درجتك وإجاباتك بعد تسليم الاختبار.</span></div></div></div>
+</div>
+</section>
+<section id="view-subjects" class="hidden"><div class="section"><h2>المواد المتاحة للصف الدراسي</h2><p class="muted">تظهر هنا المواد التي نُشرت بها امتحانات لصفك فقط.</p><div class="grid" id="subjectCards"></div><div id="noSubjects" class="empty hidden">لا توجد مواد بها امتحانات منشورة حتى الآن.</div></div></section>
+<section id="view-exams" class="hidden">
+ <div id="studentWelcome" class="student-welcome hidden" role="status" style="display:none!important"></div><h2>الاختبارات المتاحة</h2><p class="muted">هذه اختبارات صفك الدراسي فقط. لا تحتاج إلى اختيار الصف مرة أخرى.</p>
+ <div class="toolbar"><div class="field hidden"><select id="gradeFilter"><option value="all">كل الصفوف</option><option value="1">الأول الابتدائي</option><option value="2">الثاني الابتدائي</option><option value="3">الثالث الابتدائي</option><option value="4">الرابع الابتدائي</option><option value="5">الخامس الابتدائي</option><option value="6">السادس الابتدائي</option><option value="7">سنة أولى تربية رياضية</option></select></div><div class="field"><select id="subjectFilter"><option value="all">كل المواد</option></select></div></div>
+ <div class="grid" id="examList"></div><div id="noExams" class="empty hidden">لا توجد اختبارات منشورة مطابقة حتى الآن.</div>
+</section>
+<section id="view-taking" class="hidden">
+ <div class="row" style="align-items:center"><div><h2 id="takingTitle">الاختبار</h2><div class="muted" id="takingMeta"></div></div><div style="text-align:left"><span class="timer" id="timer">بدون توقيت</span></div></div>
+ <div class="progress" style="margin:14px 0"><span id="examProgress"></span></div><div id="questionArea"></div>
+ <div class="actions"><button class="btn light" id="prevBtn" onclick="moveQuestion(-1)">السابق</button><button class="btn" id="nextBtn" onclick="moveQuestion(1)">التالي</button><button class="btn gold" id="submitBtn" onclick="submitExam()">تسليم الاختبار</button></div>
+ 
+</section>
+<section id="view-result" class="hidden"><div class="panel" id="resultPanel"></div><div class="actions"><button class="btn" onclick="showView('exams')">العودة للاختبارات</button></div></section>
+<section id="view-results" class="hidden"><h2>سجل النتائج</h2><p class="muted">النتائج محفوظة في جلسة الطالب على هذا الجهاز.</p><div id="resultsTable"></div></section>
+</div>
+</main>
+<div id="modalRoot"></div>
+<script>
+const SUPABASE_URL='https://pgaxtparyylxouvieyci.supabase.co';
+const SUPABASE_KEY='sb_publishable_o0Hn14M_EktjprmXOffTAg_fe5eXWcv';
+const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const gradeNames={1:'الأول الابتدائي',2:'الثاني الابتدائي',3:'الثالث الابتدائي',4:'الرابع الابتدائي',5:'الخامس الابتدائي',6:'السادس الابتدائي',7:'سنة أولى تربية رياضية'};
+const ADMIN_MODE=false;if(ADMIN_MODE){const r=document.createElement('meta');r.name='robots';r.content='noindex,nofollow,noarchive';document.head.appendChild(r)}
+let currentUser=null,profile=null,subjects=[],exams=[],attempts=[],activeExam=null,activeAttempt=null,answers={},qIndex=0,timeLeft=0,timerHandle=null,authMode=ADMIN_MODE?'admin':'register',authTransition=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
+function msg(text,kind='notice',target='authMessage'){const el=$(target);el.className='notice '+(kind==='error'?'danger-note':'');el.textContent=text;el.classList.remove('hidden')}
+async function submitAuth(){const name=$('authName').value.trim(),grade=Number($('authGrade').value);if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');if(!grade||grade<1||grade>7)return msg('اختر الصف الدراسي.','error');$('authSubmit').disabled=true;authTransition=true;try{const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade,registration_device_token:smartTestRegistrationDeviceToken()}}});if(error)throw error;if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الطالب. حاول مرة أخرى.','error')}finally{authTransition=false;$('authSubmit').disabled=false}}
+async function submitAdminLogin(){const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password)return msg('أدخل بريد المدير وكلمة المرور.','error','adminMessage');authTransition=true;try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user)throw Error('تعذر تسجيل الدخول.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الدخول.','error','adminMessage')}finally{authTransition=false}}
+async function logout(){clearInterval(timerHandle);await client.auth.signOut();currentUser=null;profile=null;showAuth()}
+function showAuth(errorText=''){ $('appViews').classList.add('hidden');$('mainNav').classList.add('hidden');$('userPill').classList.add('hidden');$('view-auth').classList.remove('hidden');$('student-register').classList.toggle('hidden',ADMIN_MODE);$('admin-login').classList.toggle('hidden',!ADMIN_MODE);if(errorText)msg(errorText,'error',ADMIN_MODE?'adminMessage':'authMessage')}
+async function initialize(){const {data:{session}}=await client.auth.getSession();if(session){if(ADMIN_MODE&&!session.user.is_anonymous)await enterApp(session.user);else if(!ADMIN_MODE&&session.user.is_anonymous)await enterApp(session.user);else showAuth()}else showAuth();client.auth.onAuthStateChange((_event,nextSession)=>{if(authTransition)return;if(nextSession&&(!currentUser||currentUser.id!==nextSession.user.id)){if((ADMIN_MODE&&!nextSession.user.is_anonymous)||(!ADMIN_MODE&&nextSession.user.is_anonymous))setTimeout(()=>enterApp(nextSession.user),0)}else if(!nextSession){currentUser=null;profile=null;showAuth()}})}
+function ensureAdminView(){if($('view-admin'))return;$('appViews').insertAdjacentHTML('beforeend',`<section id="view-admin" class="hidden"><div class="row" style="align-items:center;justify-content:space-between"><h2>لوحة الإدارة</h2><button class="btn light" onclick="logout()">تسجيل الخروج</button></div><p class="muted">إدارة الاختبارات والطلاب ومتابعة النتائج من قاعدة البيانات المركزية.</p><div class="toolbar"><button class="btn" onclick="openExamEditor()">＋ إنشاء اختبار جديد</button><button class="btn light" onclick="exportResultsCSV()">تصدير النتائج CSV</button></div><div class="stats"><div class="stat"><b id="adminExamCount">0</b><span>الاختبارات</span></div><div class="stat"><b id="adminQuestionCount">0</b><span>الأسئلة</span></div><div class="stat"><b id="adminResultCount">0</b><span>المحاولات المكتملة</span></div><div class="stat"><b id="adminAverage">—</b><span>متوسط الدرجات</span></div></div><h2 style="font-size:19px">إدارة الاختبارات</h2><div id="adminExamTable"></div><h2 style="font-size:19px;margin-top:25px">أحدث النتائج</h2><div id="adminResults"></div><h2 style="font-size:19px;margin-top:25px">مراجعة وتصحيح الإجابات المقالية وأسئلة التوصيل</h2><div id="adminManualReviews"></div><h2 style="font-size:19px;margin-top:25px">إدارة المستخدمين</h2><div id="adminUsers"></div></section>`)}
+async function enterApp(user){currentUser=user;try{let {data:p,error}=await client.from('profiles').select('id,full_name,role,grade').eq('id',user.id).maybeSingle();if(error)throw error;if(!p)throw Error('بيانات الطالب لم تكتمل بعد. حدّث الصفحة وحاول مرة أخرى.');if(p.role==='student'&&user.is_anonymous){const {data:claimedToken,error:claimError}=await client.rpc('claim_student_registration_device',{p_device_token:smartTestRegistrationDeviceToken()});if(claimError)throw claimError;if(claimedToken)localStorage.setItem('smart_test_student_registration_device_v1',claimedToken);localStorage.setItem('smart_test_student_registered_v1',user.id)}if(ADMIN_MODE&&p.role!=='admin')throw Error('هذه الصفحة مخصصة لمدير المنصة فقط.');if(!ADMIN_MODE&&(!user.is_anonymous||p.role!=='student'))throw Error('الدخول الطلابي متاح من صفحة تسجيل الطالب فقط.');profile=p;$('view-auth').classList.add('hidden');$('appViews').classList.remove('hidden');$('userPill').classList.remove('hidden');const firstName=(p.full_name||'الطالب').trim().split(/\s+/)[0]||'الطالب';$('userPill').textContent=p.role==='admin'?'لوحة الإدارة':`مرحبًا يا ${firstName}`;if(p.role==='student'){$('studentWelcome').textContent=`مرحبًا يا ${firstName}، بالتوفيق في اختباراتك!`;$('studentWelcome').classList.remove('hidden')}if(p.role==='admin'){$('mainNav').classList.add('hidden');ensureAdminView();await refreshData();showView('admin')}else{$('mainNav').classList.remove('hidden');$('nav-home').classList.add('hidden');$('nav-exams').classList.remove('hidden');$('nav-results').classList.add('hidden');$('logoutBtn').classList.remove('hidden');$('gradeFilter').value=String(p.grade);$('gradeFilter').disabled=true;await refreshData();showView('home')}}catch(e){if(user.is_anonymous||ADMIN_MODE){await client.auth.signOut().catch(()=>{})}currentUser=null;profile=null;showAuth(e.message||'تعذر تحميل الحساب.')}}
+function roleLabel(role){return role==='admin'?'مدير':role==='teacher'?'معلم':'طالب'}
+async function refreshData(){const [ss,ee,aa]=await Promise.all([client.from('subjects').select('id,name').order('name'),client.from('exams').select('id,title,grade,subject_id,description,duration_minutes,status,created_by,subjects(name),questions(id,body,points,position,question_options(id,option_text,position))').order('created_at',{ascending:false}),client.from('exam_attempts').select('id,exam_id,student_id,status,score,max_score,started_at,submitted_at,exams(title,grade),profiles(full_name)').order('started_at',{ascending:false})]);if(ss.error)throw ss.error;if(ee.error)throw ee.error;if(aa.error)throw aa.error;subjects=ss.data||[];exams=ee.data||[];attempts=aa.data||[];fillSubjectFilter();updateStats();renderHome();if(profile.role==='admin')renderAdmin()}
+function fillSubjectFilter(){const sel=$('subjectFilter'),v=sel.value;sel.innerHTML='<option value="all">كل المواد</option>'+subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');sel.value=v||'all'}
+function showView(v){if(!profile)return;if(profile.role==='admin'){v='admin'}else{if(v==='admin')v='subjects';if(!['home','subjects','exams','taking','result','results'].includes(v))v='home'}clearInterval(timerHandle);['home','subjects','exams','taking','result','results','admin'].forEach(x=>{const el=$('view-'+x);if(el)el.classList.add('hidden')});const activeView=$('view-'+v);if(!activeView)return;activeView.classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));let nav=$('nav-'+(['taking','result'].includes(v)?'exams':v));if(nav)nav.classList.add('active');if(v==='home')renderHome();if(v==='subjects')renderSubjects();if(v==='exams')renderExams();if(v==='results')renderResults();if(v==='admin'&&profile.role==='admin')renderAdmin();window.scrollTo(0,0)}
+function updateStats(){const pub=exams.filter(e=>e.status==='published');$('stat-exams').textContent=pub.length;$('stat-questions').textContent=pub.reduce((n,e)=>n+(e.questions?.length||0),0);$('stat-results').textContent=attempts.filter(a=>a.student_id===currentUser.id&&a.status==='submitted').length}
+function renderHome(){
+ const grade=Number(profile.grade),gradeName=gradeNames[grade]||'صفك الدراسي';
+ $('studentGreeting').textContent='مرحباً يا '+(profile.full_name||'طالبنا العزيز').trim();
+ $('studentGradeLine').textContent='أنت مسجل في '+gradeName+' — نتمنى لك التوفيق!';
+ $('homeSubjectsHeading').textContent='قناتك الدراسية: '+gradeName;
+ $('homeGradeDescription').textContent='';
+ const availableSubjects=subjects.filter(s=>exams.some(e=>e.status==='published'&&Number(e.grade)===grade&&e.subject_id===s.id));
+ $('homeChannelCards').innerHTML=availableSubjects.map(s=>{const count=exams.filter(e=>e.status==='published'&&Number(e.grade)===grade&&e.subject_id===s.id).length;return '<div class="home-feature"><strong>'+esc(s.name)+'</strong><span>'+count+' اختبار متاح</span><button class="btn small" onclick="openSubjectExams(\''+s.id+'\')">عرض المادة</button></div>'}).join('');
+ $('homeNoChannels').classList.toggle('hidden',availableSubjects.length>0);
+ const availableExams=exams.filter(e=>e.status==='published'&&Number(e.grade)===grade);
+ $('homeExamCards').innerHTML=availableExams.map(e=>'<div class="home-feature"><strong>'+esc(e.title)+'</strong><span>'+esc(e.subjects?.name||'')+' • '+(e.questions?.length||0)+' سؤال • '+e.duration_minutes+' دقيقة</span><button class="btn small" onclick="startExam(\''+e.id+'\')">ابدأ الاختبار</button></div>').join('');
+ $('homeNoExams').classList.toggle('hidden',availableExams.length>0);
+ updateStats();
+}
+function renderSubjects(){const available=subjects.filter(s=>exams.some(e=>e.status==='published'&&e.grade===Number(profile.grade)&&e.subject_id===s.id));$('subjectCards').innerHTML=available.map(s=>{const count=exams.filter(e=>e.status==='published'&&e.grade===Number(profile.grade)&&e.subject_id===s.id).length;return `<div class="card"><span class="tag">${count} امتحان متاح</span><h3>${esc(s.name)}</h3><p>اختبارات مادة ${esc(s.name)} للصف ${esc(gradeNames[profile.grade]||'')}</p><button class="btn" onclick="openSubjectExams('${s.id}')">عرض امتحانات المادة</button></div>`}).join('');$('noSubjects').classList.toggle('hidden',available.length>0)}
+function openSubjectExams(id){$('subjectFilter').value=id;showView('exams')}
+function renderExams(){const g=String(profile.grade),s=$('subjectFilter').value;const list=exams.filter(e=>e.status==='published'&&String(e.grade)===g&&(s==='all'||e.subject_id===s));$('examList').innerHTML=list.map(e=>`<div class="card"><span class="tag">${esc(e.subjects?.name||'')}</span><h3>${esc(e.title)}</h3><p>${esc(e.description||'اختبار تدريبي')}</p><p class="muted">${e.questions?.length||0} سؤال • ${e.duration_minutes} دقيقة</p><button class="btn" onclick="startExam('${e.id}')">ابدأ الاختبار</button></div>`).join('');$('noExams').classList.toggle('hidden',list.length>0)}
+$('gradeFilter').addEventListener('change',renderExams);$('subjectFilter').addEventListener('change',renderExams);
+function openExamEditor(){if(profile?.role!=='admin')return; $('modalRoot').innerHTML=`<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><h2>إنشاء اختبار جديد</h2><form id="examForm"><label>اسم الاختبار</label><input name="title" required maxlength="160"><div class="row"><div><label>الصف</label><select name="grade">${Object.entries(gradeNames).map(([n,g])=>`<option value="${n}" ${n==='4'?'selected':''}>${g}</option>`).join('')}</select></div><div><label>المادة</label><select name="subject">${subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div></div><label>وصف مختصر</label><textarea name="description"></textarea><div class="row"><div><label>المدة بالدقائق</label><input name="duration" type="number" min="1" max="240" value="30" required></div><div><label>الحالة</label><select name="status"><option value="draft">مسودة</option><option value="published">منشور</option></select></div></div><hr><h3>الأسئلة</h3><div id="questionEditor"></div><button type="button" class="btn light" onclick="addQuestionRow()">＋ إضافة سؤال</button><div class="actions"><button class="btn" type="submit">حفظ الاختبار</button><button class="btn ghost" type="button" onclick="closeModal()">إلغاء</button></div></form></div></div>`;addQuestionRow();$('examForm').addEventListener('submit',saveExam)}
+function questionEditorRow(){return `<div class="exam-q qrow"><label>نص السؤال</label><input class="qtext" required><div class="row">${[0,1,2,3].map(n=>`<div><label>الاختيار ${n+1}</label><input class="qopt" required></div>`).join('')}</div><div class="row"><div><label>الإجابة الصحيحة</label><select class="qcorrect">${[0,1,2,3].map(n=>`<option value="${n}">الاختيار ${n+1}</option>`).join('')}</select></div><div><label>الدرجة</label><input class="qpoints" type="number" min="0.5" step="0.5" value="1"></div></div><button type="button" class="btn danger small" onclick="this.closest('.qrow').remove()">حذف السؤال</button></div>`}
+function addQuestionRow(){$('questionEditor').insertAdjacentHTML('beforeend',questionEditorRow())}
+async function saveExam(ev){ev.preventDefault();const form=new FormData(ev.target),rows=[...document.querySelectorAll('.qrow')];if(!rows.length)return alert('أضف سؤالًا واحدًا على الأقل.');const title=String(form.get('title')).trim(),grade=Number(form.get('grade')),subject_id=form.get('subject');if(!subject_id)return alert('لا توجد مادة دراسية.');$('modalRoot').querySelector('button[type=submit]').disabled=true;try{const {data:e,error}=await client.from('exams').insert({title,grade,subject_id,created_by:currentUser.id,description:String(form.get('description')||''),duration_minutes:Number(form.get('duration')),status:'draft'}).select('id').single();if(error)throw error;for(let i=0;i<rows.length;i++){const row=rows[i],text=row.querySelector('.qtext').value.trim(),opts=[...row.querySelectorAll('.qopt')].map(x=>x.value.trim()),points=Number(row.querySelector('.qpoints').value)||1,correct=Number(row.querySelector('.qcorrect').value);if(!text||opts.some(x=>!x))throw Error('أكمل نص السؤال والاختيارات الأربعة.');const qres=await client.from('questions').insert({exam_id:e.id,body:text,question_type:'multiple_choice',points,position:i+1}).select('id').single();if(qres.error)throw qres.error;const ores=await client.from('question_options').insert(opts.map((option_text,j)=>({question_id:qres.data.id,option_text,position:j+1}))).select('id');if(ores.error)throw ores.error;const kres=await client.from('question_keys').insert({question_id:qres.data.id,correct_option_id:ores.data[correct].id});if(kres.error)throw kres.error}const publishRes=await client.from('exams').update({status:form.get('status')}).eq('id',e.id);if(publishRes.error)throw publishRes.error;closeModal();await refreshData();showView('admin');alert('تم حفظ الاختبار والأسئلة في قاعدة البيانات.')}catch(e){alert('تعذر حفظ الاختبار: '+e.message+'. إذا تم إنشاء الاختبار جزئيًا، احذفه من لوحة الإدارة وأعد المحاولة.')}finally{const b=$('modalRoot').querySelector('button[type=submit]');if(b)b.disabled=false}}
+function closeModal(){$('modalRoot').innerHTML=''}
+async function deleteExam(id){if(!confirm('حذف الاختبار وجميع أسئلته ومحاولاته؟'))return;const {error}=await client.from('exams').delete().eq('id',id);if(error)return alert(error.message);await refreshData();renderAdmin()}
+async function startExam(id){const e=exams.find(x=>x.id===id);if(!e||!e.questions?.length)return alert('هذا الاختبار لا يحتوي على أسئلة.');const {data:a,error}=await client.from('exam_attempts').insert({exam_id:id,student_id:currentUser.id}).select('id').single();if(error)return alert('تعذر بدء الاختبار: '+error.message);activeExam=e;activeAttempt=a.id;answers={};qIndex=0;timeLeft=e.duration_minutes*60;$('takingTitle').textContent=e.title;$('takingMeta').textContent=(profile.full_name||currentUser.email)+' • '+e.questions.length+' سؤال';showView('taking');renderQuestion();tickTimer();timerHandle=setInterval(tickTimer,1000)}
+function tickTimer(){const m=Math.floor(timeLeft/60),s=timeLeft%60;$('timer').textContent=`الوقت المتبقي ${m}:${String(s).padStart(2,'0')}`;if(timeLeft<=0){clearInterval(timerHandle);submitExam(true);return}timeLeft--}
+function renderQuestion(){const q=activeExam.questions[qIndex];const manual=['short_answer','essay','tournament','matching'].includes(q.question_type)||!(q.question_options||[]).length;const answerUI=manual?`<label for="writtenAnswer">الإجابة المقالية</label><textarea id="writtenAnswer" class="written-answer" rows="10" placeholder="اكتب إجابتك هنا... ستظل محفوظة عند الانتقال بين الأسئلة." oninput="answers['${q.id}']=this.value">${esc(answers[q.id]||'')}</textarea>`:(q.question_options||[]).slice().sort((a,b)=>a.position-b.position).map(o=>`<label class="option"><input type="radio" name="answer" ${answers[q.id]===o.id?'checked':''} onchange="answers['${q.id}']='${o.id}'"><span>${esc(o.option_text)}</span></label>`).join('');$('questionArea').innerHTML=`<div class="exam-q"><div class="muted">السؤال ${qIndex+1} من ${activeExam.questions.length} • ${q.points} درجة</div><h3>${esc(q.body)}</h3>${answerUI}</div>`;$('examProgress').style.width=((qIndex+1)/activeExam.questions.length*100)+'%';$('prevBtn').disabled=qIndex===0;$('nextBtn').classList.toggle('hidden',qIndex===activeExam.questions.length-1);$('submitBtn').classList.remove('hidden')}
+function moveQuestion(d){qIndex=Math.max(0,Math.min(activeExam.questions.length-1,qIndex+d));renderQuestion()}
+async function submitExam(auto=false){if(!activeAttempt||!activeExam)return;if(!auto&&!confirm('هل أنت متأكد من تسليم الاختبار؟'))return;clearInterval(timerHandle);$('submitBtn').disabled=true;const finishedAttempt=activeAttempt;const payload=activeExam.questions.map(q=>{const manual=['short_answer','essay','tournament','matching'].includes(q.question_type)||!(q.question_options||[]).length;return {questionId:q.id,optionId:manual?null:(answers[q.id]||null),answerText:manual?(answers[q.id]||''):null}});try{const {data,error}=await client.rpc('submit_exam_attempt',{p_attempt_id:finishedAttempt,p_answers:payload});if(error)throw error;const review=await client.rpc('get_attempt_review',{p_attempt_id:finishedAttempt});if(review.error)throw review.error;const details=review.data||[];$('resultPanel').innerHTML=`<div style="text-align:center"><div style="font-size:48px">${data.percentage>=50?'🏆':'📘'}</div><h2>تم تسليم الاختبار بنجاح</h2><div style="font-size:38px;font-weight:900;color:var(--blue)">${data.score} / ${data.max_score}</div><p>النسبة المئوية: <b>${data.percentage}%</b></p><p class="muted">${esc(activeExam.title)} • ${new Date().toLocaleString('ar-EG')}</p><p class="muted">تم حفظ النتيجة في حسابك.</p></div><hr><h3>تصحيح الإجابات</h3>${details.map((d,i)=>`<div class="exam-q" style="border-right:4px solid ${d.is_correct?'#23845b':'#c94c4c'};margin:12px 0"><b>السؤال ${i+1}: ${esc(d.question||'')}</b><p>${d.is_manual?'📝 في انتظار مراجعة المعلم':d.is_correct?'✅ إجابة صحيحة':'❌ إجابة غير صحيحة'}</p><p>إجابتك: <b>${esc(d.selected||'لم تتم الإجابة')}</b></p><p>الإجابة الصحيحة: <b>${esc(d.correct||'غير متاحة')}</b></p><p class="muted">الدرجة: ${d.points_awarded||0} من ${d.points||0}</p></div>`).join('')}</div>`;activeAttempt=null;activeExam=null;await refreshData();showView('result')}catch(e){alert('تعذر تسليم الاختبار: '+e.message)}finally{$('submitBtn').disabled=false}}
+async function renderResults(){const mine=attempts.filter(a=>a.student_id===currentUser.id&&a.status==='submitted');$('resultsTable').innerHTML=mine.length?`<div class="tablewrap"><table><thead><tr><th>الاختبار</th><th>الصف</th><th>الدرجة</th><th>النسبة</th><th>تاريخ التسليم</th></tr></thead><tbody>${mine.map(a=>`<tr><td>${esc(a.exams?.title||'اختبار')}</td><td>${gradeNames[a.exams?.grade]||'—'}</td><td>${a.score??0} / ${a.max_score??0}</td><td>${a.max_score?Math.round(a.score/a.max_score*100):0}%</td><td>${a.submitted_at?new Date(a.submitted_at).toLocaleString('ar-EG'):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">لا توجد نتائج مكتملة في حسابك حتى الآن.</div>'}
+function renderAdmin(){if(profile?.role!=='admin')return;const mine=exams;const done=attempts.filter(a=>a.status==='submitted');const questions=mine.reduce((n,e)=>n+(e.questions?.length||0),0);$('adminExamCount').textContent=mine.length;$('adminQuestionCount').textContent=questions;$('adminResultCount').textContent=done.length;$('adminAverage').textContent=done.length?Math.round(done.reduce((n,a)=>n+(a.max_score?100*a.score/a.max_score:0),0)/done.length)+'%':'—';$('adminExamTable').innerHTML=mine.length?`<div class="tablewrap"><table><thead><tr><th>الاختبار</th><th>الصف</th><th>المادة</th><th>الأسئلة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>${mine.map(e=>`<tr><td>${esc(e.title)}</td><td>${gradeNames[e.grade]}</td><td>${esc(e.subjects?.name||'')}</td><td>${e.questions?.length||0}</td><td>${e.status==='published'?'منشور':'مسودة'}</td><td><button class="btn danger small" onclick="deleteExam('${e.id}')">حذف</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">لا توجد اختبارات. أنشئ أول اختبار.</div>';$('adminResults').innerHTML=done.length?`<div class="tablewrap"><table><thead><tr><th>الاختبار</th><th>معرّف الطالب</th><th>الدرجة</th><th>النسبة</th><th>التاريخ</th></tr></thead><tbody>${done.slice(0,30).map(a=>`<tr><td>${esc(a.exams?.title||'')}</td><td>${esc(a.profiles?.full_name||a.student_id.slice(0,8)+'…')}</td><td>${a.score??0}/${a.max_score??0}</td><td>${a.max_score?Math.round(a.score/a.max_score*100):0}%</td><td>${a.submitted_at?new Date(a.submitted_at).toLocaleString('ar-EG'):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">لا توجد نتائج بعد.</div>';renderUsers()}
+async function renderUsers(){const {data,error}=await client.from('profiles').select('id,full_name,role,grade,created_at').order('created_at',{ascending:false}).limit(100);if(error){$('adminUsers').innerHTML='<div class="notice danger-note">'+esc(error.message)+'</div>';return}$('adminUsers').innerHTML=`<div class="tablewrap"><table><thead><tr><th>الاسم</th><th>معرّف الحساب</th><th>الدور</th><th>تغيير الدور</th></tr></thead><tbody>${(data||[]).map(p=>`<tr><td>${esc(p.full_name||'—')}</td><td>${esc(p.id.slice(0,8))}…</td><td>${roleLabel(p.role)}</td><td><select onchange="changeRole('${p.id}',this.value)"><option value="student" ${p.role==='student'?'selected':''}>طالب</option><option value="teacher" ${p.role==='teacher'?'selected':''}>معلم</option><option value="admin" ${p.role==='admin'?'selected':''}>مدير</option></select></td></tr>`).join('')}</tbody></table></div><p class="muted">تظهر هنا حسابات الطلاب المسجلين من صفحة الطالب. لا يستطيع الطالب تغيير دوره أو صلاحياته.</p>`}
+async function changeRole(id,role){if(id===currentUser.id&&role!=='admin'&&!confirm('أنت تغيّر دور حسابك الحالي. هل تريد المتابعة؟')){renderUsers();return}const {error}=await client.rpc('set_profile_role',{p_user_id:id,p_role:role});if(error){alert(error.message);renderUsers();return}if(id===currentUser.id){profile.role=role;$('userPill').textContent=(profile.full_name||currentUser.email)+' • '+roleLabel(role)}alert('تم تحديث الدور.');await refreshData()}
+function exportResultsCSV(){const done=attempts.filter(a=>a.status==='submitted');const rows=[['Exam','Student ID','Score','Max score','Percent','Submitted'],...done.map(a=>[a.exams?.title||'',a.student_id,a.score,a.max_score,a.max_score?Math.round(a.score/a.max_score*100):0,a.submitted_at||''])];const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='smart-test-results.csv';a.click();URL.revokeObjectURL(a.href)}
+</script>
+
+<style>
+.locked-grade{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid #cfe2d8;border-radius:12px;background:#eef7f2;color:#1d6547;font-weight:800}.locked-grade span{font-size:11px;padding:3px 9px;border-radius:20px;background:#d8eee2}
+.home-intro{margin:18px 0 24px;padding:22px;border-radius:20px;background:linear-gradient(120deg,#edf4f8,#eff7f2);border:1px solid #dce8e8}.home-intro h2{color:#172b4d;margin:0 0 8px}.home-intro p{margin:0;color:#526779}
+.home-section{margin-top:28px}.home-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.channel-card{background:#fff;border:1px solid #dce7e9;border-radius:17px;padding:18px;box-shadow:0 7px 22px #172b4d0a}.channel-card .channel-icon{width:44px;height:44px;border-radius:13px;background:#eaf3f0;color:#477c78;display:grid;place-items:center;font-size:23px;margin-bottom:10px}.channel-card h3{margin:0 0 5px;color:#172b4d}.channel-card p{margin:0 0 12px;color:#718096;font-size:13px}
+.home-exam-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.home-exam{background:#fff;border:1px solid #e2e8eb;border-radius:16px;padding:17px}.home-exam h3{margin:8px 0 5px}.home-exam p{margin:0 0 10px;color:#718096;font-size:13px}
+.home-steps,.home-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.home-step,.home-feature{padding:16px;border-radius:14px;background:#f7f9fa;border:1px solid #e5eaee}.home-step strong,.home-feature b{display:block;color:#477c78;font-size:16px}.home-feature span,.home-step span{font-size:13px;color:#718096}
+@media(max-width:650px){.home-feature-grid,.home-exam-grid,.home-steps{grid-template-columns:1fr}}
+</style>
+
+
+<style>
+.auth-card select{margin-bottom:4px}
+.home-intro{margin:20px 0 25px;padding:24px;border-radius:20px;background:linear-gradient(120deg,#eef4f8,#eff7f2);border:1px solid #dce8e8}
+.home-intro h2{color:#172b4d;margin:0 0 8px}.home-intro p{margin:0;color:#526779}
+.home-section{margin-top:28px}.home-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.channel-card{background:#fff;border:1px solid #dce7e9;border-radius:17px;padding:18px;box-shadow:0 7px 22px #172b4d0a}
+.channel-icon{width:46px;height:46px;border-radius:14px;background:#eaf3f0;display:grid;place-items:center;font-size:23px;margin-bottom:10px}
+.channel-card h3{margin:0 0 5px;color:#172b4d}.channel-card p{margin:0 0 12px;color:#718096;font-size:13px}
+.home-exam-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.home-exam{background:#fff;border:1px solid #e2e8eb;border-radius:16px;padding:17px}
+.home-exam h3{margin:8px 0 5px}.home-exam p{margin:0 0 10px;color:#718096;font-size:13px}
+.home-steps,.home-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.home-step,.home-feature{padding:16px;border-radius:15px;background:#fff;border:1px solid #e5eaee}
+.home-step strong,.home-feature b{display:block;color:#477c78;font-size:16px}
+.home-step span,.home-feature span{font-size:13px;color:#718096}
+.home-tip{margin-top:20px;padding:18px;border-radius:16px;background:#172b4d;color:#fff}
+.home-tip b{color:#d6b982}
+@media(max-width:650px){.home-feature-grid,.home-exam-grid,.home-steps{grid-template-columns:1fr}}
+</style>
+<script>
+gradeNames[7]='سنة أولى تربية رياضية';
+function smartTestRegistrationDeviceToken(){
+ const key='smart_test_student_registration_device_v1';
+ let token=localStorage.getItem(key);
+ if(!token){token=(crypto&&crypto.randomUUID)?crypto.randomUUID():'st-reg-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2);localStorage.setItem(key,token)}
+ return token;
+}
+async function submitAuth(){
+ if(localStorage.getItem('smart_test_student_registered_v1'))return msg('تم تسجيل طالب من هذا الجهاز من قبل. لا يمكن إنشاء تسجيل جديد من الجهاز نفسه.','error');
+ const name=$('authName').value.trim(),grade=Number($('authGrade').value);
+ if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');
+ if(![1,2,3,4,5,6,7].includes(grade))return msg('اختر الصف أو المستوى الدراسي.','error');
+ $('authSubmit').disabled=true;authTransition=true;
+ try{
+  const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade,registration_device_token:smartTestRegistrationDeviceToken()}}});
+  if(error)throw error;if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');
+  await enterApp(data.user);
+  if(profile?.role==='student')localStorage.setItem('smart_test_student_registered_v1',data.user.id);
+ }catch(e){const detail=String(e.message||'');msg(/profiles_student_registration_device_uidx|duplicate key|registration_device_token/i.test(detail)?'هذا الجهاز مسجل عليه طالب بالفعل. لا يمكن تكرار التسجيل.':(detail||'تعذر تسجيل الطالب. حاول مرة أخرى.'),'error')}
+ finally{authTransition=false;$('authSubmit').disabled=false}
+}
+function updateStats(){
+ const g=Number(profile.grade),pub=exams.filter(e=>e.status==='published'&&Number(e.grade)===g);
+ $('stat-exams').textContent=pub.length;
+ $('stat-questions').textContent=pub.reduce((n,e)=>n+(e.questions?.length||0),0);
+ $('stat-results').textContent=attempts.filter(a=>a.student_id===currentUser.id&&a.status==='submitted').length;
+ $('stat-grade').textContent=gradeNames[g]||'—';
+}
+function renderHome(){
+ const g=Number(profile.grade),grade=gradeNames[g]||'مستواك الدراسي';
+ $('studentGreeting').textContent='مرحباً يا '+(profile.full_name||'طالبنا العزيز').trim();
+ $('studentGradeLine').textContent='أهلاً بك في '+grade+' — هنا تجد قنواتك الدراسية والاختبارات المنشورة الخاصة بك.';
+ updateStats();
+ $('homeGrades').innerHTML=`
+ <div class="home-intro"><h2>رحلتك التعليمية تبدأ من هنا</h2><p>منصة SMART TEST تجمع لك المواد والاختبارات في مكان واحد. تصفح قناة المادة، اختر الاختبار المتاح، وبعد الانتهاء تابع نتيجتك وتقدمك.</p></div>
+ <div class="home-section"><div class="home-section-head"><div><h2>قنواتك الدراسية</h2><p class="muted">القنوات الخاصة بـ ${esc(grade)} فقط</p></div><span class="tag">${esc(grade)}</span></div><div class="grid" id="homeChannelCards"></div><div id="homeNoChannels" class="empty hidden">لا توجد قنوات بها اختبارات منشورة حالياً. ستظهر المواد هنا بمجرد نشر اختبار مناسب لمستواك.</div></div>
+ <div class="home-section"><div class="home-section-head"><div><h2>الاختبارات المتاحة</h2><p class="muted">اختبارات منشورة ومخصصة لمستواك الدراسي</p></div><button class="btn light small" onclick="showView('exams')">كل الاختبارات</button></div><div class="home-exam-grid" id="homeAvailableExams"></div><div id="homeNoExams" class="empty hidden">لا توجد اختبارات متاحة الآن. تابع المنصة باستمرار للاطلاع على الجديد.</div></div>
+ <div class="home-section"><div class="home-section-head"><h2>خطوات بسيطة للتعلم والنجاح</h2></div><div class="home-steps"><div class="home-step"><strong>١. افتح قناة المادة</strong><span>ستجد المواد التي نُشرت لها اختبارات لمستواك.</span></div><div class="home-step"><strong>٢. حل الاختبار</strong><span>اقرأ كل سؤال واختر الإجابة المناسبة بهدوء.</span></div><div class="home-step"><strong>٣. راجع نتيجتك</strong><span>تابع محاولاتك واعرف مستواك باستمرار.</span></div></div></div>
+ <div class="home-section"><div class="home-feature-grid"><div class="home-feature"><b>محتوى منظم</b><span>مواد واختبارات في مكان واحد.</span></div><div class="home-feature"><b>متابعة مستمرة</b><span>سجل نتائجك ومحاولاتك السابقة.</span></div><div class="home-feature"><b>دخول سهل</b><span>يتم حفظ صفك وبيانات دخولك على هذا الجهاز.</span></div></div></div>
+ <div class="home-tip"><b>نصيحة SMART TEST</b><div>خصص وقتاً للمراجعة كل يوم، وحاول حل الاختبارات بنفسك قبل مراجعة الإجابات.</div></div>`;
+ const published=exams.filter(e=>e.status==='published'&&Number(e.grade)===g);
+ const channelList=[...new Set(published.map(e=>e.subject_id))].map(id=>subjects.find(s=>s.id===id)).filter(Boolean);
+ $('homeChannelCards').innerHTML=channelList.map(s=>{
+  const count=published.filter(e=>e.subject_id===s.id).length;
+  return `<div class="channel-card"><div class="channel-icon">📚</div><h3>${esc(s.name)}</h3><p>قناة ${esc(s.name)} — ${esc(grade)}</p><span class="tag">${count} اختبار متاح</span><div class="actions"><button class="btn" onclick="openSubjectExams('${s.id}')">دخول القناة</button></div></div>`;
+ }).join('');
+ $('homeNoChannels').classList.toggle('hidden',channelList.length>0);
+ $('homeAvailableExams').innerHTML=published.map(e=>`<div class="home-exam"><span class="tag">${esc(e.subjects?.name||'اختبار تدريبي')}</span><h3>${esc(e.title)}</h3><p>${esc(e.description||'اختبار تدريبي')}</p><p class="muted">${e.questions?.length||0} سؤال • ${e.duration_minutes} دقيقة</p><button class="btn gold" onclick="startExam('${e.id}')">ابدأ الاختبار</button></div>`).join('');
+ $('homeNoExams').classList.toggle('hidden',published.length>0);
+}
+function renderSubjects(){
+ const g=Number(profile.grade),available=subjects.filter(s=>exams.some(e=>e.status==='published'&&Number(e.grade)===g&&e.subject_id===s.id));
+ $('subjectCards').innerHTML=available.map(s=>{
+  const count=exams.filter(e=>e.status==='published'&&Number(e.grade)===g&&e.subject_id===s.id).length;
+  return `<div class="card"><span class="tag">${count} اختبار متاح</span><h3>${esc(s.name)}</h3><p>قناة ${esc(s.name)} — ${esc(gradeNames[g]||'')}</p><button class="btn" onclick="openSubjectExams('${s.id}')">عرض الاختبارات</button></div>`;
+ }).join('');
+ $('noSubjects').classList.toggle('hidden',available.length>0);
+}
+function renderExams(){
+ const g=String(profile.grade),s=$('subjectFilter').value;
+ const list=exams.filter(e=>e.status==='published'&&String(e.grade)===g&&(s==='all'||e.subject_id===s));
+ $('examList').innerHTML=list.map(e=>`<div class="card"><span class="tag">${esc(e.subjects?.name||'')}</span><h3>${esc(e.title)}</h3><p>${esc(e.description||'اختبار تدريبي')}</p><p class="muted">${e.questions?.length||0} سؤال • ${e.duration_minutes} دقيقة</p><button class="btn" onclick="startExam('${e.id}')">ابدأ الاختبار</button></div>`).join('');
+ $('noExams').classList.toggle('hidden',list.length>0);
+}
+async function enterApp(user){
+ currentUser=user;
+ try{
+  let {data:p,error}=await client.from('profiles').select('id,full_name,role,grade').eq('id',user.id).maybeSingle();
+  if(error)throw error;if(!p)throw Error('بيانات الطالب لم تكتمل بعد. حدّث الصفحة وحاول مرة أخرى.');
+  if(ADMIN_MODE&&p.role!=='admin')throw Error('هذه الصفحة مخصصة لمدير المنصة فقط.');
+  if(!ADMIN_MODE&&(!user.is_anonymous||p.role!=='student'))throw Error('الدخول الطلابي متاح من صفحة تسجيل الطالب فقط.');
+  profile=p;$('view-auth').classList.add('hidden');$('appViews').classList.remove('hidden');$('userPill').classList.remove('hidden');
+  const firstName=(p.full_name||'الطالب').trim().split(/\s+/)[0]||'الطالب';
+  $('userPill').textContent=p.role==='admin'?'لوحة الإدارة':`مرحبًا يا ${firstName}`;
+  if(p.role==='student'){$('studentWelcome').textContent=`مرحبًا يا ${firstName}، بالتوفيق في اختباراتك!`;$('studentWelcome').classList.remove('hidden')}
+  if(p.role==='admin'){$('mainNav').classList.add('hidden');ensureAdminView();await refreshData();showView('admin')}
+  else{
+   $('mainNav').classList.remove('hidden');$('nav-home').classList.remove('hidden');$('nav-home').classList.add('active');$('nav-subjects').classList.remove('hidden');$('nav-exams').classList.remove('hidden');$('nav-results').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');
+   $('gradeFilter').value=String(p.grade);$('gradeFilter').disabled=true;$('gradeFilter').closest('.field').classList.add('hidden');
+   await refreshData();showView('home');
+  }
+ }catch(e){if(user.is_anonymous||ADMIN_MODE)await client.auth.signOut().catch(()=>{});currentUser=null;profile=null;showAuth(e.message||'تعذر تحميل الحساب.')}
+}
+
+initialize();
+</script>
+
+<style id="smart-test-vertical-cards">
+/* Keep the current colors and background; stack the three cards vertically. */
+.home-steps,.home-feature-grid{
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:14px!important;
+}
+.home-step,.home-feature{
+  width:100%;
+  min-height:76px;
+  padding:18px 20px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  border-radius:16px;
+}
+.home-step strong,.home-feature b{margin-bottom:4px}
+</style>
+
+
+<style id="smart-test-home-layout-fix">
+.student-home-content{display:block;width:100%;min-width:0}
+.student-home-content>.home-intro{margin-top:20px}
+.student-home-content>.home-section{display:block;width:100%;clear:both}
+.student-home-content .home-exam-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:650px){.student-home-content .home-exam-grid{grid-template-columns:1fr}}
+</style>
+
+<style id="smart-test-home-polish">
+.home-feature-grid,.home-steps{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+.home-feature,.home-step{width:100%;min-height:76px;padding:18px 20px;display:flex;flex-direction:column;justify-content:center;gap:5px;border:1px solid #E3E7EC;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(23,43,77,.045)}
+.home-feature strong,.home-step strong{color:#172B4D;font-size:16px}
+.home-feature span,.home-step span{color:#718096;font-size:13px}
+.home-feature .btn{align-self:flex-start;margin-top:5px}
+.home-section{margin-top:26px}
+</style>
+
+
+<style id="smart-test-simple-rtl">
+html,body{direction:rtl;text-align:right}body{overflow-x:hidden}header,nav{direction:rtl}.brand{margin-inline-start:auto}.home-section{direction:rtl;text-align:right}.home-section-head{justify-content:space-between}.home-steps{grid-template-columns:minmax(0,1fr)!important}.home-step{width:100%}
+.result-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.result-metric{background:#f5f7f8;border:1px solid #e2e8eb;border-radius:14px;padding:13px;text-align:center}.result-metric b{display:block;font-size:25px;color:#172b4d}.result-metric span{font-size:12px;color:#718096}.result-gauge{width:138px;height:138px;border-radius:50%;display:grid;place-items:center;margin:16px auto;background:conic-gradient(#477c78 var(--progress),#e7ecef 0)}.result-gauge-inner{width:112px;height:112px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.result-gauge-inner b{font-size:28px;color:#172b4d}.result-gauge-inner span{font-size:12px;color:#718096}.result-question{border:1px solid #e3e7ec;border-radius:14px;background:#fff;padding:15px;margin:12px 0}.result-question.correct{border-right:5px solid #477c78}.result-question.wrong{border-right:5px solid #b44c4c}.result-question.unanswered{border-right:5px solid #c49a45}
+@media(max-width:520px){.result-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.result-gauge{width:124px;height:124px}.result-gauge-inner{width:100px;height:100px}}
+</style>
+<script id="smart-test-results-enhancement">
+function renderHome(){
+ const gradeName='الصف الرابع الابتدائي';$('studentGreeting').textContent='مرحباً يا '+(profile.full_name||'طالبنا العزيز').trim();$('studentGradeLine').textContent='الصف الدراسي: '+gradeName;updateStats();
+ const published=exams.filter(e=>e.status==='published'&&Number(e.grade)===Number(profile.grade));
+ $('homeGrades').innerHTML='<div class="home-section"><div class="home-section-head"><h2>الصف الدراسي</h2><span class="tag">'+esc(gradeName)+'</span></div></div>'+
+ '<div class="home-section"><div class="home-section-head"><h2>الاختبارات المتاحة</h2></div><div class="home-exam-grid" id="homeAvailableExams"></div><div id="homeNoExams" class="empty hidden">لا توجد اختبارات متاحة الآن.</div></div>'+
+ '<div class="home-section"><div class="home-section-head"><h2>خطوات بسيطة للتعلم الناجح</h2></div><div class="home-steps"><div class="home-step"><strong>١. افتح قناة المادة</strong><span>اختر المادة التي تريد التدريب عليها.</span></div><div class="home-step"><strong>٢. حل الاختبار</strong><span>اقرأ الأسئلة واختر الإجابة المناسبة.</span></div><div class="home-step"><strong>٣. راجع نتيجتك</strong><span>شاهد درجتك وإجاباتك بعد التسليم.</span></div></div></div>';
+ $('homeAvailableExams').innerHTML=published.map(e=>'<div class="home-exam"><span class="tag">'+esc(e.subjects?.name||'اختبار تدريبي')+'</span><h3>'+esc(e.title)+'</h3><p>'+esc(e.description||'اختبار تدريبي')+'</p><p class="muted">'+(e.questions?.length||0)+' سؤال • '+e.duration_minutes+' دقيقة</p><button class="btn gold" onclick="startExam(\''+e.id+'\')">ابدأ الاختبار</button></div>').join('');
+ $('homeNoExams').classList.toggle('hidden',published.length>0);
+}
+function renderResultSummary(score,maxScore,percentage,details,title,submittedAt){
+ const total=details.length,correct=details.filter(d=>d.is_correct===true).length,unanswered=details.filter(d=>!d.selected).length,wrong=details.filter(d=>!!d.selected&&d.is_correct!==true).length,pct=Math.max(0,Math.min(100,Number(percentage)||0));
+ $('resultPanel').innerHTML='<div style="text-align:center"><div class="result-gauge" style="--progress:'+pct*3.6+'deg"><div class="result-gauge-inner"><b>'+pct+'%</b><span>نسبتك في الاختبار</span></div></div><h2>تم تسليم الاختبار بنجاح</h2><div style="font-size:28px;font-weight:900;color:var(--blue)">'+esc(score)+' / '+esc(maxScore)+'</div><p class="muted">'+esc(title||'الاختبار')+' • '+esc(submittedAt||new Date().toLocaleString('ar-EG'))+'</p><p class="muted">تم حفظ النتيجة في حسابك.</p></div>'+
+ '<div class="result-summary-grid"><div class="result-metric"><b>'+correct+'</b><span>إجابة صحيحة</span></div><div class="result-metric"><b>'+wrong+'</b><span>إجابة خاطئة</span></div><div class="result-metric"><b>'+unanswered+'</b><span>لم تتم الإجابة</span></div><div class="result-metric"><b>'+total+'</b><span>إجمالي الأسئلة</span></div><div class="result-metric"><b>'+(total-unanswered)+'</b><span>تمت الإجابة عنها</span></div></div><hr><h3>مراجعة الأسئلة والإجابات</h3>'+
+ (details.length?details.map((d,i)=>{const state=d.is_correct===true?'correct':(!d.selected?'unanswered':'wrong'),label=d.is_correct===true?'✅ إجابة صحيحة':(!d.selected?'⚪ لم تتم الإجابة':'❌ إجابة خاطئة');return '<div class="result-question '+state+'"><b>السؤال '+(i+1)+': '+esc(d.question||'')+'</b><p>'+label+'</p><p>إجابتك: <b>'+esc(d.selected||'لم تتم الإجابة')+'</b></p><p>الإجابة الصحيحة: <b>'+esc(d.correct||'غير متاحة')+'</b></p><p class="muted">الدرجة: '+esc(d.points_awarded??0)+' من '+esc(d.points??0)+'</p></div>'}).join(''):'<div class="empty">لا توجد تفاصيل متاحة لهذه المحاولة.</div>');
+}
+async function submitExam(auto=false){
+ if(!activeAttempt||!activeExam)return;if(!auto&&!confirm('هل أنت متأكد من تسليم الاختبار؟'))return;clearInterval(timerHandle);$('submitBtn').disabled=true;const finishedAttempt=activeAttempt,finishedExam=activeExam,payload=finishedExam.questions.map(q=>({questionId:q.id,optionId:answers[q.id]||null}));
+ try{const {data,error}=await client.rpc('submit_exam_attempt',{p_attempt_id:finishedAttempt,p_answers:payload});if(error)throw error;const review=await client.rpc('get_attempt_review',{p_attempt_id:finishedAttempt});if(review.error)throw review.error;renderResultSummary(data.score,data.max_score,data.percentage,Array.isArray(review.data)?review.data:[],finishedExam.title,new Date().toLocaleString('ar-EG'));activeAttempt=null;activeExam=null;await refreshData();showView('result')}
+ catch(e){alert('تعذر تسليم الاختبار: '+(e.message||'حدث خطأ غير متوقع'))}finally{$('submitBtn').disabled=false}
+}
+async function reviewPastAttempt(attemptId){
+ const a=attempts.find(x=>x.id===attemptId&&x.student_id===currentUser.id&&x.status==='submitted');if(!a)return alert('هذه النتيجة غير متاحة في حسابك.');
+ try{const {data,error}=await client.rpc('get_attempt_review',{p_attempt_id:attemptId});if(error)throw error;const pct=a.max_score?Math.round(Number(a.score||0)/Number(a.max_score)*100):0;renderResultSummary(a.score,a.max_score,pct,Array.isArray(data)?data:[],a.exams?.title||'الاختبار',a.submitted_at?new Date(a.submitted_at).toLocaleString('ar-EG'):'');showView('result')}
+ catch(e){alert('تعذر عرض مراجعة الاختبار: '+(e.message||'حاول مرة أخرى'))}
+}
+async function renderResults(){
+ const mine=attempts.filter(a=>a.student_id===currentUser.id&&a.status==='submitted');$('resultsTable').innerHTML=mine.length?'<div class="tablewrap"><table><thead><tr><th>الاختبار</th><th>الصف</th><th>الدرجة</th><th>النسبة</th><th>تاريخ التسليم</th><th>التفاصيل</th></tr></thead><tbody>'+mine.map(a=>'<tr><td>'+esc(a.exams?.title||'اختبار')+'</td><td>'+esc(gradeNames[a.exams?.grade]||'—')+'</td><td>'+esc(a.score??0)+' / '+esc(a.max_score??0)+'</td><td><b>'+(a.max_score?Math.round(Number(a.score||0)/Number(a.max_score)*100):0)+'%</b></td><td>'+(a.submitted_at?new Date(a.submitted_at).toLocaleString('ar-EG'):'—')+'</td><td><button class="btn small" onclick="reviewPastAttempt(\''+a.id+'\')">مراجعة الإجابات</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا توجد نتائج مكتملة في حسابك حتى الآن.</div>';
+}
+</script>
+
+<script id="teacher-question-workflows">
+
+function safeAnswerObject(v){try{return typeof v==='string'?JSON.parse(v||'{}'):(v||{})}catch(e){return {}}}
+async function refreshData(){
+ const [ss,ee,aa]=await Promise.all([
+  client.from('subjects').select('id,name').order('name'),
+  client.from('exams').select('id,title,grade,subject_id,description,duration_minutes,status,created_by,subjects(name),questions(id,body,question_type,question_data,points,position,question_options(id,option_text,position))').order('created_at',{ascending:false}),
+  client.from('exam_attempts').select('id,exam_id,student_id,status,score,max_score,manual_score,manual_max_score,manual_reviewed_at,started_at,submitted_at,exams(title,grade),profiles(full_name)').order('started_at',{ascending:false})
+ ]);
+ if(ss.error)throw ss.error;if(ee.error)throw ee.error;if(aa.error)throw aa.error;
+ subjects=ss.data||[];exams=ee.data||[];attempts=aa.data||[];
+ fillSubjectFilter();updateStats();renderHome();if(profile.role==='admin')renderAdmin();
+}
+function questionEditorRow(){
+ const mcq=[0,1,2,3].map(n=>'<div><label>الاختيار '+(n+1)+'</label><input class="qopt"></div>').join('');
+ const pairs=[0,1,2,3].map(n=>'<div class="row matchPair"><div><label>العمود الأول - '+(n+1)+'</label><input class="matchLeft"></div><div><label>العمود الثاني - '+(n+1)+'</label><input class="matchRight"></div></div>').join('');
+ return '<div class="exam-q qrow"><div class="row"><div><label>نوع السؤال</label><select class="qtype" onchange="toggleQuestionType(this)"><option value="multiple_choice">اختيار من متعدد</option><option value="essay">سؤال مقالي</option><option value="matching">توصيل بين الأعمدة</option></select></div><div><label>الدرجة</label><input class="qpoints" type="number" min="0.5" step="0.5" value="1"></div></div><label>نص السؤال</label><textarea class="qtext" rows="2" required></textarea><div class="mcqFields"><div class="row">'+mcq+'</div><label>الإجابة الصحيحة</label><select class="qcorrect"><option value="0">الاختيار 1</option><option value="1">الاختيار 2</option><option value="2">الاختيار 3</option><option value="3">الاختيار 4</option></select></div><div class="essayFields hidden"><label>نموذج الإجابة / عناصر التصحيح</label><textarea class="qmodel" rows="4" placeholder="اكتب الإجابة النموذجية أو عناصر التصحيح التي سيستخدمها المعلم عند المراجعة."></textarea><p class="muted">إجابة الطالب ستُراجع يدويًا من لوحة المعلم.</p></div><div class="matchingFields hidden"><p class="muted">اكتب عناصر العمود الأول وما يقابلها في العمود الثاني بالترتيب.</p>'+pairs+'</div><button type="button" class="btn danger small" onclick="this.closest(\'.qrow\').remove()">حذف السؤال</button></div>';
+}
+function toggleQuestionType(sel){
+ const row=sel.closest('.qrow'),type=sel.value;
+ row.querySelector('.mcqFields').classList.toggle('hidden',type!=='multiple_choice');
+ row.querySelector('.essayFields').classList.toggle('hidden',type!=='essay');
+ row.querySelector('.matchingFields').classList.toggle('hidden',type!=='matching');
+}
+async function saveExam(ev){
+ ev.preventDefault();
+ const form=new FormData(ev.target),rows=[...document.querySelectorAll('.qrow')];
+ if(!rows.length)return alert('أضف سؤالًا واحدًا على الأقل.');
+ const title=String(form.get('title')).trim(),grade=Number(form.get('grade')),subject_id=form.get('subject');
+ if(!subject_id)return alert('لا توجد مادة دراسية.');
+ for(const row of rows){
+  const type=row.querySelector('.qtype').value;
+  if(!row.querySelector('.qtext').value.trim())return alert('اكتب نص كل سؤال.');
+  if(type==='multiple_choice'&&[...row.querySelectorAll('.qopt')].some(x=>!x.value.trim()))return alert('أكمل الاختيارات الأربعة للسؤال الاختياري.');
+  if(type==='matching'&&[...row.querySelectorAll('.matchLeft,.matchRight')].some(x=>!x.value.trim()))return alert('أكمل عناصر العمودين في سؤال التوصيل.');
+ }
+ const saveButton=$('modalRoot').querySelector('button[type=submit]');saveButton.disabled=true;
+ try{
+  const {data:e,error}=await client.from('exams').insert({title,grade,subject_id,created_by:currentUser.id,description:String(form.get('description')||''),duration_minutes:Number(form.get('duration')),status:'draft'}).select('id').single();
+  if(error)throw error;
+  for(let i=0;i<rows.length;i++){
+   const row=rows[i],text=row.querySelector('.qtext').value.trim(),type=row.querySelector('.qtype').value,points=Number(row.querySelector('.qpoints').value)||1;
+   let questionData=null;
+   if(type==='matching')questionData={left_items:[...row.querySelectorAll('.matchLeft')].map(x=>x.value.trim()),right_items:[...row.querySelectorAll('.matchRight')].map(x=>x.value.trim())};
+   const qres=await client.from('questions').insert({exam_id:e.id,body:text,question_type:type,question_data:questionData,points,position:i+1}).select('id').single();
+   if(qres.error)throw qres.error;
+   if(type==='multiple_choice'){
+    const opts=[...row.querySelectorAll('.qopt')].map(x=>x.value.trim()),correct=Number(row.querySelector('.qcorrect').value);
+    const ores=await client.from('question_options').insert(opts.map((option_text,j)=>({question_id:qres.data.id,option_text,position:j+1}))).select('id');
+    if(ores.error)throw ores.error;
+    const kres=await client.from('question_keys').insert({question_id:qres.data.id,correct_option_id:ores.data[correct].id});
+    if(kres.error)throw kres.error;
+   }else{
+    const model=type==='essay'?row.querySelector('.qmodel').value.trim():JSON.stringify(questionData.left_items.map((left,j)=>({left,right:questionData.right_items[j]})));
+    const kres=await client.from('question_keys').insert({question_id:qres.data.id,correct_text:model||null});
+    if(kres.error)throw kres.error;
+   }
+  }
+  const pub=await client.from('exams').update({status:form.get('status')}).eq('id',e.id);if(pub.error)throw pub.error;
+  closeModal();await refreshData();showView('admin');alert('تم حفظ الاختبار والأسئلة بأنواعها بنجاح.');
+ }catch(e){alert('تعذر حفظ الاختبار: '+e.message+'. راجع الحقول المطلوبة ثم حاول مرة أخرى.');}
+ finally{const b=$('modalRoot').querySelector('button[type=submit]');if(b)b.disabled=false;}
+}
+function renderQuestion(){
+ const q=activeExam.questions[qIndex];let answerUI='';
+ if(q.question_type==='matching'){
+  const data=q.question_data||{},left=data.left_items||[],right=data.right_items||[],saved=safeAnswerObject(answers[q.id]);
+  if(!q._displayRight)q._displayRight=right.map((text,index)=>({text,index})).sort(()=>Math.random()-.5);
+  answerUI='<p class="muted">اختر العنصر المناسب من العمود الثاني أمام كل عنصر في العمود الأول.</p>'+left.map((item,i)=>'<div class="row matching-student-row"><div class="match-left-label">'+esc(item)+'</div><div><select onchange="updateMatchingAnswer(\''+q.id+'\','+i+',this.value)"><option value="">اختر المطابقة</option>'+q._displayRight.map(o=>'<option value="'+o.index+'" '+(String(saved[i]??'')===String(o.index)?'selected':'')+'>'+esc(o.text)+'</option>').join('')+'</select></div></div>').join('');
+ }else if(['short_answer','essay','tournament'].includes(q.question_type)||!(q.question_options||[]).length){
+  answerUI='<label for="writtenAnswer">اكتب إجابتك</label><textarea id="writtenAnswer" class="written-answer" rows="10" placeholder="اكتب إجابتك هنا... ستظل محفوظة عند الانتقال بين الأسئلة." oninput="answers[\''+q.id+'\']=this.value">'+esc(answers[q.id]||'')+'</textarea>';
+ }else{
+  answerUI=(q.question_options||[]).slice().sort((a,b)=>a.position-b.position).map(o=>'<label class="option"><input type="radio" name="answer" '+(answers[q.id]===o.id?'checked':'')+' onchange="answers[\''+q.id+'\']=\''+o.id+'\'"><span>'+esc(o.option_text)+'</span></label>').join('');
+ }
+ $('questionArea').innerHTML='<div class="exam-q"><div class="muted">السؤال '+(qIndex+1)+' من '+activeExam.questions.length+' • '+q.points+' درجة</div><h3>'+esc(q.body)+'</h3>'+answerUI+'</div>';
+ $('examProgress').style.width=((qIndex+1)/activeExam.questions.length*100)+'%';$('prevBtn').disabled=qIndex===0;$('nextBtn').classList.toggle('hidden',qIndex===activeExam.questions.length-1);$('submitBtn').classList.remove('hidden');
+}
+function updateMatchingAnswer(questionId,leftIndex,rightIndex){const obj=safeAnswerObject(answers[questionId]);if(rightIndex==='')delete obj[leftIndex];else obj[leftIndex]=Number(rightIndex);answers[questionId]=JSON.stringify(obj);}
+function renderAdmin(){
+ if(profile?.role!=='admin')return;
+ const mine=exams,done=attempts.filter(a=>a.status==='submitted'),questions=mine.reduce((n,e)=>n+(e.questions?.length||0),0);
+ $('adminExamCount').textContent=mine.length;$('adminQuestionCount').textContent=questions;$('adminResultCount').textContent=done.length;
+ $('adminAverage').textContent=done.length?Math.round(done.reduce((n,a)=>n+(a.max_score?100*a.score/a.max_score:0),0)/done.length)+'%':'—';
+ $('adminExamTable').innerHTML=mine.length?'<div class="tablewrap"><table><thead><tr><th>الاختبار</th><th>الصف</th><th>المادة</th><th>الأسئلة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>'+mine.map(e=>'<tr><td>'+esc(e.title)+'</td><td>'+esc(gradeNames[e.grade]||'')+'</td><td>'+esc(e.subjects?.name||'')+'</td><td>'+(e.questions?.length||0)+'</td><td>'+(e.status==='published'?'منشور':'مسودة')+'</td><td><button class="btn small light" onclick="reviewExamQuestions(\''+e.id+'\')">مراجعة الأسئلة</button> <button class="btn danger small" onclick="deleteExam(\''+e.id+'\')">حذف</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا توجد اختبارات. أنشئ أول اختبار.</div>';
+ $('adminResults').innerHTML=done.length?'<div class="tablewrap"><table><thead><tr><th>الاختبار</th><th>اسم الطالب</th><th>الدرجة</th><th>النسبة</th><th>التاريخ</th><th>مراجعة</th></tr></thead><tbody>'+done.slice(0,50).map(a=>'<tr><td>'+esc(a.exams?.title||'')+'</td><td>'+esc(a.profiles?.full_name||a.student_id.slice(0,8)+'…')+'</td><td>'+(a.score??0)+'/'+(a.max_score??0)+'</td><td>'+(a.max_score?Math.round(a.score/a.max_score*100):0)+'%</td><td>'+(a.submitted_at?new Date(a.submitted_at).toLocaleString('ar-EG'):'—')+'</td><td>'+(Number(a.manual_max_score||0)>0?'<button class="btn small" onclick="reviewManualAttempt(\''+a.id+'\')">'+(a.manual_reviewed_at?'عرض / إعادة تصحيح':'تصحيح الإجابات')+'</button>':'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا توجد نتائج بعد.</div>';
+ $('adminManualReviews').innerHTML=done.some(a=>Number(a.manual_max_score||0)>0)?'<div class="notice">تظهر هنا محاولات الطلاب التي تحتوي على أسئلة مقالية أو أسئلة توصيل وتحتاج إلى مراجعة المعلم. استخدم زر التصحيح بجوار نتيجة الطالب.</div>':'<div class="empty">لا توجد إجابات يدوية تنتظر التصحيح حاليًا.</div>';
+ renderUsers();
+}
+async function reviewExamQuestions(examId){
+ const {data,error}=await client.from('questions').select('id,body,question_type,question_data,points,position,question_options(id,option_text,position),question_keys(correct_option_id,correct_text)').eq('exam_id',examId).order('position');
+ if(error)return alert('تعذر تحميل الأسئلة: '+error.message);
+ const exam=exams.find(x=>x.id===examId);
+ const cards=(data||[]).map((q,i)=>{
+  const key=Array.isArray(q.question_keys)?(q.question_keys[0]||{}):(q.question_keys||{}),opts=(q.question_options||[]).slice().sort((a,b)=>a.position-b.position);
+  let detail='';
+  if(q.question_type==='multiple_choice')detail='<div class="question-review-options">'+opts.map(o=>'<div class="review-option '+(o.id===key.correct_option_id?'is-correct':'')+'">'+esc(o.option_text)+(o.id===key.correct_option_id?' ✓ الإجابة الصحيحة':'')+'</div>').join('')+'</div>';
+  else if(q.question_type==='matching'){const d=q.question_data||{};detail='<p><b>التوصيل الصحيح (نموذج المعلم):</b></p>'+(d.left_items||[]).map((x,j)=>'<p>'+esc(x)+' ← '+esc((d.right_items||[])[j]||'')+'</p>').join('');}
+  else detail='<p><b>نموذج الإجابة / عناصر التصحيح:</b> '+esc(key.correct_text||'تُراجع يدويًا بمعرفة المعلم')+'</p>';
+  return '<div class="exam-q"><div class="muted">السؤال '+(i+1)+' • '+q.points+' درجة • '+(q.question_type==='multiple_choice'?'اختياري':q.question_type==='matching'?'توصيل':'مقالي')+'</div><h3>'+esc(q.body)+'</h3>'+detail+'</div>';
+ }).join('');
+ $('modalRoot').innerHTML='<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><h2>مراجعة أسئلة: '+esc(exam?.title||'الاختبار')+'</h2>'+(cards||'<div class="empty">لا توجد أسئلة.</div>')+'<div class="actions"><button class="btn ghost" onclick="closeModal()">إغلاق</button></div></div></div>';
+}
+async function reviewManualAttempt(attemptId){
+ const {data,error}=await client.from('attempt_answers').select('id,answer_text,points_awarded,is_correct,questions(id,body,question_type,question_data,points)').eq('attempt_id',attemptId);
+ if(error)return alert('تعذر تحميل إجابات الطالب: '+error.message);
+ const manual=(data||[]).filter(a=>['essay','short_answer','tournament','matching'].includes(a.questions?.question_type));
+ if(!manual.length)return alert('لا توجد إجابات مقالية أو أسئلة توصيل في هذه المحاولة.');
+ const attempt=attempts.find(a=>a.id===attemptId);
+ const cards=manual.map((a,i)=>{
+  const q=a.questions;let answer=esc(a.answer_text||'لم يكتب الطالب إجابة');
+  if(q.question_type==='matching'){const obj=safeAnswerObject(a.answer_text),d=q.question_data||{};answer=(d.left_items||[]).map((left,j)=>'<p>'+esc(left)+' ← '+esc((d.right_items||[])[Number(obj[j])]||'لم يختر إجابة')+'</p>').join('')||answer;}
+  return '<div class="exam-q"><div class="muted">السؤال '+(i+1)+' • '+(q.question_type==='matching'?'توصيل':'مقالي')+' • الدرجة الكاملة '+q.points+'</div><h3>'+esc(q.body)+'</h3><div class="student-written-answer">'+answer+'</div><label>درجة الطالب (من '+q.points+')</label><input class="manual-score-input" data-review-answer="'+a.id+'" data-max-points="'+q.points+'" type="number" min="0" max="'+q.points+'" step="0.5" value="'+(a.points_awarded??0)+'"></div>';
+ }).join('');
+ $('modalRoot').innerHTML='<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><h2>تصحيح إجابات الطالب</h2><p class="muted">'+esc(attempt?.profiles?.full_name||'الطالب')+' • '+esc(attempt?.exams?.title||'الاختبار')+'</p>'+cards+'<div class="actions"><button class="btn" onclick="saveManualReview(\''+attemptId+'\')">حفظ التصحيح والنتيجة</button><button class="btn ghost" onclick="closeModal()">إغلاق</button></div></div></div>';
+}
+async function saveManualReview(attemptId){
+ const fields=[...document.querySelectorAll('[data-review-answer]')];let manualScore=0,manualMax=0;
+ for(const field of fields){const value=Number(field.value),max=Number(field.dataset.maxPoints);if(!Number.isFinite(value)||value<0||value>max)return alert('تأكد أن الدرجة بين صفر والدرجة الكاملة لكل سؤال.');manualScore+=value;manualMax+=max;}
+ for(const field of fields){const value=Number(field.value),max=Number(field.dataset.maxPoints),answerId=field.dataset.reviewAnswer;const {error}=await client.from('attempt_answers').update({points_awarded:value,is_correct:value>=max}).eq('id',answerId);if(error)return alert('تعذر حفظ درجة أحد الأسئلة: '+error.message);}
+ const attempt=attempts.find(a=>a.id===attemptId);if(!attempt)return alert('لم يتم العثور على المحاولة.');
+ const oldManual=Number(attempt.manual_score||0),oldManualMax=Number(attempt.manual_max_score||0),autoScore=Number(attempt.score||0)-oldManual,autoMax=Number(attempt.max_score||0)-oldManualMax;
+ const {error}=await client.from('exam_attempts').update({manual_score:manualScore,manual_max_score:manualMax,manual_reviewed_at:new Date().toISOString(),score:autoScore+manualScore,max_score:autoMax+manualMax}).eq('id',attemptId);
+ if(error)return alert('تم حفظ درجات الأسئلة لكن تعذر تحديث النتيجة الإجمالية: '+error.message);
+ closeModal();await refreshData();alert('تم حفظ التصحيح وتحديث الدرجة النهائية بنجاح.');
+}
+
+</script>
+
+<style id="smart-test-requested-edits">
+.student-welcome{display:none!important}
+#studentGradeLine{font-weight:700;color:#e6eef4!important;margin-top:8px!important}
+.home-subject-group{background:#fff;border:1px solid #dfe7ec;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 5px 18px rgba(23,43,77,.045)}
+.home-subject-heading{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #edf0f2}
+.home-subject-icon{width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:#eef4f7;display:grid;place-items:center;font-size:26px}
+.home-subject-heading h3{margin:0;color:#172b4d;font-size:18px}
+.home-subject-heading small{color:#718096}
+.home-subject-tests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.home-subject-test{border:1px solid #e3e7ec;border-radius:13px;padding:13px;background:#fbfcfd;min-width:0}
+.home-subject-test.is-completed{border-color:#315b78;background:#f0f5fa}
+.home-subject-test h4{margin:0 0 6px;color:#243449;font-size:15px}
+.home-subject-test p{margin:0 0 9px;font-size:12px;color:#718096}
+.btn.exam-completed{background:#245b91!important;color:#fff!important;border:1px solid #1d4e7e!important}
+.daily-wisdom{margin-top:22px;padding:20px;border-radius:18px;background:linear-gradient(120deg,#172b4d,#315b78);color:#fff;box-shadow:0 10px 24px rgba(23,43,77,.12)}
+.daily-wisdom .wisdom-label{color:#d6b982;font-weight:800;font-size:13px}
+.daily-wisdom blockquote{margin:9px 0 0;font-size:19px;font-weight:800;line-height:1.9}
+.site-message-card{margin-top:20px;background:#fff;border:1px solid #e3e7ec;border-radius:18px;padding:18px}
+.site-message-card h3{margin:0 0 6px;color:#172b4d}
+.site-message-card textarea{min-height:110px}
+.site-message-status{font-size:13px;margin-top:8px}
+.admin-message-item{border:1px solid #e3e7ec;border-radius:12px;padding:12px;margin:9px 0;background:#fff}
+.admin-message-item.unread{border-right:4px solid #315b78;background:#f5f8fb}
+@media(max-width:650px){.home-subject-tests{grid-template-columns:1fr}.home-subject-group{padding:12px}.daily-wisdom blockquote{font-size:17px}}
+</style>
+<script id="smart-test-requested-edits-script">
+const smartTestDailyWisdom = [
+ 'كل خطوة صغيرة تقترب بها من هدفك تستحق أن تفتخر بها.',
+ 'اجعل فضولك أقوى من خوفك، فالسؤال بداية كل معرفة.',
+ 'النجاح عادة تبنيها بالمحاولة كل يوم، لا بضربة حظ واحدة.',
+ 'لا تقارن بدايتك بمنتصف طريق شخص آخر.',
+ 'من يتعلم من خطئه يحوّل التعثر إلى خبرة.',
+ 'ابدأ بما تعرفه، وستتعلم الباقي وأنت تتقدم.',
+ 'الوقت الذي تستثمره في التعلم يعود إليك قوة وثقة.',
+ 'لا تنتظر الظروف المثالية؛ اصنع أفضل ما تستطيع بالمتاح.',
+ 'التركيز على خطوة اليوم أقصر طريق إلى إنجاز الغد.',
+ 'العقل الذي يسأل ويتأمل لا يتوقف عن النمو.',
+ 'اجعل هدفك واضحًا، وخطتك بسيطة، واستمرارك ثابتًا.',
+ 'التفوق ليس أن تعرف كل شيء، بل أن تواصل التعلم.',
+ 'كل محاولة صادقة تمنحك فرصة جديدة للفهم.',
+ 'الهدوء وقت الصعوبة يساعدك على رؤية الحل.',
+ 'القراءة تفتح أبوابًا لا تستطيع رؤيتها من مكانك.',
+ 'احترم وقتك؛ فهو الجزء الذي لا يمكنك استعادته.',
+ 'لا تجعل خطأ الأمس يمنعك من إنجاز اليوم.',
+ 'الثقة تنمو عندما تفي بالوعود الصغيرة التي تقطعها لنفسك.',
+ 'اسأل حتى تفهم، وراجع حتى تتقن، وجرّب حتى تنجح.',
+ 'الإنجاز الكبير يبدأ بقرار صغير تتبعه خطوة عملية.',
+ 'اجعل منافستك الحقيقية مع مستواك في الأمس.',
+ 'من يصبر على التعلم يحصد ثمرة الفهم.',
+ 'لا تخجل من البداية؛ فكل خبير كان يومًا مبتدئًا.',
+ 'الفشل ليس نهاية الطريق، بل معلومة تساعدك على اختيار طريق أفضل.',
+ 'الأفكار الجميلة تصبح إنجازات عندما تتحول إلى عمل.',
+ 'لا تؤجل سؤالًا يمكن أن يفتح لك باب الفهم.',
+ 'كل يوم فرصة لتصبح أكثر علمًا واتزانًا.',
+ 'التنظيم يخفف الضغط ويمنح العقل مساحة للإبداع.',
+ 'النجاح يحتاج إلى صبر، والصبر يحتاج إلى هدف يستحق.',
+ 'قد لا تختار صعوبة الطريق، لكنك تستطيع اختيار طريقة التعامل معها.',
+ 'تعلم أن ترى التقدم في المحاولات، لا في النتيجة وحدها.',
+ 'لا تسمح للتردد أن يهزم فرصة لم تجربها بعد.',
+ 'حين تعرف لماذا بدأت، يصبح الاستمرار أسهل.',
+ 'الاستعداد الجيد يجعل الثقة نتيجة طبيعية للعمل.',
+ 'اجعل لكل يوم شيئًا جديدًا تتعلمه وشيئًا نافعًا تنجزه.',
+ 'الإنصات الجيد نصف الفهم، والسؤال الجيد نصف الحل.',
+ 'لا تبحث عن الطريق الأسهل دائمًا؛ ابحث عن الطريق الذي يعلمك.',
+ 'العزيمة تصنع فرقًا حين تتحول إلى خطوات منتظمة.',
+ 'احفظ نجاحاتك الصغيرة؛ فهي دليل أنك تستطيع التقدم.',
+ 'من يراجع عمله يكتشف فرصًا للتحسن لا يراها المستعجل.',
+ 'المعرفة تصبح قوة عندما تستخدمها في المكان الصحيح.',
+ 'كن لطيفًا مع نفسك، وحازمًا مع أهدافك.',
+ 'الفرصة قد تبدأ بفكرة، لكنها تكبر بالعمل.',
+ 'لا تتوقف عند ما لم تفهمه؛ عد إليه بطريقة مختلفة.',
+ 'التعلم رحلة، وكل سؤال فيها خطوة إلى الأمام.',
+ 'استعد جيدًا، وابذل جهدك، ثم اطمئن إلى أنك فعلت ما عليك.',
+ 'توقع الأفضل، واستعد للتحديات، وتعلّم مما يأتيك. — منسوبة إلى إبراهيم الفقي',
+ 'إذا لم تتجاوز ما أتقنته فلن تتقدم. — منسوبة إلى إبراهيم الفقي',
+ 'الأهداف الواضحة تتحول من أمنيات إلى خطط عندما تبدأ العمل. — مستوحاة من أقوال إبراهيم الفقي',
+ 'لا تنتظر النجاح؛ اصنع له أسبابًا كل يوم.'
+];
+function smartTestSubjectIcon(name){
+ const n=String(name||'');
+ const common='viewBox="0 0 48 48" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg"';
+ const wrap=(art)=>`<svg ${common} aria-hidden="true">${art}</svg>`;
+ if(/تشريح/.test(n))return wrap('<path d="M18 6c-3 0-5 2-5 5 0 2 1 3 3 4l-2 5 5 4 5-4-2-5c2-1 3-2 3-4 0-3-3-5-7-5Z" fill="#f2d7c9" stroke="#9b6665" stroke-width="1.7"/><path d="M18 24v17m-8-14 8 4 8-4m-8 0-6 8m6-8 6 8" stroke="#9b6665" stroke-width="2.3" stroke-linecap="round"/><path d="M14 28h8m-8 5h8m-8 5h8" stroke="#c4877c" stroke-width="1.6"/>');
+ if(/وظيف|فسيولوج/.test(n))return wrap('<path d="M24 40S7 29 7 17c0-8 11-12 17-3 6-9 17-5 17 3 0 12-17 23-17 23Z" fill="#e98c91" stroke="#b64e5c" stroke-width="2"/><path d="M9 24h8l4-8 5 16 4-8h8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>');
+ if(/تاريخ|فلسف|إدارة تربوية|إدارة تعليم/.test(n))return wrap('<path d="M8 13 24 7l16 6-16 6-16-6Z" fill="#e8c98d" stroke="#9b7132" stroke-width="1.8"/><path d="M12 17v15m8-12v12m8-12v12m8-15v15M9 34h30l-2 5H11l-2-5Z" fill="#f4e6c9" stroke="#9b7132" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 27h14" stroke="#9b7132" stroke-width="1.6"/>');
+ if(/تمرين|لياقة|جمباز/.test(n))return wrap('<circle cx="25" cy="8" r="4" fill="#e8bd91" stroke="#9b7132" stroke-width="1.5"/><path d="m23 14-7 9 8 5 7-7m-7 7-8 11m8-11 10 10m-18-15-7 1m24-8 7 4" stroke="#477c78" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>');
+ if(/كاراتيه|تايكوندو|قتال/.test(n))return wrap('<circle cx="25" cy="8" r="4" fill="#e8bd91" stroke="#9b7132" stroke-width="1.5"/><path d="m23 14-4 10 9 4 5-8m-14 4-9 5m18-1 9 5m-18-9-8-9m18 5 9-8" stroke="#315b78" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="m17 17 8 3 6-4" stroke="#fff" stroke-width="2"/>');
+ if(/كرة سلة|سلة/.test(n))return wrap('<circle cx="24" cy="24" r="17" fill="#e99a45" stroke="#a85f27" stroke-width="2"/><path d="M7 24h34M24 7v34M12 12c9 7 15 17 24 24M36 12C27 19 21 29 12 36" stroke="#8b4b25" stroke-width="1.8"/>');
+ if(/كرة يد|يد/.test(n))return wrap('<path d="M15 9c2-2 5-1 6 2l3 8 1-11c0-3 5-3 5 0l-1 12 3-8c1-3 5-1 4 2l-3 12c-1 8-6 14-14 14-7 0-12-6-12-13l1-14c0-3 5-4 6-1l1 9Z" fill="#f0c9a6" stroke="#9b7132" stroke-width="1.7"/><path d="M10 30c7-4 17-4 25 0" stroke="#477c78" stroke-width="2"/>');
+ if(/علوم|أحياء|بيولوج/.test(n))return wrap('<path d="M17 7c13 0 14 34 0 34M31 7c-13 0-14 34 0 34M18 12h12M15 19h18M15 29h18M18 36h12" stroke="#3d9b83" stroke-width="2.8" stroke-linecap="round"/><path d="m13 9 22 30M35 9 13 39" stroke="#82c9b2" stroke-width="1.3"/>');
+ if(/رياض|حساب|إحصاء/.test(n))return wrap('<rect x="8" y="7" width="32" height="34" rx="5" fill="#dce9fb" stroke="#4b78b8" stroke-width="2"/><rect x="13" y="12" width="22" height="7" rx="2" fill="#fff"/><g fill="#4b78b8"><rect x="13" y="23" width="5" height="5" rx="1"/><rect x="22" y="23" width="5" height="5" rx="1"/><rect x="31" y="23" width="4" height="5" rx="1"/><rect x="13" y="32" width="5" height="5" rx="1"/><rect x="22" y="32" width="5" height="5" rx="1"/><rect x="31" y="32" width="4" height="5" rx="1"/></g>');
+ if(/لغة|عربي/.test(n))return wrap('<path d="M8 10h32v23H22l-9 7v-7H8V10Z" fill="#f5e6c8" stroke="#b58b45" stroke-width="2" stroke-linejoin="round"/><path d="M15 19h18M15 25h13" stroke="#9b7132" stroke-width="2.5" stroke-linecap="round"/><path d="M29 30c2-2 4-2 6 0" stroke="#9b7132" stroke-width="2" stroke-linecap="round"/>');
+ if(/إنجليزي|English/.test(n))return wrap('<rect x="7" y="8" width="34" height="32" rx="6" fill="#e4edfb" stroke="#547bb6" stroke-width="2"/><path d="m15 31 7-16 7 16m-11-6h8M32 19h4m-2-2v16" stroke="#42699f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
+ return wrap('<path d="M8 12c6-3 12-2 16 2v25c-4-4-10-5-16-2V12Zm32 0c-6-3-12-2-16 2v25c4-4 10-5 16-2V12Z" fill="#dcece7" stroke="#4b8a79" stroke-width="2" stroke-linejoin="round"/><path d="M13 19c3-1 6 0 8 1m14-1c-3-1-6 0-8 1" stroke="#4b8a79" stroke-width="1.7" stroke-linecap="round"/>');
+}
+function smartTestCompletedExamIds(){
+ return new Set((attempts||[]).filter(a=>a.student_id===currentUser?.id&&a.status==='submitted').map(a=>a.exam_id));
+}
+function smartTestGroupedExams(list){
+ const groups=new Map();
+ for(const exam of list){
+  const sid=exam.subject_id||'other';
+  if(!groups.has(sid))groups.set(sid,{id:sid,name:exam.subjects?.name||(subjects.find(s=>s.id===sid)?.name)||'مواد أخرى',items:[]});
+  groups.get(sid).items.push(exam);
+ }
+ return [...groups.values()];
+}
+function smartTestExamGroupsHTML(list){
+ const completed=smartTestCompletedExamIds();
+ const groups=smartTestGroupedExams(list);
+ return groups.map(group=>`<section class="home-subject-group">
+  <div class="home-subject-heading"><div class="home-subject-icon" aria-hidden="true">${smartTestSubjectIcon(group.name)}</div><div><h3>${esc(group.name)}</h3><small>${group.items.length} ${group.items.length===1?'اختبار متاح':'اختبارات متاحة'}</small></div></div>
+  <div class="home-subject-tests">${group.items.map(e=>{const done=completed.has(e.id);return `<article class="home-subject-test ${done?'is-completed':''}"><h4>${esc(e.title)}</h4><p>${esc(e.description||'اختبار تدريبي')} • ${e.questions?.length||0} سؤال • ${e.duration_minutes} دقيقة</p><button class="btn small ${done?'exam-completed':'gold'}" onclick="startExam('${e.id}')">${done?'إعادة الاختبار ✓':'ابدأ الاختبار'}</button></article>`}).join('')}</div>
+ </section>`).join('');
+}
+function smartTestRenderDailyWisdom(){
+ const day=Math.floor(new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()).getTime()/86400000);
+ const quote=smartTestDailyWisdom[((day%smartTestDailyWisdom.length)+smartTestDailyWisdom.length)%smartTestDailyWisdom.length];
+ return `<section class="daily-wisdom"><div class="wisdom-label">✨ حكمة اليوم</div><blockquote>«${esc(quote)}»</blockquote><div style="font-size:11px;color:#d8e4ec;margin-top:8px">تتجدد حكمة اليوم كل 24 ساعة</div></section>`;
+}
+function smartTestRenderMessageForm(){
+ return `<section class="site-message-card"><h3>رسالة إلى صاحب الموقع</h3><p class="muted">لو عندك اقتراح أو مشكلة، اكتب رسالتك وسيتم إرسالها لإدارة الموقع.</p><textarea id="siteMessageText" maxlength="2000" placeholder="اكتب رسالتك هنا..."></textarea><div class="actions"><button class="btn" type="button" onclick="sendSiteMessage()">إرسال الرسالة</button></div><div id="siteMessageStatus" class="site-message-status" role="status" aria-live="polite"></div></section>`;
+}
+function renderHome(){
+ if(!profile||profile.role!=='student')return;
+ const grade=gradeNames[Number(profile.grade)]||'مستواك الدراسي';
+ $('studentGreeting').textContent='مرحباً يا '+(profile.full_name||'طالبنا العزيز').trim();
+ $('studentGradeLine').textContent='الصف الدراسي: '+grade;
+ $('studentWelcome')?.classList.add('hidden');
+ updateStats();
+ const published=exams.filter(e=>e.status==='published'&&Number(e.grade)===Number(profile.grade));
+ $('homeGrades').innerHTML=`
+  <div class="home-section"><div class="home-section-head"><div><h2>الاختبارات المتاحة</h2><p class="muted">كل مادة تحت أيقونتها، وتظهر اختبارات المادة أسفلها</p></div><button class="btn light small" onclick="showView('exams')">كل الاختبارات</button></div><div id="homeAvailableExams"></div><div id="homeNoExams" class="empty hidden">لا توجد اختبارات متاحة الآن.</div></div>
+  <div class="home-section"><div class="home-section-head"><h2>خطوات بسيطة للتعلم والنجاح</h2></div><div class="home-steps"><div class="home-step"><strong>١. اختر المادة</strong><span>افتح المادة التي تريد التدريب عليها.</span></div><div class="home-step"><strong>٢. حل الاختبار</strong><span>أجب عن الأسئلة قبل انتهاء الوقت المحدد.</span></div><div class="home-step"><strong>٣. راجع نتيجتك</strong><span>شاهد درجتك وإجاباتك بعد تسليم الاختبار.</span></div></div></div>
+  ${smartTestRenderDailyWisdom()}${smartTestRenderMessageForm()}`;
+ $('homeAvailableExams').innerHTML=smartTestExamGroupsHTML(published);
+ $('homeNoExams').classList.toggle('hidden',published.length>0);
+}
+function renderExams(){
+ const g=String(profile.grade),s=$('subjectFilter').value;
+ const list=exams.filter(e=>e.status==='published'&&String(e.grade)===g&&(s==='all'||e.subject_id===s));
+ $('examList').classList.remove('grid');
+ $('examList').innerHTML=smartTestExamGroupsHTML(list);
+ $('noExams').classList.toggle('hidden',list.length>0);
+}
+async function sendSiteMessage(){
+ const field=$('siteMessageText'),status=$('siteMessageStatus');
+ const message=(field?.value||'').trim();
+ if(message.length<5){status.textContent='اكتب رسالة لا تقل عن 5 أحرف.';status.style.color='#a84e4e';return;}
+ const button=field.closest('.site-message-card')?.querySelector('button');if(button)button.disabled=true;
+ status.textContent='جارٍ إرسال رسالتك...';status.style.color='#718096';
+ try{
+  const {error}=await client.from('site_messages').insert({sender_id:currentUser.id,sender_name:profile.full_name,sender_grade:Number(profile.grade),message});
+  if(error)throw error;
+  field.value='';status.textContent='تم إرسال رسالتك إلى إدارة الموقع بنجاح.';status.style.color='#24734c';
+ }catch(e){status.textContent='تعذر إرسال الرسالة: '+(e.message||'حاول مرة أخرى.');status.style.color='#a84e4e';}
+ finally{if(button)button.disabled=false;}
+}
+async function renderSiteMessagesAdmin(){
+ if(profile?.role!=='admin')return;
+ let host=$('adminSiteMessages');
+ if(!host){$('view-admin')?.insertAdjacentHTML('beforeend','<div class="section" id="adminSiteMessages"><h2>رسائل الطلاب إلى صاحب الموقع</h2><div id="adminSiteMessagesList"></div></div>');host=$('adminSiteMessages');}
+ const listHost=$('adminSiteMessagesList');if(!listHost)return;
+ listHost.innerHTML='<div class="muted">جارٍ تحميل الرسائل...</div>';
+ const {data,error}=await client.from('site_messages').select('id,sender_name,sender_grade,message,created_at,read_at').order('created_at',{ascending:false}).limit(50);
+ if(error){listHost.innerHTML='<div class="empty">تعذر تحميل الرسائل: '+esc(error.message)+'</div>';return;}
+ listHost.innerHTML=(data||[]).length?(data||[]).map(m=>`<article class="admin-message-item ${m.read_at?'':'unread'}"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(m.sender_name||'طالب')} • ${esc(gradeNames[m.sender_grade]||'')}</b><small class="muted">${new Date(m.created_at).toLocaleString('ar-EG')}</small></div><p>${esc(m.message)}</p>${m.read_at?'<span class="tag">تمت القراءة</span>':'<button class="btn small" onclick="markSiteMessageRead(\''+m.id+'\')">تحديد كمقروءة</button>'}</article>`).join(''):'<div class="empty">لا توجد رسائل من الطلاب حتى الآن.</div>';
+}
+async function markSiteMessageRead(id){
+ const {error}=await client.from('site_messages').update({read_at:new Date().toISOString()}).eq('id',id);
+ if(error)return alert('تعذر تحديث حالة الرسالة: '+error.message);
+ await renderSiteMessagesAdmin();
+}
+const smartTestOriginalRenderAdmin=renderAdmin;
+renderAdmin=function(){smartTestOriginalRenderAdmin();renderSiteMessagesAdmin();};
+</script>
+
+</body></html>
+<style id="smart-test-results-accessibility-v2">
+/* Read mixed Arabic/English text in its natural direction on phones and desktops. */
+html{font-synthesis:none;text-rendering:optimizeLegibility}
+body,button,input,select,textarea{font-family:Tahoma,Arial,"Segoe UI",sans-serif}
+[dir="auto"],.exam-q h3,.result-question b,.result-question p,.result-question span{unicode-bidi:plaintext;text-align:start}
+.exam-q h3,.result-question b{direction:auto;overflow-wrap:anywhere}
+.option span{direction:auto;unicode-bidi:plaintext;text-align:start;display:block}
+.result-history-gauge{--p:0deg;width:62px;height:62px;border-radius:50%;background:conic-gradient(#477c78 var(--p),#e7ecef 0);display:inline-grid;place-items:center;vertical-align:middle;margin-inline-end:8px}
+.result-history-gauge span{width:49px;height:49px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;color:#172b4d;font-size:12px;direction:ltr}
+.performance-level{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;background:#edf5f3;color:#245f56;font-weight:800;font-size:13px}
+.question-difficulty{margin-top:12px;padding:12px;border:1px solid #e3e7ec;border-radius:12px;background:#f8fafb}
+.question-difficulty .difficulty-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.question-difficulty button{border:1px solid #cbd5df;background:#fff;color:#334155;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px}
+.question-difficulty button.selected{background:#e8f3f0;border-color:#477c78;color:#245f56;font-weight:800}
+.question-difficulty small{display:block;margin-top:6px;color:#718096}
+@media(max-width:520px){.result-history-gauge{width:54px;height:54px}.result-history-gauge span{width:43px;height:43px}.question-difficulty button{flex:1}}
+</style>
+<script id="smart-test-results-and-difficulty-v2">
+function smartTestPerformance(pct){
+ const n=Number(pct)||0;
+ if(n>=90)return {label:'ممتاز',note:'أداء رائع، استمر في التفوق'};
+ if(n>=80)return {label:'جيد جدًا',note:'مستوى قوي جدًا، واصل التقدم'};
+ if(n>=70)return {label:'جيد',note:'أداء جيد، يمكنك الوصول للأفضل'};
+ if(n>=60)return {label:'متوسط',note:'أنت على الطريق الصحيح، واصل المراجعة'};
+ if(n>=50)return {label:'مقبول',note:'تحتاج إلى مزيد من التدريب'};
+ return {label:'يحتاج إلى تحسين',note:'راجع الدروس وحاول مرة أخرى'};
+}
+function smartTestDifficultyLabel(value){return value==='easy'?'سهل':value==='medium'?'متوسط':value==='hard'?'صعب':''}
+async function smartTestSaveQuestionDifficulty(questionId,attemptId,value,button){
+ if(!currentUser?.id||!questionId||!attemptId)return;
+ const holder=button?.closest('.question-difficulty');
+ if(holder){holder.querySelectorAll('button').forEach(b=>b.disabled=true)}
+ try{
+  const {error}=await client.from('student_question_difficulty_feedback').upsert({attempt_id:attemptId,student_id:currentUser.id,question_id:questionId,difficulty:value},{onConflict:'attempt_id,question_id'});
+  if(error)throw error;
+  if(holder){holder.querySelectorAll('button').forEach(b=>{b.disabled=false;b.classList.toggle('selected',b.dataset.difficulty===value)});const status=holder.querySelector('small');if(status)status.textContent='تم حفظ تقييمك: '+smartTestDifficultyLabel(value)}
+ }catch(e){if(holder)holder.querySelectorAll('button').forEach(b=>b.disabled=false);alert('تعذر حفظ تقييم صعوبة السؤال: '+(e.message||'حاول مرة أخرى.'))}
+}
+function renderResultSummary(score,maxScore,percentage,details,title,submittedAt,attemptId){
+ const total=details.length,correct=details.filter(d=>d.is_correct===true).length,unanswered=details.filter(d=>!d.selected).length,wrong=details.filter(d=>!!d.selected&&d.is_correct!==true&&!d.is_manual).length,pct=Math.max(0,Math.min(100,Number(percentage)||0)),level=smartTestPerformance(pct);
+ $('resultPanel').innerHTML='<div style="text-align:center"><div class="result-gauge" style="--progress:'+pct*3.6+'deg"><div class="result-gauge-inner"><b>'+pct+'%</b><span>نسبتك في الاختبار</span></div></div><span class="performance-level">مستواك: '+level.label+'</span><p class="muted">'+level.note+'</p><h2>تم تسليم الاختبار بنجاح</h2><div style="font-size:28px;font-weight:900;color:var(--blue)">'+esc(score)+' / '+esc(maxScore)+'</div><p class="muted">'+esc(title||'الاختبار')+' • '+esc(submittedAt||new Date().toLocaleString('ar-EG'))+'</p><p class="muted">تم حفظ النتيجة في حسابك.</p></div>'+
+ '<div class="result-summary-grid"><div class="result-metric"><b>'+correct+'</b><span>إجابة صحيحة</span></div><div class="result-metric"><b>'+wrong+'</b><span>إجابة خاطئة</span></div><div class="result-metric"><b>'+unanswered+'</b><span>لم تتم الإجابة</span></div><div class="result-metric"><b>'+total+'</b><span>إجمالي الأسئلة</span></div><div class="result-metric"><b>'+(total-unanswered)+'</b><span>تمت الإجابة عنها</span></div></div><hr><h3>مراجعة الأسئلة والإجابات</h3>'+ 
+ (details.length?details.map((d,i)=>{const state=d.is_correct===true?'correct':(!d.selected?'unanswered':(d.is_manual?'unanswered':'wrong')),label=d.is_manual?'ℹ️ الإجابة النموذجية تحتاج إلى مراجعة':d.is_correct===true?'✅ إجابة صحيحة':(!d.selected?'⚪ لم تتم الإجابة':'❌ إجابة خاطئة'),qid=d.question_id||d.questionId;return '<div class="result-question '+state+'"><b dir="auto">السؤال '+(i+1)+': '+esc(d.question||'')+'</b><p>'+label+'</p><p dir="auto">إجابتك: <b>'+esc(d.selected||'لم تتم الإجابة')+'</b></p><p dir="auto">الإجابة الصحيحة: <b>'+esc(d.correct||'غير متاحة')+'</b></p><p class="muted">الدرجة: '+esc(d.points_awarded??0)+' من '+esc(d.points??0)+'</p>'+(qid&&attemptId?'<div class="question-difficulty" data-question-id="'+esc(qid)+'"><b>ما مستوى صعوبة هذا السؤال بالنسبة لك؟</b><div class="difficulty-actions"><button type="button" data-difficulty="easy" onclick="smartTestSaveQuestionDifficulty(\''+esc(qid)+'\',\''+esc(attemptId)+'\',\'easy\',this)">سهل</button><button type="button" data-difficulty="medium" onclick="smartTestSaveQuestionDifficulty(\''+esc(qid)+'\',\''+esc(attemptId)+'\',\'medium\',this)">متوسط</button><button type="button" data-difficulty="hard" onclick="smartTestSaveQuestionDifficulty(\''+esc(qid)+'\',\''+esc(attemptId)+'\',\'hard\',this)">صعب</button></div><small>اختر تقييمك للسؤال لحفظه.</small></div>':'')+'</div>'}).join(''):'<div class="empty">لا توجد تفاصيل متاحة لهذه المحاولة.</div>');
+ if(attemptId){client.from('student_question_difficulty_feedback').select('question_id,difficulty').eq('attempt_id',attemptId).then(({data,error})=>{if(error||!data)return;for(const r of data){const h=$('resultPanel').querySelector('[data-question-id="'+r.question_id+'"]');if(!h)continue;h.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.difficulty===r.difficulty));const small=h.querySelector('small');if(small)small.textContent='تقييمك المحفوظ: '+smartTestDifficultyLabel(r.difficulty)}})}
+}
+async function submitExam(auto=false){
+ if(!activeAttempt||!activeExam)return;if(!auto&&!confirm('هل أنت متأكد من تسليم الاختبار؟'))return;clearInterval(timerHandle);$('submitBtn').disabled=true;
+ const finishedAttempt=activeAttempt,finishedExam=activeExam,payload=finishedExam.questions.map(q=>({questionId:q.id,optionId:answers[q.id]||null}));
+ try{const {data,error}=await client.rpc('submit_exam_attempt',{p_attempt_id:finishedAttempt,p_answers:payload});if(error)throw error;const review=await client.rpc('get_attempt_review',{p_attempt_id:finishedAttempt});if(review.error)throw review.error;renderResultSummary(data.score,data.max_score,data.percentage,Array.isArray(review.data)?review.data:[],finishedExam.title,new Date().toLocaleString('ar-EG'),finishedAttempt);activeAttempt=null;activeExam=null;await refreshData();showView('result')}
+ catch(e){alert('تعذر تسليم الاختبار: '+(e.message||'حدث خطأ غير متوقع'))}finally{$('submitBtn').disabled=false}
+}
+async function reviewPastAttempt(attemptId){
+ const a=attempts.find(x=>x.id===attemptId&&x.student_id===currentUser.id&&x.status==='submitted');if(!a)return alert('هذه النتيجة غير متاحة في حسابك.');
+ try{const {data,error}=await client.rpc('get_attempt_review',{p_attempt_id:attemptId});if(error)throw error;const pct=a.max_score?Math.round(Number(a.score||0)/Number(a.max_score)*100):0;renderResultSummary(a.score,a.max_score,pct,Array.isArray(data)?data:[],a.exams?.title||'الاختبار',a.submitted_at?new Date(a.submitted_at).toLocaleString('ar-EG'):'',attemptId);showView('result')}
+ catch(e){alert('تعذر عرض مراجعة الاختبار: '+(e.message||'حاول مرة أخرى'))}
+}
+async function renderResults(){
+ const mine=attempts.filter(a=>a.student_id===currentUser.id&&a.status==='submitted');
+ $('resultsTable').innerHTML=mine.length?'<div class="result-history-list">'+mine.map(a=>{const pct=a.max_score?Math.round(Number(a.score||0)/Number(a.max_score)*100):0,level=smartTestPerformance(pct);return '<article class="result-question" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div class="result-history-gauge" style="--p:'+pct*3.6+'deg"><span>'+pct+'%</span></div><div style="flex:1;min-width:170px"><b dir="auto">'+esc(a.exams?.title||'اختبار')+'</b><p class="muted">'+esc(gradeNames[a.exams?.grade]||'—')+' • '+esc(a.score??0)+' / '+esc(a.max_score??0)+'</p><span class="performance-level">'+level.label+'</span><p class="muted">'+(a.submitted_at?new Date(a.submitted_at).toLocaleString('ar-EG'):'—')+'</p></div><button class="btn small" onclick="reviewPastAttempt(\''+a.id+'\')">مراجعة الإجابات</button></article>'}).join('')+'</div>':'<div class="empty">لا توجد نتائج مكتملة في حسابك حتى الآن.</div>';
+}
+function renderQuestion(){
+ const q=activeExam.questions[qIndex],opts=(q.question_options||[]).slice().sort((a,b)=>a.position-b.position);
+ if(!opts.length){$('questionArea').innerHTML='<div class="notice danger-note">هذا السؤال لا يحتوي على اختيارات مسجلة، لذلك لا يمكن عرضه كاختيار من متعدد. يرجى مراجعة السؤال مع إدارة المنصة.</div>';return;}
+ const answerUI=opts.map(o=>'<label class="option"><input type="radio" name="answer" '+(answers[q.id]===o.id?'checked':'')+' onchange="answers[\''+q.id+'\']=\''+o.id+'\'"><span dir="auto">'+esc(o.option_text)+'</span></label>').join('');
+ $('questionArea').innerHTML='<div class="exam-q"><div class="muted">السؤال '+(qIndex+1)+' من '+activeExam.questions.length+' • '+q.points+' درجة</div><h3 dir="auto">'+esc(q.body)+'</h3>'+answerUI+'</div>';
+ $('examProgress').style.width=((qIndex+1)/activeExam.questions.length*100)+'%';$('prevBtn').disabled=qIndex===0;$('nextBtn').classList.toggle('hidden',qIndex===activeExam.questions.length-1);$('submitBtn').classList.remove('hidden');
+}
+</script>
+
+
+<style id="smart-test-device-retake-guard-v1">
+.exam-device-blocked{opacity:.72;filter:saturate(.65)}
+.exam-device-blocked .btn{background:#64748b!important;cursor:not-allowed}
+</style>
+<script id="smart-test-device-retake-guard-v1">
+function smartTestGetDeviceToken(){
+ const key='smart_test_device_token_v1';
+ try{let token=localStorage.getItem(key);if(!token){token=(crypto&&crypto.randomUUID)?crypto.randomUUID():'st-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2);localStorage.setItem(key,token)}return token}
+ catch(_){return 'session-'+(currentUser?.id||'guest')}
+}
+async function startExam(id){
+ const exam=exams.find(x=>x.id===id);
+ if(!exam||!exam.questions?.length)return alert('هذا الاختبار لا يحتوي على أسئلة.');
+ const deviceToken=smartTestGetDeviceToken();
+ try{
+  const prior=await client.from('exam_attempts').select('id,status').eq('exam_id',id).eq('device_info->>device_token',deviceToken).eq('status','submitted').limit(1).maybeSingle();
+  if(prior.error)throw prior.error;
+  if(prior.data){return alert('هذا الاختبار تم أداؤه وتسليمه بالفعل من هذا الجهاز. لا يمكن بدء محاولة أخرى، حتى عند استخدام حساب طالب مختلف.');}
+  const created=await client.from('exam_attempts').insert({exam_id:id,student_id:currentUser.id,device_info:{device_token:deviceToken}}).select('id').single();
+  if(created.error){if(created.error.code==='23505')return alert('هذا الاختبار مرتبط بمحاولة سابقة من هذا الجهاز، ولا يمكن إعادته.');throw created.error;}
+  activeExam=exam;activeAttempt=created.data.id;answers={};qIndex=0;timeLeft=exam.duration_minutes*60;
+  $('takingTitle').textContent=exam.title;$('takingMeta').textContent=(profile.full_name||currentUser.email)+' • '+exam.questions.length+' سؤال';
+  showView('taking');renderQuestion();tickTimer();timerHandle=setInterval(tickTimer,1000);
+ }catch(err){alert('تعذر التحقق من حالة الاختبار: '+(err.message||'حاول مرة أخرى.'));}
+}
+</script>
+<script id="smart-test-login-events-preserve-v1">
+async function smartTestRecordStudentLogin(){if(!profile||profile.role!=='student'||!currentUser)return;const {error}=await client.from('profile_login_events').insert({user_id:currentUser.id,event_type:'login',device_info:{portal:'student'}});if(error)console.warn('تعذر تسجيل دخول الطالب:',error.message)}
+const smartTestEnterAppBeforeLogin=enterApp;
+enterApp=async function(user){const result=await smartTestEnterAppBeforeLogin.apply(this,arguments);if(profile?.role==='student'){try{localStorage.setItem('smart_test_student_registered_v1',user.id);smartTestRegistrationDeviceToken()}catch(_){}await smartTestRecordStudentLogin()}return result};
+</script>
