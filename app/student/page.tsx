@@ -508,7 +508,7 @@ export default function StudentPage() {
     }
     setSiteMessageSending(true);
     setSiteMessageStatus("");
-    const description = "[رسالة إلى إدارة SMART TEST]\\n\\n" + text;
+    const description = "[رسالة إلى إدارة SMART TEST]\n\n" + text;
     const { data, error } = await supabase
       .from("issue_reports")
       .insert({ user_id: user.id, category: "other", description })
