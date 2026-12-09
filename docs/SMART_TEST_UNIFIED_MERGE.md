@@ -43,6 +43,18 @@ This branch is the isolated integration workspace for the new Smart Test platfor
 - Existing portal features must use FLOQ's row-level-security and portal-specific auth storage keys. Do not expose answer keys or student data to other students.
 - New Smart Test-specific message/login-history features should be added as additive RLS-protected tables/RPCs or mapped onto FLOQ's existing support/audit services; never bypass RLS.
 
+## Live Smart Test source snapshot (read-only inspection, 2026-12-09)
+
+The currently connected original Smart Test project `pgaxtparyylxouvieyci` was inspected without changing it. Its current data is larger than the older handoff snapshot:
+- 278 profile rows: 277 anonymous student accounts and 1 password-based administrator account.
+- 23 exams, 733 questions, 2,932 options, and 498 stored answer keys.
+- 205 exam attempts and 3,818 saved attempt answers.
+- 4 messages in `site_messages`.
+
+The original database has 277 anonymous student Auth identities. Supabase does not expose their passwords for migration, and their UUIDs are referenced by profiles, attempts, answers, device claims and audit records. Copying only the profile rows would orphan the historical attempts; copying UUIDs into the other project's `auth.users` table is not a safe migration. Preserve this source project untouched and build an explicit account-claim / identity-mapping migration before moving these records. Until that exists, do not tell students their old sessions or credentials work in the new database.
+
+The source project also reports security warnings related to anonymous-role RLS policies, SECURITY DEFINER RPC grants and leaked-password protection. These were inspected but not changed; any remediation must preserve the anonymous-student login model and be tested against role-specific policies.
+
 ## Verification gates
 1. TypeScript check, unit tests, production build and Playwright E2E must pass on this branch.
 2. Verify anonymous/non-admin users cannot access administration routes or privileged RPCs.
