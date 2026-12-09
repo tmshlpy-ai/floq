@@ -796,7 +796,7 @@ export default function StudentPage() {
       <main className="shell">
         <header className="topbar">
           <Link className="brand" href="/">
-            <span className="mark">F</span>SMART TEST
+            <span className="mark">S</span>SMART TEST
           </Link>
           <Link className="pill" href="/">الرئيسية</Link>
         </header>
