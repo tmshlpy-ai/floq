@@ -37,8 +37,8 @@ export default function Home() {
       }) }} />
       <a className="home-skip" href="#home-content">انتقل إلى المحتوى</a>
       <header className="home-header">
-        <Link className="home-brand" href="/" aria-label="FLOQ فلوك للتعلّم والاختبار - الصفحة الرئيسية">
-          <span className="home-brand-mark">F</span>
+        <Link className="home-brand" href="/" >
+          <span className="home-brand-mark" aria-hidden="true">F</span>
           <span><strong>FLOQ</strong><small>فلوك للتعلّم والاختبار</small></span>
         </Link>
         <nav className="home-nav" aria-label="القائمة الرئيسية">
