@@ -345,7 +345,7 @@ export default function StudentPage() {
           password,
           options: {
             data: { display_name: name.trim() },
-            emailRedirectTo: "https://tmshlpy-ai.github.io/floq/student/",
+            emailRedirectTo: `${window.location.origin}${window.location.pathname.startsWith("/floq/") ? "/floq" : ""}/student/`,
           },
         })
       : supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -392,7 +392,7 @@ export default function StudentPage() {
     setBusy(true);
     setMessage("");
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: "https://tmshlpy-ai.github.io/floq/reset-password/",
+      redirectTo: `${window.location.origin}${window.location.pathname.startsWith("/floq/") ? "/floq" : ""}/reset-password/`,
     });
     setBusy(false);
     if (error) {
