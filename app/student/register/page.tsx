@@ -73,11 +73,10 @@ export default function StudentRegistrationPage() {
     let active = true;
     async function loadCatalog() {
       setLoadingCatalog(true);
-      const [universityResult, facultyResult, gradeResult, schoolResult] = await Promise.all([
+      const [universityResult, facultyResult, gradeResult] = await Promise.all([
         supabase.from("universities_directory").select("id,university,governorate").eq("active", true).order("university"),
         supabase.from("institution_faculties").select("id,university_id,faculty_name,branch").eq("active", true).eq("verification_status", "official_source").order("faculty_name"),
         supabase.from("grades").select("id,name,stage_id").order("sort_order"),
-        supabase.from("school_directory").select("governorate,educational_directorate,school_name,school_type").eq("active", true).eq("verified", true).order("school_name").limit(2000),
       ]);
       if (!active) return;
       if (universityResult.error || facultyResult.error) {
@@ -88,12 +87,28 @@ export default function StudentRegistrationPage() {
       // Keep school registration usable during a temporary catalog/API outage.
       // These IDs match the seeded public grade catalog and remain valid foreign keys.
       setGrades(gradeResult.data?.length ? (gradeResult.data as Grade[]) : FALLBACK_GRADES);
-      setSchoolOptions((schoolResult.data ?? []) as SchoolOption[]);
       setLoadingCatalog(false);
     }
     void loadCatalog();
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!governorate || !schoolType) { setSchoolOptions([]); return; }
+    async function loadVerifiedSchools() {
+      const { data, error } = await supabase.from("school_directory")
+        .select("governorate,educational_directorate,school_name,school_type")
+        .eq("active", true).eq("verified", true)
+        .eq("governorate", governorate).eq("school_type", schoolType)
+        .order("school_name").limit(1000);
+      if (!active) return;
+      if (error) { setSchoolOptions([]); return; }
+      setSchoolOptions((data ?? []) as SchoolOption[]);
+    }
+    void loadVerifiedSchools();
+    return () => { active = false; };
+  }, [governorate, schoolType]);
 
   const visibleFaculties = useMemo(() => faculties.filter((faculty) => {
     if (faculty.branch === "بنين") return gender === "male";
