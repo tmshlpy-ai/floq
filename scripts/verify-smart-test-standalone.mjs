@@ -62,7 +62,12 @@ const assertions = [
   ["teacher result lists show last login", teacherHtml.includes("a.profiles?.last_seen_at")],
   ["teacher can open the student roster tab", teacherHtml.includes("studentsLabel.textContent=teacherMode?'طلاب امتحاناتي':'الطلاب'")],
   ["teacher roster is scoped to observed exam attempts", teacherHtml.includes("attempts.forEach(a=>{if(!a.student_id)return;")],
-  ["teacher roster displays last login", teacherHtml.includes("smartTeacherDateTimeChip(p.lastSeen)")]
+  ["teacher roster displays last login", teacherHtml.includes("smartTeacherDateTimeChip(p.lastSeen)")],
+  ["student portal never queries answer keys", !studentHtml.includes("question_keys")],
+  ["staff portal loads answer keys under staff RLS", teacherHtml.includes("client.from('question_keys').select('question_id,correct_option_id')")],
+  ["staff portal lists questions missing answer keys", teacherHtml.includes("مفاتيح الإجابة الناقصة")],
+  ["missing answer keys require a deliberate option selection", teacherHtml.includes("saveMissingAnswerKey(questionId)") && teacherHtml.includes("correct_option_id:optionId")],
+  ["answer-key editor is staff-role guarded", teacherHtml.includes("if(!profile||!['admin','teacher'].includes(profile.role))return;")]
 ];
 for (const [label, passed] of assertions) {
   if (!passed) throw new Error("Failed portal requirement: " + label);
