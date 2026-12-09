@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("public home loads",async({page})=>{
  await page.goto("./");
- await expect(page.locator("body")).toContainText("FLOQ");
+ await expect(page.locator("body")).toContainText("SMART TEST");
 });
 
 test("student analytics route renders",async({page})=>{
