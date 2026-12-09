@@ -197,3 +197,8 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - Covers classroom manners, family vocabulary, letter recognition, blending letters into words, common words, and body parts.
 - Verified in the live database: 30 questions, 120 answer options, and 30 private answer keys; 30 minutes and two attempts.
 - The source is a publicly hosted copy of the Ministry assessment book; the catalog identifies it as a mirror rather than an original Ministry-domain URL.
+
+
+## Grade 5 Arabic source provenance correction — 2026-12-09
+- Replaced an unverified guessed Ministry blob URL with a verified catalog page that identifies the file as the Ministry's 2026/2027 Grade 5 Arabic assessment book.
+- The source is now explicitly labeled as a third-party mirror/catalog page attributing the file to the Ministry; it is not presented as a direct Ministry-domain PDF.
