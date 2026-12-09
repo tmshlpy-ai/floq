@@ -4,6 +4,27 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase,teacherSupabase,adminSupabase,parentSupabase,recoverySupabase } from "../../lib/supabase";
 
+async function isLeakedPassword(value: string): Promise<boolean> {
+  const digest = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(value));
+  const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+  const response = await fetch(`https://api.pwnedpasswords.com/range/${hash.slice(0, 5)}`, {
+    method: "GET",
+    headers: { "Add-Padding": "true" },
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("PASSWORD_CHECK_UNAVAILABLE");
+  const suffix = hash.slice(5);
+  const lines = (await response.text()).split(/\\r?\\n/);
+  return lines.some(line => {
+    const [candidate, count] = line.trim().split(":");
+    return candidate?.toUpperCase() === suffix && Number(count) > 0;
+  });
+}
+
+function passwordIsStrong(value: string) {
+  return value.length >= 8 && /[a-z]/.test(value) && /[A-Z]/.test(value) && /[0-9]/.test(value) && /[^A-Za-z0-9]/.test(value);
+}
+
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -74,6 +95,17 @@ export default function ResetPasswordPage() {
     }
     setBusy(true);
     setMessage("");
+    try {
+      if (await isLeakedPassword(password)) {
+        setBusy(false);
+        setMessage("كلمة المرور ظهرت في تسريبات سابقة. اختر كلمة مرور مختلفة.");
+        return;
+      }
+    } catch {
+      setBusy(false);
+      setMessage("تعذر التحقق الآمن من كلمة المرور حاليًا. لم نرسل كلمة المرور إلى أي جهة؛ حاول مرة أخرى بعد استقرار الاتصال.");
+      return;
+    }
     const { error } = await activeClient.auth.updateUser({ password });
     setBusy(false);
     if (error) {
@@ -111,7 +143,7 @@ export default function ResetPasswordPage() {
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="8 أحرف على الأقل"
               />
-              <label>تأكيد كلمة المرور</label>
+              <p className="tiny">نفحص كلمة المرور بطريقة تحافظ على الخصوصية: يُرسل أول 5 أحرف من بصمة SHA-1 فقط إلى Have I Been Pwned، ولا تُرسل كلمة المرور أو بصمتها الكاملة.</p>\n              <label>تأكيد كلمة المرور</label>
               <input
                 className="field"
                 type="password"
@@ -120,7 +152,7 @@ export default function ResetPasswordPage() {
                 onChange={(event) => setConfirmPassword(event.target.value)}
                 placeholder="أعد كتابة كلمة المرور"
               />
-              <button className="btn full" disabled={busy || password.length < 8 || !confirmPassword} onClick={updatePassword}>
+              <button className="btn full" disabled={busy || !passwordIsStrong(password) || !confirmPassword} onClick={updatePassword}>
                 {busy ? "جارٍ حفظ كلمة المرور..." : "حفظ كلمة المرور الجديدة"}
               </button>
             </>
