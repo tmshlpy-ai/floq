@@ -82,7 +82,13 @@ export default function ResetPasswordPage() {
           return;
         }
 
-        if (confirmationOnly) await target.auth.updateUser({ data: { auth_flow_hint: null } });
+        if (confirmationOnly) {
+          await target.auth.updateUser({ data: { auth_flow_hint: null } });
+          if (portal === "teacher") {
+            // Creating a teacher account only submits an application; admin approval still grants the role.
+            await target.rpc("submit_teacher_application", { p_note: "" });
+          }
+        }
         await recoverySupabase.auth.signOut({ scope: "local" });
         window.localStorage.removeItem("floq-auth-flow");
         const cleanUrl = new URL(window.location.href);
