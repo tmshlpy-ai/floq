@@ -210,7 +210,7 @@ export default function StudentRegistrationPage() {
       password,
       options: {
         data: metadata,
-        emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/reset-password/?portal=student&mode=confirm`,
+        emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/student/`,
       },
     });
     setBusy(false);
