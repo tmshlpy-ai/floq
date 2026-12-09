@@ -1,0 +1,273 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "../../../lib/supabase";
+
+type University = { id: string; university: string; governorate: string };
+type Faculty = { id: string; university_id: string; faculty_name: string; branch: string };
+type Grade = { id: string; name: string; stage_id: string };
+type Track = "university" | "school";
+type Gender = "male" | "female";
+type SchoolType = "government" | "private" | "official_language" | "distinguished_language" | "international" | "al_azhar" | "technical" | "other";
+
+const GOVERNORATES = ["القاهرة","الجيزة","الإسكندرية","القليوبية","الدقهلية","الشرقية","الغربية","المنوفية","كفر الشيخ","البحيرة","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","البحر الأحمر","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","الوادي الجديد","مطروح"];
+const SCHOOL_TYPES: { value: SchoolType; label: string }[] = [
+  { value: "government", label: "حكومي" },
+  { value: "private", label: "خاص" },
+  { value: "official_language", label: "رسمي لغات" },
+  { value: "distinguished_language", label: "رسمي متميز لغات" },
+  { value: "international", label: "دولي" },
+  { value: "al_azhar", label: "أزهري" },
+  { value: "technical", label: "فني" },
+  { value: "other", label: "نوع آخر" },
+];
+
+function passwordIsValid(value: string) {
+  return value.length >= 8 && /[a-z]/.test(value) && /[A-Z]/.test(value) && /[0-9]/.test(value) && /[^A-Za-z0-9]/.test(value);
+}
+
+export default function StudentRegistrationPage() {
+  const router = useRouter();
+  const [step, setStep] = useState(0);
+  const [loadingCatalog, setLoadingCatalog] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [universities, setUniversities] = useState<University[]>([]);
+  const [faculties, setFaculties] = useState<Faculty[]>([]);
+  const [grades, setGrades] = useState<Grade[]>([]);
+
+  const [name, setName] = useState("");
+  const [gender, setGender] = useState<Gender | "">("");
+  const [track, setTrack] = useState<Track | "">("");
+  const [universityId, setUniversityId] = useState("");
+  const [facultyId, setFacultyId] = useState("");
+  const [division, setDivision] = useState("");
+  const [studentNumber, setStudentNumber] = useState("");
+  const [governorate, setGovernorate] = useState("");
+  const [schoolType, setSchoolType] = useState<SchoolType | "">("");
+  const [schoolName, setSchoolName] = useState("");
+  const [directorate, setDirectorate] = useState("");
+  const [gradeId, setGradeId] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    async function loadCatalog() {
+      setLoadingCatalog(true);
+      const [universityResult, facultyResult, gradeResult] = await Promise.all([
+        supabase.from("universities_directory").select("id,university,governorate").eq("active", true).order("university"),
+        supabase.from("institution_faculties").select("id,university_id,faculty_name,branch").eq("active", true).eq("verification_status", "official_source").order("faculty_name"),
+        supabase.from("grades").select("id,name,stage_id").order("sort_order"),
+      ]);
+      if (!active) return;
+      if (universityResult.error || facultyResult.error || gradeResult.error) {
+        setMessage("تعذر تحميل دليل المؤسسات التعليمية. حدّث الصفحة وحاول مرة أخرى.");
+      } else {
+        setUniversities((universityResult.data ?? []) as University[]);
+        setFaculties((facultyResult.data ?? []) as Faculty[]);
+        setGrades((gradeResult.data ?? []) as Grade[]);
+      }
+      setLoadingCatalog(false);
+    }
+    void loadCatalog();
+    return () => { active = false; };
+  }, []);
+
+  const visibleFaculties = useMemo(() => faculties.filter((faculty) => {
+    if (faculty.branch === "بنين") return gender === "male";
+    if (faculty.branch === "بنات") return gender === "female";
+    return true;
+  }), [faculties, gender]);
+
+  const visibleUniversities = useMemo(() => {
+    const ids = new Set(visibleFaculties.map((faculty) => faculty.university_id));
+    return universities.filter((university) => ids.has(university.id));
+  }, [universities, visibleFaculties]);
+
+  const selectedUniversity = universities.find((item) => item.id === universityId);
+  const selectedFaculty = faculties.find((item) => item.id === facultyId);
+  const selectedGrade = grades.find((item) => item.id === gradeId);
+  const isBeniSuef = selectedUniversity?.university === "جامعة بني سويف";
+
+  function validateStep() {
+    if (step === 0 && name.trim().length < 3) return "اكتب اسمك الكامل.";
+    if (step === 1 && !gender) return "اختر النوع للمتابعة.";
+    if (step === 2 && !track) return "اختر نوع دراستك.";
+    if (step === 3) {
+      if (track === "university" && (!universityId || !facultyId)) return "اختر الجامعة والكلية.";
+      if (track === "school" && (!governorate || !schoolType || schoolName.trim().length < 2)) return "أكمل المحافظة ونوع المدرسة واسم المدرسة.";
+    }
+    if (step === 4 && track === "school" && !gradeId) return "اختر الصف الدراسي.";
+    if (step === 5) {
+      if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "اكتب بريدًا إلكترونيًا صحيحًا.";
+      if (!passwordIsValid(password)) return "كلمة المرور يجب أن تكون 8 أحرف على الأقل، وبها حرف صغير وكبير ورقم ورمز خاص.";
+    }
+    return "";
+  }
+
+  function next() {
+    const error = validateStep();
+    if (error) { setMessage(error); return; }
+    setMessage("");
+    setStep((current) => Math.min(current + 1, 5));
+  }
+
+  function back() {
+    setMessage("");
+    setStep((current) => Math.max(current - 1, 0));
+  }
+
+  async function createAccount() {
+    const error = validateStep();
+    if (error) { setMessage(error); return; }
+    setBusy(true);
+    setMessage("");
+    const metadata = {
+      display_name: name.trim(),
+      gender,
+      education_track: track,
+      university_id: track === "university" ? universityId : null,
+      faculty_id: track === "university" ? facultyId : null,
+      academic_year: track === "university" ? 1 : null,
+      division: track === "university" ? division.trim() : null,
+      student_number: studentNumber.trim() || null,
+      school_name: track === "school" ? schoolName.trim() : null,
+      school_type: track === "school" ? schoolType : null,
+      governorate,
+      educational_directorate: directorate.trim() || null,
+      grade_id: track === "school" ? gradeId : null,
+    };
+    const { data, error: signupError } = await supabase.auth.signUp({
+      email: email.trim().toLowerCase(),
+      password,
+      options: {
+        data: metadata,
+        emailRedirectTo: "https://tmshlpy-ai.github.io/floq/student/",
+      },
+    });
+    setBusy(false);
+    if (signupError) {
+      const text = signupError.message.toLowerCase();
+      setMessage(text.includes("already") ? "هذا البريد مسجل بالفعل. انتقل إلى تسجيل الدخول." : text.includes("password") ? "كلمة المرور لا تحقق الشروط المطلوبة." : "تعذر إنشاء الحساب: " + signupError.message);
+      return;
+    }
+    if (data.session) {
+      router.push("/student/");
+      router.refresh();
+    } else {
+      setMessage("تم إرسال طلب إنشاء الحساب. إذا كان تأكيد البريد مفعلًا، افتح رسالة التأكيد ثم سجّل الدخول. بياناتك الدراسية حُفظت مع طلب التسجيل.");
+    }
+  }
+
+  const titles = ["اسمك","النوع","نوع الدراسة","المؤسسة التعليمية","بيانات الدراسة","بيانات الحساب"];
+  const progress = ((step + 1) / titles.length) * 100;
+
+  return (
+    <main className="shell registration-page">
+      <header className="topbar">
+        <Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link>
+        <Link className="pill" href="/student/">لديك حساب؟ تسجيل الدخول</Link>
+      </header>
+      <section className="registration-wrap">
+        <div className="registration-card">
+          <div className="registration-heading">
+            <span className="eyebrow">إنشاء حساب طالب جديد</span>
+            <h1>خلّينا نجهز مساحتك التعليمية</h1>
+            <p className="muted">خطوة واحدة في كل مرة. ستظهر لك بيانات المؤسسة المناسبة لاختيارك فقط.</p>
+          </div>
+          <div className="registration-progress" aria-label={"الخطوة " + (step + 1) + " من " + titles.length}>
+            <div className="registration-progress-fill" style={{ width: progress + "%" }} />
+          </div>
+          <div className="registration-step-meta"><span>الخطوة {step + 1} من {titles.length}</span><strong>{titles[step]}</strong></div>
+
+          {step === 0 && <div className="registration-step">
+            <label htmlFor="reg-name">اسم الطالب بالكامل</label>
+            <input id="reg-name" className="field" autoFocus value={name} onChange={(event) => setName(event.target.value)} placeholder="اكتب اسمك كما تريد ظهوره في المنصة" autoComplete="name" />
+          </div>}
+
+          {step === 1 && <div className="registration-step">
+            <p className="registration-question">أنت طالب أم طالبة؟</p>
+            <div className="registration-choice-grid">
+              <button type="button" className={"registration-choice " + (gender === "male" ? "selected" : "")} onClick={() => setGender("male")}><span>👨‍🎓</span><strong>طالب</strong></button>
+              <button type="button" className={"registration-choice " + (gender === "female" ? "selected" : "")} onClick={() => setGender("female")}><span>👩‍🎓</span><strong>طالبة</strong></button>
+            </div>
+          </div>}
+
+          {step === 2 && <div className="registration-step">
+            <p className="registration-question">أين تدرس حاليًا؟</p>
+            <div className="registration-choice-grid">
+              <button type="button" className={"registration-choice " + (track === "university" ? "selected" : "")} onClick={() => { setTrack("university"); setUniversityId(""); setFacultyId(""); }}><span>🏛️</span><strong>جامعة / كلية</strong><small>طلاب كليات علوم الرياضة والتربية الرياضية</small></button>
+              <button type="button" className={"registration-choice " + (track === "school" ? "selected" : "")} onClick={() => { setTrack("school"); setUniversityId(""); setFacultyId(""); }}><span>🏫</span><strong>مدرسة</strong><small>من الصف الأول الابتدائي إلى الثالث الثانوي</small></button>
+            </div>
+          </div>}
+
+          {step === 3 && track === "university" && <div className="registration-step">
+            <label htmlFor="reg-university">الجامعة</label>
+            <select id="reg-university" className="field" value={universityId} onChange={(event) => { setUniversityId(event.target.value); setFacultyId(""); }}>
+              <option value="">اختر الجامعة</option>
+              {visibleUniversities.map((item) => <option key={item.id} value={item.id}>{item.university} — {item.governorate}</option>)}
+            </select>
+            <label htmlFor="reg-faculty">الكلية / الفرع</label>
+            <select id="reg-faculty" className="field" value={facultyId} onChange={(event) => setFacultyId(event.target.value)} disabled={!universityId}>
+              <option value="">اختر الكلية</option>
+              {visibleFaculties.filter((item) => item.university_id === universityId).map((item) => <option key={item.id} value={item.id}>{item.faculty_name}{item.branch ? " — " + item.branch : ""}</option>)}
+            </select>
+            {loadingCatalog && <p className="muted">جارٍ تحميل دليل الجامعات والكليات...</p>}
+            {!loadingCatalog && visibleUniversities.length === 0 && <p className="registration-note">دليل كليات علوم الرياضة قيد التحديث. يمكنك المحاولة لاحقًا أو إبلاغ الإدارة.</p>}
+          </div>}
+
+          {step === 3 && track === "school" && <div className="registration-step">
+            <label htmlFor="reg-governorate">المحافظة</label>
+            <select id="reg-governorate" className="field" value={governorate} onChange={(event) => setGovernorate(event.target.value)}><option value="">اختر المحافظة</option>{GOVERNORATES.map((item) => <option key={item}>{item}</option>)}</select>
+            <label htmlFor="reg-school-type">نوع المدرسة</label>
+            <select id="reg-school-type" className="field" value={schoolType} onChange={(event) => setSchoolType(event.target.value as SchoolType)}><option value="">اختر النوع</option>{SCHOOL_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
+            <label htmlFor="reg-school-name">اسم المدرسة</label>
+            <input id="reg-school-name" className="field" value={schoolName} onChange={(event) => setSchoolName(event.target.value)} placeholder="اكتب اسم المدرسة" />
+            <label htmlFor="reg-directorate">الإدارة التعليمية (اختياري)</label>
+            <input id="reg-directorate" className="field" value={directorate} onChange={(event) => setDirectorate(event.target.value)} placeholder="الإدارة التعليمية" />
+          </div>}
+
+          {step === 4 && track === "university" && <div className="registration-step">
+            <label>الفرقة الدراسية</label>
+            <div className="registration-fixed-value"><strong>الفرقة الأولى</strong><span>متاحة حاليًا للتسجيل الجامعي</span></div>
+            <label htmlFor="reg-student-number">الرقم الجامعي (اختياري)</label>
+            <input id="reg-student-number" className="field" value={studentNumber} onChange={(event) => setStudentNumber(event.target.value)} placeholder="اكتب رقمك الجامعي إن كان متاحًا" />
+            <label htmlFor="reg-division">{isBeniSuef ? "رقم الشعبة / المجموعة (إن وجد)" : "الشعبة / المجموعة (اختياري)"}</label>
+            <input id="reg-division" className="field" value={division} onChange={(event) => setDivision(event.target.value)} placeholder="اتركه فارغًا إذا لم يتم تحديده بعد" />
+            {isBeniSuef && <p className="registration-note">في جامعة بني سويف قد يرتبط التخصص أو التشعيب بلوائح الكلية ورغبات الطلاب ونتائجهم؛ لذلك لا نفرض شعبة قبل إعلانها رسميًا.</p>}
+          </div>}
+
+          {step === 4 && track === "school" && <div className="registration-step">
+            <label htmlFor="reg-grade">الصف الدراسي</label>
+            <select id="reg-grade" className="field" value={gradeId} onChange={(event) => setGradeId(event.target.value)}><option value="">اختر الصف</option>{grades.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+            <p className="registration-note">ستظهر لك الاختبارات والدروس المناسبة لصفك فقط متى نُشر المحتوى الخاص به.</p>
+          </div>}
+
+          {step === 5 && <div className="registration-step">
+            <label htmlFor="reg-email">البريد الإلكتروني</label>
+            <input id="reg-email" className="field" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@example.com" />
+            <label htmlFor="reg-password">كلمة المرور</label>
+            <input id="reg-password" className="field" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="8 أحرف على الأقل" />
+            <p className="password-hint">يجب أن تحتوي على حرف صغير وحرف كبير ورقم ورمز خاص.</p>
+            <div className="registration-summary">
+              <strong>مراجعة بياناتك</strong>
+              <span>{name} · {gender === "male" ? "طالب" : "طالبة"}</span>
+              {track === "university" ? <span>{selectedUniversity?.university} · {selectedFaculty?.faculty_name} {selectedFaculty?.branch}</span> : <span>{schoolName} · {selectedGrade?.name}</span>}
+            </div>
+          </div>}
+
+          {message && <div className="auth-alert" role="status" aria-live="polite">{message}</div>}
+          <div className="registration-actions">
+            {step > 0 ? <button type="button" className="btn btn-light" disabled={busy} onClick={back}>السابق</button> : <Link className="btn btn-light" href="/student/">إلغاء</Link>}
+            {step < 5 ? <button type="button" className="btn" disabled={busy || loadingCatalog && step === 3} onClick={next}>التالي <span aria-hidden="true">←</span></button> : <button type="button" className="btn" disabled={busy} onClick={() => void createAccount()}>{busy ? "جارٍ إنشاء الحساب..." : "إنشاء حساب الطالب"}</button>}
+          </div>
+          <p className="registration-footnote">بإكمال التسجيل، ستُحفظ بياناتك في ملفك الشخصي، ولن تظهر بيانات طلاب المؤسسات الأخرى في مساحتك.</p>
+        </div>
+      </section>
+      <footer className="footer">FLOQ — فلوك · تعليم منظم لكل طالب</footer>
+    </main>
+  );
+}
