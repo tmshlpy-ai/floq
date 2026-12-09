@@ -18,13 +18,20 @@ export default function ResetPasswordPage() {
     let alive = true;
     let subscription: { unsubscribe: () => void } | null = null;
     const checkSession = async () => {
-      const portal = new URLSearchParams(window.location.search).get("portal");
-      const target = portal === "teacher" ? teacherSupabase : portal === "admin" ? adminSupabase : portal === "parent" ? parentSupabase : supabase;
-      const callbackParams = new URLSearchParams(window.location.search);
-      const tokenHash = callbackParams.get("token_hash");
-      const otpType = callbackParams.get("type");
-      const confirmationOnly = callbackParams.get("mode") === "confirm";
-      const recoveryHash = callbackParams.has("code") || Boolean(tokenHash && otpType) || window.location.hash.includes("type=recovery") || window.location.hash.includes("access_token=");
+      const params = new URLSearchParams(window.location.search);
+      let marker: { portal?: string; mode?: string } | null = null;
+      try {
+        const rawMarker = window.localStorage.getItem("floq-auth-flow");
+        marker = rawMarker ? JSON.parse(rawMarker) as { portal?: string; mode?: string } : null;
+      } catch {
+        marker = null;
+      }
+      let portal = params.get("portal") || marker?.portal || "";
+      const tokenHash = params.get("token_hash");
+      const otpType = params.get("type");
+      const confirmationOnly = marker?.mode === "confirm" || params.get("mode") === "confirm" || otpType === "signup" || otpType === "email";
+      const recoveryHash = params.has("code") || Boolean(tokenHash && otpType) || window.location.hash.includes("type=recovery") || window.location.hash.includes("access_token=");
+
       if (recoveryHash) {
         if (tokenHash && otpType) {
           const { error: otpError } = await recoverySupabase.auth.verifyOtp({
@@ -32,42 +39,71 @@ export default function ResetPasswordPage() {
             type: otpType as import("@supabase/supabase-js").EmailOtpType,
           });
           if (otpError) {
-            if (alive) setMessage("رابط الاستعادة غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.");
+            if (alive) setMessage("رابط التأكيد أو الاستعادة غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.");
             return;
           }
         }
+
         const { data: source } = await recoverySupabase.auth.getSession();
         if (!source.session) {
-          if (alive) setMessage("رابط الاستعادة غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.");
+          if (alive) setMessage("لم نتمكن من استعادة جلسة الرابط. افتح الرابط من نفس المتصفح أو اطلب رابطًا جديدًا.");
           return;
         }
-        if (source.session) {
-          const { error: transferError } = await target.auth.setSession({
-            access_token: source.session.access_token,
-            refresh_token: source.session.refresh_token,
-          });
-          if (transferError) {
-            if (alive) setMessage("تعذر تجهيز جلسة الاستعادة للبوابة المطلوبة. اطلب رابط استعادة جديدًا.");
-            return;
+
+        if (!portal) {
+          const { data: profile } = await recoverySupabase
+            .from("profiles")
+            .select("role")
+            .eq("id", source.session.user.id)
+            .maybeSingle();
+          portal = profile?.role === "teacher" ? "teacher"
+            : profile?.role === "admin" ? "admin"
+            : profile?.role === "parent" ? "parent"
+            : "student";
+        }
+
+        const target = portal === "teacher" ? teacherSupabase
+          : portal === "admin" ? adminSupabase
+          : portal === "parent" ? parentSupabase
+          : supabase;
+        const { error: transferError } = await target.auth.setSession({
+          access_token: source.session.access_token,
+          refresh_token: source.session.refresh_token,
+        });
+        if (transferError) {
+          if (alive) setMessage("تعذر تجهيز جلسة البوابة المطلوبة. اطلب رابطًا جديدًا.");
+          return;
+        }
+
+        await recoverySupabase.auth.signOut({ scope: "local" });
+        window.localStorage.removeItem("floq-auth-flow");
+        const cleanUrl = new URL(window.location.href);
+        ["code", "token_hash", "type", "portal", "mode"].forEach((key) => cleanUrl.searchParams.delete(key));
+        cleanUrl.hash = "";
+        window.history.replaceState({}, "", cleanUrl.pathname);
+
+        if (confirmationOnly) {
+          const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "/floq";
+          const destination = portal === "teacher" ? "/teacher/"
+            : portal === "admin" ? "/admin/"
+            : portal === "parent" ? "/parent/"
+            : "/student/";
+          if (alive) {
+            setMessage("تم تأكيد البريد بنجاح. جارٍ فتح بوابتك...");
+            window.location.replace(`${basePath}${destination}`);
           }
-          await recoverySupabase.auth.signOut({ scope: "local" });
-          const cleanUrl = new URL(window.location.href);
-          ["code", "token_hash", "type"].forEach((key) => cleanUrl.searchParams.delete(key));
-          cleanUrl.hash = "";
-          window.history.replaceState({}, "", cleanUrl.toString());
+          return;
         }
       }
+
       if (!alive) return;
+      const target = portal === "teacher" ? teacherSupabase
+        : portal === "admin" ? adminSupabase
+        : portal === "parent" ? parentSupabase
+        : supabase;
       setActiveClient(target);
       const { data, error } = await target.auth.getSession();
       if (!alive) return;
-      if (confirmationOnly && !error && data.session) {
-        const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "/floq";
-        const destination = portal === "teacher" ? "/teacher/" : portal === "admin" ? "/admin/" : portal === "parent" ? "/parent/" : "/student/";
-        setMessage("تم تأكيد البريد بنجاح. جارٍ فتح بوابتك...");
-        window.location.replace(`${basePath}${destination}`);
-        return;
-      }
       if (error || !data.session) {
         setMessage("رابط الاستعادة غير صالح أو انتهت صلاحيته. ارجع لبوابة الدخول واطلب رابطًا جديدًا.");
       } else {
