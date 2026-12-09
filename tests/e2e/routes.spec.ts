@@ -264,8 +264,8 @@ test("admin institution directory remains protected before sign-in",async({page}
 test("SMART TEST homepage presents the main student and teacher entry points", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByRole("heading", { name: /كل خطوة في تعلّمك/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /تسجيل طالب/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /تسجيل معلم/ })).toBeVisible();
+  await expect(page.locator("a.smart-student-register")).toBeVisible();
+  await expect(page.locator("a.smart-teacher-register")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "القائمة الرئيسية" })).toBeVisible();
 });
 
