@@ -1,4 +1,10 @@
-"use client";\n\nimport Link from "next/link";\nimport { useEffect, useState } from "react";\nimport { supabase } from "../../../lib/supabase";\n\ntype CourseRow = { id:string; university_id:string; academic_year:number; semester:number|null; course_name:string; course_type:string; source_url:string|null; source_title:string|null; source_status:string; };
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { supabase } from "../../../lib/supabase";
+
+type CourseRow = { id:string; university_id:string; academic_year:number; semester:number|null; course_name:string; course_type:string; source_url:string|null; source_title:string|null; source_status:string; };
 
 const beniSuefCourses = [
   ["الكرة الطائرة","https://sport.bsu.edu.eg/Content.aspx?cat_id=13&section_id=11564","تطبيق عملي"],
