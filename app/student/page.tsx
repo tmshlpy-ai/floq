@@ -577,7 +577,7 @@ export default function StudentPage() {
       if (exam.class_id) {
         const { data: membership, error: membershipError } = await supabase
           .from("class_members")
-          .select("id")
+          .select("class_id")
           .eq("class_id", exam.class_id)
           .eq("student_id", user.id)
           .maybeSingle();
