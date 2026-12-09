@@ -158,7 +158,7 @@ export default function TeacherPage(){
   const {data,error}=await supabase.auth.signUp({
    email:email.trim(),
    password,
-   options:{data:{display_name:displayName.trim()}}
+   options:{data:{display_name:displayName.trim()},emailRedirectTo:`${window.location.origin}${window.location.pathname.startsWith("/floq/") ? "/floq" : ""}/teacher/`}
   });
   setBusy(false);
   if(error){setMessage(authErrorArabic(error.message));return;}
@@ -181,7 +181,7 @@ export default function TeacherPage(){
  async function sendPasswordReset(){
   if(!email.trim()){setMessage("اكتب البريد الإلكتروني أولًا لاستلام رابط الاستعادة.");return;}
   setBusy(true);setMessage("");
-  const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:"https://tmshlpy-ai.github.io/floq/reset-password/?portal=teacher"});
+  const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:`${window.location.origin}${window.location.pathname.startsWith("/floq/") ? "/floq" : ""}/reset-password/?portal=teacher`});
   setBusy(false);
   setMessage(error?"تعذر إرسال رابط الاستعادة: "+error.message:"إذا كان البريد مسجلًا، فسيصلك رابط إعادة تعيين كلمة المرور. افحص البريد والرسائل غير المرغوب فيها.");
  }
