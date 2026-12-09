@@ -26,11 +26,16 @@ for (const [label, needle] of [
   ["teacher and admin enter the staff dashboard", "if(ADMIN_MODE&&['admin','teacher'].includes(p.role))"],
   ["staff dashboard role guard", "if(!profile||!['admin','teacher'].includes(profile.role))return;"],
   ["teacher-only controls are hidden", "button.classList.toggle('hidden',teacherMode)"],
-  ["login audit remains admin-only", "if(!ADMIN_MODE||profile?.role!=='admin')return;"]
+  ["login audit remains admin-only", "if(!ADMIN_MODE||profile?.role!=='admin')return;"],
   ["teacher data refresh enters the staff dashboard", "if(ADMIN_MODE&&['admin','teacher'].includes(profile.role))renderAdmin();"],
+  ["student role management stays admin-only", "if(!profile||profile.role!=='admin')return;"]
   ["student role management stays admin-only", "if(!profile||profile.role!=='admin')return;"]
 ]) {
   if (!teacherHtml.includes(needle)) throw new Error(`Missing security/role check: ${label}`);
   console.log(`PASS teacher portal: ${label}`);
 }
 
+
+if (teacherHtml.includes("if(ADMIN_MODE&&profile.role==='admin')renderAdmin()")) {
+  throw new Error("A teacher refresh path is still restricted to administrators");
+}
