@@ -65,3 +65,6 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - Teacher-submitted materials require explicit rights confirmation and remain pending until admin review. Teacher profiles are not publicly visible until approved. Video resources are drafts until a teacher publishes them through a future moderation control.
 - The university directory starts empty by design; no unverified institution records are seeded. It needs curated official data.
 - These are initial service workflows, not completion of the full requested roadmap. Word/Excel parsing, AI PDF question generation, AI essay grading, English localization, practical student submission/scoring workflow, full exam schedule management, NVDA/Edge/Safari device tests, real offline exam interruption, and 500-concurrent-user load testing remain outstanding.
+
+- Added a user-triggered PWA install/help control. Browser support and installation acceptance still need device-specific checks.
+- Approved teacher content can now be publicly listed; public video resources are readable only when published. The university directory intentionally remains empty until verified official entries are curated.

@@ -154,3 +154,36 @@ test("student mistakes review route renders",async({page})=>{await page.goto("st
 test("admin analytics route renders",async({page})=>{await page.goto("admin/analytics/");await expect(page.getByRole("heading",{name:"تقارير وإحصائيات المنصة"})).toBeVisible();await expect(page.locator("body")).toContainText("سجّل الدخول");});
 
 test("admin settings route renders",async({page})=>{await page.goto("admin/settings/");await expect(page.getByRole("heading",{name:"إعدادات المنصة"})).toBeVisible();await expect(page.locator("body")).toContainText("سجّل الدخول");});
+
+test("student portfolio route renders and requires a student session",async({page})=>{
+ await page.goto("student/portfolio/");
+ await expect(page.getByRole("heading",{name:"ملف إنجاز الطالب"})).toBeVisible();
+ await expect(page.locator("body")).toContainText("سجّل الدخول");
+});
+
+test("teacher tools route explains the required teacher session",async({page})=>{
+ await page.goto("teacher/tools/");
+ await expect(page.getByRole("heading",{name:"ملف المعلم والموارد والتقييم العملي"})).toBeVisible();
+ await expect(page.locator("body")).toContainText("تحتاج إلى تسجيل الدخول");
+});
+
+test("support and feedback route renders",async({page})=>{
+ await page.goto("support/");
+ await expect(page.getByRole("heading",{name:"البلاغات وتقييم المنصة"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"إرسال بلاغ"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"تقييم تجربتك"})).toBeVisible();
+});
+
+test("resource directory route renders",async({page})=>{
+ await page.goto("resources/");
+ await expect(page.getByRole("heading",{name:"الموارد التعليمية والجامعات"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:/دليل الجامعات المصرية/})).toBeVisible();
+});
+
+for(const route of ["student/portfolio/","teacher/tools/","support/","resources/","admin/services/"]){
+ test(`new service route ${route} has no mobile horizontal overflow`,async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.goto(route);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ });
+}

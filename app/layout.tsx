@@ -3,6 +3,7 @@ import "./globals.css";
 import AppearanceToggle from "./components/appearance-toggle";
 import ServiceWorkerRegistration from "./components/service-worker-registration";
 import PlatformAnnouncement from "./components/platform-announcement";
+import PWAInstallButton from "./components/pwa-install-button";
 export const metadata: Metadata = {
   metadataBase: new URL("https://tmshlpy-ai.github.io/floq/"),
   title: { default: "FLOQ | فلوك — منصة تعليمية عربية", template: "%s | FLOQ" },
@@ -16,4 +17,4 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: "FLOQ | فلوك", description: "منصة تعليمية عربية مجانية للطلاب والمعلمين." },
   icons: { icon: "/floq/icon.svg", apple: "/floq/icon.svg" },
 };
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="ar" dir="rtl"><body><PlatformAnnouncement />{children}<AppearanceToggle /><ServiceWorkerRegistration /></body></html>; }
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="ar" dir="rtl"><body><PlatformAnnouncement />{children}<AppearanceToggle /><PWAInstallButton /><ServiceWorkerRegistration /></body></html>; }
