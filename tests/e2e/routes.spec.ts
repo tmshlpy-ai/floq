@@ -55,7 +55,7 @@ for(const route of ["student/","teacher/","admin/","student/insights/","student/
 test("homepage explains the four-step student journey", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "ابدأ في أربع خطوات واضحة" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "مساعد فلوك الذكي" })).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "مركز الذكاء الاصطناعي" })).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "متابعة ولي الأمر" })).toHaveCount(1);
 });
 
