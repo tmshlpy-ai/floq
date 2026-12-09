@@ -43,6 +43,25 @@ function passwordIsValid(value: string) {
   return value.length >= 8 && /[a-z]/.test(value) && /[A-Z]/.test(value) && /[0-9]/.test(value) && /[^A-Za-z0-9]/.test(value);
 }
 
+// Privacy-preserving Pwned Passwords check: the raw password and full hash never leave this browser.
+async function isLeakedPassword(value: string): Promise<boolean> {
+  const digest = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(value));
+  const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+  const prefix = hash.slice(0, 5);
+  const suffix = hash.slice(5);
+  const response = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
+    method: "GET",
+    headers: { "Add-Padding": "true" },
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("PASSWORD_CHECK_UNAVAILABLE");
+  const matches = (await response.text()).split(/\\r?\\n/);
+  return matches.some(line => {
+    const [candidate, count] = line.trim().split(":");
+    return candidate?.toUpperCase() === suffix && Number(count) > 0;
+  });
+}
+
 export default function StudentRegistrationPage() {
   const router = useRouter();
   const [step, setStep] = useState(0);
@@ -160,6 +179,17 @@ export default function StudentRegistrationPage() {
     if (error) { setMessage(error); return; }
     setBusy(true);
     setMessage("");
+    try {
+      if (await isLeakedPassword(password)) {
+        setBusy(false);
+        setMessage("كلمة المرور ظهرت في تسريبات سابقة. اختر كلمة مرور مختلفة لم تُستخدم من قبل.");
+        return;
+      }
+    } catch {
+      setBusy(false);
+      setMessage("تعذر التحقق الآمن من كلمة المرور حاليًا. لم نرسل كلمة المرور إلى أي جهة؛ حاول مرة أخرى بعد استقرار الاتصال.");
+      return;
+    }
     const metadata = {
       display_name: name.trim(),
       gender,
@@ -291,6 +321,7 @@ export default function StudentRegistrationPage() {
             <label htmlFor="reg-password">كلمة المرور</label>
             <input id="reg-password" className="field" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="8 أحرف على الأقل" />
             <p className="password-hint">يجب أن تحتوي على حرف صغير وحرف كبير ورقم ورمز خاص.</p>
+            <p className="tiny">قبل إنشاء الحساب نفحص كلمة المرور عبر خدمة Have I Been Pwned بطريقة تحافظ على الخصوصية: يُرسل أول 5 أحرف من بصمة SHA-1 فقط، ولا تُرسل كلمة المرور أو بصمتها الكاملة. إذا تعذر الفحص فلن نكمل التسجيل حتى نعيد المحاولة.</p>
             <div className="registration-summary">
               <strong>مراجعة بياناتك</strong>
               <span>{name} · {gender === "male" ? "طالب" : "طالبة"}</span>
