@@ -377,7 +377,7 @@ export default function StudentPage() {
           password,
           options: {
             data: { display_name: name.trim() },
-            emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/student/`,
+            emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/auth/callback/?portal=student&next=%2Fstudent%2F`,
           },
         })
       : supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -426,7 +426,7 @@ export default function StudentPage() {
     const { error } = await recoverySupabase.auth.resend({
       type: "signup",
       email: email.trim().toLowerCase(),
-      options: { emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/student/` },
+      options: { emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/auth/callback/?portal=student&next=%2Fstudent%2F` },
     });
     setBusy(false);
     setEmailCooldownRemaining(error?.code === "over_email_send_rate_limit" ? 900 : 60);
