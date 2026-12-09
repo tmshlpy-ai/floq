@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { adminSupabase as supabase } from "../../../lib/supabase";
+import { verifyOwnerAdminDevice } from "../../../lib/admin-device";
 
 const done = [
  "فصل بوابات الطالب والمعلم والإدارة مع جلسات دخول مستقلة.",
@@ -58,7 +59,7 @@ const pending = [
 
 export default function AdminRoadmapPage(){
  const [allowed,setAllowed]=useState(false),[loading,setLoading]=useState(true),[message,setMessage]=useState("");
- useEffect(()=>{(async()=>{const {data:{user}}=await supabase.auth.getUser();if(!user){setMessage("سجّل الدخول من بوابة الإدارة.");setLoading(false);return;}const {data}=await supabase.from("profiles").select("role").eq("id",user.id).single();setAllowed(data?.role==="admin");if(data?.role!=="admin")setMessage("هذه الصفحة مخصصة لمدير المنصة.");setLoading(false);})();},[]);
+ useEffect(()=>{(async()=>{const {data:{user}}=await supabase.auth.getUser();if(!user){setMessage("سجّل الدخول من بوابة الإدارة.");setLoading(false);return;}const deviceCheck=await verifyOwnerAdminDevice(supabase);if(!deviceCheck.ok){setMessage("تم رفض الوصول إلى لوحة الإدارة: "+(deviceCheck.error??"تعذر التحقق من الجهاز."));setLoading(false);return;}const {data}=await supabase.from("profiles").select("role").eq("id",user.id).single();setAllowed(data?.role==="admin");if(data?.role!=="admin")setMessage("هذه الصفحة مخصصة لمدير المنصة.");setLoading(false);})();},[]);
  return <main className="shell portal-shell portal-admin">
   <header className="topbar"><Link className="brand" href="/admin/"><span className="mark">F</span>FLOQ</Link><Link className="pill" href="/admin/">العودة إلى لوحة الإدارة</Link></header>
   <section className="page-head portal-hero"><span className="eyebrow">متابعة التطوير</span><h1>مراجعة اكتمال فلوك</h1><p>سجل واضح لما تم تنفيذه وما زال يحتاج مصادر أو اختبارات واعتمادًا قبل إعلان الاكتمال النهائي.</p></section>
