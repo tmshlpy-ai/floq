@@ -13,3 +13,6 @@ This directory isolates the latest recovered SMART TEST student and administrati
 This is an isolated source snapshot, not a verified production release. It still connects to the existing SMART TEST production Supabase project. Do not point a public production domain at it until schema compatibility, authentication, RLS, teacher/admin access, student exam submission, and all original production routes have been verified. No production database migrations or user-data changes are included here.
 
 The Vercel Git integration available to the current Vercel team does not include the `tmshlpy-ai` GitHub namespace. A Git-linked Vercel project creation attempt was rejected by Vercel with `repo_no_access`. This branch is not deployed automatically. Keep it separate from `main` until CI and manual acceptance checks pass.
+
+
+Static JavaScript parsing and route configuration are checked by `.github/workflows/smart-test-standalone-verify.yml`.
