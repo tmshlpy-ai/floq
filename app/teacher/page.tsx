@@ -155,14 +155,17 @@ export default function TeacherPage(){
    if(await isLeakedPassword(password)){setBusy(false);setMessage("كلمة المرور ظهرت في تسريبات سابقة. اختر كلمة مرور مختلفة.");return;}
   } catch {setBusy(false);setMessage("تعذر التحقق الآمن من كلمة المرور حاليًا. لم نرسل كلمة المرور؛ حاول مرة أخرى بعد استقرار الاتصال.");return;}
   setMessage("");
-  const {data,error}=await supabase.auth.signUp({
+  const {data,error}=await recoverySupabase.auth.signUp({
    email:email.trim(),
    password,
-   options:{data:{display_name:displayName.trim()},emailRedirectTo:`${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/auth/callback/?portal=teacher&next=%2Fteacher%2F`}
+   options:{data:{display_name:displayName.trim()},emailRedirectTo:`${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/reset-password/?portal=teacher&mode=confirm`}
   });
   setBusy(false);
   if(error){setMessage(authErrorArabic(error.message));return;}
   if(data.user&&data.session){
+   const {error:transferError}=await supabase.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
+   await recoverySupabase.auth.signOut({scope:"local"});
+   if(transferError){setMessage("تم إنشاء الحساب لكن تعذر تجهيز جلسة المعلم. سجّل الدخول من بوابة المعلم.");return;}
    void supabase.rpc("record_floq_auth_event",{p_action:"signup_completed"});
    setUser(data.user);
    setMessage("تم إنشاء الحساب. الحساب يبدأ بصلاحية طالب، ويجب على مدير فلوك تفعيل صلاحية المعلم من لوحة الإدارة قبل استخدام أدوات المعلم.");
