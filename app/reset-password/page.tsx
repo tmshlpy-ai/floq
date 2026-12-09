@@ -193,8 +193,10 @@ export default function ResetPasswordPage() {
             <p className="muted">تم حفظ كلمة المرور الجديدة. استخدم كلمة المرور الجديدة عند تسجيل الدخول.</p>
           ) : (
             <>
-              <label>كلمة المرور الجديدة</label>
+              <label htmlFor="reset-new-password">كلمة المرور الجديدة</label>
               <input
+                id="reset-new-password"
+                id="reset-confirm-password"
                 className="field"
                 type="password"
                 autoComplete="new-password"
@@ -203,7 +205,7 @@ export default function ResetPasswordPage() {
                 placeholder="8 أحرف على الأقل"
               />
               <p className="tiny">نفحص كلمة المرور بطريقة تحافظ على الخصوصية: يُرسل أول 5 أحرف من بصمة SHA-1 فقط إلى Have I Been Pwned، ولا تُرسل كلمة المرور أو بصمتها الكاملة.</p>
-              <label>تأكيد كلمة المرور</label>
+              <label htmlFor="reset-confirm-password">تأكيد كلمة المرور</label>
               <input
                 className="field"
                 type="password"
