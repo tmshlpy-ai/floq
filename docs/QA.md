@@ -202,3 +202,8 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 ## Grade 5 Arabic source provenance correction — 2026-12-09
 - Replaced an unverified guessed Ministry blob URL with a verified catalog page that identifies the file as the Ministry's 2026/2027 Grade 5 Arabic assessment book.
 - The source is now explicitly labeled as a third-party mirror/catalog page attributing the file to the Ministry; it is not presented as a direct Ministry-domain PDF.
+
+
+## Grade 3 Primary Arabic source provenance correction — 2026-12-09
+- Replaced an unverified guessed Ministry blob URL with a verified catalog page that identifies the Grade 3 Primary Arabic assessment book as Ministry content.
+- The source is explicitly labeled as a third-party mirror/catalog page, not a direct Ministry-domain PDF.
