@@ -193,3 +193,12 @@ test("admin health dashboard requires an admin session",async({page})=>{
  await expect(page.getByRole("heading",{name:"صحة المنصة والخدمات"})).toBeVisible();
  await expect(page.locator("body")).toContainText("تسجيل دخول المدير مطلوب");
 });
+
+for(const route of ["student/portfolio/","support/","resources/"]){
+ test(`accessibility scan for ${route}`,async({page})=>{
+  await page.goto(route,{waitUntil:"domcontentloaded"});
+  await page.locator("main").waitFor();
+  const results=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
+  expect(results.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length}))).toEqual([]);
+ });
+}

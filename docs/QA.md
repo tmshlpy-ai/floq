@@ -96,3 +96,9 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - Unit test checks that all four storage keys are unique. Manual sign-in/reload/logout tests with four real accounts in one browser are still required; users may need to sign in once again in each portal after this change.
 
 - Student portfolio now displays practical assessment scores and teacher feedback. The resource page lists approved teacher video submissions in its video library; only approved links are shown publicly.
+
+
+## Accessibility improvements — 2026-12-09
+- Added explicit accessible names to the new student portfolio, teacher tools, resource directory, support forms, and admin report-status control.
+- Added automated axe-core WCAG 2.1 A/AA scans for the student portfolio, support page, and resource directory in the Chromium, Firefox, and WebKit Playwright projects.
+- NVDA with a real Windows screen reader remains a manual acceptance test; automated axe scans do not replace screen-reader testing.
