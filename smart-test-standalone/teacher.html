@@ -156,7 +156,7 @@ const SUPABASE_KEY='sb_publishable_o0Hn14M_EktjprmXOffTAg_fe5eXWcv';
 const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const gradeNames={1:'الأول الابتدائي',2:'الثاني الابتدائي',3:'الثالث الابتدائي',4:'الرابع الابتدائي',5:'الخامس الابتدائي',6:'السادس الابتدائي',7:'سنة أولى تربية رياضية'};
 const ADMIN_MODE=true;if(ADMIN_MODE){const r=document.createElement('meta');r.name='robots';r.content='noindex,nofollow,noarchive';document.head.appendChild(r)}
-let currentUser=null,profile=null,subjects=[],exams=[],attempts=[],activeExam=null,activeAttempt=null,answers={},qIndex=0,timeLeft=0,timerHandle=null,authMode=ADMIN_MODE?'admin':'register',authTransition=false;
+let currentUser=null,profile=null,subjects=[],exams=[],attempts=[],staffStudents=[],activeExam=null,activeAttempt=null,answers={},qIndex=0,timeLeft=0,timerHandle=null,authMode=ADMIN_MODE?'admin':'register',authTransition=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
 function msg(text,kind='notice',target='authMessage'){const el=$(target);el.className='notice '+(kind==='error'?'danger-note':'');el.textContent=text;el.classList.remove('hidden')}
@@ -413,6 +413,11 @@ async function refreshData(){
  subjects=ss.data||[];exams=ee.data||[];attempts=aa||[];
  const keyMap=new Map((kk.data||[]).map(key=>[key.question_id,key]));
  exams.forEach(exam=>(exam.questions||[]).forEach(q=>{q.question_key=keyMap.get(q.id)||null}));
+ staffStudents=[];
+ if(ADMIN_MODE&&profile?.role==='teacher'){
+  const grades=[...new Set(exams.map(exam=>exam.grade).filter(Boolean))];
+  if(grades.length){const roster=await client.from('profiles').select('id,full_name,grade,last_seen_at').eq('role','student').in('grade',grades).order('full_name');if(roster.error)throw roster.error;staffStudents=roster.data||[];}
+ }
  fillSubjectFilter();updateStats();renderHome();if(ADMIN_MODE&&['admin','teacher'].includes(profile.role))renderAdmin();
 }
 function questionEditorRow(){
@@ -497,10 +502,13 @@ function renderAdmin(){
  $('adminUnsubmittedAttempts').innerHTML='<div class="toolbar"><input id="unfinishedAttemptSearch" type="search" placeholder="ابحث باسم الطالب أو الاختبار أو الصف" oninput="filterAttemptTable(\'unfinishedAttemptTable\',this.value)"><span class="tag">إجمالي المحاولات غير المسلّمة: '+unfinished.length+'</span></div>'+(unfinished.length?'<div class="tablewrap"><table id="unfinishedAttemptTable"><thead><tr><th>م</th><th>اسم الطالب</th><th>الصف</th><th>الاختبار</th><th>وقت بدء المحاولة</th><th>آخر دخول</th><th>الحالة</th><th>التفاصيل</th></tr></thead><tbody>'+unfinished.map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(a.profiles?.full_name||'طالب')+'</td><td>'+esc(gradeNames[a.profiles?.grade||a.exams?.grade]||'—')+'</td><td>'+esc(a.exams?.title||'اختبار')+'</td><td>'+smartTeacherDateTimeChip(a.started_at)+'</td><td>'+smartTeacherDateTimeChip(a.profiles?.last_seen_at)+'</td><td>لم يتم التسليم</td><td><button class="btn small light" onclick="showUnsubmittedAttempt(\''+a.id+'\')">تفاصيل المحاولة</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا توجد محاولات غير مسلّمة حاليًا.</div>');
  $('adminManualReviews').innerHTML=['admin','teacher'].includes(profile.role)&&submitted.some(a=>Number(a.manual_max_score||0)>0)?'<div class="notice">توجد إجابات مقالية أو أسئلة توصيل تحتاج إلى مراجعة يدوية. استخدم أدوات التصحيح المتاحة للمعلم أو المدير.</div>':'<div class="empty">لا توجد إجابات يدوية تنتظر التصحيح حاليًا.</div>';
  if(profile.role==='admin')renderUsers();else{
- const roster=new Map();
- attempts.forEach(a=>{if(!a.student_id)return;const item=roster.get(a.student_id)||{name:a.profiles?.full_name||'طالب',grade:a.profiles?.grade||a.exams?.grade,lastSeen:a.profiles?.last_seen_at,total:0,submitted:0};item.total++;if(a.status==='submitted')item.submitted++;if(a.profiles?.last_seen_at&&(!item.lastSeen||new Date(a.profiles.last_seen_at)>new Date(item.lastSeen)))item.lastSeen=a.profiles.last_seen_at;roster.set(a.student_id,item)});
- const rows=[...roster.values()];
- $('adminUsers').innerHTML=rows.length?'<div class="tablewrap"><table><thead><tr><th>اسم الطالب</th><th>الصف</th><th>عدد المحاولات</th><th>المسلّم</th><th>آخر دخول</th></tr></thead><tbody>'+rows.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+esc(gradeNames[p.grade]||'—')+'</td><td>'+p.total+'</td><td>'+p.submitted+'</td><td>'+smartTeacherDateTimeChip(p.lastSeen)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">سيظهر هنا الطلاب الذين بدأوا أحد اختباراتك.</div>';
+ const rows=staffStudents.map(student=>{
+  const own=attempts.filter(a=>a.student_id===student.id);
+  const publishedIds=new Set(mine.filter(e=>e.status==='published'&&String(e.grade)===String(student.grade)).map(e=>e.id));
+  const attemptedPublished=new Set(own.filter(a=>publishedIds.has(a.exam_id)).map(a=>a.exam_id));
+  return {name:student.full_name||'طالب',grade:student.grade,total:own.length,submitted:own.filter(a=>a.status==='submitted').length,inProgress:own.filter(a=>a.status==='in_progress').length,notStarted:Math.max(0,publishedIds.size-attemptedPublished.size),lastSeen:student.last_seen_at};
+ });
+ $('adminUsers').innerHTML=rows.length?'<div class="tablewrap"><table><thead><tr><th>اسم الطالب</th><th>الصف</th><th>محاولات مسلّمة</th><th>قيد التنفيذ</th><th>اختبارات لم يبدأها</th><th>آخر دخول</th></tr></thead><tbody>'+rows.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+esc(gradeNames[p.grade]||'—')+'</td><td>'+p.submitted+'</td><td>'+p.inProgress+'</td><td>'+p.notStarted+'</td><td>'+smartTeacherDateTimeChip(p.lastSeen)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا يوجد طلاب مسجلون في صفوف اختباراتك حتى الآن.</div>';
 }
 }
 async function saveMissingAnswerKey(questionId){
