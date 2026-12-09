@@ -3,14 +3,14 @@
 import { useEffect, useState } from "react";
 import { createClient, type EmailOtpType } from "@supabase/supabase-js";
 
-const SUPABASE_URL = "https://oeurmdrvohdnhmsemgll.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9YjW87TMKOAQiNS46YVmhQ_rQp_uEa5";
+const SUPABASE_URL = "https://pgaxtparyylxouvieyci.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_o0Hn14M_EktjprmXOffTAg_fe5eXWcv";
 
 const PORTALS = {
-  student: { storageKey: "floq-student-auth-v1", fallback: "/student/" },
-  teacher: { storageKey: "floq-teacher-auth-v1", fallback: "/teacher/" },
-  admin: { storageKey: "floq-admin-auth-v1", fallback: "/admin/" },
-  parent: { storageKey: "floq-parent-auth-v1", fallback: "/parent/" },
+  student: { storageKey: "smart-test-student-auth-v1", fallback: "/student/" },
+  teacher: { storageKey: "smart-test-teacher-auth-v1", fallback: "/teacher/" },
+  admin: { storageKey: "smart-test-admin-auth-v1", fallback: "/admin/" },
+  parent: { storageKey: "smart-test-parent-auth-v1", fallback: "/parent/" },
 } as const;
 
 export default function AuthCallbackPage() {
