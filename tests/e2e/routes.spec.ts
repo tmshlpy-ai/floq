@@ -253,3 +253,41 @@ test("admin institution directory remains protected before sign-in",async({page}
  await expect(page.getByRole("heading",{name:"الجامعات والكليات والمدارس"})).toBeVisible();
  await expect(page.locator("body")).toContainText("سجّل الدخول من بوابة المدير أولًا");
 });
+
+
+test("FLOQ homepage presents the main student and teacher entry points", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: /تعلّم بوضوح/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /ابدأ رحلتك التعليمية/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /دخول المعلم/ })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "القائمة الرئيسية" })).toBeVisible();
+});
+
+for (const width of [320, 360, 390, 768]) {
+  test(`homepage has no horizontal overflow at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 820 });
+    await page.goto("./");
+    await expect(page.getByRole("heading", { name: /تعلّم بوضوح/ })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+}
+
+test("PWA manifest exposes standalone install metadata", async ({ page, request }) => {
+  await page.goto("./");
+  const manifestHref = await page.locator('link[rel="manifest"]').getAttribute("href");
+  expect(manifestHref).toContain("manifest.webmanifest");
+  const response = await request.get("http://127.0.0.1:4173/floq/manifest.webmanifest");
+  expect(response.ok()).toBeTruthy();
+  const manifest = await response.json();
+  expect(manifest.display).toBe("standalone");
+  expect(manifest.start_url).toBe("/floq/");
+  expect(manifest.icons.length).toBeGreaterThan(0);
+});
+
+test("service worker registers with the FLOQ app scope", async ({ page }) => {
+  await page.goto("./");
+  await page.waitForFunction(() => "serviceWorker" in navigator);
+  await page.waitForFunction(async () => Boolean(await navigator.serviceWorker.getRegistration("/floq/")), null, { timeout: 10000 });
+  const scope = await page.evaluate(async () => (await navigator.serviceWorker.getRegistration("/floq/"))?.scope ?? "");
+  expect(scope).toContain("/floq/");
+});
