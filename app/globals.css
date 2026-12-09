@@ -481,3 +481,6 @@ body{background:radial-gradient(ellipse at 12% 0%,#e9efff 0,transparent 34%),lin
  .home-mobile-nav a{padding-inline:9px}
  .home-trust-row{font-size:9px}
 }
+
+.schools-governorates>div{align-items:flex-start;flex-direction:column;justify-content:flex-start}
+.schools-governorates small{color:var(--muted);font-size:10px;line-height:1.6}
