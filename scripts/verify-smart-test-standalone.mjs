@@ -19,3 +19,16 @@ if (!Array.isArray(routes.rewrites) || routes.rewrites.length < 2) {
   throw new Error("Expected student and teacher route rewrites");
 }
 console.log("PASS vercel.json: student and teacher rewrites found");
+
+const teacherHtml = fs.readFileSync("smart-test-standalone/teacher.html", "utf8");
+for (const [label, needle] of [
+  ["teacher role is accepted", "if(ADMIN_MODE&&!['admin','teacher'].includes(p.role))"],
+  ["teacher and admin enter the staff dashboard", "if(ADMIN_MODE&&['admin','teacher'].includes(p.role))"],
+  ["staff dashboard role guard", "if(!profile||!['admin','teacher'].includes(profile.role))return;"],
+  ["teacher-only controls are hidden", "button.classList.toggle('hidden',teacherMode)"],
+  ["login audit remains admin-only", "if(!ADMIN_MODE||profile?.role!=='admin')return;"]
+]) {
+  if (!teacherHtml.includes(needle)) throw new Error(`Missing security/role check: ${label}`);
+  console.log(`PASS teacher portal: ${label}`);
+}
+
