@@ -71,7 +71,7 @@ bank as (
 inserted_questions as (
  insert into public.questions(bank_id,body,explanation,difficulty,points,sort_order,question_type,question_config)
  select b.id,seed.body,seed.explanation,seed.difficulty,1,seed.sort_order,'multiple_choice',
- jsonb_build_object('provenance',jsonb_build_object('source_title','وزارة التربية والتعليم – كتاب الأداءات والتقييمات، اللغة العربية، الصف الخامس الابتدائي، الفصل الأول 2026/2027','source_url','https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Primary/Primary5/Term1/Book_of_Performance_and_Evaluations/Arabic_prim5_t1_Assmt.pdf','source_page',seed.source_page,'unit',seed.unit,'lesson',seed.lesson))
+ jsonb_build_object('provenance',jsonb_build_object('source_title','كتاب الأداءات والتقييمات لغة عربية خامسة ابتدائي الترم الأول 2027 – صفحة تعريف بالملف (المصدر المنسوب: وزارة التربية والتعليم)','source_url','https://www.nezakr.net/edu/p/3311/','source_page',seed.source_page,'unit',seed.unit,'lesson',seed.lesson))
  from seed cross join bank b returning id,sort_order
 ),
 inserted_options as (
