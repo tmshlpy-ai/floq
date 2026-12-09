@@ -29,7 +29,16 @@ self.addEventListener("fetch", (event) => {
         event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)));
       }
       return response;
-    }).catch(async () => (await caches.match(request)) || (await caches.match(OFFLINE_URL))));
+    }).catch(async () => {
+      const cachedPage = await caches.match(request);
+      if (cachedPage) return cachedPage;
+      const offlinePage = await caches.match(OFFLINE_URL);
+      if (offlinePage) return offlinePage;
+      return new Response(
+        '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>أنت غير متصل — SMART TEST</title><body style="font-family:system-ui,sans-serif;background:#F5F6F8;color:#172B4D;padding:2rem;line-height:1.9"><main><h1>أنت غير متصل بالإنترنت</h1><p>لا يمكنك تسجيل الدخول أو بدء اختبار جديد دون اتصال. أعد الاتصال بالإنترنت ثم حاول مرة أخرى.</p><p>إذا كنت قد بدأت اختبارًا، لا تغلق التطبيق حتى تعود الشبكة وتتم مزامنة إجاباتك.</p></main></body></html>',
+        { headers: { "Content-Type": "text/html; charset=utf-8" } }
+      );
+    }));
     return;
   }
   if (url.pathname.includes("/_next/static/") || url.pathname.endsWith(".svg") || url.pathname.endsWith(".webmanifest")) {
