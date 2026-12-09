@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { teacherSupabase as supabase } from "../../lib/supabase";
+import { isLeakedPassword } from "../../lib/password-security";
 
 type Grade={id:string;name:string};
 type Subject={id:string;name:string};
@@ -142,7 +143,11 @@ export default function TeacherPage(){
    setMessage("كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي على حرف كبير وصغير ورقم ورمز.");
    return;
   }
-  setBusy(true);setMessage("");
+  setBusy(true);setMessage("جارٍ فحص كلمة المرور بأمان...");
+  try {
+   if(await isLeakedPassword(password)){setBusy(false);setMessage("كلمة المرور ظهرت في تسريبات سابقة. اختر كلمة مرور مختلفة.");return;}
+  } catch {setBusy(false);setMessage("تعذر التحقق الآمن من كلمة المرور حاليًا. لم نرسل كلمة المرور؛ حاول مرة أخرى بعد استقرار الاتصال.");return;}
+  setMessage("");
   const {data,error}=await supabase.auth.signUp({
    email:email.trim(),
    password,
