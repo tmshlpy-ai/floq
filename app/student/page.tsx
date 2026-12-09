@@ -919,7 +919,7 @@ export default function StudentPage() {
           <Link href="/student/insights/">تحليل التقدم</Link>
           <Link href="/ai/">المساعد الذكي</Link>
           <details className="portal-more"><summary>كل خدماتي</summary><div className="portal-more-menu">
-            <Link href="/student/classes/">فصولي</Link><Link href="/student/activity/">سجل النشاط</Link><Link href="/student/mistakes/">مراجعة الأخطاء</Link><Link href="/student/parent-link/">ربط ولي الأمر</Link><Link href="/student/leaderboard/">لوحة الشرف</Link><Link href="/student/challenges/">التحديات</Link><Link href="/student/certificates/">الشهادات</Link><Link href="/student/portfolio/">ملف الإنجاز</Link><Link href="/student/past-exams/">أرشيف الامتحانات السابقة</Link><Link href="/resources/">الموارد والجامعات</Link><Link href="/support/">الدعم والتقييم</Link><Link href="/verify/">التحقق من الشهادات</Link><Link href="/parent/">بوابة ولي الأمر</Link>
+            <Link href="/student/classes/">فصولي</Link><Link href="/student/activity/">سجل النشاط</Link><Link href="/student/mistakes/">مراجعة الأخطاء</Link><Link href="/student/parent-link/">ربط ولي الأمر</Link><Link href="/student/leaderboard/">لوحة الشرف</Link><Link href="/student/challenges/">التحديات</Link><Link href="/student/certificates/">الشهادات</Link><Link href="/student/portfolio/">ملف الإنجاز</Link><Link href="/resources/">الموارد والجامعات</Link><Link href="/support/">الدعم والتقييم</Link><Link href="/verify/">التحقق من الشهادات</Link><Link href="/parent/">بوابة ولي الأمر</Link>
           </div></details>
           <button className="btn btn-light" onClick={logout}>تسجيل الخروج</button>
         </nav>
