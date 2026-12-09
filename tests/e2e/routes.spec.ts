@@ -68,6 +68,13 @@ test("legacy students can request a secure passwordless email sign-in link", asy
   await expect(emailLink).toBeEnabled();
 });
 
+
+test("email confirmation callback renders and stays non-indexable", async ({ page }) => {
+  await page.goto("auth/callback/?portal=student&next=%2Fstudent%2F");
+  await expect(page.getByRole("heading", { name: "تأكيد حسابك" })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+});
+
 test("password reset route rejects a missing recovery session",async({page})=>{
  await page.goto("reset-password/");
  await expect(page.locator("body")).toContainText("رابط الاستعادة غير صالح");
