@@ -1,13 +1,20 @@
-const CACHE_NAME = "floq-shell-v1";
-const APP_ROOT = "/floq/";
-const OFFLINE_URL = APP_ROOT + "offline.html";
-const CORE_URLS = [APP_ROOT, OFFLINE_URL, APP_ROOT + "icon.svg", APP_ROOT + "icon-192.png", APP_ROOT + "icon-512.png", APP_ROOT + "manifest.webmanifest"];
+const CACHE_NAME = "smart-test-shell-v1";
+const APP_ROOT = new URL(self.registration.scope).pathname;
+const OFFLINE_URL = new URL("offline.html", self.registration.scope).pathname;
+const CORE_URLS = [
+  APP_ROOT,
+  OFFLINE_URL,
+  new URL("icon.svg", self.registration.scope).pathname,
+  new URL("icon-192.png", self.registration.scope).pathname,
+  new URL("icon-512.png", self.registration.scope).pathname,
+  new URL("manifest.webmanifest", self.registration.scope).pathname
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_URLS)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("floq-shell-") && key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("smart-test-shell-") && key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", (event) => {
   const request = event.request;

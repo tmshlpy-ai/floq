@@ -8,8 +8,9 @@ export default function ServiceWorkerRegistration() {
     update();
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
+    const basePath = process.env.GITHUB_PAGES === "true" ? "/floq" : "";
     if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-      navigator.serviceWorker.register("/floq/sw.js", { scope: "/floq/" }).catch(() => {
+      navigator.serviceWorker.register(`${basePath}/sw.js`, { scope: `${basePath}/` }).catch(() => {
         // The site remains usable as a normal website if installation is unavailable.
       });
     }
