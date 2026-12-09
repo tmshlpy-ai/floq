@@ -178,3 +178,9 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - Added 50 original Arabic questions aligned to selected Grade 3 Preparatory Term 1 topics in the Ministry assessment book.
 - The question set covers family respect, sportsmanship in «أغلى من الذهب», friendship, youth, active/passive participles, transitive/intransitive verbs, weak alif, and persuasive writing.
 - Scope is explicitly selected topics, not the full semester. The exam is published for the matching grade and subject.
+
+
+## Grade-specific exam expansion — Grade 3 Primary Arabic — 2026-12-09
+- Added 50 original Arabic questions aligned to selected Grade 3 Primary Term 1 topics in the Ministry assessment book.
+- The exam covers planting and environmental care, perseverance, hidden teamwork, success habits, question words, demonstratives, and syllabic awareness.
+- Verified in the live database: 50 questions, 200 answer options, and 50 private answer keys; 60 minutes and two attempts. Scope is selected topics, not the full semester.
