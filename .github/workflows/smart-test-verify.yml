@@ -3,18 +3,7 @@ name: Verify SMART TEST unified branch
 on:
   push:
     branches: [smart-test-unified]
-  pull_request:
-    branches: [main]
-    paths:
-      - "app/**"
-      - "lib/**"
-      - "public/**"
-      - "tests/**"
-      - "supabase/**"
-      - "package.json"
-      - "next.config.ts"
-      - "playwright.config.ts"
-      - ".github/workflows/smart-test-verify.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
