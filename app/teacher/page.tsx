@@ -170,6 +170,7 @@ export default function TeacherPage(){
   if(error){window.localStorage.removeItem("floq-auth-flow");setMessage(authErrorArabic(error.message));return;}
   if(data.user&&data.session){
    const {error:transferError}=await supabase.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
+   if(!transferError)await supabase.auth.updateUser({data:{auth_flow_hint:null}});
    await recoverySupabase.auth.signOut({scope:"local"});
    window.localStorage.removeItem("floq-auth-flow");
    if(transferError){setMessage("تم إنشاء الحساب لكن تعذر تجهيز جلسة المعلم. سجّل الدخول من بوابة المعلم.");return;}
