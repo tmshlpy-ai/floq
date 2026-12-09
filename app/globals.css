@@ -225,3 +225,6 @@ body{background:radial-gradient(ellipse at 12% 0%,#e9efff 0,transparent 34%),lin
  .portal-student .student-welcome{padding:25px 20px}
  .portal-student .student-welcome-art{flex-basis:66px;width:66px;height:66px;font-size:38px}
 }
+
+/* Four learning pathways on the FLOQ landing page */
+.stage-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
