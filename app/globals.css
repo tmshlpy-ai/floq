@@ -232,3 +232,19 @@ body{background:radial-gradient(ellipse at 12% 0%,#e9efff 0,transparent 34%),lin
 .status-dot{display:inline-grid;place-items:center;width:22px;height:22px;margin-inline-end:6px;border-radius:50%;font-size:12px;font-weight:900;vertical-align:middle}
 .status-done{background:#e5f6ef;color:#12815e}
 .status-pending{background:#fff3d9;color:#98650a}
+
+/* Desktop dashboard layout: dedicated RTL navigation rail + workspace */
+.portal-shell:has(.portal-nav){display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:20px;align-items:start}
+.portal-shell:has(.portal-nav)>.topbar{grid-column:1/-1;grid-row:1}
+.portal-shell:has(.portal-nav)>.portal-nav{grid-column:1;grid-row:2;position:sticky;top:16px;display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:13px;border-radius:20px;background:rgba(255,255,255,.9);box-shadow:var(--floq-shadow);max-height:calc(100vh - 32px);overflow-y:auto}
+.portal-shell:has(.portal-nav)>:not(.topbar):not(.portal-nav){grid-column:2;min-width:0}
+.portal-shell:has(.portal-nav)>.portal-nav>a,.portal-shell:has(.portal-nav)>.portal-nav>details>summary{width:100%;justify-content:flex-start;min-height:44px;padding:10px 13px;border-radius:12px}
+.portal-shell:has(.portal-nav)>.portal-nav>details{width:100%}
+.portal-shell:has(.portal-nav) .portal-more-menu{right:calc(100% + 10px);top:0;min-width:245px}
+.portal-shell:has(.portal-nav) .portal-hero{min-height:170px}
+@media(max-width:900px){
+ .portal-shell:has(.portal-nav){display:block}
+ .portal-shell:has(.portal-nav)>.portal-nav{position:static;max-height:none;display:flex;flex-direction:row;align-items:center;overflow-x:auto;overflow-y:visible;white-space:nowrap;margin:0 0 18px}
+ .portal-shell:has(.portal-nav)>.portal-nav>a,.portal-shell:has(.portal-nav)>.portal-nav>details>summary{width:auto;flex:0 0 auto}
+ .portal-shell:has(.portal-nav) .portal-more-menu{right:12px;top:auto}
+}
