@@ -175,8 +175,14 @@ export default function TeacherPage(){
    window.localStorage.removeItem("floq-auth-flow");
    if(transferError){setMessage("تم إنشاء الحساب لكن تعذر تجهيز جلسة المعلم. سجّل الدخول من بوابة المعلم.");return;}
    void supabase.rpc("record_floq_auth_event",{p_action:"signup_completed"});
+   const { data: applicationResult, error: applicationError } = await supabase.rpc("submit_teacher_application", { p_note: "" });
+   if (!applicationError) {
+    setApplicationStatus((applicationResult ?? "pending") as "none" | "pending" | "approved" | "rejected");
+   }
    setUser(data.user);
-   setMessage("تم إنشاء الحساب. الحساب يبدأ بصلاحية طالب، ويجب على مدير فلوك تفعيل صلاحية المعلم من لوحة الإدارة قبل استخدام أدوات المعلم.");
+   setMessage(applicationError
+    ? "تم إنشاء الحساب، لكن تعذر إرسال طلب اعتماد المعلم تلقائيًا. استخدم زر إرسال طلب الانضمام الظاهر أسفل الصفحة."
+    : "تم إنشاء الحساب وإرسال طلب اعتماد المعلم. ستتمكن من استخدام أدوات المعلم بعد موافقة الإدارة.");
   }else{
    setNeedsEmailConfirmation(true);
    setEmailCooldownRemaining(60);
