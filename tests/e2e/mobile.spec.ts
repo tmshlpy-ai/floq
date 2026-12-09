@@ -9,7 +9,7 @@ for (const width of [320, 360, 390, 430, 768]) {
   });
 }
 
-for (const route of ["student/", "teacher/", "resources/", "schools/"]) {
+for (const route of ["student/", "teacher/", "parent/", "admin/", "resources/", "schools/"]) {
   test(`mobile route ${route} stays inside the viewport`, async ({ page }) => {
     await page.goto(route);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
