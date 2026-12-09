@@ -233,7 +233,7 @@ export default function StudentRegistrationPage() {
   return (
     <main className="shell registration-page">
       <header className="topbar">
-        <Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link>
+        <Link className="brand" href="/"><span className="mark">F</span>SMART TEST</Link>
         <Link className="pill" href="/student/">لديك حساب؟ تسجيل الدخول</Link>
       </header>
       <section className="registration-wrap">
@@ -337,7 +337,7 @@ export default function StudentRegistrationPage() {
           <p className="registration-footnote">بإكمال التسجيل، ستُحفظ بياناتك في ملفك الشخصي، ولن تظهر بيانات طلاب المؤسسات الأخرى في مساحتك.</p>
         </div>
       </section>
-      <footer className="footer">FLOQ — فلوك · تعليم منظم لكل طالب</footer>
+      <footer className="footer">SMART TEST — اختبر بذكاء · تعليم منظم لكل طالب</footer>
     </main>
   );
 }
