@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { adminSupabase as supabase } from "../../../lib/supabase";
 
 type University = { id: string; university: string; governorate: string; institution_type: string };
-type Faculty = { id: string; university_id: string; faculty_name: string; branch: string; verification_status: string };
+type Faculty = { id: string; university_id: string; faculty_name: string; branch: string; verification_status: string; source_url: string | null };
 type Teacher = { id: string; display_name: string; university_id: string | null };
 type School = { id: string; governorate: string; educational_directorate: string; school_name: string; school_type: string; active: boolean; verified: boolean };
 
@@ -35,7 +35,7 @@ export default function AdminInstitutionsPage() {
     if (profile?.role !== "admin") { setAllowed(false); setMessage("هذه الصفحة متاحة لمدير المنصة فقط."); setLoading(false); return; }
     const [u,f,t,s] = await Promise.all([
       supabase.from("universities_directory").select("id,university,governorate,institution_type").eq("active",true).order("university"),
-      supabase.from("institution_faculties").select("id,university_id,faculty_name,branch,verification_status").order("faculty_name"),
+      supabase.from("institution_faculties").select("id,university_id,faculty_name,branch,verification_status,source_url").order("faculty_name"),
       supabase.from("profiles").select("id,display_name,university_id").eq("role","teacher").order("display_name"),
       supabase.from("school_directory").select("id,governorate,educational_directorate,school_name,school_type,active,verified").order("governorate").limit(300),
     ]);
@@ -76,6 +76,8 @@ export default function AdminInstitutionsPage() {
   }
 
   async function approveFaculty(id: string) {
+    const faculty = faculties.find((item) => item.id === id);
+    if (!faculty?.source_url || !faculty.source_url.startsWith("https://")) { setMessage("أضف رابط المصدر الرسمي للكلية قبل اعتمادها."); return; }
     const { error } = await supabase.from("institution_faculties").update({ active: true, verification_status: "official_source" }).eq("id", id);
     if (error) setMessage("تعذر اعتماد الكلية: " + error.message);
     else { setMessage("تم اعتماد الكلية وإتاحتها في التسجيل."); await load(); }
