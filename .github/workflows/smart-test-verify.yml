@@ -2,7 +2,7 @@ name: Verify SMART TEST unified branch
 
 on:
   push:
-    branches: [smart-test-unified]
+    branches: [smart-test-unified, smart-test-ux-routing-2026-12-09]
   workflow_dispatch:
 
 permissions:
@@ -19,7 +19,7 @@ jobs:
       GITHUB_PAGES: "true"
       NEXT_BASE_PATH: "/floq/smart-test"
       NEXT_PUBLIC_BASE_PATH: "/floq/smart-test"
-      NEXT_PUBLIC_SITE_URL: "https://tmshlpy-ai.github.io/floq/smart-test/"
+      NEXT_PUBLIC_SITE_URL: "https://smart-test-seven.vercel.app/"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
