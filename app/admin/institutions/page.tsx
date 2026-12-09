@@ -21,6 +21,7 @@ export default function AdminInstitutionsPage() {
   const [facultyUniversity, setFacultyUniversity] = useState("");
   const [facultyName, setFacultyName] = useState("");
   const [facultyBranch, setFacultyBranch] = useState("");
+  const [facultySourceUrl, setFacultySourceUrl] = useState("");
   const [schoolGovernorate, setSchoolGovernorate] = useState("القاهرة");
   const [schoolDirectorate, setSchoolDirectorate] = useState("");
   const [schoolName, setSchoolName] = useState("");
@@ -67,10 +68,17 @@ export default function AdminInstitutionsPage() {
       faculty_name: facultyName.trim(),
       branch: facultyBranch.trim(),
       verification_status: "pending_review",
+      source_url: facultySourceUrl.trim() || null,
       active: false,
     });
     if (error) setMessage("تعذر إضافة الكلية: " + error.message);
-    else { setFacultyName(""); setFacultyBranch(""); setMessage("أُضيفت الكلية للمراجعة. لن تظهر للطلاب قبل اعتمادها."); await load(); }
+    else { setFacultyName(""); setFacultyBranch(""); setFacultySourceUrl(""); setMessage("أُضيفت الكلية للمراجعة. لن تظهر للطلاب قبل اعتمادها."); await load(); }
+  }
+
+  async function approveFaculty(id: string) {
+    const { error } = await supabase.from("institution_faculties").update({ active: true, verification_status: "official_source" }).eq("id", id);
+    if (error) setMessage("تعذر اعتماد الكلية: " + error.message);
+    else { setMessage("تم اعتماد الكلية وإتاحتها في التسجيل."); await load(); }
   }
 
   async function addSchool() {
@@ -102,8 +110,8 @@ export default function AdminInstitutionsPage() {
     {allowed && <>
       <section className="panel">
         <div className="row-between"><h2>الجامعات والكليات ({faculties.length})</h2><span className="pill">{universities.length} مؤسسة في الدليل</span></div>
-        <div className="table-wrap"><table><thead><tr><th>الجامعة</th><th>الكلية / الفرع</th><th>الحالة</th></tr></thead><tbody>
-          {faculties.map(item=><tr key={item.id}><td>{universityNames.get(item.university_id) ?? "جامعة غير معروفة"}</td><td>{item.faculty_name} {item.branch && "— "+item.branch}</td><td>{item.verification_status === "official_source" ? "مصدر رسمي" : "مراجعة مطلوبة"}</td></tr>)}
+        <div className="table-wrap"><table><thead><tr><th>الجامعة</th><th>الكلية / الفرع</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>
+          {faculties.map(item=><tr key={item.id}><td>{universityNames.get(item.university_id) ?? "جامعة غير معروفة"}</td><td>{item.faculty_name} {item.branch && "— "+item.branch}</td><td>{item.verification_status === "official_source" ? "مصدر رسمي" : "مراجعة مطلوبة"}</td><td>{item.verification_status === "official_source" ? "—" : <button className="btn btn-light" onClick={()=>void approveFaculty(item.id)}>اعتماد بعد التحقق</button>}</td></tr>)}
         </tbody></table></div>
       </section>
       <section className="panel">
@@ -111,6 +119,7 @@ export default function AdminInstitutionsPage() {
         <label>الجامعة</label><select className="field" value={facultyUniversity} onChange={e=>setFacultyUniversity(e.target.value)}><option value="">اختر الجامعة</option>{universities.map(u=><option key={u.id} value={u.id}>{u.university}</option>)}</select>
         <label>اسم الكلية</label><input className="field" value={facultyName} onChange={e=>setFacultyName(e.target.value)} placeholder="اسم الكلية كما يظهر في الموقع الرسمي"/>
         <label>الفرع (اختياري)</label><input className="field" value={facultyBranch} onChange={e=>setFacultyBranch(e.target.value)} placeholder="بنين / بنات / فرع"/>
+        <label>رابط المصدر الرسمي (مطلوب قبل الاعتماد)</label><input className="field" type="url" value={facultySourceUrl} onChange={e=>setFacultySourceUrl(e.target.value)} placeholder="https://university.edu.eg/..."/>
         <button className="btn" onClick={()=>void addFaculty()}>إضافة للمراجعة</button>
       </section>
       <section className="panel">
