@@ -59,6 +59,13 @@ test("homepage explains the four-step student journey", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "متابعة ولي الأمر" })).toHaveCount(1);
 });
 
+
+test("resource hub provides searchable teacher and content discovery", async ({ page }) => {
+  await page.goto("resources/");
+  await expect(page.getByLabel("ابحث عن معلم أو تخصص")).toBeVisible();
+  await expect(page.getByLabel("ابحث في المحتوى التعليمي")).toBeVisible();
+});
+
 test("school directory links to all 27 governorates and labels external sources", async ({ page }) => {
   await page.goto("schools/");
   await expect(page.getByRole("heading", { name: "دليل استرشادي لمدارس المحافظات الـ27" })).toBeVisible();
