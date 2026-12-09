@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SchoolsDirectoryClient from "./directory-client";
 
+const publicBaseUrl = process.env.GITHUB_PAGES === "true" ? "https://tmshlpy-ai.github.io/floq" : (process.env.NEXT_PUBLIC_SITE_URL || "https://smart-test-unified.vercel.app").replace(/\/$/, "");
+
 export const metadata: Metadata = {
   title: "دليل المدارس المصرية حسب المحافظة",
   description: "دليل المدارس التي تم التحقق من بياناتها ومصادرها الرسمية في محافظات مصر، مع توضيح المحافظات التي ما زالت بياناتها قيد الاستكمال.",
-  alternates: { canonical: "https://tmshlpy-ai.github.io/floq/schools/" },
-  openGraph: { title: "دليل المدارس المصرية | SMART TEST", description: "ابحث في بيانات المدارس المعتمدة حسب المحافظة والإدارة التعليمية.", url: (process.env.NEXT_PUBLIC_SITE_URL || "https://smart-test-unified.vercel.app").replace(/\/$/, "") + "/schools/", siteName: "SMART TEST | اختبر بذكاء", locale: "ar_EG", type: "website" },
+  alternates: { canonical: publicBaseUrl + "/schools/" },
+  openGraph: { title: "دليل المدارس المصرية | SMART TEST", description: "ابحث في بيانات المدارس المعتمدة حسب المحافظة والإدارة التعليمية.", url: publicBaseUrl + "/schools/", siteName: "SMART TEST | اختبر بذكاء", locale: "ar_EG", type: "website" },
 };
 
 export default function SchoolsDirectoryPage() {
