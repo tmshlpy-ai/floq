@@ -55,3 +55,19 @@ test("service worker registers for the GitHub Pages application scope", async ({
   expect(registration).not.toBeNull();
   expect(registration!.scope).toContain("/floq/");
 });
+
+
+test("offline navigation shows the cached Arabic offline fallback", async ({ page, context }) => {
+  await page.goto("./");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 15000 });
+  await context.setOffline(true);
+  try {
+    await page.goto("student/");
+    await expect(page.getByRole("heading", { name: "أنت غير متصل بالإنترنت" })).toBeVisible();
+    await expect(page.getByText(/تسجيل الدخول والامتحانات وحفظ الإجابات تحتاج إلى اتصال بالإنترنت/)).toBeVisible();
+  } finally {
+    await context.setOffline(false);
+  }
+});
