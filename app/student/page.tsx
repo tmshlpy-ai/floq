@@ -389,6 +389,29 @@ export default function StudentPage() {
     }
   }
 
+  async function sendEmailLoginLink() {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) {
+      setMessage("اكتب البريد الإلكتروني المرتبط بحسابك أولًا.");
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    const { error } = await supabase.auth.signInWithOtp({
+      email: normalizedEmail,
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/student/`,
+      },
+    });
+    setBusy(false);
+    if (error) {
+      setMessage("تعذر إرسال رابط الدخول الآمن: " + authMessage(error));
+      return;
+    }
+    setMessage("إذا كان البريد مرتبطًا بحساب طالب، فقد أرسلنا إليه رابط دخول آمن. افتح الرسالة واضغط الرابط مرة واحدة؛ ستدخل إلى حسابك ودرجاتك ومحاولاتك دون الحاجة إلى كلمة مرور.");
+  }
+
   async function sendPasswordReset() {
     if (emailCooldownRemaining > 0) {
       setMessage(`انتظر ${emailCooldownRemaining} ثانية قبل طلب رابط استعادة جديد.`);
@@ -849,9 +872,14 @@ export default function StudentPage() {
               {busy ? (mode === "signup" ? "جارٍ إنشاء الحساب..." : "جارٍ تسجيل الدخول...") : mode === "login" ? "دخول الطالب" : "إنشاء الحساب"}
             </button>
             {mode === "login" && (
-              <button className="text-btn" disabled={busy || !email.trim() || emailCooldownRemaining > 0} onClick={sendPasswordReset}>
-                نسيت كلمة المرور؟
-              </button>
+              <>
+                <button className="text-btn" disabled={busy || !email.trim()} onClick={sendEmailLoginLink}>
+                  دخول برابط آمن إلى البريد (بدون كلمة مرور)
+                </button>
+                <button className="text-btn" disabled={busy || !email.trim() || emailCooldownRemaining > 0} onClick={sendPasswordReset}>
+                  نسيت كلمة المرور؟
+                </button>
+              </>
             )}
             <Link className="text-btn" href="/student/register/">
               ليس لديك حساب؟ أنشئ حسابًا جديدًا خطوة بخطوة
