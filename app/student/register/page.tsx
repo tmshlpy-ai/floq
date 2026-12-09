@@ -329,7 +329,7 @@ export default function StudentRegistrationPage() {
             <label htmlFor="reg-password">كلمة المرور</label>
             <input id="reg-password" className="field" type="password" maxLength={128} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="8 أحرف على الأقل" />
             <p className="password-hint">يجب أن تحتوي على حرف صغير وحرف كبير ورقم ورمز خاص.</p>
-            <p className="tiny">قبل إنشاء الحساب نفحص كلمة المرور عبر خدمة Have I Been Pwned بطريقة تحافظ على الخصوصية: يُرسل أول 5 أحرف من بصمة SHA-1 فقط، ولا تُرسل كلمة المرور أو بصمتها الكاملة. إذا تعذر الفحص فلن نكمل التسجيل حتى نعيد المحاولة.</p>
+            <p className="tiny">قبل إنشاء الحساب نفحص كلمة المرور عبر خدمة Have I Been Pwned بطريقة تحافظ على الخصوصية: يُرسل أول 5 أحرف من بصمة SHA-1 فقط، ولا تُرسل كلمة المرور أو بصمتها الكاملة. إذا تعذر الفحص، سنكمل مع اشتراط كلمة مرور قوية وفريدة.</p>
             <div className="registration-summary">
               <strong>مراجعة بياناتك</strong>
               <span>{name} · {gender === "male" ? "طالب" : "طالبة"}</span>
