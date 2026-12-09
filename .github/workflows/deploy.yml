@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   build-and-deploy:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -78,18 +78,21 @@ jobs:
         working-directory: smarttest-source
         env:
           NEXT_BASE_PATH: "/floq/smart-test"
+          NEXT_PUBLIC_BASE_PATH: "/floq/smart-test"
           NEXT_PUBLIC_SITE_URL: "https://tmshlpy-ai.github.io/floq/smart-test/"
         run: npm run build
       - name: End-to-end tests SMART TEST
         working-directory: smarttest-source
         env:
           NEXT_BASE_PATH: "/floq/smart-test"
+          NEXT_PUBLIC_BASE_PATH: "/floq/smart-test"
           NEXT_PUBLIC_SITE_URL: "https://tmshlpy-ai.github.io/floq/smart-test/"
         run: npm run test:e2e
       - name: Smoke test SMART TEST export
         working-directory: smarttest-source
         env:
           NEXT_BASE_PATH: "/floq/smart-test"
+          NEXT_PUBLIC_BASE_PATH: "/floq/smart-test"
           NEXT_PUBLIC_SITE_URL: "https://tmshlpy-ai.github.io/floq/smart-test/"
         run: node scripts/smoke-check.mjs
       - name: Add SMART TEST alongside FLOQ
