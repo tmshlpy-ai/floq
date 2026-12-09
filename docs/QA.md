@@ -102,3 +102,11 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - Added explicit accessible names to the new student portfolio, teacher tools, resource directory, support forms, and admin report-status control.
 - Added automated axe-core WCAG 2.1 A/AA scans for the student portfolio, support page, and resource directory in the Chromium, Firefox, and WebKit Playwright projects.
 - NVDA with a real Windows screen reader remains a manual acceptance test; automated axe scans do not replace screen-reader testing.
+
+
+## Public homepage and school directory update — 2026-12-09
+- Replaced the public landing page with a redesigned Arabic-first layout: clearer student/teacher entry points, four education pathways, feature cards, accessible FAQ controls, and a mobile-first responsive layout.
+- Added a public `/schools/` directory with search, governorate/type filters, 27-governorate coverage status, and verified-only records. Added the route to the public sitemap and smoke/E2E checks.
+- Current verified school coverage is still 11 entries in Kafr El Sheikh only. The remaining governorates are explicitly marked pending; no unverified school names were fabricated.
+- Added 24 historical Tanta University Sports Sciences summer-course leads from an official 2024/2025 announcement. They are inactive and `needs_review` until reconciled against the current 2026/2027 course-code and study-plan records; they are not shown as current student courses.
+- Automated deployment and browser regression checks are running for these changes. Device-specific PWA install acceptance and physical NVDA/Safari/Edge testing remain manual release gates.
