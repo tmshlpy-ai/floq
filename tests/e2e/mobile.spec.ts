@@ -24,4 +24,8 @@ test("mobile install control stays reachable and does not cover the primary acti
   expect(box).not.toBeNull();
   expect(box!.x).toBeGreaterThanOrEqual(0);
   expect(box!.y).toBeGreaterThanOrEqual(0);
+  const theme = await page.locator(".appearance-toggle").boundingBox();
+  expect(theme).not.toBeNull();
+  const overlaps = box!.x < theme!.x + theme!.width && box!.x + box!.width > theme!.x && box!.y < theme!.y + theme!.height && box!.y + box!.height > theme!.y;
+  expect(overlaps).toBe(false);
 });
