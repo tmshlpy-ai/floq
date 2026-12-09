@@ -164,7 +164,7 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 
 ## Scheduled exam offline-sync grace — 2026-12-09
 - The student timer now uses the earlier of the exam duration deadline and the scheduled closing time.
-- Answer writes are blocked after the scheduled closing time plus a 15-minute reconnection window. The UI auto-submits at the close; the grace exists only so locally cached answers can sync after a brief outage.
+- Answer writes are blocked after the earlier of the duration deadline or scheduled closing time plus a 15-minute reconnection window. The UI auto-submits at the deadline; the grace exists only so locally cached answers can sync after a brief outage. Final submission is still marked expired when the actual deadline has passed.
 - Final submission after the scheduled close is marked `expired` by the database, even when the saved answers are graded. A real-device airplane-mode test remains mandatory to validate the complete flow.
 
 
