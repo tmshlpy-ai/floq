@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function SchoolsDirectoryPage() {
   return <main className="shell schools-page">
-    <header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>SMART TEST</Link><Link className="pill" href="/">الرئيسية</Link></header>
+    <header className="topbar"><Link className="brand" href="/"><span className="mark">S</span>SMART TEST</Link><Link className="pill" href="/">الرئيسية</Link></header>
     <section className="page-head"><span className="eyebrow">دليل المؤسسات التعليمية</span><h1>دليل المدارس المصرية</h1><p className="muted">ابحث حسب المحافظة والإدارة التعليمية ونوع المدرسة. لا تظهر في الدليل إلا السجلات التي اجتازت التحقق من مصدرها.</p></section>
     <SchoolsDirectoryClient />
     <section className="schools-source-note" aria-labelledby="schools-official-sources">
