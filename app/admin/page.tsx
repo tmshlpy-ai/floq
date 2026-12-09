@@ -296,7 +296,7 @@ export default function AdminPage() {
               </section>
 
               <section className="panel"><h2>مركز الخدمة والبلاغات</h2><p className="muted">متابعة بلاغات المستخدمين وتقييمات المنصة ومساهمات المعلمين الجديدة.</p><Link className="btn btn-light" href="/admin/services/">فتح مركز الخدمة</Link></section><section className="panel"><h2>اعتماد المحتوى</h2><p className="muted">راجع الدروس والواجبات قبل ظهورها للطلاب.</p><Link className="btn" href="/admin/review/">فتح قائمة مراجعة المحتوى</Link></section>
-              <section className="panel"><h2>تقارير النظام</h2><p className="muted">إحصائيات الحسابات والفصول والاختبارات والنشاط خلال آخر 7 أيام.</p><Link className="btn btn-light" href="/admin/analytics/">فتح تقارير المنصة</Link></section>
+              <section className="panel"><h2>صحة المنصة</h2><p className="muted">فحص اتصال قاعدة البيانات والإنترنت وعامل الخدمة من لوحة الإدارة.</p><Link className="btn btn-light" href="/admin/health/">فتح لوحة صحة المنصة</Link></section><section className="panel"><h2>تقارير النظام</h2><p className="muted">إحصائيات الحسابات والفصول والاختبارات والنشاط خلال آخر 7 أيام.</p><Link className="btn btn-light" href="/admin/analytics/">فتح تقارير المنصة</Link></section>
               <section className="panel"><h2>إعدادات المنصة</h2><p className="muted">إدارة الإعلان العام والتنبيهات التي تظهر لجميع المستخدمين.</p><Link className="btn btn-light" href="/admin/settings/">فتح إعدادات المنصة</Link></section>
               <section className="panel">
                 <h2>مركز أدوات الإدارة</h2>

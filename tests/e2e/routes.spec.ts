@@ -187,3 +187,9 @@ for(const route of ["student/portfolio/","teacher/tools/","support/","resources/
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  });
 }
+
+test("admin health dashboard requires an admin session",async({page})=>{
+ await page.goto("admin/health/");
+ await expect(page.getByRole("heading",{name:"صحة المنصة والخدمات"})).toBeVisible();
+ await expect(page.locator("body")).toContainText("تسجيل دخول المدير مطلوب");
+});

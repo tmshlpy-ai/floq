@@ -74,3 +74,15 @@ npm run dev
 
 ## النشر
 المستودع: https://github.com/tmshlpy-ai/floq
+
+
+## Additional platform services
+- Student portfolio: /student/portfolio/ for achievements, certificates, projects, and skill levels.
+- Teacher tools: /teacher/tools/ for moderated public profiles, rights-confirmed content submissions, exam schedules, and practical assessment rubrics/scoring for students enrolled in the teacher's classes.
+- Resource directory: /resources/ for approved teacher content, approved teacher profiles, published videos, upcoming published schedules for signed-in users, and the Egyptian university directory.
+- Support and feedback: /support/ for issue reports and the three-level user rating.
+- Admin service desk: /admin/services/ for content/profile review, issue triage, and feedback review.
+- Admin health checks: /admin/health/ for a manual database/network/service-worker check. This is not continuous external monitoring.
+- PWA installation help is shown through a user-triggered install control where the browser supports it. On iOS, use Safari Share > Add to Home Screen.
+
+All additional service tables use row-level security. Public users can read only approved teacher profiles/content, published videos, and active directory entries. Personal portfolios, reports, feedback, and pending submissions are not publicly readable.

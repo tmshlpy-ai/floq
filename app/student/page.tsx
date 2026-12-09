@@ -929,6 +929,9 @@ export default function StudentPage() {
           <Link href="/student/challenges/">التحديات</Link>
           <Link href="/student/insights/">تحليل تقدمي</Link>
           <Link href="/student/certificates/">شهاداتي</Link>
+          <Link href="/student/portfolio/">ملف إنجازي</Link>
+          <Link href="/resources/">الموارد والجامعات</Link>
+          <Link href="/support/">الدعم والتقييم</Link>
           <Link href="/verify/">التحقق من الشهادات</Link>
           <Link href="/ai/">المساعد التعليمي</Link>
           <button className="btn btn-light" onClick={logout}>تسجيل الخروج</button>

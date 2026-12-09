@@ -68,3 +68,12 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 
 - Added a user-triggered PWA install/help control. Browser support and installation acceptance still need device-specific checks.
 - Approved teacher content can now be publicly listed; public video resources are readable only when published. The university directory intentionally remains empty until verified official entries are curated.
+
+
+## Teacher and academic directory updates — 2026-12-09
+- Teacher tools now include profile submission, rights-confirmed content submission, schedule publication, draft practical rubrics, and scoring for students enrolled in the teacher's own classes.
+- The admin service desk can approve public teacher profiles and submitted content, triage issue reports, and review user feedback.
+- Added a manual admin health page that checks the signed-in admin session, browser online state, a database query, and service-worker registration. It is not continuous external uptime monitoring or automatic rollback.
+- Seeded 28 Egyptian public-university directory entries from the published official accredited-institutions list. These are university-level entries only; faculty, department, study year, and specialty data remain explicitly marked as being completed and verified. Source: https://sis.gov.eg/en/egyptians-abroad-portal/education/university-education/updated-list-of-accredited-higher-education-institutions/
+- The directory now has cascading filters for governorate, university, faculty, department, degree/year, and subject; its deeper filters will populate as verified academic records are added.
+- Remaining release gates: real NVDA/Edge/Safari testing, actual offline exam recovery, and quota-safe load tests are still manual. AI PDF generation and AI essay grading are not implemented; no paid AI API has been added.
