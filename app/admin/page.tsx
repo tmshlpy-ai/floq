@@ -46,7 +46,14 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [busyUserId, setBusyUserId] = useState("");
   const [message, setMessage] = useState("");
+  const [emailCooldownRemaining, setEmailCooldownRemaining] = useState(0);
   const [filter, setFilter] = useState("");
+
+  useEffect(() => {
+    if (emailCooldownRemaining <= 0) return;
+    const timer = window.setTimeout(() => setEmailCooldownRemaining((value) => Math.max(0, value - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [emailCooldownRemaining]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
@@ -140,6 +147,7 @@ export default function AdminPage() {
       setMessage("اكتب البريد الإلكتروني أولًا لاستلام رابط الاستعادة.");
       return;
     }
+    if (emailCooldownRemaining > 0) { setMessage(`انتظر ${emailCooldownRemaining} ثانية قبل طلب رسالة جديدة.`); return; }
     setLoading(true);
     setMessage("");
     window.localStorage.setItem("floq-auth-flow", JSON.stringify({ portal: "admin", mode: "reset" }));
@@ -147,9 +155,10 @@ export default function AdminPage() {
       redirectTo: "https://tmshlpy-ai.github.io/floq/reset-password/",
     });
     setLoading(false);
+    setEmailCooldownRemaining(error?.code === "over_email_send_rate_limit" ? 900 : 60);
     if (error) window.localStorage.removeItem("floq-auth-flow");
     setMessage(error
-      ? "تعذر إرسال رابط الاستعادة: " + error.message
+      ? error.message.toLowerCase().includes("rate") ? "وصلت إلى حد إرسال الرسائل مؤقتًا. انتظر 15 دقيقة قبل المحاولة التالية." : "تعذر إرسال رابط الاستعادة: " + error.message
       : "إذا كان البريد مسجلًا، فسيصلك رابط إعادة تعيين كلمة المرور. افحص البريد والرسائل غير المرغوب فيها.");
   }
 
@@ -272,7 +281,7 @@ export default function AdminPage() {
             <button className="btn full" disabled={loading || !email || password.length < 6} onClick={login}>
               {loading ? "جارٍ الدخول..." : "دخول المدير"}
             </button>
-            <button className="text-btn" disabled={loading || !email.trim()} onClick={sendPasswordReset}>
+            <button className="text-btn" disabled={loading || !email.trim() || emailCooldownRemaining > 0} onClick={sendPasswordReset}>
               نسيت كلمة المرور؟
             </button>
             {message && <p className="tiny">{message}</p>}
