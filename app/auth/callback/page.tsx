@@ -40,6 +40,12 @@ export default function AuthCallbackPage() {
         }
         if (result.error) throw result.error;
         if (!result.data.session) throw new Error("لم يتم إنشاء جلسة دخول. اطلب رابطًا جديدًا.");
+        if (portalName === "teacher") {
+          const { error: applicationError } = await client.rpc("submit_teacher_application", { p_note: "" });
+          if (applicationError) {
+            throw new Error("تم تأكيد البريد، لكن تعذر إرسال طلب اعتماد المعلم تلقائيًا. افتح بوابة المعلم واضغط إرسال طلب الانضمام. " + applicationError.message);
+          }
+        }
         const requestedNext = url.searchParams.get("next") || portal.fallback;
         const next = requestedNext.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : portal.fallback;
         const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "/floq";
