@@ -4,7 +4,7 @@ import vm from "node:vm";
 const files = ["smart-test-standalone/index.html", "smart-test-standalone/teacher.html"];
 for (const file of files) {
   const html = fs.readFileSync(file, "utf8");
-  const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map((match) => match[1])
     .filter((source) => source.trim().length);
   if (!scripts.length) throw new Error(`No inline scripts found in ${file}`);
