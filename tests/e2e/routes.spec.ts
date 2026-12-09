@@ -211,7 +211,7 @@ test("guided student registration walks through school details one step at a tim
  await page.getByLabel("اسم الطالب بالكامل").fill("طالب تجريبي");
  await page.getByRole("button",{name:/التالي/}).click();
  await expect(page.getByText("الخطوة 2 من 6")).toBeVisible();
- await page.getByRole("button",{name:"طالب"}).click();
+ await page.getByRole("button",{name:/طالب$/}).click();
  await page.getByRole("button",{name:/التالي/}).click();
  await expect(page.getByText("الخطوة 3 من 6")).toBeVisible();
  await page.getByRole("button",{name:/مدرسة/}).click();
