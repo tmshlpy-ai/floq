@@ -20,6 +20,7 @@ export default function UniversitiesDirectoryPage() {
   const [rows, setRows] = useState<UniversityRow[]>([]);
   const [governorate, setGovernorate] = useState("الكل");
   const [query, setQuery] = useState("");
+  const [selectedUniversity, setSelectedUniversity] = useState("");
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("جارٍ تحميل دليل الجامعات...");
 
@@ -70,6 +71,9 @@ export default function UniversitiesDirectoryPage() {
     return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0], "ar"));
   }, [filtered]);
 
+  const selectedGroup = groups.find(([name]) => name === selectedUniversity) ?? groups[0];
+  const selectedMapQuery = selectedGroup ? encodeURIComponent([selectedGroup[0], selectedGroup[1][0]?.governorate, "مصر"].filter(Boolean).join(" ")) : "";
+
   return (
     <main className="shell">
       <header className="topbar">
@@ -107,6 +111,16 @@ export default function UniversitiesDirectoryPage() {
         <p className="tiny">النتائج المعروضة هي السجلات المنشورة في دليل فلوك. تحقق من شروط القبول والتخصصات والمواعيد عبر الموقع الرسمي للجامعة قبل اتخاذ أي قرار.</p>
       </section>
 
+      {selectedGroup && (
+        <section className="panel university-map-panel">
+          <div className="row-between">
+            <div><h2>خريطة {selectedGroup[0]}</h2><p className="tiny">{selectedGroup[1][0]?.governorate} · موقع تقريبي من نتائج الخرائط</p></div>
+            <a className="btn btn-light" href={`https://www.google.com/maps/search/?api=1&query=${selectedMapQuery}`} target="_blank" rel="noopener noreferrer">فتح في خرائط Google</a>
+          </div>
+          <iframe className="university-map-frame" title={`خريطة ${selectedGroup[0]}`} src={`https://maps.google.com/maps?q=${selectedMapQuery}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+        </section>
+      )}
+
       {loading && <section className="panel" role="status">جارٍ تحميل الدليل...</section>}
       {!loading && message && <section className="notice" role="status">{message}</section>}
       {!loading && !message && (
@@ -126,6 +140,7 @@ export default function UniversitiesDirectoryPage() {
                   </div>
                 </div>
                 <div className="university-result-actions">
+                  <button className="btn btn-light" type="button" onClick={() => setSelectedUniversity(name)}>عرض على الخريطة</button>
                   <a className="btn btn-light" href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener noreferrer">افتح الخريطة</a>
                   {website && <a className="btn" href={website} target="_blank" rel="noopener noreferrer">الموقع الرسمي</a>}
                 </div>
