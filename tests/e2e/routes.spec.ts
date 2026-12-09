@@ -161,6 +161,19 @@ test("student portfolio route renders and requires a student session",async({pag
  await expect(page.locator("body")).toContainText("سجّل الدخول");
 });
 
+test("teacher university course catalog is protected before sign-in",async({page})=>{
+ await page.goto("teacher/courses/");
+ await expect(page.getByRole("heading",{name:"مقررات الجامعة"})).toBeVisible();
+ await expect(page.locator("body")).toContainText("سجّل الدخول من بوابة المعلم أولًا");
+});
+
+test("student past exams archive renders its university course sections",async({page})=>{
+ await page.goto("student/past-exams/");
+ await expect(page.getByRole("heading",{name:"أرشيف امتحانات التربية وعلوم الرياضة"})).toBeVisible();
+ await expect(page.locator("body")).toContainText("جامعة بنها");
+ await expect(page.locator("body")).toContainText("جامعة دمياط");
+});
+
 test("teacher tools route explains the required teacher session",async({page})=>{
  await page.goto("teacher/tools/");
  await expect(page.getByRole("heading",{name:"ملف المعلم والموارد والتقييم العملي"})).toBeVisible();
