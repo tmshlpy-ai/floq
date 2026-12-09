@@ -224,7 +224,7 @@ export default function AdminPage() {
   const parentCount = users.filter((item) => item.role === "parent").length;
 
   return (
-    <main className="shell portal-shell portal-admin">
+    <main className={isAdmin ? "shell portal-shell portal-admin portal-admin-active" : "shell portal-shell portal-admin"}>
       <header className="topbar">
         <Link className="brand" href="/?home=1">
           <span className="mark">S</span>SMART TEST
@@ -304,9 +304,9 @@ export default function AdminPage() {
                 <p className="muted">كل أدوات المتابعة وإدارة المحتوى والإشعارات من مكان واحد.</p>
                 <div className="admin-tools-grid">
                   <Link className="btn btn-light" href="/admin/analytics/">📊 تحليلات المنصة</Link>
-                  <Link className="btn btn-light" href="/admin/learning/">📚 إدارة مركز التعلم</Link>
-                  <Link className="btn btn-light" href="/admin/notifications/">🔔 إشعارات المنصة</Link>
-                  <Link className="btn btn-light" href="/admin/challenges/">🎯 إدارة التحديات</Link>
+                  <Link className="btn btn-light" href="/admin/review/">📚 مراجعة الدروس والواجبات</Link>
+                  <Link className="btn btn-light" href="/admin/settings/">🔔 الإعلانات والتنبيهات</Link>
+                  <Link className="btn btn-light" href="/admin/analytics/">📈 تقارير الأنشطة والإنجازات</Link>
                   <Link className="btn btn-light" href="/admin/review/">✓ اعتماد المحتوى</Link>
                   <Link className="btn btn-light" href="/admin/institutions/">🏫 الجامعات والكليات والمدارس</Link>
                   <Link className="btn btn-light" href="/admin/courses/">📖 دليل المقررات الجامعية</Link>
