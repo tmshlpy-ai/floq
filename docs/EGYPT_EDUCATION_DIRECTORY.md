@@ -11,7 +11,7 @@ The registration wizard is available at `/student/register/`. The student login 
 - `universities_directory`: canonical institution rows.
 - `institution_faculties`: university-linked faculties and gender-specific branches, with verification status and source URL.
 - `profiles`: student affiliation, gender, education track, university/faculty, cohort, school, and grade.
-- `school_directory`: verified school registry; the initial table is intentionally empty until schools are imported from a verified official source or approved by an administrator.
+- `school_directory`: verified school registry. The first 11 records are now verified schools from Kafr El Sheikh Directorate, each linked to its official school detail record. The admin panel supports CSV import (up to 20,000 rows per file), source validation, pagination, and manual approval.
 - University-scoped content tables: classes, question banks, exams, assignments, learning resources, video resources, exam schedules, learning challenges, practical rubrics, practical assessments, and teacher content submissions.
 
 ## Isolation rules
@@ -45,10 +45,10 @@ The initial general-school grades are already seeded in `education_stages` and `
 The Ministry of Education's published strategy describes the national education structure and school types:
 https://moe.gov.eg/media/ekfp2puv/strategic_plan_en.pdf
 
-The Ministry's school directory should be imported only from an official, reusable dataset with a clear update date and school identifiers. Until that is available, the registration wizard accepts a school name and the admin panel can maintain a verified directory. Unverified schools are not exposed as verified options.
+The Kafr El Sheikh Education Directorate publishes an official school directory with individual school detail pages: https://kfsedu.gov.eg/schools. FLOQ currently contains 11 verified sample records from that directory across one governorate only; this is not a complete Kafr El Sheikh list or a national directory. The Ministry/EMIS directory should be imported only from an official reusable dataset with a clear update date and school identifiers. The registration wizard accepts manual school names while the national registry is incomplete. Unverified schools are not exposed as verified suggestions.
 
 ## Current limitations / next phases
-1. Import and reconcile the full official school registry (school code, directorate, stage, type, status).
+1. Import and reconcile the full official school registry (school code, directorate, stage, type, status); current verified sample: 11 schools in Kafr El Sheikh, 1 governorate covered.
 2. Reconcile every sport-sciences faculty against each university's official site and current 2026/27 regulations.
 3. Add multi-institution teacher memberships for teachers serving more than one university.
 4. Add admin review workflow for student transfer/correction requests.
