@@ -1,4 +1,4 @@
-const CACHE_NAME = "floq-shell-v2";
+const CACHE_NAME = "floq-shell-v3";
 const APP_ROOT = "/floq/";
 const OFFLINE_URL = APP_ROOT + "offline.html";
 const CORE_URLS = [
@@ -44,18 +44,19 @@ self.addEventListener("fetch", (event) => {
         if (response && response.ok) {
           const cache = await caches.open(CACHE_NAME);
           await cache.put(request, response.clone());
+          return response;
         }
-        return response;
       } catch {
-        const cachedPage = await caches.match(request, { ignoreSearch: true });
-        if (cachedPage) return cachedPage;
-        const offlinePage = await caches.match(OFFLINE_URL, { ignoreSearch: true });
-        if (offlinePage) return offlinePage;
-        return new Response(
-          "<!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\"><title>غير متصل</title><h1>أنت غير متصل بالإنترنت</h1><p>لا يمكنك تسجيل الدخول أو بدء اختبار جديد دون اتصال.</p></html>",
-          { headers: { "Content-Type": "text/html; charset=utf-8" }, status: 200 }
-        );
+        // Use the offline shell below when the network is unavailable.
       }
+      const cachedPage = await caches.match(request, { ignoreSearch: true });
+      if (cachedPage) return cachedPage;
+      const offlinePage = await caches.match(OFFLINE_URL, { ignoreSearch: true });
+      if (offlinePage) return offlinePage;
+      return new Response(
+        "<!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\"><title>غير متصل</title><h1>أنت غير متصل بالإنترنت</h1><p>لا يمكنك تسجيل الدخول أو بدء اختبار جديد دون اتصال.</p></html>",
+        { headers: { "Content-Type": "text/html; charset=utf-8" }, status: 200 }
+      );
     })());
     return;
   }
