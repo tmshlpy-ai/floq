@@ -19,6 +19,9 @@ const highlights = [
   { icon: "🗓️", title: "جدول الامتحانات", detail: "تابع المواعيد المنشورة واستعد لاختباراتك مبكرًا." },
   { icon: "🎯", title: "تقييم المهارات", detail: "معايير واضحة لتقييم الأداء والمهارات العملية." },
   { icon: "🛟", title: "الدعم والبلاغات", detail: "أرسل مشكلة أو ملاحظة لمراجعتها من فريق الإدارة." },
+  { icon: "🤖", title: "مساعد فلوك الذكي", detail: "استعن بالمساعد في فهم الملفات والكتب وتنظيم المذاكرة ومراجعة الأفكار." },
+  { icon: "🏆", title: "الإنجازات والتحفيز", detail: "تابع نقاطك وشاراتك وتحدياتك، وشارك في لوحة الشرف الاختيارية." },
+  { icon: "👨‍👩‍👧", title: "متابعة ولي الأمر", detail: "بوابة مستقلة تعرض تقارير الأبناء المرتبطين بإذنهم دون تعديل إجاباتهم." },
 ];
 
 const faqs = [
@@ -26,6 +29,8 @@ const faqs = [
   ["كيف أبدأ كطالب؟", "أنشئ حسابك من بوابة الطالب، واختر مرحلتك وصفك أو مسارك الجامعي، ثم تصفح الاختبارات والمحتوى المتاح."],
   ["ماذا تقدم المنصة للمعلم؟", "توفر أدوات لإدارة الفصول وبنوك الأسئلة والاختبارات ومتابعة محاولات الطلاب ونتائجهم."],
   ["هل يمكن تثبيت فلوك على الهاتف؟", "يمكن تثبيت المنصة على الأجهزة والمتصفحات المدعومة. استخدم زر التثبيت الموجود أسفل الصفحة أو تعليمات المتصفح."],
+  ["كيف ينضم المعلم إلى فلوك؟", "ينشئ المعلم حسابًا من بوابة المعلم ويرسل طلب اعتماد. تراجع الإدارة الطلب، وتُفعّل أدوات المعلم بعد الموافقة فقط لحماية الطلاب والمحتوى."],
+  ["لماذا لا تظهر اختبارات صفّي؟", "تظهر للطالب الاختبارات المنشورة والمتاحة لصفه أو فصله فقط. نفضّل عدم عرض محتوى غير منشور أو غير مطابق للصف."],
 ];
 
 export default function Home() {
@@ -112,6 +117,20 @@ export default function Home() {
               <div><h3>{item.title}</h3><p>{item.detail}</p></div>
               <Link href="/student/" aria-label={`استكشف ${item.title}`}>استكشف المسار <span aria-hidden="true">←</span></Link>
             </article>)}
+          </div>
+        </section>
+
+        <section className="home-how home-section" aria-labelledby="home-how-title">
+          <div className="home-section-heading">
+            <span className="home-overline">رحلتك مع فلوك</span>
+            <h2 id="home-how-title">ابدأ في أربع خطوات واضحة</h2>
+            <p>من اختيار مسارك إلى متابعة تقدمك، كل خطوة لها مكانها.</p>
+          </div>
+          <div className="home-steps-grid">
+            <article className="home-step-card"><span className="home-step-number">01</span><span className="home-step-icon">🎯</span><h3>اختر مرحلتك</h3><p>حدد الصف الدراسي أو المسار الجامعي المناسب لك.</p></article>
+            <article className="home-step-card"><span className="home-step-number">02</span><span className="home-step-icon">📚</span><h3>اكتشف المتاح</h3><p>تصفح الاختبارات والمصادر والفصول المنشورة لمرحلتك.</p></article>
+            <article className="home-step-card"><span className="home-step-number">03</span><span className="home-step-icon">✍️</span><h3>تدرّب واحفظ محاولتك</h3><p>حلّ الاختبار وتابع الوقت، مع حفظ إجاباتك أثناء المحاولة.</p></article>
+            <article className="home-step-card"><span className="home-step-number">04</span><span className="home-step-icon">📈</span><h3>راجع تطورك</h3><p>شاهد نتائجك ونقاط قوتك والموضوعات التي تحتاج إلى تدريب.</p></article>
           </div>
         </section>
 
