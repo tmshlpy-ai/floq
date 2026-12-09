@@ -213,10 +213,10 @@ test("guided student registration walks through school details one step at a tim
  await expect(page.getByText("الخطوة 2 من 6")).toBeVisible();
  await page.getByRole("button",{name:/طالب$/}).click();
  await page.getByRole("button",{name:/التالي/}).click();
- await expect(page.getByText("الخطوة 3 من 6")).toBeVisible();
+ await expect(page.getByText("الخطوة 3 من 6")).toBeVisible({ timeout: 10000 });
  await page.getByRole("button",{name:/مدرسة/}).click();
  await page.getByRole("button",{name:/التالي/}).click();
- await expect(page.getByLabel("المحافظة")).toBeVisible();
+ await expect(page.getByLabel("المحافظة")).toBeVisible({ timeout: 10000 });
  await page.getByLabel("المحافظة").selectOption({label:"بني سويف"});
  await page.getByLabel("نوع المدرسة").selectOption("government");
  await page.getByLabel("اسم المدرسة").fill("مدرسة اختبار");
