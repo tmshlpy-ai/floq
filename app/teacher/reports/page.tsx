@@ -2,7 +2,7 @@
 import Link from "next/link";
 import {useEffect,useMemo,useState} from "react";
 import type {User} from "@supabase/supabase-js";
-import {supabase} from "../../../lib/supabase";
+import { teacherSupabase as supabase } from "../../../lib/supabase";
 import {toCsv,percentage,filterAttemptsByPeriod} from "../../../lib/learning";
 
 type Attempt={

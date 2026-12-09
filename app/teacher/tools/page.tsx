@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect,useState } from "react";
-import { supabase } from "../../../lib/supabase";
+import { teacherSupabase as supabase } from "../../../lib/supabase";
 type Rubric={id:string;title:string;sport:string};
 type StudentOption={id:string;display_name:string};
 export default function TeacherTools(){

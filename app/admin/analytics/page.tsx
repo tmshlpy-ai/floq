@@ -1,4 +1,4 @@
-"use client";import Link from "next/link";import {useEffect,useState} from "react";import type {User} from "@supabase/supabase-js";import {supabase} from "../../../lib/supabase";
+"use client";import Link from "next/link";import {useEffect,useState} from "react";import type {User} from "@supabase/supabase-js";import { adminSupabase as supabase } from "../../../lib/supabase";
 type Metrics={total_users:number;students:number;teachers:number;parents:number;total_classes:number;total_exams:number;published_exams:number;total_attempts:number;graded_attempts:number;total_lessons:number;published_lessons:number;total_assignments:number;total_submissions:number;total_certificates:number;active_students_7d:number;activity_events_7d:number};
 type Log={log_id:number;actor_email:string;action:string;entity_type:string;entity_id:string|null;metadata:Record<string,unknown>;created_at:string};
 export default function AdminAnalytics(){const [user,setUser]=useState<User|null>(null),[metrics,setMetrics]=useState<Metrics|null>(null),[logs,setLogs]=useState<Log[]>([]),[message,setMessage]=useState("جارٍ التحقق من صلاحية المدير..."),[loading,setLoading]=useState(false);

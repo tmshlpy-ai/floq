@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect,useState } from "react";
-import { supabase } from "../../../lib/supabase";
+import { adminSupabase as supabase } from "../../../lib/supabase";
 type Report={id:string;category:string;description:string;status:string;created_at:string};type TeacherProfile={user_id:string;display_name:string;specialty:string;qualifications:string;bio:string;public_slug:string};type Submission={id:string;title:string;content_type:string;description:string;teacher_id:string;created_at:string;status:string};
 export default function AdminServices(){
  const [ok,setOk]=useState(false);const [reports,setReports]=useState<Report[]>([]);const [teacherProfiles,setTeacherProfiles]=useState<TeacherProfile[]>([]);const [submissions,setSubmissions]=useState<Submission[]>([]);const [feedback,setFeedback]=useState<any[]>([]);const [message,setMessage]=useState("");

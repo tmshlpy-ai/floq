@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { supabase } from "../../lib/supabase";
+import { supabase,teacherSupabase,adminSupabase,parentSupabase,recoverySupabase } from "../../lib/supabase";
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
@@ -11,31 +11,55 @@ export default function ResetPasswordPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
+  const [activeClient,setActiveClient]=useState(supabase);
 
   useEffect(() => {
     let alive = true;
+    let subscription: { unsubscribe: () => void } | null = null;
     const checkSession = async () => {
-      const { data, error } = await supabase.auth.getSession();
+      const portal = new URLSearchParams(window.location.search).get("portal");
+      const target = portal === "teacher" ? teacherSupabase : portal === "admin" ? adminSupabase : portal === "parent" ? parentSupabase : supabase;
+      const recoveryHash = window.location.hash.includes("type=recovery") || window.location.hash.includes("access_token=");
+      if (recoveryHash) {
+        const { data: source } = await recoverySupabase.auth.getSession();
+        if (!source.session) {
+          if (alive) setMessage("رابط الاستعادة غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.");
+          return;
+        }
+        if (source.session) {
+          const { error: transferError } = await target.auth.setSession({
+            access_token: source.session.access_token,
+            refresh_token: source.session.refresh_token,
+          });
+          if (transferError) {
+            if (alive) setMessage("تعذر تجهيز جلسة الاستعادة للبوابة المطلوبة. اطلب رابط استعادة جديدًا.");
+            return;
+          }
+          await recoverySupabase.auth.signOut();
+        }
+      }
+      if (!alive) return;
+      setActiveClient(target);
+      const { data, error } = await target.auth.getSession();
       if (!alive) return;
       if (error || !data.session) {
         setMessage("رابط الاستعادة غير صالح أو انتهت صلاحيته. ارجع لبوابة الدخول واطلب رابطًا جديدًا.");
       } else {
         setReady(true);
       }
+      const { data: authListener } = target.auth.onAuthStateChange((event, session) => {
+        if (!alive) return;
+        if (event === "PASSWORD_RECOVERY" && session) {
+          setReady(true);
+          setMessage("");
+        }
+      });
+      subscription = authListener.subscription;
     };
     void checkSession();
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!alive) return;
-      if (event === "PASSWORD_RECOVERY" && session) {
-        setReady(true);
-        setMessage("");
-      }
-    });
     return () => {
       alive = false;
-      subscription.unsubscribe();
+      subscription?.unsubscribe();
     };
   }, []);
 
@@ -50,7 +74,7 @@ export default function ResetPasswordPage() {
     }
     setBusy(true);
     setMessage("");
-    const { error } = await supabase.auth.updateUser({ password });
+    const { error } = await activeClient.auth.updateUser({ password });
     setBusy(false);
     if (error) {
       setMessage("تعذر تحديث كلمة المرور: " + error.message);
@@ -58,7 +82,7 @@ export default function ResetPasswordPage() {
     }
     setSuccess(true);
     setMessage("تم تحديث كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.");
-    await supabase.auth.signOut();
+    await activeClient.auth.signOut();
   }
 
   return (

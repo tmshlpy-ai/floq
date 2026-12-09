@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { supabase } from "../../../lib/supabase";
+import { teacherSupabase as supabase } from "../../../lib/supabase";
 
 type Grade = { id: string; name: string };
 type Subject = { id: string; name: string };

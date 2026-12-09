@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { supabase } from "../../lib/supabase";
+import { teacherSupabase as supabase } from "../../lib/supabase";
 
 type Grade={id:string;name:string};
 type Subject={id:string;name:string};
@@ -169,7 +169,7 @@ export default function TeacherPage(){
  async function sendPasswordReset(){
   if(!email.trim()){setMessage("اكتب البريد الإلكتروني أولًا لاستلام رابط الاستعادة.");return;}
   setBusy(true);setMessage("");
-  const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:"https://tmshlpy-ai.github.io/floq/reset-password/"});
+  const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:"https://tmshlpy-ai.github.io/floq/reset-password/?portal=teacher"});
   setBusy(false);
   setMessage(error?"تعذر إرسال رابط الاستعادة: "+error.message:"إذا كان البريد مسجلًا، فسيصلك رابط إعادة تعيين كلمة المرور. افحص البريد والرسائل غير المرغوب فيها.");
  }

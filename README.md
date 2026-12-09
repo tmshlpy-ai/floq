@@ -88,3 +88,7 @@ npm run dev
 All additional service tables use row-level security. Public users can read only approved teacher profiles/content, published videos, and active directory entries. Personal portfolios, reports, feedback, and pending submissions are not publicly readable.
 
 - Safe render-error telemetry is visible in /admin/health/; it records only a generic code and route, never credentials or raw exception details.
+
+
+## Portal session isolation
+Student, teacher, admin, and parent sessions use separate browser storage keys. A separate one-time recovery client routes password-reset sessions into the intended portal. After the first release of this change, sign in once in each portal on the device you use. The unit test checks that the portal and recovery storage keys are unique; real-account cross-portal tests still need manual sign-off.

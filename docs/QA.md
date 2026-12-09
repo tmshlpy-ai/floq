@@ -88,3 +88,11 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - CSV, XLSX (first worksheet), and DOCX (structured Word table) are accepted in the teacher question-bank importer.
 - XLSX is parsed in-browser using read-excel-file 9.3.25 via its single-thread browser entry point; DOCX text is extracted with mammoth 1.13.1.
 - Files are limited to 5 MB and imports to 100 questions. The first ExcelJS package attempt failed the production build and was not deployed; it was replaced with the browser-specific parser before the next release attempt.
+
+
+## Isolated portal sessions — 2026-12-09
+- Student, teacher, admin, and parent clients use four distinct Supabase Auth storage keys, with a fifth isolated recovery client used only to receive password-reset links. Portal routes use their matching client so signing in to one role does not overwrite another portal's stored session.
+- Teacher/admin password-reset links carry a portal selector. The reset page transfers the one-time recovery session from the isolated recovery client into the requested portal client before changing the password.
+- Unit test checks that all four storage keys are unique. Manual sign-in/reload/logout tests with four real accounts in one browser are still required; users may need to sign in once again in each portal after this change.
+
+- Student portfolio now displays practical assessment scores and teacher feedback. The resource page lists approved teacher video submissions in its video library; only approved links are shown publicly.

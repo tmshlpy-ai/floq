@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import {useEffect,useState} from "react";
-import {supabase} from "../../../lib/supabase";
+import { adminSupabase as supabase } from "../../../lib/supabase";
 type Check={label:string;ok:boolean|null;detail:string};type HealthEvent={id:string;event_type:string;route:string;safe_code:string;created_at:string};
 export default function HealthPage(){
  const [authorized,setAuthorized]=useState(false);const [checks,setChecks]=useState<Check[]>([]);const [events,setEvents]=useState<HealthEvent[]>([]);const [busy,setBusy]=useState(false);const [checkedAt,setCheckedAt]=useState("");
