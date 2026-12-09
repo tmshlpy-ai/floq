@@ -235,7 +235,7 @@ export default function StudentPage() {
     ] = await Promise.all([
       supabase
         .from("profiles")
-        .select("id,role,display_name,grade_id,school_name")
+        .select("id,role,display_name,grade_id,school_name,gender,education_track,university_id,faculty_id,academic_year,division,student_number,school_type,governorate,educational_directorate,universities_directory(university),institution_faculties(faculty_name,branch)")
         .eq("id", currentUser.id)
         .single(),
       supabase.from("grades").select("id,name").order("sort_order"),
@@ -939,7 +939,12 @@ export default function StudentPage() {
             <h1 id="student-welcome-title">أهلًا، {profile?.display_name || user.email} 👋</h1>
             <p>كل ما تحتاجه لمتابعة تعلمك وبدء اختبارك القادم في مكان واحد.</p>
             <div className="student-welcome-meta">
-              <span>الصف الدراسي: <strong>{studentGradeName}</strong></span>
+              {profile?.education_track === "university" ? (
+                <span>الجامعة والكلية: <strong>{profile?.universities_directory?.university ?? "جامعة مسجلة"} · {profile?.institution_faculties?.faculty_name ?? "الكلية المسجلة"}</strong></span>
+              ) : (
+                <span>الصف الدراسي: <strong>{studentGradeName}</strong></span>
+              )}
+              {profile?.education_track === "university" ? <span>الفرقة: <strong>{profile?.academic_year ? "الأولى" : "قيد التحديث"}</strong></span> : null}
               <span>الاختبارات المتاحة: <strong>{exams.length}</strong></span>
             </div>
           </div>
