@@ -161,7 +161,7 @@ export default function Home() {
           <div><Link href="/student/" className="home-primary-btn">ابدأ كطالب <span>←</span></Link><Link href="/teacher/" className="home-cta-teacher">بوابة المعلم</Link></div>
         </section>
       </div>
-      <footer className="home-footer"><Link className="home-brand" href="/"><span className="home-brand-mark">F</span><span><strong>SMART TEST</strong><small>اختبر بذكاء للتعلّم والاختبار</small></span></Link><p>منصة تعليمية عربية مستقلة — © {new Date().getFullYear()} SMART TEST</p><div><Link href="/resources/">المكتبة</Link><Link href="/schools/">دليل المدارس</Link><Link href="/support/">الدعم</Link><Link href="/teacher/">المعلمون</Link></div></footer>
+      <footer className="home-footer"><Link className="home-brand" href="/"><span className="home-brand-mark">S</span><span><strong>SMART TEST</strong><small>اختبر بذكاء للتعلّم والاختبار</small></span></Link><p>منصة تعليمية عربية مستقلة — © {new Date().getFullYear()} SMART TEST</p><div><Link href="/resources/">المكتبة</Link><Link href="/schools/">دليل المدارس</Link><Link href="/support/">الدعم</Link><Link href="/teacher/">المعلمون</Link><Link href="/admin/">الإدارة</Link></div></footer>
     </main>
   );
 }
