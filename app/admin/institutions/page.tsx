@@ -138,7 +138,7 @@ export default function AdminInstitutionsPage() {
       const items = rows.slice(1).map((row, index) => {
         const value = (key: string) => String(row[headers.indexOf(key)] ?? "").trim();
         const schoolTypeValue = value("school_type");
-        if (!value("governorate") || !value("educational_directorate") || value("school_name").length < 3 || !types.includes(schoolTypeValue) || !/^https:\\/\\//i.test(value("source_url"))) {
+        if (!value("governorate") || !value("educational_directorate") || value("school_name").length < 3 || !types.includes(schoolTypeValue) || !value("source_url").toLowerCase().startsWith("https://")) {
           throw new Error("بيانات المدرسة في الصف " + (index + 2) + " غير مكتملة. تحقق من المحافظة والإدارة والاسم والنوع ورابط HTTPS.");
         }
         return { governorate: value("governorate"), educational_directorate: value("educational_directorate"), school_name: value("school_name"), school_type: schoolTypeValue, education_track: schoolTypeValue === "al_azhar" ? "al_azhar" : schoolTypeValue === "technical" ? "technical" : "general", source_url: value("source_url"), active: true, verified: false };
