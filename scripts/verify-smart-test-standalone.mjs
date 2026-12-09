@@ -25,21 +25,34 @@ if (!routeSources.includes("/student") || !routeSources.includes("/teacher")) {
 }
 console.log("PASS vercel.json: student and teacher rewrites found");
 
+const studentHtml = fs.readFileSync("smart-test-standalone/index.html", "utf8");
 const teacherHtml = fs.readFileSync("smart-test-standalone/teacher.html", "utf8");
 const assertions = [
-  ["teacher role is accepted", "if(ADMIN_MODE&&!['admin','teacher'].includes(p.role))"],
-  ["teacher and admin enter the staff dashboard", "if(ADMIN_MODE&&['admin','teacher'].includes(p.role))"],
-  ["staff dashboard role guard", "if(!profile||!['admin','teacher'].includes(profile.role))return;"],
-  ["teacher-only controls are hidden", "button.classList.toggle('hidden',teacherMode)"],
-  ["login audit remains admin-only", "if(!ADMIN_MODE||profile?.role!=='admin')return;"],
-  ["teacher data refresh enters the staff dashboard", "if(ADMIN_MODE&&['admin','teacher'].includes(profile.role))renderAdmin();"],
-  ["student role management stays admin-only", "if(!profile||profile.role!=='admin')return;"]
+  ["student portal contains no staff login card", !studentHtml.includes('id="admin-login"')],
+  ["teacher portal contains no student registration card", !teacherHtml.includes('id="student-register"')],
+  ["teacher portal has its own title", teacherHtml.includes("<title>بوابة المعلم | اختبر بذكاء SMART TEST</title>")],
+  ["teacher portal labels the staff login", teacherHtml.includes("دخول المعلم أو مدير المنصة")],
+  ["both portals safely handle their separate auth cards", studentHtml.includes("if(studentRegister)") && teacherHtml.includes("if(adminLogin)")],
+  ["student portal is configured as student mode", studentHtml.includes("const ADMIN_MODE=false")],
+  ["teacher portal is configured as staff mode", teacherHtml.includes("const ADMIN_MODE=true")],
+  ["teacher role is accepted", teacherHtml.includes("if(ADMIN_MODE&&!['admin','teacher'].includes(p.role))")],
+  ["teacher and admin enter the staff dashboard", teacherHtml.includes("if(ADMIN_MODE&&['admin','teacher'].includes(p.role))")],
+  ["staff dashboard role guard", teacherHtml.includes("if(!profile||!['admin','teacher'].includes(profile.role))return;")],
+  ["teacher-only controls are hidden", teacherHtml.includes("button.classList.toggle('hidden',teacherMode)")],
+  ["login audit remains admin-only", teacherHtml.includes("if(!ADMIN_MODE||profile?.role!=='admin')return;")],
+  ["teacher data refresh enters the staff dashboard", teacherHtml.includes("if(ADMIN_MODE&&['admin','teacher'].includes(profile.role))renderAdmin();")],
+  ["student role management stays admin-only", teacherHtml.includes("if(!profile||profile.role!=='admin')return;")]
 ];
-for (const [label, needle] of assertions) {
-  if (!teacherHtml.includes(needle)) throw new Error("Missing security/role check: " + label);
-  console.log("PASS teacher portal: " + label);
+for (const [label, passed] of assertions) {
+  if (!passed) throw new Error("Failed portal requirement: " + label);
+  console.log("PASS portal requirement: " + label);
 }
 if (teacherHtml.includes("if(ADMIN_MODE&&profile.role==='admin')renderAdmin()")) {
   throw new Error("A teacher refresh path is still restricted to administrators");
 }
+if (studentHtml.includes("sb_secret_") || teacherHtml.includes("sb_secret_") ||
+    studentHtml.includes("service_role") || teacherHtml.includes("service_role")) {
+  throw new Error("A privileged Supabase secret must never be shipped to the browser");
+}
+console.log("PASS security: no privileged Supabase service-role secret in browser files");
 console.log("PASS teacher portal: no stale admin-only dashboard refresh gate");
