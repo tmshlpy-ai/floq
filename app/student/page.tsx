@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { supabase } from "../../lib/supabase";
+import { supabase, restoreLegacyStudentSession } from "../../lib/supabase";
 import { isLeakedPassword } from "../../lib/password-security";
 import { getExamWindowState, getExamDeadline } from "../../lib/exam-availability";
 
@@ -168,7 +168,7 @@ export default function StudentPage() {
 
   function restoreStudentCache(currentUser: User): boolean {
     try {
-      const raw = window.localStorage.getItem("floq_student_cache_" + currentUser.id);
+      const raw = window.localStorage.getItem("smart_test_student_cache_" + currentUser.id);
       if (!raw) return false;
       const cached = JSON.parse(raw);
       if (!cached || cached.profile?.id !== currentUser.id) return false;
@@ -185,13 +185,6 @@ export default function StudentPage() {
 
   useEffect(() => {
     let active = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      const currentUser = data.session?.user ?? null;
-      if (currentUser) restoreStudentCache(currentUser);
-      setUser(currentUser);
-      if (!currentUser) setProfileLoaded(false);
-    });
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -207,6 +200,22 @@ export default function StudentPage() {
       }
       setUser(currentUser);
     });
+
+    async function initializeStudentSession() {
+      const { data } = await supabase.auth.getSession();
+      let session = data.session;
+      if (!session) {
+        const restored = await restoreLegacyStudentSession();
+        if (restored) session = restored;
+      }
+      if (!active) return;
+      const currentUser = session?.user ?? null;
+      if (currentUser) restoreStudentCache(currentUser);
+      setUser(currentUser);
+      if (!currentUser) setProfileLoaded(false);
+    }
+
+    void initializeStudentSession();
     return () => {
       active = false;
       subscription.unsubscribe();
@@ -284,7 +293,7 @@ export default function StudentPage() {
     setAttempts(loadedAttempts);
     setProfileLoaded(true);
     try {
-      window.localStorage.setItem("floq_student_cache_" + currentUser.id, JSON.stringify({
+      window.localStorage.setItem("smart_test_student_cache_" + currentUser.id, JSON.stringify({
         profile: profileData ?? null,
         grades: gradeData ?? [],
         exams: examsWithAttachments,
