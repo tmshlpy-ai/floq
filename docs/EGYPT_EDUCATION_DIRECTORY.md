@@ -47,6 +47,17 @@ https://moe.gov.eg/media/ekfp2puv/strategic_plan_en.pdf
 
 The Kafr El Sheikh Education Directorate publishes an official school directory with individual school detail pages: https://kfsedu.gov.eg/schools. FLOQ currently contains 11 verified sample records from that directory across one governorate only; this is not a complete Kafr El Sheikh list or a national directory. The Ministry/EMIS directory should be imported only from an official reusable dataset with a clear update date and school identifiers. The Ministry's public EMIS portal identifies a «دليل المدارس المصرية» service (https://emis.gov.eg/), but the public page available during this review did not expose a downloadable national CSV/API or a stable public record export. Therefore no non-Kafr-El-Sheikh schools have been marked verified merely from third-party listings. A community directory that lists schools across 27 governorates was discovered, but it is not an official Ministry source and is not suitable for automatic verified import. The registration wizard accepts manual school names while the national registry is incomplete. Unverified schools are not exposed as verified suggestions.
 
+## Official governorate portals reviewed
+
+The following official directorate sources were checked. They help identify the source owner and the next import path, but they are not themselves a verified school-by-school export:
+
+- **Giza:** https://pre.gizaedu.net/portal/ — the directorate portal lists a «بيانات المدارس» system for school data, buildings, equipment, and facilities for 2026/2027. The page is an application entry point; no public CSV/API or openly accessible individual school records were exposed during this review.
+- **Alexandria:** https://www.alex-edu.com/ — the directorate site lists its educational administrations (including Montaza, East, Central, West, Gomrok, Agami, Amreya, and Borg El Arab). The public pages found identify administrations and contact details, not a complete list of school records.
+- **Cairo:** https://www.cairomoe.net/ — the directorate site provides public services and announcements, but the pages reviewed did not expose a school directory export.
+- **Ministry EMIS:** https://emis.gov.eg/ — the public portal identifies the Egyptian school directory service, but a stable public bulk export/API was not found.
+
+Import status remains unchanged: only the 11 source-verified Kafr El Sheikh schools are marked verified in FLOQ. The reviewed portals are recorded as authoritative leads for obtaining an approved export from the directorates; do not turn an administration page or an authenticated data-entry system into a fabricated school list.
+
 ## Current limitations / next phases
 1. Import and reconcile the full official school registry (school code, directorate, stage, type, status); current verified sample: 11 schools in Kafr El Sheikh, 1 governorate covered.
 2. Reconcile every sport-sciences faculty against each university's official site and current 2026/27 regulations.
