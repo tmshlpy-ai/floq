@@ -1,12 +1,12 @@
-# FLOQ | فلوك
+# SMART TEST | اختبر بذكاء
 
 منصة تعليمية عربية مجانية للطلاب والمعلمين في المراحل الابتدائية والإعدادية والثانوية.
 
 ## روابط المنصة
-- الموقع: https://tmshlpy-ai.github.io/floq/
-- بوابة الطالب: https://tmshlpy-ai.github.io/floq/student/
-- بوابة المعلم: https://tmshlpy-ai.github.io/floq/teacher/
-- بوابة الإدارة: https://tmshlpy-ai.github.io/floq/admin/
+- الموقع: https://smart-test-unified.vercel.app/
+- بوابة الطالب: https://smart-test-unified.vercel.app/student/
+- بوابة المعلم: https://smart-test-unified.vercel.app/teacher/
+- بوابة الإدارة: https://smart-test-unified.vercel.app/admin/
 
 ## ما يعمل حاليًا
 - واجهة عربية RTL متجاوبة، مع صفحة 404 وصفحة خطأ عامة باللغة العربية.
@@ -39,9 +39,9 @@
 
 ## إعداد روابط تأكيد البريد واستعادة كلمة المرور
 في Supabase Dashboard افتح Authentication → URL Configuration:
-- Site URL: `https://tmshlpy-ai.github.io/floq/`
-- أضف Redirect URL: `https://tmshlpy-ai.github.io/floq/student/`
-- أضف Redirect URL: `https://tmshlpy-ai.github.io/floq/reset-password/`
+- Site URL: `https://smart-test-unified.vercel.app/`
+- أضف Redirect URL: `https://smart-test-unified.vercel.app/student/`
+- أضف Redirect URL: `https://smart-test-unified.vercel.app/reset-password/`
 
 هذه الإعدادات مطلوبة لتأكيد البريد واستعادة كلمة المرور على GitHub Pages.
 
