@@ -154,6 +154,14 @@ export default function Home() {
             <Link href="/schools/">دليل المدارس والجامعات <span>←</span></Link>
             <Link href="/teacher/tools/">ملفات المدرسين وأدواتهم <span>←</span></Link>
             <Link href="/support/">الدعم والإبلاغ عن مشكلة <span>←</span></Link>
+            <Link href="/student/study-plan/">خطة المذاكرة اليومية <span>←</span></Link>
+            <Link href="/student/challenges/">التحديات والإنجازات <span>←</span></Link>
+            <Link href="/student/leaderboard/">لوحة الشرف والمنافسة <span>←</span></Link>
+            <Link href="/student/insights/">تحليل مستواك الدراسي <span>←</span></Link>
+            <Link href="/student/learning/">دروسي وواجباتي <span>←</span></Link>
+            <Link href="/teacher/classes/">إدارة فصول المعلم <span>←</span></Link>
+            <Link href="/teacher/courses/">المقررات الجامعية <span>←</span></Link>
+            <Link href="/teacher/reports/">تقارير ومقارنة النتائج <span>←</span></Link>
           </div>
         </section>
 
