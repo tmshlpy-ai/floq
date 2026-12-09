@@ -14,7 +14,7 @@ const pages = [
   ["شهادات الطالب", "student/certificates/index.html", true],
   ["تحليلات المعلم", "teacher/insights/index.html", true],
   ["تقارير المعلم", "teacher/reports/index.html", true],
-  ["مركز مساعد فلوك", "ai/index.html", true],
+  ["مساعد اختبر بذكاء", "ai/index.html", true],
   ["التحقق من الشهادات", "verify/index.html", true],
   ["استعادة كلمة المرور", "reset-password/index.html", true],
 ];
@@ -25,7 +25,7 @@ for (const [label, relativePath, shouldNoindex] of pages) {
   assert.ok(existsSync(file), `الصفحة غير موجودة بعد التصدير: ${label} (${relativePath})`);
   const html = readFileSync(file, "utf8");
   assert.match(html, /<html[^>]*lang="ar"/i, `لغة الصفحة ليست عربية: ${label}`);
-  assert.match(html, /FLOQ|فلوك/i, `اسم المنصة غير موجود في الصفحة: ${label}`);
+  assert.match(html, /SMART TEST|اختبر بذكاء/i, `اسم SMART TEST غير موجود في الصفحة: ${label}`);
   if (shouldNoindex) {
     assert.match(html, /noindex/i, `الصفحة الخاصة يجب ألا تُفهرس: ${label}`);
   }
