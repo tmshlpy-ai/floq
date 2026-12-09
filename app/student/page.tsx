@@ -14,6 +14,8 @@ type Exam = {
   grade_id: string | null;
   instructions: string | null;
   duration_minutes: number | null;
+  starts_at: string | null;
+  ends_at: string | null;
   subjects?: { name: string } | null;
   exam_questions: Array<{
     question_id: string;
@@ -66,7 +68,7 @@ function formatTime(totalSeconds: number) {
 }
 
 const EXAM_SELECT =
-  "id,title,grade_id,instructions,duration_minutes,subjects(name),exam_questions(question_id,points,sort_order,questions(id,body,difficulty,question_type,question_config,question_options(id,body,sort_order),question_attachments(id,file_name,mime_type,object_path,file_size)))";
+  "id,title,grade_id,instructions,duration_minutes,starts_at,ends_at,subjects(name),exam_questions(question_id,points,sort_order,questions(id,body,difficulty,question_type,question_config,question_options(id,body,sort_order),question_attachments(id,file_name,mime_type,object_path,file_size)))";
 
 export default function StudentPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -492,6 +494,16 @@ export default function StudentPage() {
       }
       if (exam.grade_id && profile?.grade_id !== exam.grade_id) {
         setMessage("الاختبار مخصص لصف دراسي مختلف. راجع الصف الدراسي واحفظه أولًا.");
+        return;
+      }
+      const hasActiveAttempt = attempts.some(item => item.exam_id === exam.id && item.status === "in_progress" && !item.submitted_at);
+      const now = Date.now();
+      if (exam.starts_at && now < new Date(exam.starts_at).getTime() && !hasActiveAttempt) {
+        setMessage("يفتح هذا الاختبار في " + new Date(exam.starts_at).toLocaleString("ar-EG") + ".");
+        return;
+      }
+      if (exam.ends_at && now >= new Date(exam.ends_at).getTime() && !hasActiveAttempt) {
+        setMessage("انتهت نافذة هذا الاختبار. لم يعد بدء محاولة جديدة متاحًا.");
         return;
       }
       if (!exam.exam_questions?.length) {
@@ -1007,11 +1019,18 @@ export default function StudentPage() {
             <div className="student-exam-grid">
               {exams.map((exam) => {
                 const existingAttempt = resumableAttempts.find((attempt) => attempt.exam_id === exam.id);
+                const notStarted = Boolean(exam.starts_at && Date.now() < new Date(exam.starts_at).getTime());
+                const ended = Boolean(exam.ends_at && Date.now() >= new Date(exam.ends_at).getTime());
+                const unavailable = (notStarted || ended) && !existingAttempt;
                 return <article className="student-exam-card" key={exam.id}>
                   <div className="student-exam-card-top"><span className="subject-tag">{exam.subjects?.name ?? "مادة"}</span><span className="student-exam-symbol" aria-hidden="true">✎</span></div>
                   <h3>{exam.title}</h3>
                   <div className="student-exam-meta"><span>{exam.exam_questions.length} سؤال</span><span>{exam.duration_minutes ?? "بدون"} دقيقة</span></div>
-                  <button type="button" className="btn full" disabled={exam.exam_questions.length === 0 || startingExamId === exam.id} aria-label={(existingAttempt ? "استكمال " : "بدء ") + exam.title} aria-busy={startingExamId === exam.id} onClick={() => void startExam(exam)}>{startingExamId === exam.id ? "جارٍ فتح الاختبار..." : existingAttempt ? "استكمال الاختبار" : "ابدأ الاختبار"}</button>
+                  {exam.starts_at&&<p className="tiny">يفتح: {new Date(exam.starts_at).toLocaleString("ar-EG")}</p>}
+                  {exam.ends_at&&<p className="tiny">يغلق: {new Date(exam.ends_at).toLocaleString("ar-EG")}</p>}
+                  {notStarted&&!existingAttempt&&<span className="tiny">لم يحن موعد الاختبار بعد</span>}
+                  {ended&&!existingAttempt&&<span className="tiny">انتهى موعد الاختبار</span>}
+                  <button type="button" className="btn full" disabled={exam.exam_questions.length === 0 || startingExamId === exam.id || unavailable} aria-label={(existingAttempt ? "استكمال " : "بدء ") + exam.title} aria-busy={startingExamId === exam.id} onClick={() => void startExam(exam)}>{startingExamId === exam.id ? "جارٍ فتح الاختبار..." : existingAttempt ? "استكمال الاختبار" : notStarted ? "يفتح لاحقًا" : ended ? "انتهى الموعد" : "ابدأ الاختبار"}</button>
                 </article>;
               })}
             </div>
