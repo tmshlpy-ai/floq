@@ -6,8 +6,8 @@ test("browser compatibility: public homepage and primary navigation", async ({ p
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("./");
-  await expect(page.getByRole("heading", { name: /تعلّم بوضوح/ })).toBeVisible();
-  await page.getByRole("link", { name: /ابدأ رحلتك التعليمية/ }).click();
+  await expect(page.getByRole("heading", { name: /كل خطوة في تعلّمك/ })).toBeVisible();
+  await page.getByRole("link", { name: /ابدأ كطالب/ }).click();
   await expect(page).toHaveURL(/\/student\//);
   expect(errors).toEqual([]);
 });
