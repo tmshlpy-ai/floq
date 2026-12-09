@@ -709,14 +709,21 @@ export default function StudentPage() {
     const onOffline = () => setMessage("انقطع الإنترنت. ستُحفظ الإجابات الجديدة على هذا الجهاز مؤقتًا.");
     const onOnline = () => {
       void syncLocalExamAnswers(attemptId).then((ok) => {
-        if (ok) setMessage("عاد الاتصال وتمت مزامنة الإجابات المحفوظة. يمكنك متابعة الاختبار أو تسليمه.");
-        else setMessage("عاد الاتصال لكن تعذرت مزامنة بعض الإجابات؛ أعد المحاولة قبل التسليم.");
+        if (!ok) {
+          setMessage("عاد الاتصال لكن تعذرت مزامنة بعض الإجابات؛ أعد المحاولة قبل التسليم.");
+          return;
+        }
+        if (deadline !== null && Date.now() >= deadline) {
+          void finishAttempt(attemptId, true);
+          return;
+        }
+        setMessage("عاد الاتصال وتمت مزامنة الإجابات المحفوظة. يمكنك متابعة الاختبار أو تسليمه.");
       }).catch(() => setMessage("تعذر مزامنة الإجابات بعد عودة الاتصال. حاول مرة أخرى."));
     };
     window.addEventListener("offline", onOffline);
     window.addEventListener("online", onOnline);
     return () => { window.removeEventListener("offline", onOffline); window.removeEventListener("online", onOnline); };
-  }, [activeExam, attemptId]);
+  }, [activeExam, attemptId, deadline]);
 
   useEffect(() => {
     if (!activeExam || deadline === null || !attemptId) {
