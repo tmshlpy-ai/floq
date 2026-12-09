@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { adminSupabase as supabase, recoverySupabase } from "../../lib/supabase";
+import { verifyOwnerAdminDevice } from "../../lib/admin-device";
 
 type AdminAuditLog = {
   log_id: number;
@@ -14,18 +15,6 @@ type AdminAuditLog = {
   metadata: Record<string, unknown>;
   created_at: string;
 };
-
-function getOwnerAdminDeviceToken() {
-  const key = "floq_owner_admin_device_v1";
-  let token = window.localStorage.getItem(key);
-  if (!token) {
-    const bytes = new Uint8Array(32);
-    window.crypto.getRandomValues(bytes);
-    token = Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
-    window.localStorage.setItem(key, token);
-  }
-  return token;
-}
 
 function authErrorArabic(message: string) {
   const value = message.toLowerCase();
@@ -83,24 +72,12 @@ export default function AdminPage() {
   async function loadAdmin(currentUser: User) {
     setLoading(true);
     setMessage("");
-    let deviceToken = "";
-    try {
-      deviceToken = getOwnerAdminDeviceToken();
-    } catch {
-      setIsAdmin(false);
-      setMessage("تعذر حفظ معرّف جهاز الإدارة في هذا المتصفح. فعّل التخزين المحلي ثم أعد المحاولة.");
-      setLoading(false);
-      return;
-    }
-    const { error: deviceError } = await supabase.rpc("verify_admin_device", {
-      p_device_token: deviceToken,
-      p_device_label: navigator.userAgent,
-    });
-    if (deviceError) {
+    const deviceCheck = await verifyOwnerAdminDevice(supabase);
+    if (!deviceCheck.ok) {
       setIsAdmin(false);
       setUsers([]);
       setAuditLogs([]);
-      setMessage("تم رفض الوصول إلى لوحة الإدارة: " + deviceError.message);
+      setMessage("تم رفض الوصول إلى لوحة الإدارة: " + (deviceCheck.error ?? "تعذر التحقق من الجهاز."));
       setLoading(false);
       return;
     }
