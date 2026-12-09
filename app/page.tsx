@@ -54,7 +54,7 @@ export default function Home() {
           <a href="#pathways">المراحل الدراسية</a>
           <a href="#features">مميزات المنصة</a>
           <a href="#faq">الأسئلة الشائعة</a>
-          <Link href="/resources/">المكتبة</Link><Link href="/schools/">دليل المدارس</Link><Link href="/parent/">ولي الأمر</Link>
+          <Link href="/resources/">المكتبة</Link><Link href="/schools/">دليل المدارس</Link><Link href="/universities/">دليل الجامعات</Link><Link href="/parent/">ولي الأمر</Link>
         </nav>
         <div className="home-header-actions">
           <Link className="home-login" href="/teacher/">دخول المعلم</Link>
@@ -62,7 +62,7 @@ export default function Home() {
         </div>
       </header>
       <nav className="home-mobile-nav" aria-label="روابط سريعة">
-        <a href="#pathways">المراحل</a><a href="#features">المميزات</a><Link href="/schools/">دليل المدارس</Link><Link href="/resources/">المكتبة</Link><Link href="/parent/">ولي الأمر</Link><a href="#faq">الأسئلة الشائعة</a>
+        <a href="#pathways">المراحل</a><a href="#features">المميزات</a><Link href="/schools/">دليل المدارس</Link><Link href="/universities/">دليل الجامعات</Link><Link href="/resources/">المكتبة</Link><Link href="/parent/">ولي الأمر</Link><a href="#faq">الأسئلة الشائعة</a>
       </nav>
 
       <div id="home-content">
