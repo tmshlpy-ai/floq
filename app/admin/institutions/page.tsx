@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { adminSupabase as supabase } from "../../../lib/supabase";
+import { verifyOwnerAdminDevice } from "../../../lib/admin-device";
 
 type University = { id: string; university: string; governorate: string; institution_type: string };
 type Faculty = { id: string; university_id: string; faculty_name: string; branch: string; verification_status: string; source_url: string | null };
@@ -38,6 +39,7 @@ export default function AdminInstitutionsPage() {
     setLoading(true);
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) { setAllowed(false); setMessage("سجّل الدخول من بوابة المدير أولًا."); setLoading(false); return; }
+    const deviceCheck = await verifyOwnerAdminDevice(supabase); if (!deviceCheck.ok) { setAllowed(false); setMessage("تم رفض الوصول إلى لوحة الإدارة: " + (deviceCheck.error ?? "تعذر التحقق من الجهاز.")); setLoading(false); return; }
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", auth.user.id).single();
     if (profile?.role !== "admin") { setAllowed(false); setMessage("هذه الصفحة متاحة لمدير المنصة فقط."); setLoading(false); return; }
     const [u,f,t,s,c] = await Promise.all([
