@@ -69,7 +69,12 @@ const assertions = [
   ["staff portal loads answer keys under staff RLS", teacherHtml.includes("client.from('question_keys').select('question_id,correct_option_id')")],
   ["staff portal lists questions missing answer keys", teacherHtml.includes("مفاتيح الإجابة الناقصة")],
   ["missing answer keys require a deliberate option selection", teacherHtml.includes("saveMissingAnswerKey(questionId)") && teacherHtml.includes("correct_option_id:optionId")],
-  ["answer-key editor is staff-role guarded", teacherHtml.includes("if(!profile||!['admin','teacher'].includes(profile.role))return;")]
+  ["answer-key editor is staff-role guarded", teacherHtml.includes("if(!profile||!['admin','teacher'].includes(profile.role))return;")],
+  ["teacher account signup form exists", teacherHtml.includes('id="teacher-signup"')],
+  ["teacher signup uses Supabase Auth email registration", teacherHtml.includes("client.auth.signUp({email,password,options:{data:{full_name:name}}})")],
+  ["teacher signup does not grant the teacher role automatically", !teacherHtml.includes("options:{data:{full_name:name,role:'teacher'}}")],
+  ["teacher signup requires administrator approval", teacherHtml.includes("يعتمد المدير دور «معلم»")],
+  ["teacher signup suppresses accidental student auto-login", teacherHtml.includes("authTransition=true") && teacherHtml.includes("client.auth.signOut()")]
 ];
 for (const [label, passed] of assertions) {
   if (!passed) throw new Error("Failed portal requirement: " + label);
