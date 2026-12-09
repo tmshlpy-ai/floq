@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { adminSupabase as supabase } from "../../lib/supabase";
+import { adminSupabase as supabase, recoverySupabase } from "../../lib/supabase";
 
 type AdminAuditLog = {
   log_id: number;
@@ -142,7 +142,7 @@ export default function AdminPage() {
     }
     setLoading(true);
     setMessage("");
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    const { error } = await recoverySupabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: "https://tmshlpy-ai.github.io/floq/reset-password/?portal=admin",
     });
     setLoading(false);
