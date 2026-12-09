@@ -55,7 +55,7 @@ async function isLeakedPassword(value: string): Promise<boolean> {
     cache: "no-store",
   });
   if (!response.ok) throw new Error("PASSWORD_CHECK_UNAVAILABLE");
-  const matches = (await response.text()).split(/\\r?\\n/);
+  const matches = (await response.text()).split(/\r?\n/);
   return matches.some(line => {
     const [candidate, count] = line.trim().split(":");
     return candidate?.toUpperCase() === suffix && Number(count) > 0;
