@@ -699,7 +699,7 @@ export default function StudentPage() {
 
   async function logout() {
     await supabase.rpc("record_floq_auth_event", { p_action: "logout_requested" });
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     setActiveExam(null);
     setAttemptId("");
     setDeadline(null);
