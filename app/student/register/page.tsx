@@ -8,6 +8,7 @@ import { supabase } from "../../../lib/supabase";
 type University = { id: string; university: string; governorate: string };
 type Faculty = { id: string; university_id: string; faculty_name: string; branch: string };
 type Grade = { id: string; name: string; stage_id: string };
+type SchoolOption = { governorate: string; educational_directorate: string; school_name: string; school_type: string };
 type Track = "university" | "school";
 type Gender = "male" | "female";
 type SchoolType = "government" | "private" | "official_language" | "distinguished_language" | "international" | "al_azhar" | "technical" | "other";
@@ -51,6 +52,7 @@ export default function StudentRegistrationPage() {
   const [universities, setUniversities] = useState<University[]>([]);
   const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [grades, setGrades] = useState<Grade[]>([]);
+  const [schoolOptions, setSchoolOptions] = useState<SchoolOption[]>([]);
 
   const [name, setName] = useState("");
   const [gender, setGender] = useState<Gender | "">("");
@@ -71,10 +73,11 @@ export default function StudentRegistrationPage() {
     let active = true;
     async function loadCatalog() {
       setLoadingCatalog(true);
-      const [universityResult, facultyResult, gradeResult] = await Promise.all([
+      const [universityResult, facultyResult, gradeResult, schoolResult] = await Promise.all([
         supabase.from("universities_directory").select("id,university,governorate").eq("active", true).order("university"),
         supabase.from("institution_faculties").select("id,university_id,faculty_name,branch").eq("active", true).eq("verification_status", "official_source").order("faculty_name"),
         supabase.from("grades").select("id,name,stage_id").order("sort_order"),
+        supabase.from("school_directory").select("governorate,educational_directorate,school_name,school_type").eq("active", true).eq("verified", true).order("school_name").limit(2000),
       ]);
       if (!active) return;
       if (universityResult.error || facultyResult.error) {
@@ -85,6 +88,7 @@ export default function StudentRegistrationPage() {
       // Keep school registration usable during a temporary catalog/API outage.
       // These IDs match the seeded public grade catalog and remain valid foreign keys.
       setGrades(gradeResult.data?.length ? (gradeResult.data as Grade[]) : FALLBACK_GRADES);
+      setSchoolOptions((schoolResult.data ?? []) as SchoolOption[]);
       setLoadingCatalog(false);
     }
     void loadCatalog();
@@ -103,6 +107,7 @@ export default function StudentRegistrationPage() {
   }, [universities, visibleFaculties]);
 
   const selectedUniversity = universities.find((item) => item.id === universityId);
+  const matchingSchools = schoolOptions.filter((item) => (!governorate || item.governorate === governorate) && (!schoolType || item.school_type === schoolType));
   const selectedFaculty = faculties.find((item) => item.id === facultyId);
   const selectedGrade = grades.find((item) => item.id === gradeId);
   const isBeniSuef = selectedUniversity?.university === "جامعة بني سويف";
@@ -240,7 +245,9 @@ export default function StudentRegistrationPage() {
             <label htmlFor="reg-school-type">نوع المدرسة</label>
             <select id="reg-school-type" className="field" value={schoolType} onChange={(event) => setSchoolType(event.target.value as SchoolType)}><option value="">اختر النوع</option>{SCHOOL_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
             <label htmlFor="reg-school-name">اسم المدرسة</label>
-            <input id="reg-school-name" className="field" value={schoolName} onChange={(event) => setSchoolName(event.target.value)} placeholder="اكتب اسم المدرسة" />
+            <input id="reg-school-name" className="field" list="verified-school-options" value={schoolName} onChange={(event) => { const value = event.target.value; setSchoolName(value); const match = matchingSchools.find((item) => item.school_name === value); if (match?.educational_directorate) setDirectorate(match.educational_directorate); }} placeholder="ابحث عن المدرسة أو اكتب اسمها" />
+            <datalist id="verified-school-options">{matchingSchools.map((item) => <option key={`${item.governorate}-${item.school_name}`} value={item.school_name}>{item.governorate} — {item.educational_directorate}</option>)}</datalist>
+            <small className="muted">{matchingSchools.length ? `تظهر ${matchingSchools.length} مدرسة معتمدة في المحافظة والنوع المحددين.` : "لا توجد مدارس معتمدة في الدليل لهذا الاختيار بعد؛ يمكنك كتابة اسم المدرسة يدويًا."}</small>
             <label htmlFor="reg-directorate">الإدارة التعليمية (اختياري)</label>
             <input id="reg-directorate" className="field" value={directorate} onChange={(event) => setDirectorate(event.target.value)} placeholder="الإدارة التعليمية" />
           </div>}
