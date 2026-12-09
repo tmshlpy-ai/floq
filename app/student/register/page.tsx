@@ -43,6 +43,10 @@ function passwordIsValid(value: string) {
   return value.length >= 8 && /[a-z]/.test(value) && /[A-Z]/.test(value) && /[0-9]/.test(value) && /[^A-Za-z0-9]/.test(value);
 }
 
+function passwordIsWithinSupabaseLimit(value: string) {
+  return new TextEncoder().encode(value).byteLength <= 72;
+}
+
 // Privacy-preserving Pwned Passwords check: the raw password and full hash never leave this browser.
 async function isLeakedPassword(value: string): Promise<boolean> {
   const digest = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(value));
