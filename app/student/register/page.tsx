@@ -233,7 +233,7 @@ export default function StudentRegistrationPage() {
   return (
     <main className="shell registration-page">
       <header className="topbar">
-        <Link className="brand" href="/"><span className="mark">F</span>SMART TEST</Link>
+        <Link className="brand" href="/"><span className="mark">S</span>SMART TEST</Link>
         <Link className="pill" href="/student/">لديك حساب؟ تسجيل الدخول</Link>
       </header>
       <section className="registration-wrap">
