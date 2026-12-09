@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/student",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/teacher",
+      "destination": "/teacher.html"
+    }
+  ]
+}
