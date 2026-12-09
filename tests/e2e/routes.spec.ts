@@ -67,6 +67,12 @@ test("school directory links to all 27 governorates and labels external sources"
   await expect(page.locator(".schools-external-directory .tiny")).toContainText("لا ننسخ سجلاته");
 });
 
+
+test("password recovery keeps the user in the requested teacher portal", async ({ page }) => {
+  await page.goto("reset-password/?portal=teacher");
+  await expect(page.getByRole("link", { name: "العودة إلى تسجيل الدخول" })).toHaveAttribute("href", /teacher/);
+});
+
 test("teacher signup explains that approval is required before teacher tools unlock", async ({ page }) => {
   await page.goto("teacher/");
   await page.getByRole("button", { name: /ليس لديك حساب معلم/ }).click();
