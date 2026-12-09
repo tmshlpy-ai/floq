@@ -52,6 +52,9 @@ export default function Home() {
           <Link className="home-header-cta" href="/student/">ابدأ كطالب <span aria-hidden="true">←</span></Link>
         </div>
       </header>
+      <nav className="home-mobile-nav" aria-label="روابط سريعة">
+        <a href="#pathways">المراحل</a><a href="#features">المميزات</a><Link href="/schools/">دليل المدارس</Link><Link href="/resources/">المكتبة</Link><a href="#faq">الأسئلة الشائعة</a>
+      </nav>
 
       <div id="home-content">
         <section className="home-hero">
@@ -83,6 +86,14 @@ export default function Home() {
             <div className="home-art-dot dot-one" /><div className="home-art-dot dot-two" />
           </div>
           <div className="home-hero-glow" />
+        </section>
+
+        <section className="home-proof-strip" aria-label="مؤشرات المنصة الحالية">
+          <div><strong>19</strong><span>اختبارًا منشورًا</span></div>
+          <div><strong>11</strong><span>صفًا لديه اختبارات منشورة</span></div>
+          <div><strong>36</strong><span>مقررًا جامعيًا نشطًا</span></div>
+          <div><strong>11</strong><span>سجل مدرسة موثقًا حتى الآن</span></div>
+          <p>الأرقام من قاعدة بيانات فلوك الحالية، وتتغير مع إضافة المحتوى والتحقق منه.</p>
         </section>
 
         <section className="home-pathways home-section" id="pathways">
