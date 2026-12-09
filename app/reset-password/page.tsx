@@ -23,6 +23,7 @@ export default function ResetPasswordPage() {
       const callbackParams = new URLSearchParams(window.location.search);
       const tokenHash = callbackParams.get("token_hash");
       const otpType = callbackParams.get("type");
+      const confirmationOnly = callbackParams.get("mode") === "confirm";
       const recoveryHash = callbackParams.has("code") || Boolean(tokenHash && otpType) || window.location.hash.includes("type=recovery") || window.location.hash.includes("access_token=");
       if (recoveryHash) {
         if (tokenHash && otpType) {
@@ -60,6 +61,13 @@ export default function ResetPasswordPage() {
       setActiveClient(target);
       const { data, error } = await target.auth.getSession();
       if (!alive) return;
+      if (confirmationOnly && !error && data.session) {
+        const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "/floq";
+        const destination = portal === "teacher" ? "/teacher/" : portal === "admin" ? "/admin/" : portal === "parent" ? "/parent/" : "/student/";
+        setMessage("تم تأكيد البريد بنجاح. جارٍ فتح بوابتك...");
+        window.location.replace(`${basePath}${destination}`);
+        return;
+      }
       if (error || !data.session) {
         setMessage("رابط الاستعادة غير صالح أو انتهت صلاحيته. ارجع لبوابة الدخول واطلب رابطًا جديدًا.");
       } else {
