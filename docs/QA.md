@@ -217,3 +217,9 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - Added 30 original questions based on the Ministry's Week 7 2026/2027 Arabic assessment file.
 - Scope: Hassan ibn Thabit poetry, active participle, simile, and the novel Abu al-Fawaris Antar.
 - Verified in the live database: 30 questions, 120 answer options, and 30 private answer keys; 45 minutes and two attempts. This is a weekly-topic practice test, not a full-semester exam.
+
+
+## Grade-specific exam expansion — Grade 2 Secondary Arabic — 2026-12-09
+- Added 20 original questions based on the Ministry's Week 1 2026/2027 Arabic assessment file.
+- Scope: Mu'allaqat literature, antithesis and مقابلة, present-tense mood, and functional writing (comment and invitation).
+- Verified in the live database: 20 questions, 80 answer options, and 20 private answer keys; 30 minutes and two attempts. This is a weekly-topic practice test, not a full-semester exam.
