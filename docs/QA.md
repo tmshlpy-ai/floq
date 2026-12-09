@@ -110,3 +110,16 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - Current verified school coverage is still 11 entries in Kafr El Sheikh only. The remaining governorates are explicitly marked pending; no unverified school names were fabricated.
 - Added 24 historical Tanta University Sports Sciences summer-course leads from an official 2024/2025 announcement. They are inactive and `needs_review` until reconciled against the current 2026/2027 course-code and study-plan records; they are not shown as current student courses.
 - Automated deployment and browser regression checks are running for these changes. Device-specific PWA install acceptance and physical NVDA/Safari/Edge testing remain manual release gates.
+
+
+## Password exposure screening — 2026-12-09
+- Centralized the free Have I Been Pwned Pwned Passwords range check and fixed response line parsing.
+- Student, teacher, and parent sign-up plus password recovery fail closed when a password is exposed or the privacy-preserving check is unavailable.
+- The client hashes locally and sends only the first five SHA-1 characters with response padding; the password and full hash are never sent. The official API is free and supports k-anonymity.
+- Automated unit tests cover a known exposed password, a clean range response, service unavailability, and password complexity.
+- Supabase Auth's native leaked-password protection remains a Free-plan limitation. The app-level screen is a compensating control, not a replacement for server-side Auth enforcement, and the Supabase dashboard warning may remain.
+
+## Expanded browser coverage — 2026-12-09
+- CI now includes Microsoft Edge compatibility smoke tests plus mobile viewport suites using Pixel 7 (Chromium) and iPhone 13 (WebKit) emulation.
+- The existing Chromium, Firefox, and WebKit full suites remain enabled.
+- These are automated browser-engine/emulation checks. Real NVDA screen-reader acceptance and physical Safari/Edge device checks remain manual release gates.
