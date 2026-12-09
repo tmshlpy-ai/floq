@@ -66,7 +66,7 @@ test("offline navigation shows the cached Arabic offline fallback", async ({ pag
   try {
     await page.goto("student/");
     await expect(page.getByRole("heading", { name: "أنت غير متصل بالإنترنت" })).toBeVisible();
-    await expect(page.getByText(/تسجيل الدخول والامتحانات وحفظ الإجابات تحتاج إلى اتصال بالإنترنت/)).toBeVisible();
+    await expect(page.getByText(/لا يمكنك تسجيل الدخول أو بدء اختبار جديد دون اتصال/)).toBeVisible();
   } finally {
     await context.setOffline(false);
   }
