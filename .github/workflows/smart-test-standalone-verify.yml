@@ -6,10 +6,12 @@ on:
       - smart-test-standalone-*
     paths:
       - "smart-test-standalone/**"
+      - "scripts/verify-smart-test-standalone.mjs"
       - ".github/workflows/smart-test-standalone-verify.yml"
   pull_request:
     paths:
       - "smart-test-standalone/**"
+      - "scripts/verify-smart-test-standalone.mjs"
       - ".github/workflows/smart-test-standalone-verify.yml"
 
 jobs:
