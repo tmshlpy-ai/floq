@@ -350,3 +350,11 @@ test("SEO sitemap lists public routes and excludes private portals", async ({ pa
   expect(robots).toContain("/floq/admin/");
   expect(robots).toContain("/floq/student/");
 });
+
+
+test("private portals carry a noindex robots directive", async ({ page }) => {
+  for (const route of ["student/", "teacher/", "admin/", "parent/", "reset-password/"]) {
+    await page.goto(route);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  }
+});
