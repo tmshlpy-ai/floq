@@ -1,4 +1,4 @@
-import Link from "next/link";
+"use client";\n\nimport Link from "next/link";\nimport { useEffect, useState } from "react";\nimport { supabase } from "../../../lib/supabase";\n\ntype CourseRow = { id:string; university_id:string; academic_year:number; semester:number|null; course_name:string; course_type:string; source_url:string|null; source_title:string|null; source_status:string; };
 
 const beniSuefCourses = [
   ["الكرة الطائرة","https://sport.bsu.edu.eg/Content.aspx?cat_id=13&section_id=11564","تطبيق عملي"],
@@ -31,6 +31,19 @@ const archives = [
 ];
 
 export default function StudentPastExamsPage() {
+  const [catalog,setCatalog]=useState<CourseRow[]>([]);
+  const [catalogLoading,setCatalogLoading]=useState(true);
+  useEffect(()=>{(async()=>{
+    const {data,error}=await supabase.from("institution_courses").select("id,university_id,academic_year,semester,course_name,course_type,source_url,source_title,source_status").eq("active",true).order("course_name");
+    if(!error)setCatalog((data??[]) as CourseRow[]);
+    setCatalogLoading(false);
+  })();},[]);
+  const benhaRows=catalog.filter(row=>row.university_id==="88ceba23-bb0a-4265-9e17-6cbc381ee604"&&row.academic_year===1);
+  const beniSuefRows=catalog.filter(row=>row.university_id==="14e527f4-0e85-4830-9885-c92252df1c45"&&row.academic_year===1);
+  const activeBenhaSemesters=benhaRows.length?[
+    {name:"الفصل الدراسي الأول",courses:benhaRows.filter(row=>row.semester===1)},
+    {name:"الفصل الدراسي الثاني",courses:benhaRows.filter(row=>row.semester===2)}
+  ]:benhaSemesters.map(group=>({name:group.name,courses:group.courses.map(name=>({course_name:name,course_type:"",source_url:null,source_status:""}))}));
   return <main className="shell portal-shell portal-student">
     <header className="topbar"><Link className="brand" href="/student/"><span className="mark">F</span>FLOQ</Link><Link className="pill" href="/student/">العودة إلى لوحة الطالب</Link></header>
     <section className="page-head portal-hero">
@@ -41,9 +54,10 @@ export default function StudentPastExamsPage() {
     <section className="panel">
       <h2>الفرقة الأولى – كلية علوم الرياضة جامعة بنها</h2>
       <p className="muted">الخطة التفصيلية أدناه من دليل الطالب الرسمي للكلية إصدار 2023/2024، وتتطابق أسماء المقررات الأساسية مع صفحة توصيف الفرقة الأولى الرسمية (آخر تحديث ظاهر 25 أكتوبر 2022)، وتمت مراجعتها مع جداول الفرقة الأولى المنشورة للعام 2025/2026. هذه أحدث خطة تفصيلية كاملة عثرت عليها منشورة في الدليل. صفحة الكلية الحالية تعرض جداول وشُعب 2026/2027، لكن جدول الشُعب لا يثبت وحده أسماء المقررات؛ لذلك يجب مطابقة الخطة التفصيلية مع جدول المواد النهائي قبل اعتمادها رسميًا للدفعة الحالية.</p>
-      {benhaSemesters.map(semester=><div className="semester-block" key={semester.name}>
+      {catalogLoading&&<p className="tiny">جارٍ تحديث المقررات من دليل المؤسسات في فلوك...</p>}
+      {activeBenhaSemesters.map(semester=><div className="semester-block" key={semester.name}>
         <h3>{semester.name} · {semester.courses.length} مقررًا</h3>
-        <ol>{semester.courses.map(course=><li key={course}>{course}</li>)}</ol>
+        <ol>{semester.courses.map(course=><li key={course.course_name}>{course.course_name}</li>)}</ol>
       </div>)}
       <div className="admin-tools-grid">
         <a className="btn btn-light" href="https://fphe.bu.edu.eg/index.php/students-programs-and-courses/first-division-programs" target="_blank" rel="noreferrer">قائمة وتوصيف مقررات الفرقة الأولى (تحديث 25 أكتوبر 2022)</a>
@@ -68,9 +82,9 @@ export default function StudentPastExamsPage() {
       <h2>الفرقة الأولى – جامعة بني سويف</h2>
       <p className="muted">هذه أسماء مقررات الفرقة الأولى كما تظهر في قسم «المناهج الإلكترونية» بالموقع الرسمي للكلية. قد تتغير الخطة أو تتوزع المقررات حسب اللائحة المعتمدة؛ راجع توصيف المقرر الحالي قبل اعتماد أي اختبار نهائي.</p>
       <div className="admin-tools-grid">
-        {beniSuefCourses.map(([name,url,type])=><article className="feature" key={name}>
-          <span className="subject-tag">{type}</span><h3>{name}</h3>
-          <a className="student-inline-link" href={url} target="_blank" rel="noreferrer">المقرر على موقع الكلية ←</a>
+        {(beniSuefRows.length?beniSuefRows.map(row=>({name:row.course_name,url:row.source_url,type:row.course_type==="practical"?"تطبيقي":row.course_type==="mixed"?"نظري وعملي":"نظري"})):beniSuefCourses.map(([name,url,type])=>({name,url,type}))).map(course=><article className="feature" key={course.name}>
+          <span className="subject-tag">{course.type}</span><h3>{course.name}</h3>
+          {course.url&&<a className="student-inline-link" href={course.url} target="_blank" rel="noreferrer">المقرر على موقع الكلية ←</a>}
         </article>)}
       </div>
       <p className="tiny">المصدر: الموقع الرسمي لكلية علوم الرياضة – جامعة بني سويف، قائمة المناهج الإلكترونية للفرقة الأولى.</p>
