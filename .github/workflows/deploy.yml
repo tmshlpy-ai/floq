@@ -1,8 +1,8 @@
-name: Build and deploy FLOQ to GitHub Pages
+name: Build and deploy FLOQ + SMART TEST to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [floq-live]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: floq-github-pages-v2
+  group: floq-and-smart-test-github-pages-v2
   cancel-in-progress: true
 
 jobs:
@@ -19,32 +19,103 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GITHUB_PAGES: "true"
+      NEXT_BASE_PATH: "/floq/smart-test"
+      NEXT_PUBLIC_BASE_PATH: "/floq/smart-test"
+      NEXT_PUBLIC_SITE_URL: "https://tmshlpy-ai.github.io/floq/smart-test/"
     steps:
-      - name: Checkout
+      - name: Checkout SMART TEST unified edition
         uses: actions/checkout@v4
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
+      - name: Install SMART TEST dependencies
         run: npm install
-      - name: Audit dependencies
+      - name: Audit SMART TEST dependencies
         run: npm audit --audit-level=high
-      - name: TypeScript check
+      - name: TypeScript check — SMART TEST
         run: npm run lint
-      - name: Unit tests
+      - name: Unit tests — SMART TEST
         run: npm test
-      - name: Build static site
+      - name: Build SMART TEST static site
         run: npm run build
-      - name: Install Playwright browser
+      - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium firefox webkit msedge
-      - name: End-to-end browser tests
+      - name: End-to-end tests — SMART TEST
         run: npm run test:e2e
-      - name: Smoke test exported pages
+      - name: Smoke test — SMART TEST
         run: node scripts/smoke-check.mjs
-      - name: Disable Jekyll processing
-        run: touch out/.nojekyll
-      - name: Upload Pages artifact
+      - name: Preserve SMART TEST export
+        run: |
+          mkdir -p /tmp/smart-test-pages
+          cp -a out/. /tmp/smart-test-pages/
+
+      - name: Checkout independent FLOQ release branch
+        uses: actions/checkout@v4
+        with:
+          ref: floq-live
+          path: floq-source
+      - name: Install FLOQ dependencies
+        working-directory: floq-source
+        run: npm install
+      - name: Audit FLOQ dependencies
+        working-directory: floq-source
+        run: npm audit --audit-level=high
+      - name: TypeScript check — FLOQ
+        working-directory: floq-source
+        run: npm run lint
+      - name: Unit tests — FLOQ
+        working-directory: floq-source
+        run: npm test
+      - name: Build FLOQ static site
+        working-directory: floq-source
+        env:
+          GITHUB_PAGES: "true"
+          NEXT_BASE_PATH: "/floq"
+          NEXT_PUBLIC_BASE_PATH: "/floq"
+          NEXT_PUBLIC_SITE_URL: "https://tmshlpy-ai.github.io/floq/"
+        run: npm run build
+      - name: End-to-end tests — FLOQ
+        working-directory: floq-source
+        env:
+          GITHUB_PAGES: "true"
+          NEXT_BASE_PATH: "/floq"
+          NEXT_PUBLIC_BASE_PATH: "/floq"
+          NEXT_PUBLIC_SITE_URL: "https://tmshlpy-ai.github.io/floq/"
+        run: npm run test:e2e
+      - name: Smoke test — FLOQ
+        working-directory: floq-source
+        env:
+          GITHUB_PAGES: "true"
+          NEXT_BASE_PATH: "/floq"
+          NEXT_PUBLIC_BASE_PATH: "/floq"
+          NEXT_PUBLIC_SITE_URL: "https://tmshlpy-ai.github.io/floq/"
+        run: node scripts/smoke-check.mjs
+
+      - name: Assemble both independent public applications
+        run: |
+          mkdir -p /tmp/floq-pages
+          cp -a floq-source/out/. /tmp/floq-pages/
+          rm -rf out
+          mkdir -p out/smart-test
+          cp -a /tmp/floq-pages/. out/
+          cp -a /tmp/smart-test-pages/. out/smart-test/
+          touch out/.nojekyll out/smart-test/.nojekyll
+      - name: Verify both public deployment paths
+        run: |
+          test -f out/index.html
+          test -f out/student/index.html
+          test -f out/teacher/index.html
+          test -f out/admin/index.html
+          test -f out/auth/callback/index.html
+          test -f out/reset-password/index.html
+          test -f out/manifest.webmanifest
+          test -f out/smart-test/index.html
+          test -f out/smart-test/admin/index.html
+          test -f out/smart-test/manifest.webmanifest
+          test -d out/_next
+          test -d out/smart-test/_next
+      - name: Upload combined GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: out
@@ -56,6 +127,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Deploy both public applications
         id: deployment
         uses: actions/deploy-pages@v4
