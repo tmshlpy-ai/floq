@@ -190,3 +190,10 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - Added 50 original Arabic questions aligned to selected Grade 5 Primary Term 1 topics in the Ministry assessment book.
 - The exam covers Nile conservation, problem-solving, giving, direct objects, hamzat al-qat/wal-wasl, and formal letters.
 - Verified in the live database: 50 questions, 200 answer options, and 50 private answer keys; 60 minutes and two attempts. Scope is selected topics, not the full semester.
+
+
+## Grade-specific exam expansion — Grade 1 Primary Arabic — 2026-12-09
+- Added a 30-question foundation assessment appropriate to early primary learners.
+- Covers classroom manners, family vocabulary, letter recognition, blending letters into words, common words, and body parts.
+- Verified in the live database: 30 questions, 120 answer options, and 30 private answer keys; 30 minutes and two attempts.
+- The source is a publicly hosted copy of the Ministry assessment book; the catalog identifies it as a mirror rather than an original Ministry-domain URL.
