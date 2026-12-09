@@ -279,7 +279,7 @@ export default function TeacherPage(){
  async function applyExamTemplate(){
   const template=examTemplates.find(item=>item.id===selectedExamTemplateId);
   if(!template){setMessage("اختر قالبًا محفوظًا أولًا.");return;}
-  setTitle(template.title);setGradeId(template.grade_id??"");setSubjectId(template.subject_id??"");
+  setTitle(template.title);setGradeId(template.grade_id??"");setSubjectId(template.subject_id??"");setClassId("");
   setDuration(String(template.duration_minutes));setExamStartsAt("");setExamEndsAt("");
   setQuestions([{body:"",type:"multiple_choice",options:["","","",""],correct:0,correctBoolean:true,acceptedAnswers:"",rubric:"",matchingPairs:"",fillBlankAnswers:"",orderItems:"",selectedCorrectOptions:[],difficulty:2,attachment:null}]);
   await loadBankQuestions(template.question_bank_id);
