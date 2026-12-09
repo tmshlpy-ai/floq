@@ -228,3 +228,7 @@ body{background:radial-gradient(ellipse at 12% 0%,#e9efff 0,transparent 34%),lin
 
 /* Four learning pathways on the FLOQ landing page */
 .stage-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+.status-dot{display:inline-grid;place-items:center;width:22px;height:22px;margin-inline-end:6px;border-radius:50%;font-size:12px;font-weight:900;vertical-align:middle}
+.status-done{background:#e5f6ef;color:#12815e}
+.status-pending{background:#fff3d9;color:#98650a}
