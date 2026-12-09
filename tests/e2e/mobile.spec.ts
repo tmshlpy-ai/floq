@@ -58,7 +58,11 @@ test("service worker registers for the GitHub Pages application scope", async ({
 });
 
 
-test("offline navigation shows the cached Arabic offline fallback", async ({ page, context }) => {
+test("offline navigation shows the cached Arabic offline fallback", async ({ page, context, browserName }) => {
+  test.skip(
+    browserName === "firefox",
+    "Playwright Firefox offline emulation does not reliably dispatch service-worker navigation requests; Firefox offline behavior remains a manual device check."
+  );
   await page.goto("./");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForFunction(async () => Boolean(await caches.match("/floq/offline.html")), null, { timeout: 15000 });
