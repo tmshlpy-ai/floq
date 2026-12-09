@@ -51,6 +51,28 @@ for(const route of ["student/","teacher/","admin/","student/insights/","student/
 }
 
 
+
+test("homepage explains the four-step student journey", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "ابدأ في أربع خطوات واضحة" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "مساعد فلوك الذكي" })).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "متابعة ولي الأمر" })).toHaveCount(1);
+});
+
+test("school directory links to all 27 governorates and labels external sources", async ({ page }) => {
+  await page.goto("schools/");
+  await expect(page.getByRole("heading", { name: "دليل استرشادي لمدارس المحافظات الـ27" })).toBeVisible();
+  await expect(page.locator(".schools-external-grid a")).toHaveCount(27);
+  await expect(page.locator('.schools-external-actions a[href="https://search.emis.gov.eg/"]')).toBeVisible();
+  await expect(page.locator(".schools-external-directory .tiny")).toContainText("لا ننسخ سجلاته");
+});
+
+test("teacher signup explains that approval is required before teacher tools unlock", async ({ page }) => {
+  await page.goto("teacher/");
+  await page.getByRole("button", { name: /ليس لديك حساب معلم/ }).click();
+  await expect(page.locator("body")).toContainText("يراجع المدير الحساب ويفعّل صلاحية المعلم");
+});
+
 test("student login accepts legacy passwords shorter than signup minimum", async ({ page }) => {
   await page.goto("student/");
   await page.getByLabel("البريد الإلكتروني").fill("student@example.invalid");
