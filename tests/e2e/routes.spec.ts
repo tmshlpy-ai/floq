@@ -29,7 +29,7 @@ test("teacher reports route stays protected before sign-in",async({page})=>{
 
 test("learning assistant route renders",async({page})=>{
  await page.goto("ai/");
- await expect(page.getByRole("heading",{name:"مساعد فلوك التعليمي"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"مساعد اختبر بذكاء التعليمي"})).toBeVisible();
 });
 
 for(const route of ["student/","teacher/","admin/"]){
@@ -44,7 +44,7 @@ for(const route of ["student/","teacher/","admin/","student/insights/","student/
  test(`mobile viewport has no horizontal overflow on ${route}`,async({page})=>{
   await page.setViewportSize({width:360,height:800});
   await page.goto(route);
-  await expect(page.locator("body")).toContainText("FLOQ");
+  await expect(page.locator("body")).toContainText("SMART TEST");
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);
   expect(overflow).toBe(false);
  });
@@ -255,7 +255,7 @@ test("admin institution directory remains protected before sign-in",async({page}
 });
 
 
-test("FLOQ homepage presents the main student and teacher entry points", async ({ page }) => {
+test("SMART TEST homepage presents the main student and teacher entry points", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByRole("heading", { name: /تعلّم بوضوح/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /ابدأ رحلتك التعليمية/ })).toBeVisible();
