@@ -202,3 +202,41 @@ for(const route of ["student/portfolio/","support/","resources/"]){
   expect(results.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length}))).toEqual([]);
  });
 }
+
+
+test("guided student registration walks through school details one step at a time",async({page})=>{
+ await page.goto("student/register/");
+ await expect(page.getByRole("heading",{name:"خلّينا نجهز مساحتك التعليمية"})).toBeVisible();
+ await expect(page.getByLabel("اسم الطالب بالكامل")).toBeVisible();
+ await page.getByLabel("اسم الطالب بالكامل").fill("طالب تجريبي");
+ await page.getByRole("button",{name:/التالي/}).click();
+ await expect(page.getByText("الخطوة 2 من 6")).toBeVisible();
+ await page.getByRole("button",{name:"طالب"}).click();
+ await page.getByRole("button",{name:/التالي/}).click();
+ await expect(page.getByText("الخطوة 3 من 6")).toBeVisible();
+ await page.getByRole("button",{name:/مدرسة/}).click();
+ await page.getByRole("button",{name:/التالي/}).click();
+ await expect(page.getByLabel("المحافظة")).toBeVisible();
+ await page.getByLabel("المحافظة").selectOption({label:"بني سويف"});
+ await page.getByLabel("نوع المدرسة").selectOption("government");
+ await page.getByLabel("اسم المدرسة").fill("مدرسة اختبار");
+ await page.getByRole("button",{name:/التالي/}).click();
+ await expect(page.getByLabel("الصف الدراسي")).toBeVisible();
+ await page.getByLabel("الصف الدراسي").selectOption({label:"الصف الأول الابتدائي"});
+ await page.getByRole("button",{name:/التالي/}).click();
+ await expect(page.getByLabel("البريد الإلكتروني")).toBeVisible();
+ await expect(page.getByLabel("كلمة المرور")).toBeVisible();
+});
+
+test("student registration wizard fits a narrow mobile viewport",async({page})=>{
+ await page.setViewportSize({width:320,height:800});
+ await page.goto("student/register/");
+ await expect(page.getByRole("heading",{name:"خلّينا نجهز مساحتك التعليمية"})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test("admin institution directory remains protected before sign-in",async({page})=>{
+ await page.goto("admin/institutions/");
+ await expect(page.getByRole("heading",{name:"الجامعات والكليات والمدارس"})).toBeVisible();
+ await expect(page.locator("body")).toContainText("سجّل الدخول من بوابة المدير أولًا");
+});
