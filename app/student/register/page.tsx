@@ -322,7 +322,7 @@ export default function StudentRegistrationPage() {
             <label htmlFor="reg-email">البريد الإلكتروني</label>
             <input id="reg-email" className="field" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@example.com" />
             <label htmlFor="reg-password">كلمة المرور</label>
-            <input id="reg-password" className="field" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="8 أحرف على الأقل" />
+            <input id="reg-password" className="field" type="password" maxLength={72} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="8 أحرف على الأقل" />
             <p className="password-hint">يجب أن تحتوي على حرف صغير وحرف كبير ورقم ورمز خاص.</p>
             <p className="tiny">قبل إنشاء الحساب نفحص كلمة المرور عبر خدمة Have I Been Pwned بطريقة تحافظ على الخصوصية: يُرسل أول 5 أحرف من بصمة SHA-1 فقط، ولا تُرسل كلمة المرور أو بصمتها الكاملة. إذا تعذر الفحص فلن نكمل التسجيل حتى نعيد المحاولة.</p>
             <div className="registration-summary">
