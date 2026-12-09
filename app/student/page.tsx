@@ -981,11 +981,11 @@ export default function StudentPage() {
   const studentGradeName = grades.find((grade) => grade.id === profile?.grade_id)?.name ?? "لم يُحدد الصف";
 
   return (
-    <main className="shell student-dashboard portal-shell portal-student">
+    <main className={"shell student-dashboard portal-shell portal-student " + (profile?.gender === "female" ? "portal-student-female" : "portal-student-male")}>
       <a className="skip-link" href="#student-content">تخطي إلى محتوى الطالب</a>
       <header className="topbar student-topbar">
         <Link className="brand" href="/" aria-label="اختبر بذكاء، الصفحة الرئيسية">
-          <span className="mark" aria-hidden="true">F</span>SMART TEST
+          <span className="mark" aria-hidden="true">S</span>SMART TEST
         </Link>
         <nav className="student-nav portal-nav" aria-label="التنقل داخل مساحة الطالب">
           <Link href="#student-exams">الاختبارات</Link>
