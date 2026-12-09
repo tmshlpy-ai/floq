@@ -198,10 +198,11 @@ export default function ResetPasswordPage() {
                 id="reset-new-password"
                 className="field"
                 type="password"
+                maxLength={72}
                 autoComplete="new-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="8 أحرف على الأقل"
+                placeholder="من 8 إلى 72 حرفًا"
               />
               <p className="tiny">نفحص كلمة المرور بطريقة تحافظ على الخصوصية: يُرسل أول 5 أحرف من بصمة SHA-1 فقط إلى Have I Been Pwned، ولا تُرسل كلمة المرور أو بصمتها الكاملة.</p>
               <label htmlFor="reset-confirm-password">تأكيد كلمة المرور</label>
