@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <main className="shell">
       <header className="topbar">
-        <Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link>
+        <Link className="brand" href="/"><span className="mark">F</span>SMART TEST</Link>
         <span className="pill">صفحة غير موجودة</span>
       </header>
       <section className="auth-wrap">
@@ -16,7 +16,7 @@ export default function NotFound() {
           <Link className="btn full" href="/">العودة إلى الصفحة الرئيسية</Link>
         </div>
       </section>
-      <footer className="footer">FLOQ — فلوك</footer>
+      <footer className="footer">SMART TEST — اختبر بذكاء</footer>
     </main>
   );
 }
