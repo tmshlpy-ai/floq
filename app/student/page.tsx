@@ -551,64 +551,69 @@ export default function StudentPage() {
         setMessage("هذا الحساب ليس حساب طالب. سجّل الدخول بحساب طالب لبدء الاختبار.");
         return;
       }
-      if (profile?.education_track !== "university" && !profile?.grade_id) {
-        setMessage("أكمل الصف الدراسي من قسم إدارة بياناتي قبل بدء الاختبارات؛ حسابك محفوظ ولن تحتاج إلى التسجيل من جديد.");
-        return;
-      }
-      if (exam.grade_id && profile?.grade_id !== exam.grade_id) {
-        setMessage("الاختبار مخصص لصف دراسي مختلف. راجع الصف الدراسي واحفظه أولًا.");
-        return;
-      }
-      if (exam.target_stage_id) {
-        const studentStage = grades.find(item => item.id === profile?.grade_id)?.stage_id;
-        if (studentStage !== exam.target_stage_id) {
-          setMessage("هذا الاختبار مخصص لمرحلة تعليمية مختلفة عن المرحلة المسجلة في حسابك.");
+      const localAttempt = attempts.find(
+        (item) => item.exam_id === exam.id && item.status === "in_progress" && !item.submitted_at,
+      );
+      const hasActiveAttempt = Boolean(localAttempt);
+
+      // A valid in-progress attempt must remain resumable even if the class roster,
+      // academic profile, or exam window changes after the attempt has started.
+      if (!hasActiveAttempt) {
+        if (profile?.education_track !== "university" && !profile?.grade_id) {
+          setMessage("أكمل الصف الدراسي من قسم إدارة بياناتي قبل بدء الاختبارات؛ حسابك محفوظ ولن تحتاج إلى التسجيل من جديد.");
+          return;
+        }
+        if (exam.grade_id && profile?.grade_id !== exam.grade_id) {
+          setMessage("الاختبار مخصص لصف دراسي مختلف. راجع الصف الدراسي واحفظه أولًا.");
+          return;
+        }
+        if (exam.target_stage_id) {
+          const studentStage = grades.find(item => item.id === profile?.grade_id)?.stage_id;
+          if (studentStage !== exam.target_stage_id) {
+            setMessage("هذا الاختبار مخصص لمرحلة تعليمية مختلفة عن المرحلة المسجلة في حسابك.");
+            return;
+          }
+        }
+        if (exam.university_id && profile?.university_id !== exam.university_id) {
+          setMessage("هذا الاختبار مخصص لجامعة أخرى. راجع بيانات الجامعة في ملفك الدراسي.");
+          return;
+        }
+        if (exam.academic_year && profile?.academic_year !== exam.academic_year) {
+          setMessage("هذا الاختبار مخصص لفرقة أو سنة دراسية مختلفة. راجع بياناتك الجامعية.");
+          return;
+        }
+        if (exam.class_id) {
+          const { data: membership, error: membershipError } = await supabase
+            .from("class_members")
+            .select("class_id")
+            .eq("class_id", exam.class_id)
+            .eq("student_id", user.id)
+            .maybeSingle();
+          if (membershipError) {
+            setMessage("تعذر التحقق من عضويتك في الفصل. حدّث الصفحة أو حاول مرة أخرى.");
+            return;
+          }
+          if (!membership) {
+            setMessage("هذا الاختبار مخصص لفصل معين. انضم إلى الفصل أولًا من قسم «فصولي» باستخدام كود المعلم.");
+            return;
+          }
+        }
+        const windowState = getExamWindowState(exam);
+        if (windowState === "upcoming") {
+          setMessage("يفتح هذا الاختبار في " + new Date(exam.starts_at ?? Date.now()).toLocaleString("ar-EG") + ".");
+          return;
+        }
+        if (windowState === "closed") {
+          setMessage("انتهت نافذة هذا الاختبار. لم يعد بدء محاولة جديدة متاحًا.");
           return;
         }
       }
-      if (exam.university_id && profile?.university_id !== exam.university_id) {
-        setMessage("هذا الاختبار مخصص لجامعة أخرى. راجع بيانات الجامعة في ملفك الدراسي.");
-        return;
-      }
-      if (exam.academic_year && profile?.academic_year !== exam.academic_year) {
-        setMessage("هذا الاختبار مخصص لفرقة أو سنة دراسية مختلفة. راجع بياناتك الجامعية.");
-        return;
-      }
-      if (exam.class_id) {
-        const { data: membership, error: membershipError } = await supabase
-          .from("class_members")
-          .select("class_id")
-          .eq("class_id", exam.class_id)
-          .eq("student_id", user.id)
-          .maybeSingle();
-        if (membershipError) {
-          setMessage("تعذر التحقق من عضويتك في الفصل. حدّث الصفحة أو حاول مرة أخرى.");
-          return;
-        }
-        if (!membership) {
-          setMessage("هذا الاختبار مخصص لفصل معين. انضم إلى الفصل أولًا من قسم «فصولي» باستخدام كود المعلم.");
-          return;
-        }
-      }
-      const hasActiveAttempt = attempts.some(item => item.exam_id === exam.id && item.status === "in_progress" && !item.submitted_at);
-      const windowState = getExamWindowState(exam);
-      if (windowState === "upcoming" && !hasActiveAttempt) {
-        setMessage("يفتح هذا الاختبار في " + new Date(exam.starts_at ?? Date.now()).toLocaleString("ar-EG") + ".");
-        return;
-      }
-      if (windowState === "closed" && !hasActiveAttempt) {
-        setMessage("انتهت نافذة هذا الاختبار. لم يعد بدء محاولة جديدة متاحًا.");
-        return;
-      }
-      if (!exam.exam_questions?.length) {
+
+      if (!exam.exam_questions?.length && !localAttempt) {
         setMessage("هذا الاختبار لا يحتوي على أسئلة متاحة حاليًا.");
         return;
       }
 
-      // Resume a locally known unfinished attempt without an extra round trip.
-      const localAttempt = attempts.find(
-        (item) => item.exam_id === exam.id && item.status === "in_progress" && !item.submitted_at,
-      );
       if (localAttempt) {
         await resumeExam(localAttempt);
         return;
