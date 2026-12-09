@@ -162,6 +162,7 @@ export default function Home() {
           <div className="home-role-cards">
             <Link href="/student/" className="home-role-card"><span>🎒</span><div><strong>مساحة الطالب</strong><small>اختباراتك، نتائجك، إنجازاتك</small></div><b>←</b></Link>
             <Link href="/teacher/" className="home-role-card"><span>👩‍🏫</span><div><strong>مساحة المعلم</strong><small>فصولك، أسئلتك، تقاريرك</small></div><b>←</b></Link>
+            <Link href="/parent/" className="home-role-card"><span>👨‍👩‍👧</span><div><strong>مساحة ولي الأمر</strong><small>متابعة الأبناء وتقارير تقدمهم</small></div><b>←</b></Link>
           </div>
         </section>
 
