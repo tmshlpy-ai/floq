@@ -31,6 +31,14 @@ const faqs = [
 
 export default function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [activeShelf, setActiveShelf] = useState("primary");
+  const shelves = [
+    { id: "primary", label: "الابتدائية", grades: "من الصف الأول إلى السادس", subjects: ["اللغة العربية", "الرياضيات", "العلوم", "اللغة الإنجليزية"], note: "اختَر صفك وابدأ من الكتاب المدرسي الرسمي." },
+    { id: "prep", label: "الإعدادية", grades: "من الصف الأول إلى الثالث", subjects: ["اللغة العربية", "الرياضيات", "العلوم", "الدراسات", "اللغة الإنجليزية"], note: "مراجع ومصادر منظمة حسب الصف والفصل الدراسي." },
+    { id: "secondary", label: "الثانوية", grades: "من الصف الأول إلى الثالث", subjects: ["اللغة العربية", "الرياضيات", "الفيزياء", "الكيمياء", "الأحياء"], note: "مساحة للمراجعة والتدريب وفق المنهج المعلن." },
+    { id: "university", label: "الجامعة", grades: "المقررات والكليات المتاحة", subjects: ["المقررات الجامعية", "علوم الرياضة", "مصادر الكليات"], note: "المقررات الجامعية تظهر وفق ما تم إدراجه واعتماده." },
+  ];
+  const selectedShelf = shelves.find((shelf) => shelf.id === activeShelf) ?? shelves[0];
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -73,7 +81,7 @@ export default function Home() {
         </Link>
         <nav className="smart-nav" aria-label="القائمة الرئيسية">
           <a href="#smart-paths">المراحل الدراسية</a>
-          <a href="#smart-features">مميزات المنصة</a>
+          <a href="#smart-features">مميزات المنصة</a>\n          <a href="#smart-library">المكتبة</a>
           <a href="#smart-faq">الأسئلة الشائعة</a>
           <Link href="/schools/">دليل المدارس</Link>
         </nav>
@@ -84,7 +92,7 @@ export default function Home() {
       </header>
 
       <nav className="smart-mobile-nav" aria-label="روابط سريعة">
-        <a href="#smart-paths">المراحل</a><a href="#smart-features">المميزات</a>
+        <a href="#smart-paths">المراحل</a><a href="#smart-features">المميزات</a><a href="#smart-library">المكتبة</a>
         <a href="#smart-faq">الأسئلة الشائعة</a><Link href="/schools/">دليل المدارس</Link>
       </nav>
 
@@ -155,6 +163,30 @@ export default function Home() {
               <span className="smart-card-icon">{item.icon}</span><h3>{item.title}</h3><p>{item.detail}</p>
               <Link href="/student/register/">استكشف المسار <span>←</span></Link>
             </article>)}
+          </div>
+        </section>
+
+        <section className="smart-library" id="smart-library">
+          <div className="smart-library-heading">
+            <span>مكتبتك التعليمية</span>
+            <h2>رفوف مرتبة حسب مرحلتك ومناهجك</h2>
+            <p>اختَر مرحلتك لتصل إلى المواد والمصادر المناسبة. نوجّهك إلى الكتب الرسمية، ولا نعرض كتابًا على أنه متاح داخل المنصة إلا إذا تم نشره واعتماده.</p>
+          </div>
+          <div className="smart-library-tabs" role="tablist" aria-label="اختيار المرحلة التعليمية">
+            {shelves.map((shelf) => <button key={shelf.id} type="button" role="tab" aria-selected={activeShelf === shelf.id} className={activeShelf === shelf.id ? "is-active" : ""} onClick={() => setActiveShelf(shelf.id)}>{shelf.label}</button>)}
+          </div>
+          <div className="smart-library-panel">
+            <div className="smart-library-art" aria-hidden="true"><span>📚</span><i>✦</i><b>✎</b></div>
+            <div className="smart-library-copy">
+              <span className="smart-library-grades">{selectedShelf.grades}</span>
+              <h3>مكتبة {selectedShelf.label}</h3>
+              <p>{selectedShelf.note}</p>
+              <div className="smart-library-subjects">{selectedShelf.subjects.map((subject) => <span key={subject}>{subject}</span>)}</div>
+              <div className="smart-library-actions">
+                <Link href="/resources/">استكشف المكتبة والدليل الأكاديمي ←</Link>
+                <a href="https://studentbooks.moe.gov.eg/Books" target="_blank" rel="noreferrer">الكتب المدرسية الرسمية ↗</a>
+              </div>
+            </div>
           </div>
         </section>
 
