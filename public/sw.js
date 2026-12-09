@@ -48,7 +48,7 @@ self.addEventListener("fetch", (event) => {
         if (offlinePage) return offlinePage;
       }
       try {
-        const response = await fetch(request);
+        const response = await fetch(request, { cache: "no-store" });
         if (response && response.ok) {
           const cache = await caches.open(CACHE_NAME);
           await cache.put(request, response.clone());
