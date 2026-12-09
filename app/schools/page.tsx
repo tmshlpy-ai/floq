@@ -14,6 +14,14 @@ export default function SchoolsDirectoryPage() {
     <header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><Link className="pill" href="/">الرئيسية</Link></header>
     <section className="page-head"><span className="eyebrow">دليل المؤسسات التعليمية</span><h1>دليل المدارس المصرية</h1><p className="muted">ابحث حسب المحافظة والإدارة التعليمية ونوع المدرسة. لا تظهر في الدليل إلا السجلات التي اجتازت التحقق من مصدرها.</p></section>
     <SchoolsDirectoryClient />
+    <section className="schools-source-note" aria-labelledby="schools-official-sources">
+      <h2 id="schools-official-sources">مصادر رسمية للبحث في المحافظات الأخرى</h2>
+      <p>نعرض داخل فلوك السجلات التي تحققنا منها فقط. إلى أن تكتمل مراجعة بيانات باقي المحافظات، يمكنك الرجوع إلى الدليل الوطني الرسمي للمدارس أو دليل مديرية التعليم بالمحافظة.</p>
+      <div className="schools-official-links">
+        <a href="https://search.emis.gov.eg/" target="_blank" rel="noopener noreferrer">الدليل العام للمدارس المصرية – مركز معلومات الوزارة</a>
+        <a href="https://kfsedu.gov.eg/schools" target="_blank" rel="noopener noreferrer">دليل المدارس الرسمي – مديرية كفر الشيخ</a>
+      </div>
+    </section>
     <footer className="footer"><Link href="/">العودة إلى فلوك</Link> · <Link href="/support/">الإبلاغ عن خطأ في بيانات الدليل</Link></footer>
   </main>;
 }
