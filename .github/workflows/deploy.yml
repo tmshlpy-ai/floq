@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: floq-and-smart-test-github-pages-v2
+  group: floq-and-smart-test-github-pages-v3
   cancel-in-progress: true
 
 jobs:
