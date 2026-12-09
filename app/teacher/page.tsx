@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { teacherSupabase as supabase } from "../../lib/supabase";
-import { isLeakedPassword } from "../../lib/password-security";
+import { isLeakedPassword, passwordIsWithinSupabaseLimit } from "../../lib/password-security";
 
 type Grade={id:string;name:string};
 type Subject={id:string;name:string};
@@ -138,6 +138,7 @@ export default function TeacherPage(){
  useEffect(()=>{if(user)void loadTeacher(user);else setProfile(null);},[user]);
 
  async function login(){
+  if(!passwordIsWithinSupabaseLimit(password)){setMessage("كلمة المرور تتجاوز الحد المدعوم. استخدم كلمة أقصر لا تتجاوز 72 بايتًا.");return;}
   setBusy(true);setMessage("");
   const {data,error}=await supabase.auth.signInWithPassword({email:email.trim(),password});
   setBusy(false);
@@ -145,16 +146,18 @@ export default function TeacherPage(){
   if(data.user){void supabase.rpc("record_floq_auth_event",{p_action:"login_succeeded"});setUser(data.user);}
  }
  async function signupTeacher(){
+  if(!passwordIsWithinSupabaseLimit(password)){setMessage("كلمة المرور تتجاوز الحد المدعوم. استخدم كلمة أقصر لا تتجاوز 72 بايتًا.");return;}
   if(!displayName.trim()){setMessage("اكتب الاسم بالكامل.");return;}
   if(password.length<8||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||!/[^A-Za-z0-9]/.test(password)){
    setMessage("كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي على حرف كبير وصغير ورقم ورمز.");
    return;
   }
+  let passwordCheckUnavailable=false;
   setBusy(true);setMessage("جارٍ فحص كلمة المرور بأمان...");
   try {
    if(await isLeakedPassword(password)){setBusy(false);setMessage("كلمة المرور ظهرت في تسريبات سابقة. اختر كلمة مرور مختلفة.");return;}
-  } catch {setBusy(false);setMessage("تعذر التحقق الآمن من كلمة المرور حاليًا. لم نرسل كلمة المرور؛ حاول مرة أخرى بعد استقرار الاتصال.");return;}
-  setMessage("");
+  } catch {passwordCheckUnavailable=true;}
+  setMessage(passwordCheckUnavailable?"تعذر الوصول إلى فحص كلمات المرور المسربة؛ سنكمل مع اشتراط كلمة مرور قوية وفريدة.":"");
   const {data,error}=await supabase.auth.signUp({
    email:email.trim(),
    password,
@@ -471,7 +474,7 @@ export default function TeacherPage(){
   return {id:exam.id,title:exam.title,completed:completed.length,average};
  }).filter(report=>report.completed>0);
 
- if(!user)return <main className="shell portal-shell portal-teacher"><header className="topbar"><Link className="brand" href="/"><span className="mark">S</span>SMART TEST</Link><Link className="pill" href="/">الرئيسية</Link></header><section className="auth-wrap"><div className="auth-card"><span className="feature-icon">👩‍🏫</span><span className="eyebrow">بوابة المعلم</span><h1>{authMode==="login"?"تسجيل دخول المعلم":"إنشاء حساب معلم"}</h1><p className="muted">{authMode==="login"?"الدخول بحساب معلم تم تفعيله من إدارة SMART TEST.":"أنشئ حسابك، ثم يراجع المدير الحساب ويفعّل صلاحية المعلم."}</p>{authMode==="signup"&&<><label>الاسم بالكامل</label><input className="field" aria-label="الاسم بالكامل" autoComplete="name" value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="اسم المعلم"/></>}<label>البريد الإلكتروني</label><input className="field" aria-label="البريد الإلكتروني" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="teacher@example.com"/><label>كلمة المرور</label><input className="field" aria-label="كلمة المرور" type="password" autoComplete={authMode==="login"?"current-password":"new-password"} value={password} onChange={e=>setPassword(e.target.value)}/><button className="btn full" disabled={busy||!email||password.length<(authMode==="login"?6:8)||(authMode==="signup"&&!displayName.trim())} onClick={authMode==="login"?login:signupTeacher}>{busy?"جارٍ المعالجة...":authMode==="login"?"دخول المعلم":"إنشاء الحساب"}</button>{authMode==="login"&&<button className="text-btn" disabled={busy||!email.trim()} onClick={sendPasswordReset}>نسيت كلمة المرور؟</button>}<button className="text-btn" disabled={busy} onClick={()=>{setAuthMode(authMode==="login"?"signup":"login");setMessage("");}}>{authMode==="login"?"ليس لديك حساب معلم؟ إنشاء حساب جديد":"لديك حساب بالفعل؟ تسجيل الدخول"}</button>{message&&<p className="tiny" role="status">{message}</p>}</div></section></main>;
+ if(!user)return <main className="shell portal-shell portal-teacher"><header className="topbar"><Link className="brand" href="/"><span className="mark">S</span>SMART TEST</Link><Link className="pill" href="/">الرئيسية</Link></header><section className="auth-wrap"><div className="auth-card"><span className="feature-icon">👩‍🏫</span><span className="eyebrow">بوابة المعلم</span><h1>{authMode==="login"?"تسجيل دخول المعلم":"إنشاء حساب معلم"}</h1><p className="muted">{authMode==="login"?"الدخول بحساب معلم تم تفعيله من إدارة SMART TEST.":"أنشئ حسابك، ثم يراجع المدير الحساب ويفعّل صلاحية المعلم."}</p>{authMode==="signup"&&<><label>الاسم بالكامل</label><input className="field" aria-label="الاسم بالكامل" autoComplete="name" value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="اسم المعلم"/></>}<label>البريد الإلكتروني</label><input className="field" aria-label="البريد الإلكتروني" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="teacher@example.com"/><label>كلمة المرور</label><input className="field" aria-label="كلمة المرور" type="password" maxLength={128} autoComplete={authMode==="login"?"current-password":"new-password"} value={password} onChange={e=>setPassword(e.target.value)}/><button className="btn full" disabled={busy||!email||password.length<(authMode==="login"?6:8)||(authMode==="signup"&&!displayName.trim())} onClick={authMode==="login"?login:signupTeacher}>{busy?"جارٍ المعالجة...":authMode==="login"?"دخول المعلم":"إنشاء الحساب"}</button>{authMode==="login"&&<button className="text-btn" disabled={busy||!email.trim()} onClick={sendPasswordReset}>نسيت كلمة المرور؟</button>}<button className="text-btn" disabled={busy} onClick={()=>{setAuthMode(authMode==="login"?"signup":"login");setMessage("");}}>{authMode==="login"?"ليس لديك حساب معلم؟ إنشاء حساب جديد":"لديك حساب بالفعل؟ تسجيل الدخول"}</button>{message&&<p className="tiny" role="status">{message}</p>}</div></section></main>;
 
  if(profile?.role!=="teacher"&&profile?.role!=="admin")return <main className="shell"><header className="topbar"><Link className="brand" href="/">SMART TEST</Link><button className="btn btn-light" onClick={logout}>تسجيل الخروج</button></header><section className="panel"><h1>هذه البوابة مخصصة للمعلمين فقط</h1><p>حسابك الحالي مسجل كطالب. يمكنك استخدام بوابة الطالب، أو إرسال طلب للانضمام كمعلم وانتظار موافقة الإدارة.</p>{applicationStatus==="pending"?<p className="notice">طلبك قيد المراجعة لدى مدير المنصة.</p>:<button className="btn" disabled={busy} onClick={()=>void requestTeacherRole()}>{busy?"جارٍ إرسال الطلب...":applicationStatus==="rejected"?"إعادة إرسال طلب الانضمام كمعلم":"إرسال طلب الانضمام كمعلم"}</button>}<p><Link href="/student/">الانتقال إلى بوابة الطالب</Link></p>{message&&<p className="tiny" role="status">{message}</p>}</section></main>;
 
