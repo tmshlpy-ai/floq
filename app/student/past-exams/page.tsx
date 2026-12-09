@@ -12,8 +12,10 @@ const beniSuefCourses = [
 ] as const;
 
 const archives = [
-  { university: "جامعة أسيوط – كلية علوم الرياضة", url: "https://aun.gov.eg/physical_education/ar/stu/previous%20exams", years: "2008/2009، 2016–2022، 2023/2024، 2024/2025", note: "أرشيف امتحانات منشور لسنوات وفرق دراسية متعددة." },
-  { university: "جامعة كفر الشيخ – كلية علوم الرياضة", url: "https://www.kfs.edu.eg/sports/display.aspx?topic=18556", years: "2013/2014، 2014/2015، 2015/2016", note: "يتضمن روابط لامتحانات سابقة للفرق الأولى حتى الرابعة." },
+  { university: "جامعة بنها – كلية علوم الرياضة", url: "https://fphe.bu.edu.eg/model-answers", years: "نماذج امتحانات السنوات السابقة – الأرشيف المنشور", note: "صفحة الكلية الرسمية تشير إلى نماذج امتحانات السنوات السابقة. يلزم فتح المرفقات ومراجعة السنة والفرقة لكل ملف قبل نسبته لمقرر بعينه." },
+  { university: "جامعة كفر الشيخ – كلية علوم الرياضة", url: "https://www.kfs.edu.eg/sports/display.aspx?topic=18556", years: "2013/2014، 2014/2015، 2015/2016", note: "يتضمن روابط لامتحانات سابقة للفرق الأولى حتى الرابعة، ومنها روابط PDF." },
+  { university: "جامعة أسيوط – كلية علوم الرياضة", url: "https://aun.gov.eg/physical_education/ar/stu/previous%20exams", years: "أرشيف امتحانات سابقة لسنوات وفرق متعددة", note: "صفحة أرشيف الامتحانات السابقة؛ وتذكر خدمات الكلية توفير ملازم امتحانات سابقة لجميع الفرق ورقيًا وإلكترونيًا." },
+  { university: "جامعة أسيوط – جداول الامتحانات", url: "https://serverdell.aun.edu.eg/physical_education/index.php/ar/node/39381", years: "2021/2022، 2022/2023، 2023/2024، 2024/2025، 2026/2027", note: "مصدر رسمي إضافي للجداول النظرية والعملية وتوزيعات اللجان؛ الجداول ليست أوراق أسئلة." },
 ];
 
 export default function StudentPastExamsPage() {
@@ -38,7 +40,7 @@ export default function StudentPastExamsPage() {
     </section>
     <section className="panel">
       <h2>امتحانات سابقة منشورة رسميًا</h2>
-      <p className="muted">لم أعثر في صفحات بني سويف المتاحة على أرشيف واضح لأوراق أسئلة الأعوام السابقة؛ الموقع يعرض مقررات إلكترونية ولوائح وجداول امتحانات. لذلك أدرجت هنا أرشيفات جامعية رسمية أخرى، مع إبقاء اسم الجامعة ظاهرًا وعدم نسبتها إلى بني سويف.</p>
+      <p className="muted">لم أعثر في صفحات بني سويف المتاحة على أرشيف واضح لأوراق أسئلة الأعوام السابقة؛ الموقع يعرض مقررات إلكترونية ولوائح وجداول امتحانات. عثرت على صفحة نماذج سابقة في بنها، وأرشيفات في كفر الشيخ وأسيوط، إضافة إلى خدمة أسيوط التي تشير إلى ملازم سابقة ورقيًا وإلكترونيًا. هذه المواد لا تُنسب إلى بني سويف ولا تُخلط بلوائحه.</p>
       {archives.map(item=><article className="result-row" key={item.university}>
         <div><strong>{item.university}</strong><p className="tiny">السنوات الظاهرة: {item.years}</p><p className="muted">{item.note}</p></div>
         <a className="btn btn-light" href={item.url} target="_blank" rel="noreferrer">فتح الأرشيف</a>
