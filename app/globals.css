@@ -359,3 +359,33 @@ body{background:radial-gradient(ellipse at 12% 0%,#e9efff 0,transparent 34%),lin
 .pwa-install-wrap>.notice{max-width:340px;margin:0 0 10px;padding:14px 16px;background:#fff;border:1px solid #dfe6f2;box-shadow:0 12px 35px #17274320;}
 .pwa-install-wrap [role=dialog] p{margin:0 0 8px;line-height:1.9}
 @media(max-width:560px){.pwa-install-wrap{left:12px;bottom:max(12px,env(safe-area-inset-bottom));}.pwa-install-wrap>.btn{min-height:44px;font-size:12px}.pwa-install-wrap>.notice{max-width:calc(100vw - 24px)}}
+
+/* Public verified school directory */
+.schools-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 20px}
+.schools-summary>div{display:flex;flex-direction:column;gap:4px;padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.schools-summary strong{color:var(--brand);font-size:25px;font-variant-numeric:tabular-nums}
+.schools-summary span{color:var(--muted);font-size:12px}
+.schools-filters{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px;margin-top:16px}
+.schools-filters label{display:block;font-size:13px;font-weight:800}
+.schools-filters .field{display:block;margin-top:7px}
+.schools-results-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;border-bottom:1px solid var(--line)}
+.schools-list{display:grid;gap:9px}
+.schools-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}
+.schools-item h3{margin:0 0 4px;font-size:15px}
+.schools-item p{margin:0 0 8px;color:var(--muted);font-size:12px}
+.schools-item-source{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:0 0 auto;font-size:11px}
+.schools-item-source a,.schools-source-note a{color:var(--brand);font-weight:800}
+.schools-verified{color:#13815e;font-weight:800}
+.schools-empty{text-align:center;padding:28px 12px}
+.schools-empty>span{font-size:32px}
+.schools-empty h3{margin:8px 0;font-size:16px}
+.schools-empty p{max-width:650px;margin:auto;color:var(--muted);font-size:13px;line-height:1.9}
+.schools-governorates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.schools-governorates>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fafbfe;font-size:12px}
+.schools-governorates strong{color:#8a93a3;font-size:10px;text-align:left}
+.schools-governorates .covered{background:#effaf5;border-color:#d8f0e5}
+.schools-governorates .covered strong{color:#12815e}
+.schools-source-note{padding:15px 18px;margin:18px 0 35px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:12px}
+.schools-source-note p{color:var(--muted);line-height:1.8}
+@media(max-width:700px){.schools-filters{grid-template-columns:1fr}.schools-governorates{grid-template-columns:repeat(2,minmax(0,1fr))}.schools-item{align-items:flex-start}.schools-item-source{font-size:10px}}
+@media(max-width:380px){.schools-summary{gap:7px}.schools-summary>div{padding:12px}.schools-summary strong{font-size:21px}.schools-summary span{font-size:10px}.schools-governorates{grid-template-columns:1fr}}
