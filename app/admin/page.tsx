@@ -226,13 +226,13 @@ export default function AdminPage() {
   return (
     <main className="shell portal-shell portal-admin">
       <header className="topbar">
-        <Link className="brand" href="/">
+        <Link className="brand" href="/?home=1">
           <span className="mark">S</span>SMART TEST
         </Link>
         {user ? (
           <button className="btn btn-light" type="button" disabled={loading} onClick={() => void logout()}>{loading ? "جارٍ الخروج..." : "تسجيل الخروج"}</button>
         ) : (
-          <Link className="pill" href="/">الرئيسية</Link>
+          <Link className="pill" href="/?home=1">الرئيسية</Link>
         )}
       </header>
       {isAdmin && <nav className="portal-nav admin-nav" aria-label="التنقل داخل لوحة الإدارة"><a href="#admin-overview">نظرة عامة</a><a href="#admin-requests">طلبات المعلمين</a><a href="#admin-users">المستخدمون</a><a href="#admin-audit">سجل العمليات</a><Link href="/admin/institutions/">المؤسسات التعليمية</Link><Link href="/admin/courses/">المقررات الجامعية</Link><Link href="/admin/question-banks/">بنوك الأسئلة والاختبارات</Link><Link href="/admin/roadmap/">مراجعة الاكتمال</Link><Link href="/admin/analytics/">التحليلات</Link><Link href="/admin/review/">اعتماد المحتوى</Link><Link href="/admin/settings/">الإعدادات</Link></nav>}
@@ -392,7 +392,7 @@ export default function AdminPage() {
           )}
         </>
       )}
-      <footer className="footer">SMART TEST — اختبر بذكاء · بوابة الإدارة</footer>
+      <footer className="footer">SMART TEST — اختبر بذكاء · بوابة الإدارة · <Link href="/?home=1">العودة إلى الصفحة الرئيسية</Link></footer>
     </main>
   );
 }
