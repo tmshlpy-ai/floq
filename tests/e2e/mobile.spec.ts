@@ -29,3 +29,29 @@ test("mobile install control stays reachable and does not cover the primary acti
   const overlaps = box!.x < theme!.x + theme!.width && box!.x + box!.width > theme!.x && box!.y < theme!.y + theme!.height && box!.y + box!.height > theme!.y;
   expect(overlaps).toBe(false);
 });
+
+
+test("PWA manifest exposes standalone install metadata and both required icon sizes", async ({ page }) => {
+  await page.goto("./");
+  const manifestHref = await page.locator('link[rel="manifest"]').getAttribute("href");
+  expect(manifestHref).toContain("manifest.webmanifest");
+  const manifestResponse = await page.request.get(manifestHref!);
+  expect(manifestResponse.ok()).toBeTruthy();
+  const manifest = await manifestResponse.json();
+  expect(manifest.display).toBe("standalone");
+  expect(manifest.start_url).toContain("/floq/");
+  expect(manifest.scope).toContain("/floq/");
+  expect(manifest.icons.some((icon: { sizes: string }) => icon.sizes === "192x192")).toBeTruthy();
+  expect(manifest.icons.some((icon: { sizes: string }) => icon.sizes === "512x512")).toBeTruthy();
+});
+
+test("service worker registers for the GitHub Pages application scope", async ({ page }) => {
+  await page.goto("./");
+  await page.waitForFunction(() => "serviceWorker" in navigator);
+  const registration = await page.evaluate(async () => {
+    const existing = await navigator.serviceWorker.getRegistration("/floq/");
+    return existing ? { scope: existing.scope, active: Boolean(existing.active) } : null;
+  });
+  expect(registration).not.toBeNull();
+  expect(registration!.scope).toContain("/floq/");
+});
