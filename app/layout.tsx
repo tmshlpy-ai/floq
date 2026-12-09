@@ -7,14 +7,14 @@ import PWAInstallButton from "./components/pwa-install-button";
 export const metadata: Metadata = {
   metadataBase: new URL("https://tmshlpy-ai.github.io/floq/"),
   title: { default: "FLOQ | فلوك — منصة تعليمية عربية", template: "%s | FLOQ" },
-  description: "فلوك منصة تعليمية عربية مجانية للطلاب والمعلمين، تضم بوابات منفصلة واختبارات تفاعلية ومتابعة للتقدم الدراسي.",
+  description: "فلوك منصة تعليمية عربية مجانية للمدارس والجامعات، تضم بوابات منفصلة للطلاب والمعلمين والإدارة واختبارات تفاعلية ومتابعة للتقدم الدراسي.",
   applicationName: "FLOQ",
   manifest: "/floq/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "FLOQ" },
-  keywords: ["فلوك","FLOQ","منصة تعليمية مجانية","اختبارات إلكترونية","تعليم عربي","اختبارات الطلاب","المرحلة الابتدائية","المرحلة الإعدادية","المرحلة الثانوية"],
+  keywords: ["فلوك","FLOQ","منصة تعليمية مجانية","اختبارات إلكترونية","تعليم عربي","اختبارات الطلاب","المرحلة الابتدائية","المرحلة الإعدادية","المرحلة الثانوية","كليات علوم الرياضة","اختبارات جامعية"],
   alternates: { canonical: "https://tmshlpy-ai.github.io/floq/" },
-  openGraph: { title: "FLOQ | فلوك", description: "منصة تعليمية عربية مجانية للطلاب والمعلمين في المراحل الابتدائية والإعدادية والثانوية.", url: "https://tmshlpy-ai.github.io/floq/", siteName: "FLOQ | فلوك", locale: "ar_EG", type: "website" },
-  twitter: { card: "summary", title: "FLOQ | فلوك", description: "منصة تعليمية عربية مجانية للطلاب والمعلمين." },
+  openGraph: { title: "FLOQ | فلوك", description: "منصة تعليمية عربية مجانية للطلاب والمعلمين في المدارس وكليات علوم الرياضة.", url: "https://tmshlpy-ai.github.io/floq/", siteName: "FLOQ | فلوك", locale: "ar_EG", type: "website" },
+  twitter: { card: "summary", title: "FLOQ | فلوك", description: "منصة تعليمية عربية مجانية للمدارس والجامعات والطلاب والمعلمين." },
   icons: { icon: "/floq/icon.svg", apple: "/floq/icon.svg" },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="ar" dir="rtl"><body><PlatformAnnouncement />{children}<AppearanceToggle /><PWAInstallButton /><ServiceWorkerRegistration /></body></html>; }
