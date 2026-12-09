@@ -210,7 +210,7 @@ export default function StudentRegistrationPage() {
       password,
       options: {
         data: metadata,
-        emailRedirectTo: "https://tmshlpy-ai.github.io/floq/student/",
+        emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/student/`,
       },
     });
     setBusy(false);
