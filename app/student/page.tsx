@@ -906,28 +906,21 @@ export default function StudentPage() {
   const studentGradeName = grades.find((grade) => grade.id === profile?.grade_id)?.name ?? "لم يُحدد الصف";
 
   return (
-    <main className="shell student-dashboard">
+    <main className="shell student-dashboard portal-shell portal-student">
       <a className="skip-link" href="#student-content">تخطي إلى محتوى الطالب</a>
       <header className="topbar student-topbar">
         <Link className="brand" href="/" aria-label="فلوك، الصفحة الرئيسية">
           <span className="mark" aria-hidden="true">F</span>FLOQ
         </Link>
-        <nav className="student-nav" aria-label="روابط الطالب السريعة">
+        <nav className="student-nav portal-nav" aria-label="التنقل داخل مساحة الطالب">
+          <Link href="#student-exams">الاختبارات</Link>
           <Link href="/student/learning/">مركز التعلم</Link>
-          <Link href="/student/study-plan/">خطة مذاكرتي</Link>
-          <Link href="/student/classes/">فصولي</Link>
-          <Link href="/student/activity/">سجل نشاطي</Link>
-          <Link href="/student/mistakes/">مراجعة أخطائي</Link>
-          <Link href="/student/parent-link/">ربط ولي الأمر</Link>
-          <Link href="/student/leaderboard/">لوحة الشرف</Link>
-          <Link href="/student/challenges/">التحديات</Link>
-          <Link href="/student/insights/">تحليل تقدمي</Link>
-          <Link href="/student/certificates/">شهاداتي</Link>
-          <Link href="/student/portfolio/">ملف إنجازي</Link>
-          <Link href="/resources/">الموارد والجامعات</Link>
-          <Link href="/support/">الدعم والتقييم</Link>
-          <Link href="/verify/">التحقق من الشهادات</Link>
-          <Link href="/ai/">المساعد التعليمي</Link>
+          <Link href="/student/study-plan/">خطة المذاكرة</Link>
+          <Link href="/student/insights/">تحليل التقدم</Link>
+          <Link href="/ai/">المساعد الذكي</Link>
+          <details className="portal-more"><summary>كل خدماتي</summary><div className="portal-more-menu">
+            <Link href="/student/classes/">فصولي</Link><Link href="/student/activity/">سجل النشاط</Link><Link href="/student/mistakes/">مراجعة الأخطاء</Link><Link href="/student/parent-link/">ربط ولي الأمر</Link><Link href="/student/leaderboard/">لوحة الشرف</Link><Link href="/student/challenges/">التحديات</Link><Link href="/student/certificates/">الشهادات</Link><Link href="/student/portfolio/">ملف الإنجاز</Link><Link href="/resources/">الموارد والجامعات</Link><Link href="/support/">الدعم والتقييم</Link><Link href="/verify/">التحقق من الشهادات</Link><Link href="/parent/">بوابة ولي الأمر</Link>
+          </div></details>
           <button className="btn btn-light" onClick={logout}>تسجيل الخروج</button>
         </nav>
       </header>
@@ -992,7 +985,7 @@ export default function StudentPage() {
           </section>
         )}
 
-        <section className="student-section" aria-labelledby="student-exams-title">
+        <section id="student-exams" className="student-section" aria-labelledby="student-exams-title">
           <div className="student-section-heading"><div><span className="eyebrow">تدرب وقيّم مستواك</span><h2 id="student-exams-title">الاختبارات المتاحة</h2><p>الاختبارات المنشورة المناسبة لصفك أو للفصول التي انضممت إليها.</p></div><span className="student-count">{exams.length} اختبار</span></div>
           {exams.length > 0 ? (
             <div className="student-exam-grid">
