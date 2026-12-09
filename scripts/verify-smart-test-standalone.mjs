@@ -59,7 +59,10 @@ const assertions = [
   ["student login records last-seen presence", studentHtml.includes("client.rpc('record_profile_presence'")],
   ["staff login records last-seen presence", teacherHtml.includes("client.rpc('record_profile_presence'")],
   ["teacher attempt query includes student last-seen", teacherHtml.includes("profiles(full_name,grade,last_seen_at)")],
-  ["teacher result lists show last login", teacherHtml.includes("a.profiles?.last_seen_at")]
+  ["teacher result lists show last login", teacherHtml.includes("a.profiles?.last_seen_at")],
+  ["teacher can open the student roster tab", teacherHtml.includes("studentsLabel.textContent=teacherMode?'طلاب امتحاناتي':'الطلاب'")],
+  ["teacher roster is scoped to observed exam attempts", teacherHtml.includes("attempts.forEach(a=>{if(!a.student_id)return;")],
+  ["teacher roster displays last login", teacherHtml.includes("smartTeacherDateTimeChip(p.lastSeen)")]
 ];
 for (const [label, passed] of assertions) {
   if (!passed) throw new Error("Failed portal requirement: " + label);
