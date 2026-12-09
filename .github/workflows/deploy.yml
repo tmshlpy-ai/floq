@@ -1,4 +1,4 @@
-name: Build and deploy FLOQ to GitHub Pages
+name: Build and deploy SMART TEST to GitHub Pages
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: floq-github-pages-v2
+  group: smart-test-github-pages-v1
   cancel-in-progress: true
 
 jobs:
@@ -19,6 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GITHUB_PAGES: "true"
+      NEXT_BASE_PATH: "/floq/smart-test"
+      NEXT_PUBLIC_BASE_PATH: "/floq/smart-test"
+      NEXT_PUBLIC_SITE_URL: "https://tmshlpy-ai.github.io/floq/smart-test/"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,14 +39,27 @@ jobs:
         run: npm test
       - name: Build static site
         run: npm run build
-      - name: Install Playwright browser
+      - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium firefox webkit msedge
       - name: End-to-end browser tests
         run: npm run test:e2e
       - name: Smoke test exported pages
         run: node scripts/smoke-check.mjs
-      - name: Disable Jekyll processing
-        run: touch out/.nojekyll
+      - name: Place site under the SMART TEST public path
+        run: |
+          mkdir -p /tmp/smart-test-pages
+          cp -a out/. /tmp/smart-test-pages/
+          rm -rf out
+          mkdir -p out/smart-test
+          cp -a /tmp/smart-test-pages/. out/smart-test/
+          rm -rf /tmp/smart-test-pages
+          touch out/.nojekyll out/smart-test/.nojekyll
+      - name: Verify GitHub Pages artifact paths
+        run: |
+          test -f out/smart-test/index.html
+          test -f out/smart-test/manifest.webmanifest
+          test -f out/smart-test/admin/index.html
+          test -d out/smart-test/_next
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

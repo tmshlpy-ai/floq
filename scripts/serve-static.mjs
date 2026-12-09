@@ -6,7 +6,9 @@ const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=
 createServer(async(req,res)=>{
  try{
   let pathname=decodeURIComponent(new URL(req.url,"http://localhost").pathname);
-  if(pathname.startsWith("/floq")) pathname=pathname.slice(5)||"/";
+  const appBasePath=(process.env.NEXT_BASE_PATH||"/floq/smart-test").replace(/\/$/,"");
+  if(pathname===appBasePath || pathname.startsWith(appBasePath+"/")) pathname=pathname.slice(appBasePath.length)||"/";
+  else if(pathname==="/floq" || pathname.startsWith("/floq/")) pathname=pathname.slice(5)||"/";
   let file=normalize(join(root,pathname));
   if(file!==root && !file.startsWith(root+sep)) throw new Error("invalid path");
   try{if((await stat(file)).isDirectory())file=join(file,"index.html");}catch{}

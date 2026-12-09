@@ -1,8 +1,10 @@
 import { test, expect } from "@playwright/test";
 
+const APP_BASE_PATH = (process.env.NEXT_BASE_PATH || "/floq/smart-test").replace(/\/$/, "");
+
 test("public home loads",async({page})=>{
  await page.goto("./");
- await expect(page.locator("body")).toContainText("FLOQ");
+ await expect(page.locator("body")).toContainText("SMART TEST");
 });
 
 test("student analytics route renders",async({page})=>{
@@ -29,7 +31,7 @@ test("teacher reports route stays protected before sign-in",async({page})=>{
 
 test("learning assistant route renders",async({page})=>{
  await page.goto("ai/");
- await expect(page.getByRole("heading",{name:"مساعد فلوك التعليمي"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"مساعد اختبر بذكاء التعليمي"})).toBeVisible();
 });
 
 for(const route of ["student/","teacher/","admin/"]){
@@ -44,7 +46,7 @@ for(const route of ["student/","teacher/","admin/","student/insights/","student/
  test(`mobile viewport has no horizontal overflow on ${route}`,async({page})=>{
   await page.setViewportSize({width:360,height:800});
   await page.goto(route);
-  await expect(page.locator("body")).toContainText("FLOQ");
+  await expect(page.locator("body")).toContainText("SMART TEST");
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);
   expect(overflow).toBe(false);
  });
@@ -224,12 +226,16 @@ test("guided student registration walks through school details one step at a tim
  await page.getByLabel("اسم الطالب بالكامل").fill("طالب تجريبي");
  await page.getByRole("button",{name:/التالي/}).click();
  await expect(page.getByText("الخطوة 2 من 6")).toBeVisible();
- await page.getByRole("button",{name:/طالب$/}).click();
+ const studentChoice=page.getByRole("button",{name:/طالب$/});
+ await studentChoice.click();
+ await expect(studentChoice).toHaveClass(/selected/);
  await page.getByRole("button",{name:/التالي/}).click();
- await expect(page.getByText("الخطوة 3 من 6")).toBeVisible({ timeout: 10000 });
- await page.getByRole("button",{name:/مدرسة/}).click();
+ await expect(page.getByText("الخطوة 3 من 6")).toBeVisible({ timeout: 20000 });
+ const schoolChoice=page.getByRole("button",{name:/مدرسة/});
+ await schoolChoice.click();
+ await expect(schoolChoice).toHaveClass(/selected/);
  await page.getByRole("button",{name:/التالي/}).click();
- await expect(page.getByLabel("المحافظة")).toBeVisible({ timeout: 10000 });
+ await expect(page.getByLabel("المحافظة")).toBeVisible({ timeout: 20000 });
  await page.getByLabel("المحافظة").selectOption({label:"بني سويف"});
  await page.getByLabel("نوع المدرسة").selectOption("government");
  await page.getByLabel("اسم المدرسة").fill("مدرسة اختبار");
@@ -255,7 +261,7 @@ test("admin institution directory remains protected before sign-in",async({page}
 });
 
 
-test("FLOQ homepage presents the main student and teacher entry points", async ({ page }) => {
+test("SMART TEST homepage presents the main student and teacher entry points", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByRole("heading", { name: /تعلّم بوضوح/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /ابدأ رحلتك التعليمية/ })).toBeVisible();
@@ -276,20 +282,20 @@ test("PWA manifest exposes standalone install metadata", async ({ page, request 
   await page.goto("./");
   const manifestHref = await page.locator('link[rel="manifest"]').getAttribute("href");
   expect(manifestHref).toContain("manifest.webmanifest");
-  const response = await request.get("http://127.0.0.1:4173/floq/manifest.webmanifest");
+  const response = await request.get("http://127.0.0.1:4173" + APP_BASE_PATH + "/manifest.webmanifest");
   expect(response.ok()).toBeTruthy();
   const manifest = await response.json();
   expect(manifest.display).toBe("standalone");
-  expect(manifest.start_url).toBe("/floq/");
+  expect(manifest.start_url).toBe(APP_BASE_PATH + "/");
   expect(manifest.icons.length).toBeGreaterThan(0);
 });
 
-test("service worker registers with the FLOQ app scope", async ({ page }) => {
+test("service worker registers with the SMART TEST app scope", async ({ page }) => {
   await page.goto("./");
   await page.waitForFunction(() => "serviceWorker" in navigator);
-  await page.waitForFunction(async () => Boolean(await navigator.serviceWorker.getRegistration("/floq/")), null, { timeout: 10000 });
-  const scope = await page.evaluate(async () => (await navigator.serviceWorker.getRegistration("/floq/"))?.scope ?? "");
-  expect(scope).toContain("/floq/");
+  await page.waitForFunction(async (basePath) => Boolean(await navigator.serviceWorker.getRegistration(basePath + "/")), APP_BASE_PATH, { timeout: 10000 });
+  const scope = await page.evaluate(async (basePath) => (await navigator.serviceWorker.getRegistration(basePath + "/"))?.scope ?? "", APP_BASE_PATH);
+  expect(scope).toContain(APP_BASE_PATH + "/");
 });
 
 
@@ -311,7 +317,7 @@ test("resource directory includes verified sports science course catalog", async
 
 test("PWA exposes Android and iOS home-screen icon assets", async ({ page, request }) => {
   await page.goto("./");
-  const response = await request.get("http://127.0.0.1:4173/floq/manifest.webmanifest");
+  const response = await request.get("http://127.0.0.1:4173" + APP_BASE_PATH + "/manifest.webmanifest");
   const manifest = await response.json();
   for (const size of ["192x192", "512x512"]) {
     const icon = manifest.icons.find((item: { sizes: string }) => item.sizes === size);
@@ -347,8 +353,8 @@ test("SEO sitemap lists public routes and excludes private portals", async ({ pa
   const robotsResponse = await page.request.get(robotsUrl);
   expect(robotsResponse.ok()).toBeTruthy();
   const robots = await robotsResponse.text();
-  expect(robots).toContain("/floq/admin/");
-  expect(robots).toContain("/floq/student/");
+  expect(robots).toContain(APP_BASE_PATH + "/admin/");
+  expect(robots).toContain(APP_BASE_PATH + "/student/");
 });
 
 

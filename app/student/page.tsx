@@ -92,6 +92,10 @@ export default function StudentPage() {
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<any>(null);
+  const [siteMessageDraft, setSiteMessageDraft] = useState("");
+  const [siteMessageStatus, setSiteMessageStatus] = useState("");
+  const [siteMessageSending, setSiteMessageSending] = useState(false);
+  const [siteMessageCooldown, setSiteMessageCooldown] = useState(0);
 
   const submissionInFlight = useRef(false);
   const startInFlight = useRef(false);
@@ -155,6 +159,12 @@ export default function StudentPage() {
     const timer = window.setTimeout(() => setEmailCooldownRemaining((value) => Math.max(0, value - 1)), 1000);
     return () => window.clearTimeout(timer);
   }, [emailCooldownRemaining]);
+
+  useEffect(() => {
+    if (siteMessageCooldown <= 0) return;
+    const timer = window.setTimeout(() => setSiteMessageCooldown((value) => Math.max(0, value - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [siteMessageCooldown]);
 
   function restoreStudentCache(currentUser: User): boolean {
     try {
@@ -345,19 +355,19 @@ export default function StudentPage() {
           password,
           options: {
             data: { display_name: name.trim() },
-            emailRedirectTo: "https://tmshlpy-ai.github.io/floq/student/",
+            emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/student/`,
           },
         })
       : supabase.auth.signInWithPassword({ email: email.trim(), password });
     const timeout = new Promise<never>((_, reject) => {
-      window.setTimeout(() => reject(new Error("FLOQ_REQUEST_TIMEOUT")), 18000);
+      window.setTimeout(() => reject(new Error("SMART TEST_REQUEST_TIMEOUT")), 18000);
     });
     let response;
     try {
       response = await Promise.race([request, timeout]);
     } catch (error) {
       setBusy(false);
-      setMessage(error instanceof Error && error.message === "FLOQ_REQUEST_TIMEOUT"
+      setMessage(error instanceof Error && error.message === "SMART TEST_REQUEST_TIMEOUT"
         ? "استغرق الاتصال وقتًا أطول من المعتاد. قد يكون طلب التسجيل وصل بالفعل؛ انتظر وافحص بريدك قبل إعادة المحاولة."
         : "حدث خطأ غير متوقع أثناء الاتصال. حاول مرة أخرى.");
       return;
@@ -392,7 +402,7 @@ export default function StudentPage() {
     setBusy(true);
     setMessage("");
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: "https://tmshlpy-ai.github.io/floq/reset-password/",
+      redirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/reset-password/`,
     });
     setBusy(false);
     if (error) {
@@ -480,6 +490,38 @@ export default function StudentPage() {
     setRemainingSeconds(null);
     setAnswers({});
     setMessage(completionMessage);
+  }
+
+  async function sendMessageToSiteOwner() {
+    const text = siteMessageDraft.trim();
+    if (!user) {
+      setSiteMessageStatus("سجّل الدخول أولًا لإرسال رسالة إلى الإدارة.");
+      return;
+    }
+    if (text.length < 10 || text.length > 2000) {
+      setSiteMessageStatus("اكتب رسالة من 10 إلى 2000 حرف.");
+      return;
+    }
+    if (siteMessageCooldown > 0) {
+      setSiteMessageStatus(`انتظر ${siteMessageCooldown} ثانية قبل إرسال رسالة أخرى.`);
+      return;
+    }
+    setSiteMessageSending(true);
+    setSiteMessageStatus("");
+    const description = "[رسالة إلى إدارة SMART TEST]\n\n" + text;
+    const { data, error } = await supabase
+      .from("issue_reports")
+      .insert({ user_id: user.id, category: "other", description })
+      .select("id,status,created_at")
+      .single();
+    setSiteMessageSending(false);
+    if (error) {
+      setSiteMessageStatus("تعذر إرسال الرسالة: " + error.message);
+      return;
+    }
+    setSiteMessageDraft("");
+    setSiteMessageCooldown(30);
+    setSiteMessageStatus("تم إرسال رسالتك إلى إدارة SMART TEST بنجاح. رقم المتابعة: " + data.id.slice(0, 8) + " — ستظهر للإدارة في مركز الخدمة.");
   }
 
   async function startExam(exam: Exam) {
@@ -754,7 +796,7 @@ export default function StudentPage() {
       <main className="shell">
         <header className="topbar">
           <Link className="brand" href="/">
-            <span className="mark">F</span>FLOQ
+            <span className="mark">S</span>SMART TEST
           </Link>
           <Link className="pill" href="/">الرئيسية</Link>
         </header>
@@ -763,7 +805,7 @@ export default function StudentPage() {
             <span className="feature-icon">🎓</span>
             <span className="eyebrow">بوابة الطالب</span>
             <h1>{mode === "login" ? "تسجيل دخول الطالب" : "إنشاء حساب طالب"}</h1>
-            <p className="muted">حسابك يعمل على قاعدة بيانات FLOQ ويمكنك الدخول من أي جهاز.</p>
+            <p className="muted">حسابك يعمل على قاعدة بيانات SMART TEST ويمكنك الدخول من أي جهاز.</p>
             {mode === "signup" && (
               <>
                 <label>اسم الطالب</label>
@@ -826,7 +868,7 @@ export default function StudentPage() {
       <main className="shell">
         <a className="skip-link" href="#exam-content">تخطي إلى أسئلة الاختبار</a>
         <header className="topbar">
-          <Link className="brand" href="/">FLOQ</Link>
+          <Link className="brand" href="/">SMART TEST</Link>
           <span className="pill">بوابة الطالب</span>
         </header>
         <section className="empty"><p className="muted">جارٍ تحميل بياناتك...</p></section>
@@ -838,7 +880,7 @@ export default function StudentPage() {
     return (
       <main className="shell">
         <header className="topbar">
-          <Link className="brand" href="/">FLOQ</Link>
+          <Link className="brand" href="/">SMART TEST</Link>
           <button className="btn btn-light" onClick={logout}>تسجيل الخروج</button>
         </header>
         <section className="panel">
@@ -858,7 +900,7 @@ export default function StudentPage() {
     return (
       <main className="shell">
         <header className="topbar">
-          <Link className="brand" href="/">FLOQ</Link>
+          <Link className="brand" href="/">SMART TEST</Link>
           <span className={remainingSeconds !== null && remainingSeconds <= 60 ? "pill timer-warning" : "pill"}>
             {remainingSeconds === null ? "اختبار بلا مؤقت" : "الوقت المتبقي: " + formatTime(remainingSeconds)}
           </span>
@@ -939,11 +981,11 @@ export default function StudentPage() {
   const studentGradeName = grades.find((grade) => grade.id === profile?.grade_id)?.name ?? "لم يُحدد الصف";
 
   return (
-    <main className="shell student-dashboard portal-shell portal-student">
+    <main className={"shell student-dashboard portal-shell portal-student " + (profile?.gender === "female" ? "portal-student-female" : "portal-student-male")}>
       <a className="skip-link" href="#student-content">تخطي إلى محتوى الطالب</a>
       <header className="topbar student-topbar">
-        <Link className="brand" href="/" aria-label="فلوك، الصفحة الرئيسية">
-          <span className="mark" aria-hidden="true">F</span>FLOQ
+        <Link className="brand" href="/" aria-label="اختبر بذكاء، الصفحة الرئيسية">
+          <span className="mark" aria-hidden="true">S</span>SMART TEST
         </Link>
         <nav className="student-nav portal-nav" aria-label="التنقل داخل مساحة الطالب">
           <Link href="#student-exams">الاختبارات</Link>
@@ -1000,7 +1042,7 @@ export default function StudentPage() {
             <Link className="student-shortcut" href="/student/mistakes/"><span aria-hidden="true">🧠</span><span><strong>مراجعة أخطائي</strong><small>افهم أخطاءك وأعد التدريب عليها</small></span><span aria-hidden="true">←</span></Link>
             <Link className="student-shortcut" href="/student/parent-link/"><span aria-hidden="true">👨‍👩‍👧</span><span><strong>ربط ولي الأمر</strong><small>شارك تقدمك مع ولي أمرك بأمان</small></span><span aria-hidden="true">←</span></Link>
             <Link className="student-shortcut" href="/student/certificates/"><span aria-hidden="true">🏅</span><span><strong>شهاداتي</strong><small>إنجازاتك وشهاداتك</small></span><span aria-hidden="true">←</span></Link>
-            <Link className="student-shortcut" href="/verify/"><span aria-hidden="true">🔎</span><span><strong>التحقق من الشهادات</strong><small>تحقق من صحة شهادة FLOQ</small></span><span aria-hidden="true">←</span></Link>
+            <Link className="student-shortcut" href="/verify/"><span aria-hidden="true">🔎</span><span><strong>التحقق من الشهادات</strong><small>تحقق من صحة شهادة SMART TEST</small></span><span aria-hidden="true">←</span></Link>
             <Link className="student-shortcut" href="/ai/"><span aria-hidden="true">💡</span><span><strong>المساعد التعليمي</strong><small>مساعدة في الفهم والمراجعة</small></span><span aria-hidden="true">←</span></Link>
           </div>
         </section>
@@ -1057,6 +1099,27 @@ export default function StudentPage() {
           ) : <div className="student-empty student-empty-compact"><h3>نتيجتك الأولى في انتظارك</h3><p>ابدأ أحد الاختبارات المتاحة، وستظهر نتائجك هنا بعد التسليم.</p></div>}
         </section>
 
+        <section className="panel student-message-panel" aria-labelledby="student-owner-message-title">
+          <div className="row-between">
+            <div>
+              <span className="eyebrow">تواصل مباشر</span>
+              <h2 id="student-owner-message-title">رسالة إلى إدارة SMART TEST</h2>
+              <p className="muted">اكتب استفسارك أو ملاحظتك. ستصل الرسالة إلى مركز خدمة الإدارة ويمكن متابعة حالتها.</p>
+            </div>
+            <span className="student-count">خاص بحسابك</span>
+          </div>
+          <label htmlFor="student-owner-message">نص الرسالة</label>
+          <textarea id="student-owner-message" className="field" rows={4} minLength={10} maxLength={2000} value={siteMessageDraft} onChange={(event) => setSiteMessageDraft(event.target.value)} placeholder="اكتب رسالتك إلى إدارة المنصة..." />
+          <div className="row-between">
+            <span className="tiny">{siteMessageDraft.trim().length}/2000 حرفًا</span>
+            <button className="btn" type="button" disabled={siteMessageSending || siteMessageDraft.trim().length < 10 || siteMessageCooldown > 0} onClick={() => void sendMessageToSiteOwner()}>
+              {siteMessageSending ? "جارٍ إرسال الرسالة..." : siteMessageCooldown > 0 ? `إعادة الإرسال بعد ${siteMessageCooldown} ثانية` : "إرسال إلى الإدارة"}
+            </button>
+          </div>
+          {siteMessageStatus && <p className="notice" role="status" aria-live="polite">{siteMessageStatus}</p>}
+          <p className="tiny">لا ترسل كلمة مرورك أو أي بيانات دفع أو معلومات شخصية حساسة. توجد مهلة قصيرة بين الرسائل لتقليل الإرسال المتكرر بالخطأ.</p>
+        </section>
+
         <details className="student-profile-details">
           <summary>إدارة بياناتي الدراسية</summary>
           <div className="student-profile-form">
@@ -1088,7 +1151,7 @@ export default function StudentPage() {
           </div>
         </details>
       </div>
-      <footer className="footer">FLOQ — فلوك · مساحة الطالب التعليمية</footer>
+      <footer className="footer">SMART TEST — اختبر بذكاء · مساحة الطالب التعليمية</footer>
     </main>
   );
 }

@@ -100,7 +100,7 @@ export default function ResetPasswordPage() {
   return (
     <main className="shell">
       <header className="topbar">
-        <Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link>
+        <Link className="brand" href="/"><span className="mark">S</span>SMART TEST</Link>
         <Link className="pill" href="/student/">بوابة الطالب</Link>
       </header>
       <section className="auth-wrap">

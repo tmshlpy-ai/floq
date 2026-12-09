@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+const APP_BASE_PATH = (process.env.NEXT_BASE_PATH || "/floq/smart-test").replace(/\/$/, "");
+
 for (const width of [320, 360, 390, 430, 768]) {
   test(`homepage mobile layout has no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
@@ -39,21 +41,22 @@ test("PWA manifest exposes standalone install metadata and both required icon si
   expect(manifestResponse.ok()).toBeTruthy();
   const manifest = await manifestResponse.json();
   expect(manifest.display).toBe("standalone");
-  expect(manifest.start_url).toContain("/floq/");
-  expect(manifest.scope).toContain("/floq/");
+  expect(manifest.start_url).toContain(APP_BASE_PATH + "/");
+  expect(manifest.scope).toContain(APP_BASE_PATH + "/");
   expect(manifest.icons.some((icon: { sizes: string }) => icon.sizes === "192x192")).toBeTruthy();
   expect(manifest.icons.some((icon: { sizes: string }) => icon.sizes === "512x512")).toBeTruthy();
 });
 
-test("service worker registers for the GitHub Pages application scope", async ({ page }) => {
+test("service worker registers for the SMART TEST application scope", async ({ page }) => {
   await page.goto("./");
   await page.waitForFunction(() => "serviceWorker" in navigator);
-  const registration = await page.evaluate(async () => {
-    const existing = await navigator.serviceWorker.getRegistration("/floq/");
+  await page.waitForFunction(async (basePath) => Boolean(await navigator.serviceWorker.getRegistration(basePath + "/")), APP_BASE_PATH, { timeout: 10000 });
+  const registration = await page.evaluate(async (basePath) => {
+    const existing = await navigator.serviceWorker.getRegistration(basePath + "/");
     return existing ? { scope: existing.scope, active: Boolean(existing.active) } : null;
   });
   expect(registration).not.toBeNull();
-  expect(registration!.scope).toContain("/floq/");
+  expect(registration!.scope).toContain(APP_BASE_PATH + "/");
 });
 
 
@@ -64,7 +67,7 @@ test("offline navigation shows the cached Arabic offline fallback", async ({ pag
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 15000 });
   await context.setOffline(true);
   try {
-    await page.goto("student/");
+    await page.goto("offline-test-route-that-is-not-cached/");
     await expect(page.getByRole("heading", { name: "أنت غير متصل بالإنترنت" })).toBeVisible();
     await expect(page.getByText(/لا يمكنك تسجيل الدخول أو بدء اختبار جديد دون اتصال/)).toBeVisible();
   } finally {

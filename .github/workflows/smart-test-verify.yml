@@ -1,0 +1,45 @@
+name: Verify SMART TEST unified branch
+
+on:
+  push:
+    branches: [smart-test-unified]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smart-test-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAGES: "true"
+      NEXT_BASE_PATH: "/floq/smart-test"
+      NEXT_PUBLIC_BASE_PATH: "/floq/smart-test"
+      NEXT_PUBLIC_SITE_URL: "https://tmshlpy-ai.github.io/floq/smart-test/"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+      - name: TypeScript check
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Build static site
+        run: npm run build
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit msedge
+      - name: End-to-end browser tests
+        run: npm run test:e2e
+      - name: Smoke test exported pages
+        run: node scripts/smoke-check.mjs
