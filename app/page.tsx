@@ -3,167 +3,199 @@
 import Link from "next/link";
 import { useState } from "react";
 
-const publicSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tmshlpy-ai.github.io/floq/";
+const publicSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tmshlpy-ai.github.io/floq/smart-test/";
 
 const pathways = [
-  { icon: "🎒", title: "المرحلة الابتدائية", detail: "تدريب منظم يناسب الصفوف والمواد الأساسية.", tone: "blue" },
-  { icon: "📘", title: "المرحلة الإعدادية", detail: "اختبارات ومراجعات تساعدك تتابع مستواك.", tone: "violet" },
-  { icon: "🎓", title: "المرحلة الثانوية", detail: "تدريب حسب المادة والموضوع والصف الدراسي.", tone: "teal" },
-  { icon: "🏅", title: "كليات علوم الرياضة", detail: "مسار جامعي للمقررات والمهارات والتقييم العملي.", tone: "gold" },
+  { icon: "🎒", title: "الابتدائية", detail: "خطوات سهلة وتدريب مناسب لكل صف.", tone: "sky" },
+  { icon: "📘", title: "الإعدادية", detail: "اختبارات ومراجعات تساعدك تفهم وتتقدم.", tone: "violet" },
+  { icon: "🚀", title: "الثانوية", detail: "تدريب منظم ومتابعة مستمرة لمستواك.", tone: "mint" },
+  { icon: "🎓", title: "التعليم الجامعي", detail: "مسارات جامعية ومقررات وتقييمات عملية.", tone: "amber" },
 ];
 
-const highlights = [
-  { icon: "🧩", title: "اختبارات تفاعلية", detail: "تدريب منظم وأسئلة متنوعة مع حفظ المحاولة ومراجعة النتيجة." },
-  { icon: "📈", title: "متابعة التقدم", detail: "افهم أداءك وحدد الموضوعات التي تحتاج إلى مزيد من التدريب." },
-  { icon: "🗂️", title: "مكتبة تعليمية", detail: "مصادر وشروحات وفيديوهات مرتبة في مكان واحد." },
-  { icon: "👩‍🏫", title: "أدوات المعلم", detail: "فصول وبنوك أسئلة وامتحانات وتقارير لمتابعة الطلاب." },
-  { icon: "🏅", title: "ملف إنجاز الطالب", detail: "اجمع إنجازاتك وشهاداتك ومهاراتك في ملف واحد." },
-  { icon: "🗓️", title: "جدول الامتحانات", detail: "تابع المواعيد المنشورة واستعد لاختباراتك مبكرًا." },
-  { icon: "🎯", title: "تقييم المهارات", detail: "معايير واضحة لتقييم الأداء والمهارات العملية." },
-  { icon: "🛟", title: "الدعم والبلاغات", detail: "أرسل مشكلة أو ملاحظة لمراجعتها من فريق الإدارة." },
+const features = [
+  { icon: "🧠", title: "اختبارات تفاعلية", detail: "أنواع متنوعة من الأسئلة وتجربة واضحة على الهاتف والكمبيوتر." },
+  { icon: "📊", title: "نتائج وتحليل", detail: "تابع درجاتك ومحاولاتك واكتشف نقاط القوة وما يحتاج إلى مراجعة." },
+  { icon: "📚", title: "مركز التعلم", detail: "مصادر ودروس وواجبات وخطة مذاكرة في مساحة واحدة." },
+  { icon: "✍️", title: "أدوات المعلم", detail: "أنشئ الاختبارات وبنوك الأسئلة والفصول وتابع أداء طلابك." },
+  { icon: "🏅", title: "إنجازات وشهادات", detail: "احتفظ بإنجازاتك وشهاداتك وملفك التعليمي." },
+  { icon: "🛟", title: "دعم ومتابعة", detail: "تواصل مع الإدارة وتابع رسائلك وطلباتك." },
 ];
 
 const faqs = [
-  ["هل استخدام اختبر بذكاء مجاني؟", "نعم، المنصة موجهة للاستخدام المجاني، مع الالتزام بحدود الخدمات المجانية المتاحة للاستضافة والتشغيل."],
-  ["كيف أبدأ كطالب؟", "أنشئ حسابك من بوابة الطالب، واختر مرحلتك وصفك أو مسارك الجامعي، ثم تصفح الاختبارات والمحتوى المتاح."],
-  ["ماذا تقدم المنصة للمعلم؟", "توفر أدوات لإدارة الفصول وبنوك الأسئلة والاختبارات ومتابعة محاولات الطلاب ونتائجهم."],
-  ["هل يمكن تثبيت اختبر بذكاء على الهاتف؟", "يمكن تثبيت المنصة على الأجهزة والمتصفحات المدعومة. استخدم زر التثبيت الموجود أسفل الصفحة أو تعليمات المتصفح."],
+  ["هل SMART TEST مجانية؟", "نعم، المنصة متاحة مجانًا للطلاب والمعلمين، مع مراعاة الحدود التشغيلية للخدمات المجانية المستخدمة."],
+  ["من يمكنه استخدام المنصة؟", "المنصة مخصصة لطلاب المرحلة الابتدائية والإعدادية والثانوية، بالإضافة إلى المسارات الجامعية المتاحة."],
+  ["كيف يبدأ الطالب؟", "اضغط تسجيل طالب، أكمل بياناتك الدراسية واختر النوع، ثم ادخل إلى مساحتك التعليمية."],
+  ["ماذا يستطيع المعلم أن يفعل؟", "يمكن للمعلم إنشاء الفصول والاختبارات وبنوك الأسئلة، ومتابعة المحاولات والدرجات والتقارير بعد تفعيل الحساب."],
+  ["هل تعمل على الهاتف؟", "تم تصميم الواجهات لتناسب الشاشات الصغيرة، ويمكن تثبيت المنصة كتطبيق على الأجهزة والمتصفحات المدعومة."],
 ];
 
 export default function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "EducationalOrganization",
+        name: "SMART TEST",
+        alternateName: ["سمارت تيست", "سمارت تست", "اختبر بذكاء"],
+        url: publicSiteUrl,
+        description: "منصة SMART TEST التعليمية العربية المجانية للطلاب والمعلمين، للاختبارات التفاعلية والتعلم ومتابعة النتائج.",
+        logo: publicSiteUrl + "icon.svg",
+        educationalAudience: ["طلاب الابتدائي", "طلاب الإعدادي", "طلاب الثانوي", "المعلمون"],
+      },
+      {
+        "@type": "WebSite",
+        name: "SMART TEST | اختبر بذكاء",
+        alternateName: ["سمارت تيست", "Smart Test"],
+        url: publicSiteUrl,
+        inLanguage: "ar",
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: faqs.map(([question, answer]) => ({
+          "@type": "Question",
+          name: question,
+          acceptedAnswer: { "@type": "Answer", text: answer },
+        })),
+      },
+    ],
+  };
+
   return (
-    <main className="home-shell">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-        "@context": "https://schema.org",
-        "@graph": [
-          { "@type": "EducationalOrganization", name: "SMART TEST | اختبر بذكاء", url: publicSiteUrl, description: "منصة تعليمية عربية مجانية للطلاب والمعلمين في المراحل الابتدائية والإعدادية والثانوية وكليات علوم الرياضة." },
-          { "@type": "WebSite", name: "SMART TEST | اختبر بذكاء", url: publicSiteUrl, inLanguage: "ar" }
-        ]
-      }) }} />
-      <a className="home-skip" href="#home-content">انتقل إلى المحتوى</a>
-      <header className="home-header">
-        <Link className="home-brand" href="/" >
-          <span className="home-brand-mark" aria-hidden="true">S</span>
-          <span><strong>SMART TEST</strong><small>اختبر بذكاء للتعلّم والاختبار</small></span>
+    <main className="smart-home">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+      <a className="smart-skip" href="#smart-content">انتقل إلى المحتوى</a>
+
+      <header className="smart-header">
+        <Link className="smart-brand" href="/" aria-label="SMART TEST الصفحة الرئيسية">
+          <span className="smart-brand-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M34 12c-3-3-6-4-11-4-7 0-12 4-12 9 0 5 4 7 12 9 7 2 11 4 11 9s-5 9-13 9c-6 0-11-2-15-6" /></svg></span>
+          <span><strong>SMART TEST</strong><small>اختبر بذكاء</small></span>
         </Link>
-        <nav className="home-nav" aria-label="القائمة الرئيسية">
-          <a href="#pathways">المراحل الدراسية</a>
-          <a href="#features">مميزات المنصة</a>
-          <a href="#faq">الأسئلة الشائعة</a>
-          <Link href="/resources/">المكتبة</Link><Link href="/schools/">دليل المدارس</Link>
+        <nav className="smart-nav" aria-label="القائمة الرئيسية">
+          <a href="#smart-paths">المراحل الدراسية</a>
+          <a href="#smart-features">مميزات المنصة</a>
+          <a href="#smart-faq">الأسئلة الشائعة</a>
+          <Link href="/schools/">دليل المدارس</Link>
         </nav>
-        <div className="home-header-actions">
-          <Link className="home-login" href="/teacher/">دخول المعلم</Link>
-          <Link className="home-header-cta" href="/student/">ابدأ كطالب <span aria-hidden="true">←</span></Link>
+        <div className="smart-header-actions">
+          <Link className="smart-teacher-register" href="/teacher/?register=1">تسجيل معلم</Link>
+          <Link className="smart-student-register" href="/student/register/">تسجيل طالب <span aria-hidden="true">←</span></Link>
         </div>
       </header>
-      <nav className="home-mobile-nav" aria-label="روابط سريعة">
-        <a href="#pathways">المراحل</a><a href="#features">المميزات</a><Link href="/schools/">دليل المدارس</Link><Link href="/resources/">المكتبة</Link><a href="#faq">الأسئلة الشائعة</a>
+
+      <nav className="smart-mobile-nav" aria-label="روابط سريعة">
+        <a href="#smart-paths">المراحل</a><a href="#smart-features">المميزات</a>
+        <a href="#smart-faq">الأسئلة الشائعة</a><Link href="/schools/">دليل المدارس</Link>
       </nav>
 
-      <div id="home-content">
-        <section className="home-hero">
-          <div className="home-hero-copy">
-            <span className="home-kicker"><i /> منصة تعليمية عربية متكاملة</span>
-            <h1>تعلّم بوضوح.<br /><em>اختبر قدراتك.</em><br />وتقدّم بثقة.</h1>
-            <p>اختبر بذكاء تجمع التعلّم والاختبارات ومتابعة الأداء في مساحة واحدة، بتجربة بسيطة للطالب وأدوات عملية للمعلم.</p>
-            <div className="home-hero-actions">
-              <Link className="home-primary-btn" href="/student/">ابدأ رحلتك التعليمية <span aria-hidden="true">←</span></Link>
-              <Link className="home-secondary-btn" href="/teacher/">أنا معلم</Link>
+      <div id="smart-content">
+        <section className="smart-hero">
+          <div className="smart-hero-copy">
+            <span className="smart-kicker"><i /> منصة تعليمية عربية مجانية</span>
+            <h1>كل خطوة في تعلّمك<br /><em>تستحق أن تُحسب.</em></h1>
+            <p>SMART TEST تجمع الاختبارات التفاعلية والتعلّم ومتابعة النتائج في مكان واحد؛ مساحة واضحة للطالب، وأدوات عملية للمعلم.</p>
+            <div className="smart-hero-actions">
+              <Link href="/student/register/" className="smart-primary">ابدأ كطالب <span>←</span></Link>
+              <Link href="/teacher/?register=1" className="smart-secondary">أنا معلم</Link>
             </div>
-            <div className="home-trust-row">
-              <span><b>✓</b> واجهة عربية</span>
-              <span><b>✓</b> مناسبة للهاتف</span>
-              <span><b>✓</b> استخدام مجاني</span>
+            <div className="smart-trust">
+              <span><b>✓</b> مجانية للطلاب والمعلمين</span>
+              <span><b>✓</b> واجهة عربية سهلة</span>
+              <span><b>✓</b> مصممة للهاتف</span>
             </div>
           </div>
-          <div className="home-hero-art" aria-label="مساحة تعليمية رقمية" role="img">
-            <div className="home-art-orbit orbit-one" /><div className="home-art-orbit orbit-two" />
-            <div className="home-art-card home-art-main">
-              <div className="home-art-card-top"><span className="home-art-logo">S</span><span>رحلتك التعليمية</span><span className="home-art-live">● متاح</span></div>
-              <div className="home-art-title">خطوة صغيرة كل يوم</div>
-              <div className="home-art-subtitle">تعلّم • تدرب • راجع تقدمك</div>
-              <div className="home-art-progress"><span /></div>
-              <div className="home-art-bottom"><span>الاستمرار يصنع الفرق</span><strong>+1 خطوة</strong></div>
+
+          <div className="smart-hero-visual" role="img" aria-label="رسم توضيحي لطالبين يتعلمان ويستخدمان الاختبارات الرقمية">
+            <div className="smart-visual-blob blob-a" /><div className="smart-visual-blob blob-b" />
+            <div className="smart-study-board">
+              <div className="smart-board-top"><span className="smart-board-logo">S</span><span>مساحتك التعليمية</span><b>● متاح الآن</b></div>
+              <div className="smart-board-title">تقدّمك يبدأ بخطوة</div>
+              <div className="smart-board-sub">تعلّم · تدرب · راجع · كرر</div>
+              <div className="smart-board-progress"><span /></div>
+              <div className="smart-board-foot"><span>إنجاز اليوم</span><strong>72%</strong></div>
+              <div className="smart-board-bars"><i /><i /><i /><i /><i /><i /><i /></div>
             </div>
-            <div className="home-float-card float-top"><span>📝</span><div><strong>اختبارات تفاعلية</strong><small>تدرّب في أي وقت</small></div></div>
-            <div className="home-float-card float-bottom"><span>📊</span><div><strong>تابع تقدمك</strong><small>نتائجك في مكان واحد</small></div></div>
-            <div className="home-art-dot dot-one" /><div className="home-art-dot dot-two" />
+            <div className="smart-student-art">
+              <svg viewBox="0 0 480 330" role="presentation" aria-hidden="true">
+                <circle cx="240" cy="166" r="135" fill="#e6ecff" opacity=".8"/>
+                <circle cx="110" cy="75" r="13" fill="#f4bd61"/><path d="M105 44l5-17 7 18M74 79l-16 4 17 7" stroke="#f4bd61" strokeWidth="5" strokeLinecap="round"/>
+                <path d="M65 270c7-52 39-81 84-81s77 29 84 81" fill="#5e72cc"/>
+                <path d="M104 114c0-34 23-58 54-58s54 24 54 58v33c0 34-24 62-54 62s-54-28-54-62z" fill="#c9865c"/>
+                <path d="M101 119c-8-42 17-77 58-77 33 0 54 20 58 53-13-8-21-22-24-37-17 19-50 29-91 27z" fill="#28314b"/>
+                <circle cx="137" cy="135" r="4" fill="#28314b"/><circle cx="178" cy="135" r="4" fill="#28314b"/>
+                <path d="M145 157c8 8 19 8 27 0" stroke="#8a4d43" strokeWidth="4" fill="none" strokeLinecap="round"/>
+                <path d="M253 270c8-54 39-83 87-83s78 29 85 83" fill="#23a18d"/>
+                <path d="M277 112c0-34 23-57 54-57s54 23 54 57v34c0 34-23 61-54 61s-54-27-54-61z" fill="#e0a77d"/>
+                <path d="M274 117c-9-39 17-76 58-76 32 0 53 20 57 50-23 2-42-9-55-27-11 18-29 30-60 34z" fill="#3b2c34"/>
+                <circle cx="310" cy="135" r="4" fill="#352c35"/><circle cx="351" cy="135" r="4" fill="#352c35"/>
+                <path d="M319 157c8 8 19 8 27 0" stroke="#a55e55" strokeWidth="4" fill="none" strokeLinecap="round"/>
+                <path d="M179 231l59-20 59 20-59 24z" fill="#fff"/><path d="M238 255v41M238 255l-58-24v40l58 25 58-25v-40z" stroke="#536bc4" strokeWidth="4" fill="#f8fbff" strokeLinejoin="round"/>
+                <path d="M238 255v41" stroke="#536bc4" strokeWidth="3"/><path d="M194 237l42-14M250 223l28 10" stroke="#d7def7" strokeWidth="3" strokeLinecap="round"/>
+                <path d="M392 58l8 17 17 8-17 8-8 17-8-17-17-8 17-8z" fill="#f0b64d"/>
+                <path d="M82 180l6 12 12 6-12 6-6 12-6-12-12-6 12-6z" fill="#8e7bdc"/>
+                <path d="M390 230l6 12 12 6-12 6-6 12-6-12-12-6 12-6z" fill="#f0b64d"/>
+              </svg>
+            </div>
+            <div className="smart-float smart-float-one"><span>📝</span><div><strong>اختبارات ذكية</strong><small>تدريب في أي وقت</small></div></div>
+            <div className="smart-float smart-float-two"><span>🏆</span><div><strong>إنجازاتك تكبر</strong><small>خطوة وراء خطوة</small></div></div>
           </div>
-          <div className="home-hero-glow" />
         </section>
 
-        <section className="home-proof-strip" aria-label="نظرة سريعة على اختبر بذكاء">
-          <div><strong>٣</strong><span>مراحل دراسية مدرسية</span></div>
-          <div><strong>٤</strong><span>مسارات تعليمية</span></div>
-          <div><strong>٢</strong><span>بوابتان مستقلتان للطالب والمعلم</span></div>
-          <div><strong>٠</strong><span>رسوم اشتراك للطلاب والمعلمين</span></div>
-          <p>تُضاف الاختبارات والمقررات والسجلات تدريجيًا بعد مراجعة مصادرها، ولا تُعرض البيانات غير الموثقة على أنها معتمدة.</p>
+        <section className="smart-metrics" aria-label="نظرة سريعة على المنصة">
+          <div><strong>٣</strong><span>مراحل مدرسية</span></div>
+          <div><strong>٨</strong><span>أنواع أسئلة في المحرك</span></div>
+          <div><strong>٢</strong><span>بوابتان منفصلتان</span></div>
+          <div><strong>٠</strong><span>رسوم اشتراك</span></div>
         </section>
 
-        <section className="home-pathways home-section" id="pathways">
-          <div className="home-section-heading">
-            <span className="home-overline">مساراتك التعليمية</span>
-            <h2>مساحة تناسب مرحلتك</h2>
-            <p>ابدأ من المسار المناسب لك، واستكشف ما هو متاح من اختبارات ومصادر تعليمية.</p>
-          </div>
-          <div className="home-pathway-grid">
-            {pathways.map((item) => <article className={`home-pathway-card tone-${item.tone}`} key={item.title}>
-              <span className="home-pathway-icon" aria-hidden="true">{item.icon}</span>
-              <div><h3>{item.title}</h3><p>{item.detail}</p></div>
-              <Link href="/student/" aria-label={`استكشف ${item.title}`}>استكشف المسار <span aria-hidden="true">←</span></Link>
+        <section className="smart-section" id="smart-paths">
+          <div className="smart-section-heading"><span>مساراتك التعليمية</span><h2>ابدأ من مرحلتك، وتقدّم بطريقتك</h2><p>محتوى واختبارات مرتبة لتصل إلى ما تحتاجه بسهولة.</p></div>
+          <div className="smart-path-grid">
+            {pathways.map((item) => <article className={`smart-path-card tone-${item.tone}`} key={item.title}>
+              <span className="smart-card-icon">{item.icon}</span><h3>{item.title}</h3><p>{item.detail}</p>
+              <Link href="/student/register/">استكشف المسار <span>←</span></Link>
             </article>)}
           </div>
         </section>
 
-        <section className="home-features home-section" id="features">
-          <div className="home-section-heading">
-            <span className="home-overline">كل أدواتك في مكان واحد</span>
-            <h2>تجربة تعليمية مصممة لتسهّل عليك</h2>
-            <p>من أول تسجيل الدخول إلى متابعة النتائج، كل شيء مرتب وواضح.</p>
-          </div>
-          <div className="home-feature-grid">
-            {highlights.map((item, index) => <article className="home-feature-card" key={item.title}>
-              <span className="home-feature-number">0{index + 1}</span>
-              <span className="home-feature-icon" aria-hidden="true">{item.icon}</span>
-              <h3>{item.title}</h3><p>{item.detail}</p>
+        <section className="smart-feature-section" id="smart-features">
+          <div className="smart-section-heading"><span>كل أدواتك في مكان واحد</span><h2>من أول سؤال إلى متابعة إنجازك</h2><p>مساحة واحدة تجمع التدريب والتقييم والتنظيم والتواصل.</p></div>
+          <div className="smart-feature-grid">
+            {features.map((item, index) => <article className="smart-feature-card" key={item.title}>
+              <span className="smart-feature-index">0{index + 1}</span><span className="smart-card-icon">{item.icon}</span><h3>{item.title}</h3><p>{item.detail}</p>
             </article>)}
           </div>
-          <div className="home-feature-links">
-            <Link href="/student/past-exams/">أرشيف الامتحانات السابقة <span>←</span></Link>
-            <Link href="/student/portfolio/">ملف إنجاز الطالب <span>←</span></Link>
-            <Link href="/resources/">مكتبة الفيديوهات والمصادر والجدول <span>←</span></Link>
-            <Link href="/schools/">دليل المدارس والجامعات <span>←</span></Link>
-            <Link href="/teacher/tools/">ملفات المدرسين وأدواتهم <span>←</span></Link>
-            <Link href="/support/">الدعم والإبلاغ عن مشكلة <span>←</span></Link>
+        </section>
+
+        <section className="smart-roles">
+          <div className="smart-roles-copy"><span className="smart-overline">تجربة تناسب دورك</span><h2>الطالب يركّز على تعلّمه، والمعلم يدير فصله.</h2><p>لكل مستخدم مساحة مستقلة، بصفحات واضحة وأدوات مناسبة لاحتياجاته.</p></div>
+          <div className="smart-role-grid">
+            <Link href="/student/register/" className="smart-role-card"><span>🎒</span><div><strong>تسجيل طالب</strong><small>الاختبارات · النتائج · خطة المذاكرة · الإنجازات</small></div><b>←</b></Link>
+            <Link href="/teacher/?register=1" className="smart-role-card"><span>👩‍🏫</span><div><strong>تسجيل معلم</strong><small>الفصول · بنك الأسئلة · الاختبارات · التقارير</small></div><b>←</b></Link>
           </div>
         </section>
 
-        <section className="home-roles">
-          <div className="home-roles-copy"><span className="home-overline">كل شخص له مساحته</span><h2>بوابة الطالب وبوابة المعلم، كل واحدة بتجربتها.</h2><p>الطالب يركز على التعلّم والاختبارات والنتائج. والمعلم يدير فصوله وأسئلته ومحتواه وتقاريره من مساحة مستقلة.</p></div>
-          <div className="home-role-cards">
-            <Link href="/student/" className="home-role-card"><span>🎒</span><div><strong>مساحة الطالب</strong><small>اختباراتك، نتائجك، إنجازاتك</small></div><b>←</b></Link>
-            <Link href="/teacher/" className="home-role-card"><span>👩‍🏫</span><div><strong>مساحة المعلم</strong><small>فصولك، أسئلتك، تقاريرك</small></div><b>←</b></Link>
-          </div>
-        </section>
-
-        <section className="home-faq home-section" id="faq">
-          <div className="home-section-heading"><span className="home-overline">إجابات سريعة</span><h2>أسئلة بتدور في بالك؟</h2><p>معلومات مختصرة تساعدك تبدأ.</p></div>
-          <div className="home-faq-list">
-            {faqs.map(([question, answer], index) => <article className={openFaq === index ? "home-faq-item is-open" : "home-faq-item"} key={question}>
-              <button type="button" aria-expanded={openFaq === index} onClick={() => setOpenFaq(openFaq === index ? null : index)}><span>{question}</span><b aria-hidden="true">{openFaq === index ? "−" : "+"}</b></button>
+        <section className="smart-faq" id="smart-faq">
+          <div className="smart-section-heading"><span>إجابات سريعة</span><h2>أسئلة شائعة عن سمارت تيست</h2><p>كل ما تحتاج إلى معرفته قبل أن تبدأ.</p></div>
+          <div className="smart-faq-list">
+            {faqs.map(([question, answer], index) => <article className={openFaq === index ? "smart-faq-item is-open" : "smart-faq-item"} key={question}>
+              <button type="button" aria-expanded={openFaq === index} onClick={() => setOpenFaq(openFaq === index ? null : index)}><span>{question}</span><b>{openFaq === index ? "−" : "+"}</b></button>
               {openFaq === index && <p>{answer}</p>}
             </article>)}
           </div>
         </section>
 
-        <section className="home-final-cta">
-          <div><span className="home-overline">ابدأ من هنا</span><h2>مستقبلك الدراسي يستحق بداية منظمة.</h2><p>انضم إلى اختبر بذكاء وابدأ بخطوتك التالية.</p></div>
-          <div><Link href="/student/" className="home-primary-btn">ابدأ كطالب <span>←</span></Link><Link href="/teacher/" className="home-cta-teacher">بوابة المعلم</Link></div>
+        <section className="smart-bottom-cta">
+          <div><span className="smart-overline">خطوتك التالية تبدأ الآن</span><h2>خلي تعلّمك أوضح، واختباراتك أذكى.</h2><p>انضم إلى SMART TEST وابدأ رحلتك التعليمية.</p></div>
+          <div><Link href="/student/register/" className="smart-bottom-primary">تسجيل طالب</Link><Link href="/teacher/?register=1" className="smart-bottom-secondary">تسجيل معلم</Link></div>
         </section>
       </div>
-      <footer className="home-footer"><Link className="home-brand" href="/"><span className="home-brand-mark">S</span><span><strong>SMART TEST</strong><small>اختبر بذكاء للتعلّم والاختبار</small></span></Link><p>منصة تعليمية عربية مستقلة — © {new Date().getFullYear()} SMART TEST</p><div><Link href="/resources/">المكتبة</Link><Link href="/schools/">دليل المدارس</Link><Link href="/support/">الدعم</Link><Link href="/teacher/">المعلمون</Link><Link href="/admin/">الإدارة</Link></div></footer>
+
+      <footer className="smart-footer">
+        <Link className="smart-brand" href="/"><span className="smart-brand-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M34 12c-3-3-6-4-11-4-7 0-12 4-12 9 0 5 4 7 12 9 7 2 11 4 11 9s-5 9-13 9c-6 0-11-2-15-6" /></svg></span><span><strong>SMART TEST</strong><small>اختبر بذكاء</small></span></Link>
+        <p>منصة تعليمية عربية مستقلة ومجانية · © {new Date().getFullYear()} SMART TEST</p>
+        <div><Link href="/resources/">المكتبة</Link><Link href="/schools/">دليل المدارس</Link><Link href="/support/">الدعم</Link><Link href="/admin/">الإدارة</Link></div>
+      </footer>
     </main>
   );
 }
