@@ -29,7 +29,7 @@ export default function ResetPasswordPage() {
       let portal = params.get("portal") || marker?.portal || "";
       const tokenHash = params.get("token_hash");
       const otpType = params.get("type");
-      const confirmationOnly = marker?.mode === "confirm" || params.get("mode") === "confirm" || otpType === "signup" || otpType === "email";
+      let confirmationOnly = marker?.mode === "confirm" || params.get("mode") === "confirm" || otpType === "signup" || otpType === "email";
       const recoveryHash = params.has("code") || Boolean(tokenHash && otpType) || window.location.hash.includes("type=recovery") || window.location.hash.includes("access_token=");
 
       if (recoveryHash) {
@@ -50,16 +50,23 @@ export default function ResetPasswordPage() {
           return;
         }
 
+        const metadata = source.session.user.user_metadata || {};
+        if (metadata.auth_flow_hint === "confirm") confirmationOnly = true;
         if (!portal) {
-          const { data: profile } = await recoverySupabase
-            .from("profiles")
-            .select("role")
-            .eq("id", source.session.user.id)
-            .maybeSingle();
-          portal = profile?.role === "teacher" ? "teacher"
-            : profile?.role === "admin" ? "admin"
-            : profile?.role === "parent" ? "parent"
-            : "student";
+          const hint = metadata.portal_hint;
+          if (hint === "teacher" || hint === "admin" || hint === "parent" || hint === "student") {
+            portal = hint;
+          } else {
+            const { data: profile } = await recoverySupabase
+              .from("profiles")
+              .select("role")
+              .eq("id", source.session.user.id)
+              .maybeSingle();
+            portal = profile?.role === "teacher" ? "teacher"
+              : profile?.role === "admin" ? "admin"
+              : profile?.role === "parent" ? "parent"
+              : "student";
+          }
         }
 
         const target = portal === "teacher" ? teacherSupabase
@@ -75,6 +82,7 @@ export default function ResetPasswordPage() {
           return;
         }
 
+        if (confirmationOnly) await target.auth.updateUser({ data: { auth_flow_hint: null } });
         await recoverySupabase.auth.signOut({ scope: "local" });
         window.localStorage.removeItem("floq-auth-flow");
         const cleanUrl = new URL(window.location.href);
