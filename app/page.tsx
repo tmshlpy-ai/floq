@@ -22,10 +22,10 @@ const highlights = [
 ];
 
 const faqs = [
-  ["هل استخدام فلوك مجاني؟", "نعم، المنصة موجهة للاستخدام المجاني، مع الالتزام بحدود الخدمات المجانية المتاحة للاستضافة والتشغيل."],
+  ["هل استخدام اختبر بذكاء مجاني؟", "نعم، المنصة موجهة للاستخدام المجاني، مع الالتزام بحدود الخدمات المجانية المتاحة للاستضافة والتشغيل."],
   ["كيف أبدأ كطالب؟", "أنشئ حسابك من بوابة الطالب، واختر مرحلتك وصفك أو مسارك الجامعي، ثم تصفح الاختبارات والمحتوى المتاح."],
   ["ماذا تقدم المنصة للمعلم؟", "توفر أدوات لإدارة الفصول وبنوك الأسئلة والاختبارات ومتابعة محاولات الطلاب ونتائجهم."],
-  ["هل يمكن تثبيت فلوك على الهاتف؟", "يمكن تثبيت المنصة على الأجهزة والمتصفحات المدعومة. استخدم زر التثبيت الموجود أسفل الصفحة أو تعليمات المتصفح."],
+  ["هل يمكن تثبيت اختبر بذكاء على الهاتف؟", "يمكن تثبيت المنصة على الأجهزة والمتصفحات المدعومة. استخدم زر التثبيت الموجود أسفل الصفحة أو تعليمات المتصفح."],
 ];
 
 export default function Home() {
@@ -35,15 +35,15 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org",
         "@graph": [
-          { "@type": "EducationalOrganization", name: "FLOQ | فلوك", url: "https://tmshlpy-ai.github.io/floq/", description: "منصة تعليمية عربية مجانية للطلاب والمعلمين في المراحل الابتدائية والإعدادية والثانوية وكليات علوم الرياضة." },
-          { "@type": "WebSite", name: "FLOQ | فلوك", url: "https://tmshlpy-ai.github.io/floq/", inLanguage: "ar" }
+          { "@type": "EducationalOrganization", name: "SMART TEST | اختبر بذكاء", url: "https://smart-test-unified.vercel.app/", description: "منصة تعليمية عربية مجانية للطلاب والمعلمين في المراحل الابتدائية والإعدادية والثانوية وكليات علوم الرياضة." },
+          { "@type": "WebSite", name: "SMART TEST | اختبر بذكاء", url: "https://smart-test-unified.vercel.app/", inLanguage: "ar" }
         ]
       }) }} />
       <a className="home-skip" href="#home-content">انتقل إلى المحتوى</a>
       <header className="home-header">
         <Link className="home-brand" href="/" >
-          <span className="home-brand-mark" aria-hidden="true">F</span>
-          <span><strong>FLOQ</strong><small>فلوك للتعلّم والاختبار</small></span>
+          <span className="home-brand-mark" aria-hidden="true">S</span>
+          <span><strong>SMART TEST</strong><small>اختبر بذكاء للتعلّم والاختبار</small></span>
         </Link>
         <nav className="home-nav" aria-label="القائمة الرئيسية">
           <a href="#pathways">المراحل الدراسية</a>
@@ -65,7 +65,7 @@ export default function Home() {
           <div className="home-hero-copy">
             <span className="home-kicker"><i /> منصة تعليمية عربية متكاملة</span>
             <h1>تعلّم بوضوح.<br /><em>اختبر قدراتك.</em><br />وتقدّم بثقة.</h1>
-            <p>فلوك تجمع التعلّم والاختبارات ومتابعة الأداء في مساحة واحدة، بتجربة بسيطة للطالب وأدوات عملية للمعلم.</p>
+            <p>اختبر بذكاء تجمع التعلّم والاختبارات ومتابعة الأداء في مساحة واحدة، بتجربة بسيطة للطالب وأدوات عملية للمعلم.</p>
             <div className="home-hero-actions">
               <Link className="home-primary-btn" href="/student/">ابدأ رحلتك التعليمية <span aria-hidden="true">←</span></Link>
               <Link className="home-secondary-btn" href="/teacher/">أنا معلم</Link>
@@ -79,7 +79,7 @@ export default function Home() {
           <div className="home-hero-art" aria-label="مساحة تعليمية رقمية" role="img">
             <div className="home-art-orbit orbit-one" /><div className="home-art-orbit orbit-two" />
             <div className="home-art-card home-art-main">
-              <div className="home-art-card-top"><span className="home-art-logo">F</span><span>رحلتك التعليمية</span><span className="home-art-live">● متاح</span></div>
+              <div className="home-art-card-top"><span className="home-art-logo">S</span><span>رحلتك التعليمية</span><span className="home-art-live">● متاح</span></div>
               <div className="home-art-title">خطوة صغيرة كل يوم</div>
               <div className="home-art-subtitle">تعلّم • تدرب • راجع تقدمك</div>
               <div className="home-art-progress"><span /></div>
@@ -92,7 +92,7 @@ export default function Home() {
           <div className="home-hero-glow" />
         </section>
 
-        <section className="home-proof-strip" aria-label="نظرة سريعة على فلوك">
+        <section className="home-proof-strip" aria-label="نظرة سريعة على اختبر بذكاء">
           <div><strong>٣</strong><span>مراحل دراسية مدرسية</span></div>
           <div><strong>٤</strong><span>مسارات تعليمية</span></div>
           <div><strong>٢</strong><span>بوابتان مستقلتان للطالب والمعلم</span></div>
@@ -157,11 +157,11 @@ export default function Home() {
         </section>
 
         <section className="home-final-cta">
-          <div><span className="home-overline">ابدأ من هنا</span><h2>مستقبلك الدراسي يستحق بداية منظمة.</h2><p>انضم إلى فلوك وابدأ بخطوتك التالية.</p></div>
+          <div><span className="home-overline">ابدأ من هنا</span><h2>مستقبلك الدراسي يستحق بداية منظمة.</h2><p>انضم إلى اختبر بذكاء وابدأ بخطوتك التالية.</p></div>
           <div><Link href="/student/" className="home-primary-btn">ابدأ كطالب <span>←</span></Link><Link href="/teacher/" className="home-cta-teacher">بوابة المعلم</Link></div>
         </section>
       </div>
-      <footer className="home-footer"><Link className="home-brand" href="/"><span className="home-brand-mark">F</span><span><strong>FLOQ</strong><small>فلوك للتعلّم والاختبار</small></span></Link><p>منصة تعليمية عربية مستقلة — © {new Date().getFullYear()} FLOQ</p><div><Link href="/resources/">المكتبة</Link><Link href="/schools/">دليل المدارس</Link><Link href="/support/">الدعم</Link><Link href="/teacher/">المعلمون</Link></div></footer>
+      <footer className="home-footer"><Link className="home-brand" href="/"><span className="home-brand-mark">F</span><span><strong>SMART TEST</strong><small>اختبر بذكاء للتعلّم والاختبار</small></span></Link><p>منصة تعليمية عربية مستقلة — © {new Date().getFullYear()} SMART TEST</p><div><Link href="/resources/">المكتبة</Link><Link href="/schools/">دليل المدارس</Link><Link href="/support/">الدعم</Link><Link href="/teacher/">المعلمون</Link></div></footer>
     </main>
   );
 }

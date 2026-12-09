@@ -350,14 +350,14 @@ export default function StudentPage() {
         })
       : supabase.auth.signInWithPassword({ email: email.trim(), password });
     const timeout = new Promise<never>((_, reject) => {
-      window.setTimeout(() => reject(new Error("FLOQ_REQUEST_TIMEOUT")), 18000);
+      window.setTimeout(() => reject(new Error("SMART TEST_REQUEST_TIMEOUT")), 18000);
     });
     let response;
     try {
       response = await Promise.race([request, timeout]);
     } catch (error) {
       setBusy(false);
-      setMessage(error instanceof Error && error.message === "FLOQ_REQUEST_TIMEOUT"
+      setMessage(error instanceof Error && error.message === "SMART TEST_REQUEST_TIMEOUT"
         ? "استغرق الاتصال وقتًا أطول من المعتاد. قد يكون طلب التسجيل وصل بالفعل؛ انتظر وافحص بريدك قبل إعادة المحاولة."
         : "حدث خطأ غير متوقع أثناء الاتصال. حاول مرة أخرى.");
       return;
@@ -754,7 +754,7 @@ export default function StudentPage() {
       <main className="shell">
         <header className="topbar">
           <Link className="brand" href="/">
-            <span className="mark">F</span>FLOQ
+            <span className="mark">F</span>SMART TEST
           </Link>
           <Link className="pill" href="/">الرئيسية</Link>
         </header>
@@ -763,7 +763,7 @@ export default function StudentPage() {
             <span className="feature-icon">🎓</span>
             <span className="eyebrow">بوابة الطالب</span>
             <h1>{mode === "login" ? "تسجيل دخول الطالب" : "إنشاء حساب طالب"}</h1>
-            <p className="muted">حسابك يعمل على قاعدة بيانات FLOQ ويمكنك الدخول من أي جهاز.</p>
+            <p className="muted">حسابك يعمل على قاعدة بيانات SMART TEST ويمكنك الدخول من أي جهاز.</p>
             {mode === "signup" && (
               <>
                 <label>اسم الطالب</label>
@@ -826,7 +826,7 @@ export default function StudentPage() {
       <main className="shell">
         <a className="skip-link" href="#exam-content">تخطي إلى أسئلة الاختبار</a>
         <header className="topbar">
-          <Link className="brand" href="/">FLOQ</Link>
+          <Link className="brand" href="/">SMART TEST</Link>
           <span className="pill">بوابة الطالب</span>
         </header>
         <section className="empty"><p className="muted">جارٍ تحميل بياناتك...</p></section>
@@ -838,7 +838,7 @@ export default function StudentPage() {
     return (
       <main className="shell">
         <header className="topbar">
-          <Link className="brand" href="/">FLOQ</Link>
+          <Link className="brand" href="/">SMART TEST</Link>
           <button className="btn btn-light" onClick={logout}>تسجيل الخروج</button>
         </header>
         <section className="panel">
@@ -858,7 +858,7 @@ export default function StudentPage() {
     return (
       <main className="shell">
         <header className="topbar">
-          <Link className="brand" href="/">FLOQ</Link>
+          <Link className="brand" href="/">SMART TEST</Link>
           <span className={remainingSeconds !== null && remainingSeconds <= 60 ? "pill timer-warning" : "pill"}>
             {remainingSeconds === null ? "اختبار بلا مؤقت" : "الوقت المتبقي: " + formatTime(remainingSeconds)}
           </span>
@@ -942,8 +942,8 @@ export default function StudentPage() {
     <main className="shell student-dashboard portal-shell portal-student">
       <a className="skip-link" href="#student-content">تخطي إلى محتوى الطالب</a>
       <header className="topbar student-topbar">
-        <Link className="brand" href="/" aria-label="فلوك، الصفحة الرئيسية">
-          <span className="mark" aria-hidden="true">F</span>FLOQ
+        <Link className="brand" href="/" aria-label="اختبر بذكاء، الصفحة الرئيسية">
+          <span className="mark" aria-hidden="true">F</span>SMART TEST
         </Link>
         <nav className="student-nav portal-nav" aria-label="التنقل داخل مساحة الطالب">
           <Link href="#student-exams">الاختبارات</Link>
@@ -1000,7 +1000,7 @@ export default function StudentPage() {
             <Link className="student-shortcut" href="/student/mistakes/"><span aria-hidden="true">🧠</span><span><strong>مراجعة أخطائي</strong><small>افهم أخطاءك وأعد التدريب عليها</small></span><span aria-hidden="true">←</span></Link>
             <Link className="student-shortcut" href="/student/parent-link/"><span aria-hidden="true">👨‍👩‍👧</span><span><strong>ربط ولي الأمر</strong><small>شارك تقدمك مع ولي أمرك بأمان</small></span><span aria-hidden="true">←</span></Link>
             <Link className="student-shortcut" href="/student/certificates/"><span aria-hidden="true">🏅</span><span><strong>شهاداتي</strong><small>إنجازاتك وشهاداتك</small></span><span aria-hidden="true">←</span></Link>
-            <Link className="student-shortcut" href="/verify/"><span aria-hidden="true">🔎</span><span><strong>التحقق من الشهادات</strong><small>تحقق من صحة شهادة FLOQ</small></span><span aria-hidden="true">←</span></Link>
+            <Link className="student-shortcut" href="/verify/"><span aria-hidden="true">🔎</span><span><strong>التحقق من الشهادات</strong><small>تحقق من صحة شهادة SMART TEST</small></span><span aria-hidden="true">←</span></Link>
             <Link className="student-shortcut" href="/ai/"><span aria-hidden="true">💡</span><span><strong>المساعد التعليمي</strong><small>مساعدة في الفهم والمراجعة</small></span><span aria-hidden="true">←</span></Link>
           </div>
         </section>
@@ -1088,7 +1088,7 @@ export default function StudentPage() {
           </div>
         </details>
       </div>
-      <footer className="footer">FLOQ — فلوك · مساحة الطالب التعليمية</footer>
+      <footer className="footer">SMART TEST — اختبر بذكاء · مساحة الطالب التعليمية</footer>
     </main>
   );
 }
