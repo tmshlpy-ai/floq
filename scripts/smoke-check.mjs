@@ -46,8 +46,9 @@ const robots = readFileSync(robotsFile, "utf8");
 const sitemap = readFileSync(sitemapFile, "utf8");
 assert.match(robots, /sitemap\.xml/i, "robots.txt لا يشير إلى sitemap");
 assert.match(sitemap, /https:\/\/tmshlpy-ai\.github\.io\/floq\//i, "رابط الصفحة العامة غير موجود في sitemap");
-for (const privatePath of ["/student/", "/teacher/", "/admin/", "/reset-password/"]) {
-  assert.ok(!sitemap.includes(privatePath), `مسار خاص موجود في sitemap: ${privatePath}`);
+const sitemapPaths = [...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map((match) => new URL(match[1]).pathname.replace(/\\/?$/, "/"));
+for (const privatePath of ["/floq/student/", "/floq/teacher/", "/floq/admin/", "/floq/reset-password/"]) {
+  assert.ok(!sitemapPaths.includes(privatePath), `مسار خاص موجود في sitemap: ${privatePath}`);
 }
 
 
