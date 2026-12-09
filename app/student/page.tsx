@@ -500,7 +500,7 @@ export default function StudentPage() {
       const hasActiveAttempt = attempts.some(item => item.exam_id === exam.id && item.status === "in_progress" && !item.submitted_at);
       const windowState = getExamWindowState(exam);
       if (windowState === "upcoming" && !hasActiveAttempt) {
-        setMessage("يفتح هذا الاختبار في " + new Date(exam.starts_at).toLocaleString("ar-EG") + ".");
+        setMessage("يفتح هذا الاختبار في " + new Date(exam.starts_at ?? Date.now()).toLocaleString("ar-EG") + ".");
         return;
       }
       if (windowState === "closed" && !hasActiveAttempt) {
