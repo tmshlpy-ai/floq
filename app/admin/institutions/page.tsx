@@ -129,7 +129,7 @@ export default function AdminInstitutionsPage() {
 
   async function importSchoolCsv() {
     if (!schoolCsvFile) { setMessage("اختر ملف CSV أولًا."); return; }
-    if (schoolCsvFile.size > 5 * 1024 * 1024) { setMessage("الحد الأقصى لحجم الملف 5 ميجابايت."); return; }
+    if (schoolCsvFile.size > 15 * 1024 * 1024) { setMessage("الحد الأقصى لحجم الملف 15 ميجابايت."); return; }
     setSchoolImportBusy(true); setMessage("");
     try {
       const rows = parseSchoolCsv(await schoolCsvFile.text());
@@ -146,7 +146,7 @@ export default function AdminInstitutionsPage() {
         }
         return { governorate: value("governorate"), educational_directorate: value("educational_directorate"), school_name: value("school_name"), school_type: schoolTypeValue, education_track: schoolTypeValue === "al_azhar" ? "al_azhar" : schoolTypeValue === "technical" ? "technical" : "general", source_url: value("source_url"), active: true, verified: false };
       });
-      if (items.length > 2000) throw new Error("الحد الأقصى 2000 سجل في الملف الواحد.");
+      if (items.length > 20000) throw new Error("الحد الأقصى 20000 سجل في الملف الواحد.");
       for (let i = 0; i < items.length; i += 100) {
         const { error } = await supabase.from("school_directory").upsert(items.slice(i, i + 100), { onConflict: "governorate,educational_directorate,school_name,school_type", ignoreDuplicates: true });
         if (error) throw error;
