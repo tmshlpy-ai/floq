@@ -98,3 +98,8 @@ https://doi.org/10.1108/JARHE-11-2018-0251
 - The page lists all 27 governorates but explicitly marks a governorate as pending when it has no verified records. It does not imply that no schools exist there.
 - Current verified records remain 11 schools in Kafr El Sheikh only. Do not publish unverified CSV rows as official directory entries.
 - Admin import supports up to 20,000 CSV rows per file; imported records remain unverified until an administrator reviews their official HTTPS source.
+
+
+## Official national directory fallback
+- The Ministry's central information portal publishes a national school-directory search entry at `https://search.emis.gov.eg/`.
+- FLOQ links to that official search for all-governorate lookup while keeping its own database restricted to verified records with traceable sources. This avoids copying or republishing an unverified third-party school list.
