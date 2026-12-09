@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
 import { isLeakedPassword } from "../../lib/password-security";
-import { getExamWindowState } from "../../lib/exam-availability";
+import { getExamWindowState, getExamDeadline } from "../../lib/exam-availability";
 
 type Grade = { id: string; name: string };
 
@@ -45,7 +45,7 @@ type Attempt = {
   max_score: number | null;
   status: string;
   submitted_at: string | null;
-  exams: { title: string; duration_minutes: number | null } | null;
+  exams: { title: string; duration_minutes: number | null; ends_at: string | null } | null;
 };
 
 function authMessage(error: { message?: string; status?: number } | null | undefined) {
@@ -251,7 +251,7 @@ export default function StudentPage() {
         .order("created_at", { ascending: false }),
       supabase
         .from("attempts")
-        .select("id,exam_id,started_at,score,max_score,status,submitted_at,exams(title,duration_minutes)")
+        .select("id,exam_id,started_at,score,max_score,status,submitted_at,exams(title,duration_minutes,ends_at)")
         .eq("student_id", currentUser.id)
         .order("started_at", { ascending: false })
         .limit(30),
@@ -569,9 +569,7 @@ export default function StudentPage() {
         return;
       }
 
-      const dueAt = exam.duration_minutes
-        ? new Date(data.started_at).getTime() + exam.duration_minutes * 60_000
-        : null;
+      const dueAt = getExamDeadline(data.started_at, exam.duration_minutes, exam.ends_at);
       autoSubmitStarted.current = false;
       setActiveExam(exam);
       setAttemptId(data.id);
@@ -608,11 +606,11 @@ export default function StudentPage() {
         exam = data as Exam;
       }
 
-      const dueAt = attempt.exams?.duration_minutes
-        ? new Date(attempt.started_at).getTime() + attempt.exams.duration_minutes * 60_000
-        : exam.duration_minutes
-          ? new Date(attempt.started_at).getTime() + exam.duration_minutes * 60_000
-          : null;
+      const dueAt = getExamDeadline(
+        attempt.started_at,
+        attempt.exams?.duration_minutes ?? exam.duration_minutes,
+        attempt.exams?.ends_at ?? exam.ends_at,
+      );
       if (dueAt !== null && Date.now() >= dueAt) {
         await finishAttempt(attempt.id, true);
         return;
