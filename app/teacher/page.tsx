@@ -54,6 +54,8 @@ export default function TeacherPage(){
  const [applicationStatus,setApplicationStatus]=useState<"none"|"pending"|"approved"|"rejected">("none");
  const [message,setMessage]=useState("");
  const [busy,setBusy]=useState(false);
+ const [needsEmailConfirmation,setNeedsEmailConfirmation]=useState(false);
+ const [emailCooldownRemaining,setEmailCooldownRemaining]=useState(0);
  const [grades,setGrades]=useState<Grade[]>([]);
  const [subjects,setSubjects]=useState<Subject[]>([]);
  const [exams,setExams]=useState<ExamItem[]>([]);
@@ -81,6 +83,8 @@ export default function TeacherPage(){
  const [csvImportSubjectId,setCsvImportSubjectId]=useState("");
  const [csvImportFile,setCsvImportFile]=useState<File|null>(null);
  const [csvImportBusy,setCsvImportBusy]=useState(false);
+
+ useEffect(()=>{if(emailCooldownRemaining<=0)return;const timer=window.setTimeout(()=>setEmailCooldownRemaining(value=>Math.max(0,value-1)),1000);return()=>window.clearTimeout(timer);},[emailCooldownRemaining]);
 
  useEffect(()=>{
   supabase.auth.getSession().then(({data})=>setUser(data.session?.user??null));
@@ -141,7 +145,8 @@ export default function TeacherPage(){
   setBusy(true);setMessage("");
   const {data,error}=await supabase.auth.signInWithPassword({email:email.trim(),password});
   setBusy(false);
-  if(error){setMessage(authErrorArabic(error.message));return;}
+  if(error){setNeedsEmailConfirmation(error.code==="email_not_confirmed"||error.message.toLowerCase().includes("email not confirmed"));setMessage(authErrorArabic(error.message));return;}
+  setNeedsEmailConfirmation(false);
   if(data.user){void supabase.rpc("record_floq_auth_event",{p_action:"login_succeeded"});setUser(data.user);}
  }
  async function signupTeacher(){
@@ -172,7 +177,9 @@ export default function TeacherPage(){
    setUser(data.user);
    setMessage("تم إنشاء الحساب. الحساب يبدأ بصلاحية طالب، ويجب على مدير فلوك تفعيل صلاحية المعلم من لوحة الإدارة قبل استخدام أدوات المعلم.");
   }else{
-   setMessage("تم إرسال طلب إنشاء الحساب. افحص بريدك لتأكيده، وبعدها سيظهر الحساب في لوحة الإدارة ليتم تفعيل صلاحية المعلم.");
+   setNeedsEmailConfirmation(true);
+   setEmailCooldownRemaining(60);
+   setMessage("تم إرسال رسالة تأكيد البريد. افتحها أولًا، ثم سيظهر الحساب في لوحة الإدارة ليتم تفعيل صلاحية المعلم.");
   }
  }
  async function requestTeacherRole(){
@@ -183,12 +190,24 @@ export default function TeacherPage(){
   setApplicationStatus((data??"pending") as "none"|"pending"|"approved"|"rejected");
   setMessage(data==="pending"?"تم إرسال طلبك بنجاح. سيظهر للمدير في لوحة الإدارة، ولن تُفعّل صلاحية المعلم إلا بعد موافقته.":data==="approved"?"حسابك مفعّل بالفعل كمعلم.":"يوجد طلب سابق قيد المراجعة.");
  }
+ async function resendTeacherConfirmation(){
+  if(!email.trim()){setMessage("اكتب البريد الإلكتروني أولًا.");return;}
+  if(emailCooldownRemaining>0){setMessage(`انتظر ${emailCooldownRemaining} ثانية قبل إعادة الإرسال.`);return;}
+  setBusy(true);setMessage("");
+  window.localStorage.setItem("floq-auth-flow",JSON.stringify({portal:"teacher",mode:"confirm"}));
+  const {error}=await recoverySupabase.auth.resend({type:"signup",email:email.trim().toLowerCase(),options:{emailRedirectTo:"https://tmshlpy-ai.github.io/floq/reset-password/"}});
+  setBusy(false);setEmailCooldownRemaining(error?.code==="over_email_send_rate_limit"?900:60);
+  if(error){window.localStorage.removeItem("floq-auth-flow");setMessage(error.message.toLowerCase().includes("rate")?"وصلت إلى حد إرسال الرسائل مؤقتًا. انتظر 15 دقيقة قبل المحاولة التالية.":"تعذر إعادة إرسال رسالة التأكيد: "+error.message);}
+  else setMessage("تم إرسال رسالة تأكيد جديدة. افتح بريدك لتفعيل الحساب ثم اطلب اعتماد صلاحية المعلم.");
+ }
  async function sendPasswordReset(){
   if(!email.trim()){setMessage("اكتب البريد الإلكتروني أولًا لاستلام رابط الاستعادة.");return;}
+  if(emailCooldownRemaining>0){setMessage(`انتظر ${emailCooldownRemaining} ثانية قبل طلب رسالة جديدة.`);return;}
   setBusy(true);setMessage("");
   window.localStorage.setItem("floq-auth-flow", JSON.stringify({portal:"teacher",mode:"reset"}));
   const {error}=await recoverySupabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:"https://tmshlpy-ai.github.io/floq/reset-password/"});
   setBusy(false);
+  setEmailCooldownRemaining(error?.code==="over_email_send_rate_limit"?900:60);
   if(error)window.localStorage.removeItem("floq-auth-flow");
   setMessage(error?"تعذر إرسال رابط الاستعادة: "+error.message:"إذا كان البريد مسجلًا، فسيصلك رابط إعادة تعيين كلمة المرور. افحص البريد والرسائل غير المرغوب فيها.");
  }
@@ -478,7 +497,7 @@ export default function TeacherPage(){
   return {id:exam.id,title:exam.title,completed:completed.length,average};
  }).filter(report=>report.completed>0);
 
- if(!user)return <main className="shell portal-shell portal-teacher"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><Link className="pill" href="/">الرئيسية</Link></header><section className="auth-wrap"><div className="auth-card"><span className="feature-icon">👩‍🏫</span><span className="eyebrow">بوابة المعلم</span><h1>{authMode==="login"?"تسجيل دخول المعلم":"إنشاء حساب معلم"}</h1><p className="muted">{authMode==="login"?"الدخول بحساب معلم تم تفعيله من إدارة FLOQ.":"أنشئ حسابك، ثم يراجع المدير الحساب ويفعّل صلاحية المعلم."}</p>{authMode==="signup"&&<><label>الاسم بالكامل</label><input className="field" aria-label="الاسم بالكامل" autoComplete="name" value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="اسم المعلم"/></>}<label>البريد الإلكتروني</label><input className="field" aria-label="البريد الإلكتروني" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="teacher@example.com"/><label>كلمة المرور</label><input className="field" aria-label="كلمة المرور" type="password" autoComplete={authMode==="login"?"current-password":"new-password"} value={password} onChange={e=>setPassword(e.target.value)}/><button className="btn full" disabled={busy||!email||password.length<(authMode==="login"?6:8)||(authMode==="signup"&&!displayName.trim())} onClick={authMode==="login"?login:signupTeacher}>{busy?"جارٍ المعالجة...":authMode==="login"?"دخول المعلم":"إنشاء الحساب"}</button>{authMode==="login"&&<button className="text-btn" disabled={busy||!email.trim()} onClick={sendPasswordReset}>نسيت كلمة المرور؟</button>}<button className="text-btn" disabled={busy} onClick={()=>{setAuthMode(authMode==="login"?"signup":"login");setMessage("");}}>{authMode==="login"?"ليس لديك حساب معلم؟ إنشاء حساب جديد":"لديك حساب بالفعل؟ تسجيل الدخول"}</button>{message&&<p className="tiny" role="status">{message}</p>}</div></section></main>;
+ if(!user)return <main className="shell portal-shell portal-teacher"><header className="topbar"><Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link><Link className="pill" href="/">الرئيسية</Link></header><section className="auth-wrap"><div className="auth-card"><span className="feature-icon">👩‍🏫</span><span className="eyebrow">بوابة المعلم</span><h1>{authMode==="login"?"تسجيل دخول المعلم":"إنشاء حساب معلم"}</h1><p className="muted">{authMode==="login"?"الدخول بحساب معلم تم تفعيله من إدارة FLOQ.":"أنشئ حسابك، ثم يراجع المدير الحساب ويفعّل صلاحية المعلم."}</p>{authMode==="signup"&&<><label>الاسم بالكامل</label><input className="field" aria-label="الاسم بالكامل" autoComplete="name" value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="اسم المعلم"/></>}<label>البريد الإلكتروني</label><input className="field" aria-label="البريد الإلكتروني" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="teacher@example.com"/><label>كلمة المرور</label><input className="field" aria-label="كلمة المرور" type="password" autoComplete={authMode==="login"?"current-password":"new-password"} value={password} onChange={e=>setPassword(e.target.value)}/><button className="btn full" disabled={busy||!email||password.length<(authMode==="login"?6:8)||(authMode==="signup"&&!displayName.trim())} onClick={authMode==="login"?login:signupTeacher}>{busy?"جارٍ المعالجة...":authMode==="login"?"دخول المعلم":"إنشاء الحساب"}</button>{authMode==="login"&&<button className="text-btn" disabled={busy||!email.trim()} onClick={sendPasswordReset}>نسيت كلمة المرور؟</button>}{needsEmailConfirmation&&<button className="text-btn" disabled={busy||!email.trim()||emailCooldownRemaining>0} onClick={()=>void resendTeacherConfirmation()}>إعادة إرسال رسالة تأكيد البريد {emailCooldownRemaining>0?`(${emailCooldownRemaining}ث)`:""}</button>}<button className="text-btn" disabled={busy} onClick={()=>{setAuthMode(authMode==="login"?"signup":"login");setMessage("");}}>{authMode==="login"?"ليس لديك حساب معلم؟ إنشاء حساب جديد":"لديك حساب بالفعل؟ تسجيل الدخول"}</button>{message&&<p className="tiny" role="status">{message}</p>}</div></section></main>;
 
  if(profile?.role!=="teacher"&&profile?.role!=="admin")return <main className="shell"><header className="topbar"><Link className="brand" href="/">FLOQ</Link><button className="btn btn-light" onClick={logout}>تسجيل الخروج</button></header><section className="panel"><h1>هذه البوابة مخصصة للمعلمين فقط</h1><p>حسابك الحالي مسجل كطالب. يمكنك استخدام بوابة الطالب، أو إرسال طلب للانضمام كمعلم وانتظار موافقة الإدارة.</p>{applicationStatus==="pending"?<p className="notice">طلبك قيد المراجعة لدى مدير المنصة.</p>:<button className="btn" disabled={busy} onClick={()=>void requestTeacherRole()}>{busy?"جارٍ إرسال الطلب...":applicationStatus==="rejected"?"إعادة إرسال طلب الانضمام كمعلم":"إرسال طلب الانضمام كمعلم"}</button>}<p><Link href="/student/">الانتقال إلى بوابة الطالب</Link></p>{message&&<p className="tiny" role="status">{message}</p>}</section></main>;
 
