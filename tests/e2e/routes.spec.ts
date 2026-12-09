@@ -322,3 +322,11 @@ test("PWA exposes Android and iOS home-screen icon assets", async ({ page, reque
   }
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", /icon-192\.png/);
 });
+
+
+test("school directory distinguishes official aggregate counts from verified names", async ({ page }) => {
+  await page.goto("schools/");
+  await expect(page.getByText("62,690", { exact: true })).toBeVisible();
+  await expect(page.getByText("إجمالي الإحصاء الرسمي: ٦٬٢٩٢ مدرسة")).toBeVisible();
+  await expect(page.getByText(/هذه الأرقام إحصائية ولا تتضمن أسماء المدارس/)).toBeVisible();
+});
