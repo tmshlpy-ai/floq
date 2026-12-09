@@ -59,6 +59,15 @@ test("student sign-in controls are keyboard reachable",async({page})=>{
  expect(focused).not.toBe("body");
 });
 
+test("legacy students can request a secure passwordless email sign-in link", async ({ page }) => {
+  await page.goto("student/");
+  const emailLink = page.getByRole("button", { name: /دخول برابط آمن إلى البريد/ });
+  await expect(emailLink).toBeVisible();
+  await expect(emailLink).toBeDisabled();
+  await page.getByLabel("البريد الإلكتروني").fill("legacy-student@example.com");
+  await expect(emailLink).toBeEnabled();
+});
+
 test("password reset route rejects a missing recovery session",async({page})=>{
  await page.goto("reset-password/");
  await expect(page.locator("body")).toContainText("رابط الاستعادة غير صالح");
