@@ -11,10 +11,14 @@ const pathways = [
 ];
 
 const highlights = [
-  { icon: "🧩", title: "اختبارات متنوعة", detail: "أنواع أسئلة متعددة وتجربة امتحان واضحة." },
-  { icon: "📈", title: "تقدمك بالأرقام", detail: "راجع نتائجك واعرف الموضوعات التي تحتاج إلى تدريب." },
-  { icon: "🗂️", title: "مكتبة تعليمية", detail: "مصادر وشروحات ومحتوى تعليمي منظم." },
-  { icon: "👩‍🏫", title: "مساحة للمعلم", detail: "فصول وبنوك أسئلة وامتحانات وتقارير." },
+  { icon: "🧩", title: "اختبارات تفاعلية", detail: "تدريب منظم وأسئلة متنوعة مع حفظ المحاولة ومراجعة النتيجة." },
+  { icon: "📈", title: "متابعة التقدم", detail: "افهم أداءك وحدد الموضوعات التي تحتاج إلى مزيد من التدريب." },
+  { icon: "🗂️", title: "مكتبة تعليمية", detail: "مصادر وشروحات وفيديوهات مرتبة في مكان واحد." },
+  { icon: "👩‍🏫", title: "أدوات المعلم", detail: "فصول وبنوك أسئلة وامتحانات وتقارير لمتابعة الطلاب." },
+  { icon: "🏅", title: "ملف إنجاز الطالب", detail: "اجمع إنجازاتك وشهاداتك ومهاراتك في ملف واحد." },
+  { icon: "🗓️", title: "جدول الامتحانات", detail: "تابع المواعيد المنشورة واستعد لاختباراتك مبكرًا." },
+  { icon: "🎯", title: "تقييم المهارات", detail: "معايير واضحة لتقييم الأداء والمهارات العملية." },
+  { icon: "🛟", title: "الدعم والبلاغات", detail: "أرسل مشكلة أو ملاحظة لمراجعتها من فريق الإدارة." },
 ];
 
 const faqs = [
@@ -88,12 +92,12 @@ export default function Home() {
           <div className="home-hero-glow" />
         </section>
 
-        <section className="home-proof-strip" aria-label="مؤشرات المنصة الحالية">
-          <div><strong>19</strong><span>اختبارًا منشورًا</span></div>
-          <div><strong>11</strong><span>صفًا لديه اختبارات منشورة</span></div>
-          <div><strong>36</strong><span>مقررًا جامعيًا نشطًا</span></div>
-          <div><strong>11</strong><span>سجل مدرسة موثقًا حتى الآن</span></div>
-          <p>الأرقام من قاعدة بيانات فلوك الحالية، وتتغير مع إضافة المحتوى والتحقق منه.</p>
+        <section className="home-proof-strip" aria-label="نظرة سريعة على فلوك">
+          <div><strong>٣</strong><span>مراحل دراسية مدرسية</span></div>
+          <div><strong>٤</strong><span>مسارات تعليمية</span></div>
+          <div><strong>٢</strong><span>بوابتان مستقلتان للطالب والمعلم</span></div>
+          <div><strong>٠</strong><span>رسوم اشتراك للطلاب والمعلمين</span></div>
+          <p>تُضاف الاختبارات والمقررات والسجلات تدريجيًا بعد مراجعة مصادرها، ولا تُعرض البيانات غير الموثقة على أنها معتمدة.</p>
         </section>
 
         <section className="home-pathways home-section" id="pathways">
@@ -126,8 +130,11 @@ export default function Home() {
           </div>
           <div className="home-feature-links">
             <Link href="/student/past-exams/">أرشيف الامتحانات السابقة <span>←</span></Link>
-            <Link href="/resources/">مكتبة الفيديوهات والمصادر <span>←</span></Link><Link href="/schools/">دليل المدارس المصرية <span>←</span></Link>
-            <Link href="/support/">تواصل وبلّغ عن مشكلة <span>←</span></Link>
+            <Link href="/student/portfolio/">ملف إنجاز الطالب <span>←</span></Link>
+            <Link href="/resources/">مكتبة الفيديوهات والمصادر والجدول <span>←</span></Link>
+            <Link href="/schools/">دليل المدارس والجامعات <span>←</span></Link>
+            <Link href="/teacher/tools/">ملفات المدرسين وأدواتهم <span>←</span></Link>
+            <Link href="/support/">الدعم والإبلاغ عن مشكلة <span>←</span></Link>
           </div>
         </section>
 
