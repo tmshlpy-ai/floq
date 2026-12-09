@@ -8,15 +8,16 @@ export default function PlatformAnnouncement() {
 
   useEffect(() => {
     let active = true;
-    void supabase.rpc("get_platform_announcement")
-      .then(({ data, error }) => {
+    void (async () => {
+      try {
+        const { data, error } = await supabase.rpc("get_platform_announcement");
         if (!active || error) return;
         const row = data?.[0];
         if (row?.enabled && row.message) setAnnouncement(row.message);
-      })
-      .catch(() => {
+      } catch {
         // Announcements are optional; a temporary network failure must never block a portal.
-      });
+      }
+    })();
     return () => { active = false; };
   }, []);
 
