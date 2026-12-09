@@ -122,6 +122,15 @@ export default function StudentPastExamsPage() {
         <a className="student-inline-link" href="https://phy.aswu.edu.eg/educational-curriculums/" target="_blank" rel="noreferrer">خطة المقررات الدراسية الرسمية ←</a>
         <a className="student-inline-link" href="https://phy.aswu.edu.eg/news/schedule-of-oral-and-practical-examinations-for-the-first-year-for-the-2026-2027-academic-year/" target="_blank" rel="noreferrer">جدول امتحانات الفرقة الأولى 2026/2027 ←</a></div>
       </article>
+      <article className="result-row">
+        <div><strong>جامعة العاصمة – كلية علوم الرياضة بنات</strong><p className="muted">تم رصد مقررات الفرقة الأولى من صفحات الأقسام الرسمية وإضافتها إلى سجل الإدارة بحالة «تحتاج مراجعة»؛ لن تظهر كمقررات نشطة للطلاب حتى تأكيد استمرارها في لائحة 2026/2027.</p>
+        <a className="student-inline-link" href="https://pe-girls.capu.edu.eg/qsm-al-lwm-alhywyt-walsht-alryadyt" target="_blank" rel="noreferrer">قسم العلوم الحيوية والصحة الرياضية ←</a>
+        <a className="student-inline-link" href="https://pe-girls.capu.edu.eg/qsm-almnahj-w-trq-tdrys-altrbyt-albdnyt" target="_blank" rel="noreferrer">قسم المناهج وطرق التدريس ←</a></div>
+      </article>
+      <article className="result-row">
+        <div><strong>جامعة أسيوط – كلية علوم الرياضة</strong><p className="muted">تم رصد 9 مقررات للفرقة الأولى من جدول الفصل الأول 2024/2025، وأُودعت للمراجعة فقط لأنها ليست خطة حديثة للعام 2026/2027.</p>
+        <a className="student-inline-link" href="https://b.aun.edu.eg/physical_education/sites/default/files/pdf/TimeTable/First%20and%20Second%20Year%20Schedules%20-%20First%20Semester%202024-%20a.pdf" target="_blank" rel="noreferrer">جدول الفرقة الأولى الرسمي 2024/2025 ←</a></div>
+      </article>
     </section>
     <section className="panel">
       <h2>امتحانات سابقة منشورة رسميًا</h2>
