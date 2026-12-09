@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getExamWindowState } from "./exam-availability";
+import { getExamDeadline, getExamWindowState } from "./exam-availability";
 
 const start = "2026-12-09T10:00:00.000Z";
 const end = "2026-12-09T11:00:00.000Z";
@@ -19,7 +19,6 @@ describe("scheduled exam availability", () => {
   });
 });
 
-import { getExamDeadline } from "./exam-availability";
 
 describe("scheduled exam deadline", () => {
   it("uses the earlier of the duration and scheduled close", () => {
