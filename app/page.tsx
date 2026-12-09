@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 
+const publicSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tmshlpy-ai.github.io/floq/";
+
 const pathways = [
   { icon: "🎒", title: "المرحلة الابتدائية", detail: "تدريب منظم يناسب الصفوف والمواد الأساسية.", tone: "blue" },
   { icon: "📘", title: "المرحلة الإعدادية", detail: "اختبارات ومراجعات تساعدك تتابع مستواك.", tone: "violet" },
@@ -35,8 +37,8 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org",
         "@graph": [
-          { "@type": "EducationalOrganization", name: "SMART TEST | اختبر بذكاء", url: "https://smart-test-unified.vercel.app/", description: "منصة تعليمية عربية مجانية للطلاب والمعلمين في المراحل الابتدائية والإعدادية والثانوية وكليات علوم الرياضة." },
-          { "@type": "WebSite", name: "SMART TEST | اختبر بذكاء", url: "https://smart-test-unified.vercel.app/", inLanguage: "ar" }
+          { "@type": "EducationalOrganization", name: "SMART TEST | اختبر بذكاء", url: publicSiteUrl, description: "منصة تعليمية عربية مجانية للطلاب والمعلمين في المراحل الابتدائية والإعدادية والثانوية وكليات علوم الرياضة." },
+          { "@type": "WebSite", name: "SMART TEST | اختبر بذكاء", url: publicSiteUrl, inLanguage: "ar" }
         ]
       }) }} />
       <a className="home-skip" href="#home-content">انتقل إلى المحتوى</a>
