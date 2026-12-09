@@ -175,13 +175,40 @@ export default function StudentPage() {
 
   useEffect(() => {
     let active = true;
-    supabase.auth.getSession().then(({ data }) => {
+    const completeEmailConfirmation = async () => {
+      const callbackUrl = new URL(window.location.href);
+      const hasAuthCallback = callbackUrl.searchParams.has("code")
+        || callbackUrl.searchParams.has("token_hash")
+        || callbackUrl.hash.includes("access_token=");
+      if (hasAuthCallback) {
+        const { data: recovered } = await recoverySupabase.auth.getSession();
+        if (recovered.session) {
+          const { error: transferError } = await supabase.auth.setSession({
+            access_token: recovered.session.access_token,
+            refresh_token: recovered.session.refresh_token,
+          });
+          if (!transferError) {
+            await recoverySupabase.auth.signOut({ scope: "local" });
+            callbackUrl.searchParams.delete("code");
+            callbackUrl.searchParams.delete("token_hash");
+            callbackUrl.searchParams.delete("type");
+            callbackUrl.hash = "";
+            window.history.replaceState({}, "", callbackUrl.pathname);
+          } else if (active) {
+            setMessage("تم تأكيد البريد، لكن تعذر تجهيز جلسة الطالب. سجّل الدخول بالبريد وكلمة المرور.");
+          }
+        } else if (active) {
+          setMessage("تعذر تأكيد البريد أو انتهت صلاحية الرابط. اطلب رسالة تأكيد جديدة.");
+        }
+      }
+      const { data } = await supabase.auth.getSession();
       if (!active) return;
       const currentUser = data.session?.user ?? null;
       if (currentUser) restoreStudentCache(currentUser);
       setUser(currentUser);
       if (!currentUser) setProfileLoaded(false);
-    });
+    };
+    void completeEmailConfirmation();
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -345,7 +372,7 @@ export default function StudentPage() {
           password,
           options: {
             data: { display_name: name.trim() },
-            emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/reset-password/?portal=student&mode=confirm`,
+            emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/student/`,
           },
         })
       : supabase.auth.signInWithPassword({ email: email.trim(), password });
