@@ -1144,7 +1144,7 @@ export default function StudentPage() {
                 </article>;
               })}
             </div>
-          ) : <div className="student-empty"><span aria-hidden="true">📚</span><h3>لا توجد اختبارات منشورة حاليًا</h3><p>عندما ينشر المعلم اختبارًا مناسبًا لصفك سيظهر هنا تلقائيًا.</p></div>}
+          ) : <div className="student-empty"><span aria-hidden="true">📚</span><h3>لا توجد اختبارات منشورة حاليًا</h3><p>عندما ينشر المعلم اختبارًا مناسبًا لصفك سيظهر هنا تلقائيًا. وإذا كان الاختبار مخصصًا لفصل بعينه، افتح «فصولي» وانضم بكود المعلم أولًا؛ لن يظهر اختبار الفصل قبل إتمام الانضمام.</p></div>}
         </section>
 
         <section className="student-section" aria-labelledby="student-results-title">
