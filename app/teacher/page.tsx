@@ -188,7 +188,7 @@ export default function TeacherPage(){
   setBusy(false);
   setMessage(error?"تعذر إرسال رابط الاستعادة: "+error.message:"إذا كان البريد مسجلًا، فسيصلك رابط إعادة تعيين كلمة المرور. افحص البريد والرسائل غير المرغوب فيها.");
  }
- async function logout(){await supabase.rpc("record_floq_auth_event",{p_action:"logout_requested"});await supabase.auth.signOut();setProfile(null);}
+ async function logout(){await supabase.rpc("record_floq_auth_event",{p_action:"logout_requested"});await supabase.auth.signOut({ scope: "local" });setProfile(null);}
 
 
  function updateQuestion(index:number,patch:Partial<QuestionDraft>){
