@@ -68,6 +68,7 @@ export default function StudentRegistrationPage() {
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [emailSent, setEmailSent] = useState(false);
   const [universities, setUniversities] = useState<University[]>([]);
   const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [grades, setGrades] = useState<Grade[]>([]);
@@ -174,10 +175,20 @@ export default function StudentRegistrationPage() {
     setStep((current) => Math.max(current - 1, 0));
   }
 
+  function openInbox() {
+    const domain = email.trim().toLowerCase().split("@")[1] ?? "";
+    const inboxUrl = domain === "gmail.com" ? "https://mail.google.com/mail/u/0/#inbox"
+      : ["outlook.com", "hotmail.com", "live.com"].includes(domain) ? "https://outlook.live.com/mail/0/"
+      : domain === "yahoo.com" ? "https://mail.yahoo.com/"
+      : "mailto:";
+    window.open(inboxUrl, "_blank", "noopener,noreferrer");
+  }
+
   async function createAccount() {
     const error = validateStep();
     if (error) { setMessage(error); return; }
     setBusy(true);
+    setEmailSent(false);
     setMessage("");
     try {
       if (await isLeakedPassword(password)) {
@@ -223,7 +234,8 @@ export default function StudentRegistrationPage() {
       router.push("/student/");
       router.refresh();
     } else {
-      setMessage("تم إرسال طلب إنشاء الحساب. إذا كان تأكيد البريد مفعلًا، افتح رسالة التأكيد ثم سجّل الدخول. بياناتك الدراسية حُفظت مع طلب التسجيل.");
+      setEmailSent(true);
+      setMessage("تم إنشاء طلب حسابك. افتح بريدك واضغط رابط تأكيد الحساب مرة واحدة؛ سنعيدك تلقائيًا إلى صفحة الطالب.");
     }
   }
 
@@ -330,6 +342,7 @@ export default function StudentRegistrationPage() {
           </div>}
 
           {message && <div className="auth-alert" role="status" aria-live="polite">{message}</div>}
+          {emailSent && <button type="button" className="btn btn-light inbox-open-button" onClick={openInbox}>افتح البريد الآن ↗</button>}
           <div className="registration-actions">
             {step > 0 ? <button type="button" className="btn btn-light" disabled={busy} onClick={back}>السابق</button> : <Link className="btn btn-light" href="/student/">إلغاء</Link>}
             {step < 5 ? <button type="button" className="btn" disabled={busy || loadingCatalog && step === 3} onClick={next}>التالي <span aria-hidden="true">←</span></button> : <button type="button" className="btn" disabled={busy} onClick={() => void createAccount()}>{busy ? "جارٍ إنشاء الحساب..." : "إنشاء حساب الطالب"}</button>}
