@@ -16,6 +16,18 @@ for (const file of files) {
     }
   });
   console.log("PASS " + file + ": parsed " + scripts.length + " inline scripts");
+  const handlers = [...html.matchAll(/on(?:click|change|input|submit)=["']\s*([A-Za-z_$][\w$]*)\s*\(/g)]
+    .map((match) => match[1])
+    .filter((name) => name !== "if");
+  const declared = new Set([
+    ...[...html.matchAll(/(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map((match) => match[1]),
+    ...[...html.matchAll(/(?:window\.)?([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?function\b/g)].map((match) => match[1]),
+    "alert", "confirm", "prompt", "setTimeout", "clearTimeout", "setInterval", "clearInterval"
+  ]);
+  const missingHandlers = [...new Set(handlers.filter((name) => !declared.has(name)))];
+  if (missingHandlers.length) throw new Error(file + " has buttons with missing handlers: " + missingHandlers.join(", "));
+  console.log("PASS " + file + ": " + handlers.length + " inline event handlers point to declared functions");
+
 }
 
 const routes = JSON.parse(fs.readFileSync("smart-test-standalone/vercel.json", "utf8"));
