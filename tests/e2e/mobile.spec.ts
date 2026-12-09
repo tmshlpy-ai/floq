@@ -47,7 +47,8 @@ test("PWA manifest exposes standalone install metadata and both required icon si
 
 test("service worker registers for the GitHub Pages application scope", async ({ page }) => {
   await page.goto("./");
-  await page.waitForFunction(() => "serviceWorker" in navigator);
+  await page.waitForFunction(async () => Boolean(await navigator.serviceWorker?.getRegistration("/floq/")), null, { timeout: 15000 });
+  await page.evaluate(() => navigator.serviceWorker.ready);
   const registration = await page.evaluate(async () => {
     const existing = await navigator.serviceWorker.getRegistration("/floq/");
     return existing ? { scope: existing.scope, active: Boolean(existing.active) } : null;
