@@ -291,3 +291,12 @@ test("service worker registers with the FLOQ app scope", async ({ page }) => {
   const scope = await page.evaluate(async () => (await navigator.serviceWorker.getRegistration("/floq/"))?.scope ?? "");
   expect(scope).toContain("/floq/");
 });
+
+
+test("public verified school directory renders and is mobile-friendly", async ({ page }) => {
+  await page.goto("schools/");
+  await expect(page.getByRole("heading", { name: "دليل المدارس المصرية" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "تغطية المحافظات" })).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
