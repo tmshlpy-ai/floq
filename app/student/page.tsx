@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
 import { isLeakedPassword } from "../../lib/password-security";
+import { getExamWindowState } from "../../lib/exam-availability";
 
 type Grade = { id: string; name: string };
 
@@ -497,12 +498,12 @@ export default function StudentPage() {
         return;
       }
       const hasActiveAttempt = attempts.some(item => item.exam_id === exam.id && item.status === "in_progress" && !item.submitted_at);
-      const now = Date.now();
-      if (exam.starts_at && now < new Date(exam.starts_at).getTime() && !hasActiveAttempt) {
+      const windowState = getExamWindowState(exam);
+      if (windowState === "upcoming" && !hasActiveAttempt) {
         setMessage("يفتح هذا الاختبار في " + new Date(exam.starts_at).toLocaleString("ar-EG") + ".");
         return;
       }
-      if (exam.ends_at && now >= new Date(exam.ends_at).getTime() && !hasActiveAttempt) {
+      if (windowState === "closed" && !hasActiveAttempt) {
         setMessage("انتهت نافذة هذا الاختبار. لم يعد بدء محاولة جديدة متاحًا.");
         return;
       }
@@ -1019,8 +1020,9 @@ export default function StudentPage() {
             <div className="student-exam-grid">
               {exams.map((exam) => {
                 const existingAttempt = resumableAttempts.find((attempt) => attempt.exam_id === exam.id);
-                const notStarted = Boolean(exam.starts_at && Date.now() < new Date(exam.starts_at).getTime());
-                const ended = Boolean(exam.ends_at && Date.now() >= new Date(exam.ends_at).getTime());
+                const windowState = getExamWindowState(exam);
+                const notStarted = windowState === "upcoming";
+                const ended = windowState === "closed";
                 const unavailable = (notStarted || ended) && !existingAttempt;
                 return <article className="student-exam-card" key={exam.id}>
                   <div className="student-exam-card-top"><span className="subject-tag">{exam.subjects?.name ?? "مادة"}</span><span className="student-exam-symbol" aria-hidden="true">✎</span></div>
