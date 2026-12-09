@@ -44,6 +44,7 @@ const archives = [
 export default function StudentPastExamsPage() {
   const [catalog,setCatalog]=useState<CourseRow[]>([]);
   const [catalogLoading,setCatalogLoading]=useState(true);
+  const [archiveSearch,setArchiveSearch]=useState("");
   useEffect(()=>{(async()=>{
     const {data,error}=await supabase.from("institution_courses").select("id,university_id,academic_year,semester,course_name,course_type,source_url,source_title,source_status").eq("active",true).order("course_name");
     if(!error)setCatalog((data??[]) as CourseRow[]);
@@ -51,6 +52,7 @@ export default function StudentPastExamsPage() {
   })();},[]);
   const benhaRows=catalog.filter(row=>row.university_id==="88ceba23-bb0a-4265-9e17-6cbc381ee604"&&row.academic_year===1);
   const beniSuefRows=catalog.filter(row=>row.university_id==="14e527f4-0e85-4830-9885-c92252df1c45"&&row.academic_year===1);
+  const filteredArchives=archives.filter(item=>`${item.university} ${item.years} ${item.note}`.toLowerCase().includes(archiveSearch.trim().toLowerCase()));
   const activeBenhaSemesters=benhaRows.length?[
     {name:"الفصل الدراسي الأول",courses:benhaRows.filter(row=>row.semester===1)},
     {name:"الفصل الدراسي الثاني",courses:benhaRows.filter(row=>row.semester===2)}
@@ -108,10 +110,13 @@ export default function StudentPastExamsPage() {
       <article className="result-row"><div><strong>جامعة كفر الشيخ – الفرقة الأولى – الفصل الأول 2013/2014</strong><p className="tiny">صفحة امتحانات رسمية من موقع الكلية، وقد يظهر الملف داخل الصفحة.</p></div><a className="btn btn-light" href="https://kfs.edu.eg/sports/display_pdf.aspx?pdf=3210" target="_blank" rel="noreferrer">فتح ملف الامتحانات</a></article>
       <article className="result-row"><div><strong>جامعة كفر الشيخ – الفرقة الأولى – الفصل الثاني 2015/2016</strong><p className="tiny">ملف PDF مباشر من موقع الكلية.</p></div><a className="btn btn-light" href="https://kfs.edu.eg/sports/display_pdf.aspx?pdf=5514" target="_blank" rel="noreferrer">فتح ملف الامتحانات</a></article>
       <article className="result-row"><div><strong>جامعة أسيوط – الفرقة الأولى – الفصل الأول 2024/2025</strong><p className="tiny">صفحة امتحانات فعلية منشورة للفرقة الأولى.</p></div><a className="btn btn-light" href="https://b.aun.edu.eg/physical_education/index.php/ar/amthanat-alfrqt-alawly-llfsl-aldrasy-alawl-llam-aljamy-20252024m" target="_blank" rel="noreferrer">فتح الامتحانات</a></article>
-      {archives.map(item=><article className="result-row" key={item.university}>
+      <label htmlFor="archive-search">ابحث باسم الجامعة أو السنة أو نوع الملف</label><input id="archive-search" className="field" value={archiveSearch} onChange={event=>setArchiveSearch(event.target.value)} placeholder="مثال: بنها، 2024/2025، الفرقة الأولى" />
+      <p className="tiny">عدد المصادر المطابقة: {filteredArchives.length}</p>
+      {filteredArchives.map(item=><article className="result-row" key={item.university}>
         <div><strong>{item.university}</strong><p className="tiny">السنوات الظاهرة: {item.years}</p><p className="muted">{item.note}</p></div>
         <a className="btn btn-light" href={item.url} target="_blank" rel="noreferrer">فتح الأرشيف</a>
       </article>)}
+      {filteredArchives.length===0&&<p className="muted">لا توجد نتائج مطابقة. جرّب اسم جامعة أو سنة أخرى.</p>}
     </section>
     <section className="panel">
       <h2>كيف تستخدم هذه المواد في فلوك؟</h2>
