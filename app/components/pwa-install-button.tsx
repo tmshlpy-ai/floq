@@ -11,11 +11,26 @@ export default function PWAInstallButton(){
   setInstalled(standalone);
   setIos(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!(window as Window&{MSStream?:unknown}).MSStream);
   const handler=(event:Event)=>{event.preventDefault();setPromptEvent(event as InstallPromptEvent);};
+  const onInstalled=()=>{setInstalled(true);setPromptEvent(null);setShowHelp(false);};
   window.addEventListener("beforeinstallprompt",handler);
-  window.addEventListener("appinstalled",()=>{setInstalled(true);setPromptEvent(null);});
-  return()=>window.removeEventListener("beforeinstallprompt",handler);
+  window.addEventListener("appinstalled",onInstalled);
+  return()=>{
+   window.removeEventListener("beforeinstallprompt",handler);
+   window.removeEventListener("appinstalled",onInstalled);
+  };
  },[]);
- async function install(){if(!promptEvent){setShowHelp(true);return;}await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice.outcome==="accepted")setInstalled(true);setPromptEvent(null);}
+ async function install(){
+  if(!promptEvent){setShowHelp(true);return;}
+  try{
+   await promptEvent.prompt();
+   const choice=await promptEvent.userChoice;
+   if(choice.outcome==="accepted")setInstalled(true);
+   setPromptEvent(null);
+  }catch{
+   setPromptEvent(null);
+   setShowHelp(true);
+  }
+ }
  if(installed)return <span className="tiny" role="status">تطبيق فلوك مثبت على هذا الجهاز</span>;
  return <div className="pwa-install-wrap"><button type="button" className="btn btn-light" onClick={()=>void install()}>{promptEvent?"تثبيت تطبيق فلوك":"طريقة تثبيت فلوك"}</button>{showHelp&&<div className="notice" role="dialog" aria-label="طريقة تثبيت فلوك"><p>{ios?"على iPhone أو iPad: افتح قائمة المشاركة في Safari ثم اختر إضافة إلى الشاشة الرئيسية.":"من قائمة المتصفح اختر تثبيت التطبيق أو إضافة الصفحة إلى الشاشة الرئيسية إذا كان متاحًا."}</p><button className="text-btn" onClick={()=>setShowHelp(false)}>إغلاق</button></div>}</div>;
 }
