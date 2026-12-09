@@ -217,7 +217,7 @@ export default function TeacherPage(){
   if(emailCooldownRemaining>0){setMessage(`انتظر ${emailCooldownRemaining} ثانية قبل طلب رسالة جديدة.`);return;}
   setBusy(true);setMessage("");
   window.localStorage.setItem("floq-auth-flow", JSON.stringify({portal:"teacher",mode:"reset"}));
-  const {error}=await recoverySupabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:"https://tmshlpy-ai.github.io/floq/reset-password/"});
+  const {error}=await recoverySupabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:`${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/auth/callback/?portal=teacher&next=%2Fteacher%2F`});
   setBusy(false);
   setEmailCooldownRemaining(error?.code==="over_email_send_rate_limit"?900:60);
   if(error)window.localStorage.removeItem("floq-auth-flow");
