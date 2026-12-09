@@ -50,9 +50,9 @@ test("PWA manifest exposes standalone install metadata and both required icon si
 test("service worker registers for the SMART TEST application scope", async ({ page }) => {
   await page.goto("./");
   await page.waitForFunction(() => "serviceWorker" in navigator);
-  await page.waitForFunction(async () => Boolean(await navigator.serviceWorker.getRegistration(APP_BASE_PATH + "/")), null, { timeout: 10000 });
-  const registration = await page.evaluate(async () => {
-    const existing = await navigator.serviceWorker.getRegistration(APP_BASE_PATH + "/");
+  await page.waitForFunction(async (basePath) => Boolean(await navigator.serviceWorker.getRegistration(basePath + "/")), APP_BASE_PATH, { timeout: 10000 });
+  const registration = await page.evaluate(async (basePath) => {
+    const existing = await navigator.serviceWorker.getRegistration(basePath + "/");
     return existing ? { scope: existing.scope, active: Boolean(existing.active) } : null;
   });
   expect(registration).not.toBeNull();
@@ -67,7 +67,7 @@ test("offline navigation shows the cached Arabic offline fallback", async ({ pag
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 15000 });
   await context.setOffline(true);
   try {
-    await page.goto("student/");
+    await page.goto("offline-test-route-that-is-not-cached/");
     await expect(page.getByRole("heading", { name: "أنت غير متصل بالإنترنت" })).toBeVisible();
     await expect(page.getByText(/لا يمكنك تسجيل الدخول أو بدء اختبار جديد دون اتصال/)).toBeVisible();
   } finally {
