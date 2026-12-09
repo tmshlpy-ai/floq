@@ -103,3 +103,15 @@ https://doi.org/10.1108/JARHE-11-2018-0251
 ## Official national directory fallback
 - The Ministry's central information portal publishes a national school-directory search entry at `https://search.emis.gov.eg/`.
 - FLOQ links to that official search for all-governorate lookup while keeping its own database restricted to verified records with traceable sources. This avoids copying or republishing an unverified third-party school list.
+
+
+## Official aggregate school counts by governorate — 2025/2026
+
+The public school directory now displays a separate aggregate count for each of the 27 governorates, sourced from the Ministry of Education's annual statistics book for 2025/2026, Chapter 2, page 3 ("اعداد المدارس والفصول تبع التبعية والموقع – إجمالي عام مديريات"). The sum of the governorate totals is **62,690 schools**, matching the Ministry's published national total. Source PDF:
+https://emis.gov.eg/statistics/books/2025-2026/pdf/ch2.pdf
+
+These numbers are **aggregate statistics only**. They do not identify individual schools, provide school codes, or authorize FLOQ to mark a school record as verified. The public UI explicitly separates:
+- Ministry aggregate count for the governorate (all pre-university stages).
+- Individual school records verified and stored in FLOQ (currently 11, Kafr El Sheikh only).
+
+Do not use aggregate totals as a substitute for a school-name export. Continue importing individual school names only from traceable official records or an approved Ministry/directorate dataset.
