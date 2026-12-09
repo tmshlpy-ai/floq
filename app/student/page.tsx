@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { supabase } from "../../lib/supabase";
+import { supabase, recoverySupabase } from "../../lib/supabase";
 import { isLeakedPassword } from "../../lib/password-security";
 import { getExamWindowState, getExamDeadline } from "../../lib/exam-availability";
 
@@ -345,7 +345,7 @@ export default function StudentPage() {
           password,
           options: {
             data: { display_name: name.trim() },
-            emailRedirectTo: "https://tmshlpy-ai.github.io/floq/student/",
+            emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/auth/callback/?portal=student&next=%2Fstudent%2F`,
           },
         })
       : supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -391,7 +391,7 @@ export default function StudentPage() {
     setEmailCooldownRemaining(60);
     setBusy(true);
     setMessage("");
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    const { error } = await recoverySupabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: "https://tmshlpy-ai.github.io/floq/reset-password/",
     });
     setBusy(false);
