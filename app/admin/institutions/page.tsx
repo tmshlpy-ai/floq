@@ -147,8 +147,8 @@ export default function AdminInstitutionsPage() {
         return { governorate: value("governorate"), educational_directorate: value("educational_directorate"), school_name: value("school_name"), school_type: schoolTypeValue, education_track: schoolTypeValue === "al_azhar" ? "al_azhar" : schoolTypeValue === "technical" ? "technical" : "general", source_url: value("source_url"), active: true, verified: false };
       });
       if (items.length > 20000) throw new Error("الحد الأقصى 20000 سجل في الملف الواحد.");
-      for (let i = 0; i < items.length; i += 100) {
-        const { error } = await supabase.from("school_directory").upsert(items.slice(i, i + 100), { onConflict: "governorate,educational_directorate,school_name,school_type", ignoreDuplicates: true });
+      for (let i = 0; i < items.length; i += 500) {
+        const { error } = await supabase.from("school_directory").upsert(items.slice(i, i + 500), { onConflict: "governorate,educational_directorate,school_name,school_type", ignoreDuplicates: true });
         if (error) throw error;
       }
       setMessage("تمت معالجة " + items.length + " سجل مدرسة. أُضيفت كقيد التحقق، ولن تظهر للطلاب قبل مراجعة المصدر واعتمادها.");
