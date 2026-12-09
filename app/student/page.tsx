@@ -914,6 +914,7 @@ export default function StudentPage() {
         </Link>
         <nav className="student-nav portal-nav" aria-label="التنقل داخل مساحة الطالب">
           <Link href="#student-exams">الاختبارات</Link>
+          <Link href="/student/past-exams/">أرشيف الامتحانات</Link>
           <Link href="/student/learning/">مركز التعلم</Link>
           <Link href="/student/study-plan/">خطة المذاكرة</Link>
           <Link href="/student/insights/">تحليل التقدم</Link>
