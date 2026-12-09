@@ -1,7 +1,7 @@
 const CACHE_NAME = "floq-shell-v1";
 const APP_ROOT = "/floq/";
 const OFFLINE_URL = APP_ROOT + "offline.html";
-const CORE_URLS = [APP_ROOT, OFFLINE_URL, APP_ROOT + "icon.svg", APP_ROOT + "manifest.webmanifest"];
+const CORE_URLS = [APP_ROOT, OFFLINE_URL, APP_ROOT + "icon.svg", APP_ROOT + "icon-192.png", APP_ROOT + "icon-512.png", APP_ROOT + "manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_URLS)).then(() => self.skipWaiting()));
