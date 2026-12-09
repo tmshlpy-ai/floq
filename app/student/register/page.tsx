@@ -229,7 +229,7 @@ export default function StudentRegistrationPage() {
     setBusy(false);
     if (signupError) {
       const text = signupError.message.toLowerCase();
-      setMessage(text.includes("already") ? "هذا البريد مسجل بالفعل. انتقل إلى تسجيل الدخول." : text.includes("password") ? "كلمة المرور لا تحقق الشروط المطلوبة." : "تعذر إنشاء الحساب: " + signupError.message);
+      setMessage(signupError.code === "over_email_send_rate_limit" || text.includes("email rate limit") ? "تم بلوغ حد رسائل البريد في الخدمة الحالية (رسالتان في الساعة للمشروع). انتظر ساعة، ويلزم تفعيل SMTP مخصص." : signupError.code === "email_address_not_authorized" ? "خدمة البريد الافتراضية لا تسمح بإرسال التأكيد لهذا العنوان؛ يلزم تفعيل SMTP مخصص." : text.includes("already") ? "هذا البريد مسجل بالفعل. انتقل إلى تسجيل الدخول." : text.includes("password") ? "كلمة المرور لا تحقق الشروط المطلوبة." : "تعذر إنشاء الحساب: " + signupError.message);
       return;
     }
     if (data.session) {
