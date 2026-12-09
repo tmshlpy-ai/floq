@@ -11,6 +11,20 @@ type Grade = { id: string; name: string; stage_id: string };
 type Track = "university" | "school";
 type Gender = "male" | "female";
 type SchoolType = "government" | "private" | "official_language" | "distinguished_language" | "international" | "al_azhar" | "technical" | "other";
+const FALLBACK_GRADES: Grade[] = [
+  { id: "83fc250e-f8bb-472f-b416-0d722cc6d972", name: "الصف الأول الابتدائي", stage_id: "" },
+  { id: "05aa7f0a-fb21-431b-b538-8de644445e3c", name: "الصف الثاني الابتدائي", stage_id: "" },
+  { id: "25aa363a-4e48-49ca-bedb-f9238efd6309", name: "الصف الثالث الابتدائي", stage_id: "" },
+  { id: "c5153029-fa26-4a29-94bf-c64a063ebb4c", name: "الصف الرابع الابتدائي", stage_id: "" },
+  { id: "c676e6b2-0ae8-44ab-abfe-624f8db71810", name: "الصف الخامس الابتدائي", stage_id: "" },
+  { id: "f5202a10-437e-470f-b017-3787305f8dfd", name: "الصف السادس الابتدائي", stage_id: "" },
+  { id: "106509f8-57ca-4097-bd25-43ee6371611b", name: "الصف الأول الإعدادي", stage_id: "" },
+  { id: "4a40814c-8153-484f-8c1b-fe4ce4f1bc3d", name: "الصف الثاني الإعدادي", stage_id: "" },
+  { id: "07414e12-0ee5-4494-b97e-6f36025833e7", name: "الصف الثالث الإعدادي", stage_id: "" },
+  { id: "7c88de9f-1090-4690-9a3c-b2a76765f9fd", name: "الصف الأول الثانوي", stage_id: "" },
+  { id: "131db9c6-d27f-4824-934f-341050e03598", name: "الصف الثاني الثانوي", stage_id: "" },
+  { id: "447fffc5-135f-4e98-909a-22f40d8d4129", name: "الصف الثالث الثانوي", stage_id: "" },
+];
 
 const GOVERNORATES = ["القاهرة","الجيزة","الإسكندرية","القليوبية","الدقهلية","الشرقية","الغربية","المنوفية","كفر الشيخ","البحيرة","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","البحر الأحمر","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","الوادي الجديد","مطروح"];
 const SCHOOL_TYPES: { value: SchoolType; label: string }[] = [
@@ -63,13 +77,14 @@ export default function StudentRegistrationPage() {
         supabase.from("grades").select("id,name,stage_id").order("sort_order"),
       ]);
       if (!active) return;
-      if (universityResult.error || facultyResult.error || gradeResult.error) {
-        setMessage("تعذر تحميل دليل المؤسسات التعليمية. حدّث الصفحة وحاول مرة أخرى.");
-      } else {
-        setUniversities((universityResult.data ?? []) as University[]);
-        setFaculties((facultyResult.data ?? []) as Faculty[]);
-        setGrades((gradeResult.data ?? []) as Grade[]);
+      if (universityResult.error || facultyResult.error) {
+        setMessage("تعذر تحميل دليل الجامعات والكليات. يمكنك إكمال التسجيل المدرسي، وحاول تحديث الصفحة لمسار الجامعة.");
       }
+      setUniversities((universityResult.data ?? []) as University[]);
+      setFaculties((facultyResult.data ?? []) as Faculty[]);
+      // Keep school registration usable during a temporary catalog/API outage.
+      // These IDs match the seeded public grade catalog and remain valid foreign keys.
+      setGrades(gradeResult.data?.length ? (gradeResult.data as Grade[]) : FALLBACK_GRADES);
       setLoadingCatalog(false);
     }
     void loadCatalog();
