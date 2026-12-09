@@ -547,6 +547,10 @@ export default function StudentPage() {
         setMessage("هذا الحساب ليس حساب طالب. سجّل الدخول بحساب طالب لبدء الاختبار.");
         return;
       }
+      if (profile?.education_track !== "university" && !profile?.grade_id) {
+        setMessage("أكمل الصف الدراسي من قسم إدارة بياناتي قبل بدء الاختبارات؛ حسابك محفوظ ولن تحتاج إلى التسجيل من جديد.");
+        return;
+      }
       if (exam.grade_id && profile?.grade_id !== exam.grade_id) {
         setMessage("الاختبار مخصص لصف دراسي مختلف. راجع الصف الدراسي واحفظه أولًا.");
         return;
@@ -1033,6 +1037,7 @@ export default function StudentPage() {
           <div className="student-welcome-art" aria-hidden="true">✦</div>
         </section>
 
+        {profile?.education_track !== "university" && !profile?.grade_id && <section className="notice" role="alert"><strong>أكمل بياناتك الدراسية أولًا</strong><p>حسابك موجود ومحفوظ، لكن الصف الدراسي غير محدد؛ لذلك لن تظهر لك الاختبارات المناسبة حتى تختار صفك.</p><a className="student-inline-link" href="#student-profile">اختيار الصف الآن ↓</a></section>}
         {message && <section className="notice" role="status" aria-live="polite">{message}</section>}
 
         <section className="student-overview" aria-label="ملخص أدائك">
@@ -1112,7 +1117,7 @@ export default function StudentPage() {
           ) : <div className="student-empty student-empty-compact"><h3>نتيجتك الأولى في انتظارك</h3><p>ابدأ أحد الاختبارات المتاحة، وستظهر نتائجك هنا بعد التسليم.</p></div>}
         </section>
 
-        <details className="student-profile-details">
+        <details id="student-profile" className="student-profile-details" open={profile?.education_track !== "university" && !profile?.grade_id}>
           <summary>إدارة بياناتي الدراسية</summary>
           <div className="student-profile-form">
             <p className="muted">تأكد من صحة الصف الدراسي حتى تظهر لك الاختبارات المناسبة.</p>
