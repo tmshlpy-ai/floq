@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { adminSupabase, parentSupabase, restoreLegacyStudentSession, supabase, teacherSupabase } from "../lib/supabase";
 
-const publicSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tmshlpy-ai.github.io/floq/smart-test/";
+const publicSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://smart-test-seven.vercel.app/";
 
 const pathways = [
   { icon: "🎒", title: "الابتدائية", detail: "خطوات سهلة وتدريب مناسب لكل صف.", tone: "sky" },
@@ -30,6 +32,50 @@ const faqs = [
 ];
 
 export default function Home() {
+  const router = useRouter();
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("home") === "1") return;
+    let active = true;
+
+    async function openSavedPortal() {
+      const portals = [
+        { role: "admin", client: adminSupabase, href: "/admin/" },
+        { role: "teacher", client: teacherSupabase, href: "/teacher/" },
+        { role: "student", client: supabase, href: "/student/" },
+        { role: "parent", client: parentSupabase, href: "/parent/" },
+      ] as const;
+
+      for (const portal of portals) {
+        let session = (await portal.client.auth.getSession()).data.session;
+        if (!session && portal.role === "student") {
+          session = await restoreLegacyStudentSession();
+        }
+        if (!session || !active) continue;
+
+        const { data: profile, error } = await portal.client
+          .from("profiles")
+          .select("role")
+          .eq("id", session.user.id)
+          .maybeSingle();
+
+        if (!active) return;
+        if (error || profile?.role !== portal.role) continue;
+
+        router.replace(portal.href);
+        return;
+      }
+    }
+
+    void openSavedPortal().catch(() => {
+      // Keep the public homepage available if the session service is temporarily unreachable.
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [activeShelf, setActiveShelf] = useState("primary");
   const shelves = [
@@ -75,7 +121,7 @@ export default function Home() {
       <a className="smart-skip" href="#smart-content">انتقل إلى المحتوى</a>
 
       <header className="smart-header">
-        <Link className="smart-brand" href="/" aria-label="SMART TEST الصفحة الرئيسية">
+        <Link className="smart-brand" href="/?home=1" aria-label="SMART TEST الصفحة الرئيسية">
           <span className="smart-brand-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M34 12c-3-3-6-4-11-4-7 0-12 4-12 9 0 5 4 7 12 9 7 2 11 4 11 9s-5 9-13 9c-6 0-11-2-15-6" /></svg></span>
           <span><strong>SMART TEST</strong><small>اختبر بذكاء</small></span>
         </Link>
@@ -225,7 +271,7 @@ export default function Home() {
       </div>
 
       <footer className="smart-footer">
-        <Link className="smart-brand" href="/"><span className="smart-brand-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M34 12c-3-3-6-4-11-4-7 0-12 4-12 9 0 5 4 7 12 9 7 2 11 4 11 9s-5 9-13 9c-6 0-11-2-15-6" /></svg></span><span><strong>SMART TEST</strong><small>اختبر بذكاء</small></span></Link>
+        <Link className="smart-brand" href="/?home=1"><span className="smart-brand-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M34 12c-3-3-6-4-11-4-7 0-12 4-12 9 0 5 4 7 12 9 7 2 11 4 11 9s-5 9-13 9c-6 0-11-2-15-6" /></svg></span><span><strong>SMART TEST</strong><small>اختبر بذكاء</small></span></Link>
         <p>منصة تعليمية عربية مستقلة ومجانية · © {new Date().getFullYear()} SMART TEST</p>
         <div><Link href="/resources/">المكتبة</Link><Link href="/schools/">دليل المدارس</Link><Link href="/support/">الدعم</Link><Link href="/admin/">الإدارة</Link></div>
       </footer>
