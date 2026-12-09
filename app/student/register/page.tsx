@@ -235,9 +235,11 @@ export default function StudentRegistrationPage() {
             <div className="registration-fixed-value"><strong>الفرقة الأولى</strong><span>متاحة حاليًا للتسجيل الجامعي</span></div>
             <label htmlFor="reg-student-number">الرقم الجامعي (اختياري)</label>
             <input id="reg-student-number" className="field" value={studentNumber} onChange={(event) => setStudentNumber(event.target.value)} placeholder="اكتب رقمك الجامعي إن كان متاحًا" />
-            <label htmlFor="reg-division">{isBeniSuef ? "رقم الشعبة / المجموعة (إن وجد)" : "الشعبة / المجموعة (اختياري)"}</label>
-            <input id="reg-division" className="field" value={division} onChange={(event) => setDivision(event.target.value)} placeholder="اتركه فارغًا إذا لم يتم تحديده بعد" />
-            {isBeniSuef && <p className="registration-note">في جامعة بني سويف قد يرتبط التخصص أو التشعيب بلوائح الكلية ورغبات الطلاب ونتائجهم؛ لذلك لا نفرض شعبة قبل إعلانها رسميًا.</p>}
+            {isBeniSuef && <>
+              <label htmlFor="reg-division">رقم الشعبة / المجموعة (إن وجد)</label>
+              <input id="reg-division" className="field" value={division} onChange={(event) => setDivision(event.target.value)} placeholder="اتركه فارغًا إذا لم يتم تحديده بعد" />
+              <p className="registration-note">في جامعة بني سويف قد يرتبط التخصص أو التشعيب بلوائح الكلية ورغبات الطلاب ونتائجهم؛ لذلك لا نفرض شعبة قبل إعلانها رسميًا.</p>
+            </>}
           </div>}
 
           {step === 4 && track === "school" && <div className="registration-step">
