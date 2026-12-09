@@ -8,6 +8,7 @@ type University = { id: string; university: string; governorate: string; institu
 type Faculty = { id: string; university_id: string; faculty_name: string; branch: string; verification_status: string; source_url: string | null };
 type Teacher = { id: string; display_name: string; university_id: string | null };
 type School = { id: string; governorate: string; educational_directorate: string; school_name: string; school_type: string; active: boolean; verified: boolean; source_url: string | null };
+type Course = { id:string; university_id:string; academic_year:number; semester:number|null; course_name:string; course_type:string; source_url:string|null; source_title:string|null; source_status:string; active:boolean };
 
 export default function AdminInstitutionsPage() {
   const [allowed, setAllowed] = useState(false);
@@ -17,6 +18,7 @@ export default function AdminInstitutionsPage() {
   const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [schools, setSchools] = useState<School[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [schoolTotalCount, setSchoolTotalCount] = useState(0);
   const [schoolPage, setSchoolPage] = useState(0);
   const [teacherUniversity, setTeacherUniversity] = useState<Record<string,string>>({});
@@ -38,18 +40,20 @@ export default function AdminInstitutionsPage() {
     if (!auth.user) { setAllowed(false); setMessage("سجّل الدخول من بوابة المدير أولًا."); setLoading(false); return; }
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", auth.user.id).single();
     if (profile?.role !== "admin") { setAllowed(false); setMessage("هذه الصفحة متاحة لمدير المنصة فقط."); setLoading(false); return; }
-    const [u,f,t,s] = await Promise.all([
+    const [u,f,t,s,c] = await Promise.all([
       supabase.from("universities_directory").select("id,university,governorate,institution_type").eq("active",true).order("university"),
       supabase.from("institution_faculties").select("id,university_id,faculty_name,branch,verification_status,source_url").order("faculty_name"),
       supabase.from("profiles").select("id,display_name,university_id").eq("role","teacher").order("display_name"),
       supabase.from("school_directory").select("id,governorate,educational_directorate,school_name,school_type,active,verified,source_url", { count: "exact" }).order("governorate").order("school_name").range(schoolPage * 100, schoolPage * 100 + 99),
+      supabase.from("institution_courses").select("id,university_id,academic_year,semester,course_name,course_type,source_url,source_title,source_status,active").order("university_id").order("academic_year").limit(1000),
     ]);
-    const error = u.error || f.error || t.error || s.error;
+    const error = u.error || f.error || t.error || s.error || c.error;
     if (error) setMessage("تعذر تحميل بعض بيانات المؤسسات: " + error.message);
     setUniversities((u.data ?? []) as University[]);
     setFaculties((f.data ?? []) as Faculty[]);
     setTeachers((t.data ?? []) as Teacher[]);
     setSchools((s.data ?? []) as School[]);
+    setCourses((c.data ?? []) as Course[]);
     setSchoolTotalCount(s.count ?? 0);
     setTeacherUniversity(Object.fromEntries((t.data ?? []).map((x:any)=>[x.id,x.university_id ?? ""])));
     setAllowed(true);
@@ -175,6 +179,13 @@ export default function AdminInstitutionsPage() {
         <div className="row-between"><h2>الجامعات والكليات ({faculties.length})</h2><span className="pill">{universities.length} مؤسسة في الدليل</span></div>
         <div className="table-wrap"><table><thead><tr><th>الجامعة</th><th>الكلية / الفرع</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>
           {faculties.map(item=><tr key={item.id}><td>{universityNames.get(item.university_id) ?? "جامعة غير معروفة"}</td><td>{item.faculty_name} {item.branch && "— "+item.branch}</td><td>{item.verification_status === "official_source" ? "مصدر رسمي" : "مراجعة مطلوبة"}</td><td>{item.verification_status === "official_source" ? "—" : <button className="btn btn-light" onClick={()=>void approveFaculty(item.id)}>اعتماد بعد التحقق</button>}</td></tr>)}
+        </tbody></table></div>
+      </section>
+      <section className="panel">
+        <div className="row-between"><h2>مراجعة مقررات علوم الرياضة ({courses.filter(x=>!x.active).length} قيد المراجعة)</h2><span className="pill">{courses.filter(x=>x.active).length} مقرر منشور</span></div>
+        <p className="tiny">لا تُفعّل المقررات التاريخية قبل مطابقتها مع اللائحة والخطة الرسمية للعام الدراسي الحالي والفرقة والفصل. رابط المصدر وحده لا يكفي لاعتماد مقرر قديم.</p>
+        <div className="table-wrap"><table><thead><tr><th>المستوى</th><th>الفصل</th><th>المقرر</th><th>حالة المصدر</th><th>المصدر</th></tr></thead><tbody>
+          {courses.filter(x=>!x.active).map(item=><tr key={item.id}><td>{item.academic_year}</td><td>{item.semester===3?"صيفي":item.semester===2?"الثاني":"الأول"}</td><td>{item.course_name}</td><td>{item.source_status==="needs_review"?"مطابقة مطلوبة":"مراجعة"}</td><td>{item.source_url?<a href={item.source_url} target="_blank" rel="noreferrer">فتح المصدر ↗</a>:"غير متاح"}</td></tr>)}
         </tbody></table></div>
       </section>
       <section className="panel">
