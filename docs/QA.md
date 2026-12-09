@@ -123,3 +123,27 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - CI now includes Microsoft Edge compatibility smoke tests plus mobile viewport suites using Pixel 7 (Chromium) and iPhone 13 (WebKit) emulation.
 - The existing Chromium, Firefox, and WebKit full suites remain enabled.
 - These are automated browser-engine/emulation checks. Real NVDA screen-reader acceptance and physical Safari/Edge device checks remain manual release gates.
+
+
+## Exam scheduling and reusable templates — 2026-12-09
+- Teachers can now set an optional opening and closing window when publishing an exam. Both times are required together and closing must be after opening.
+- The student portal displays the opening/closing times and disables a new attempt outside the window. Existing in-progress attempts remain resumable.
+- The database's `private.can_start_exam` policy function independently checks published status, opening/closing timestamps, student role, and grade before an attempt can be created.
+- Added a teacher-owned `exam_templates` table with RLS and a dashboard flow to save/reuse selected questions from one question bank with grade, subject, and duration.
+- Unit tests cover exam-window boundaries. Adaptive question selection based on live performance is still not implemented.
+
+## Current curriculum and archive coverage snapshot
+- School exams: 4 grade-specific exam sets are currently published; full coverage across all school grades and subjects is not complete.
+- Sports-science courses: 36 active courses are published across Benha, Beni Suef, and Minia; 42 additional rows are inactive and require review across Assiut, Capital, and Tanta. Tanta's 24 rows are historical summer 2024/2025 leads and must be reconciled against the 2026/2027 study plan before activation.
+- Verified school directory: 11 entries in Kafr El Sheikh only; all other governorates are shown as pending official data.
+- Past-paper archive: source/original-paper validation remains a manual editorial task; never label a paper as original without a traceable official source.
+
+## Remaining release gates
+- Real-device install acceptance on Android Chrome and iOS Safari; browser automation validates manifest, icons, and service-worker registration but does not press the native install UI on physical devices.
+- NVDA screen-reader testing with a Windows/NVDA device and physical Safari/Edge checks.
+- Manual internet-disconnect test during a real exam, including answer sync and final submission after reconnect.
+- Exhaustive manual test of every question type through both teacher authoring and student answering; automated/unit coverage is partial.
+- Adaptive exams, AI-generated exams from PDF, and AI essay grading are not shipped. No paid AI API or unapproved billing dependency is introduced.
+- English localization is incomplete.
+- Google index coverage is not confirmed. Sitemap, robots, canonical metadata, and public structured data are published; an exact `site:` search returned no indexed result at the time of review.
+- Arab-world expansion research is deliberately deferred until core release gates are closed.
