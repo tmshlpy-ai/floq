@@ -35,6 +35,9 @@ const archives = [
   { university: "جامعة أسيوط – كلية علوم الرياضة", url: "https://b.aun.edu.eg/physical_education/ar/stu/previous%20exams", years: "2008/2009، 2019–2022، 2023/2024، 2024/2025", note: "أرشيف رسمي يضم امتحانات الفرقة الأولى للفصلين 2024/2025، وامتحانات سنوات 2019–2022، ونماذج أقدم 2008/2009." },
   { university: "جامعة أسيوط – جداول الامتحانات", url: "https://serverdell.aun.edu.eg/physical_education/index.php/ar/node/39381", years: "2021/2022، 2022/2023، 2023/2024، 2024/2025، 2026/2027", note: "مصدر رسمي إضافي للجداول النظرية والعملية وتوزيعات اللجان؛ الجداول ليست أوراق أسئلة." },
   { university: "جامعة دمياط – مستودع امتحانات كلية التربية الرياضية", url: "https://www.du.edu.eg/exStore/exLst.aspx?c=phy", years: "منها 2025/2026، ويُبحث حسب الفرقة والقسم والفصل والمادة", note: "مستودع جامعي قابل للبحث حسب الفرقة والقسم والترم والسنة والمادة، ويعرض نماذج امتحانات فعلية مضافة." },
+  { university: "جامعة دمياط – ورقة أصلية: علم وظائف الأعضاء – الفرقة الأولى", url: "https://www.du.edu.eg/upFilesCenter/exStore/phy/1641733196.jpg", years: "2020/2021 – الفصل الثاني", note: "صورة ورقة امتحان أصلية من مستودع جامعة دمياط؛ اسم المقرر والفرقة والفصل والسنة ظاهرة في سجل المستودع الرسمي." },
+  { university: "جامعة دمياط – ورقة أصلية: مبادئ المنازلات (كاراتيه) – الفرقة الأولى", url: "https://www.du.edu.eg/upFilesCenter/exStore/phy/1641733166.jpg", years: "2020/2021 – الفصل الثاني", note: "صورة ورقة امتحان أصلية من مستودع جامعة دمياط، مرتبطة بسجل المقرر في صفحة الأرشيف الرسمية." },
+  { university: "جامعة دمياط – ورقة أصلية: مبادئ الألعاب الجماعية (كرة اليد) – الفرقة الأولى", url: "https://www.du.edu.eg/upFilesCenter/exStore/phy/1641733010.jpg", years: "2020/2021 – الفصل الثاني", note: "صورة ورقة امتحان أصلية من مستودع جامعة دمياط، وليست جدول امتحانات أو نموذج إجابة." },
   { university: "جامعة طنطا – نماذج امتحانات كلية علوم الرياضة", url: "https://phy.tanta.edu.eg/Stu-Qbank.aspx", years: "نماذج للفرق الأولى حتى الرابعة وفق لائحة الساعات المعتمدة 2014", note: "بنك أسئلة ونماذج امتحانات رسمي لكل الفرق، مع اختلاف اللوائح الدراسية؛ اختر اللائحة المناسبة لدفعتك." },
   { university: "جامعة الزقازيق – امتحان تاريخ وفلسفة التربية الرياضية", url: "https://news.zu.edu.eg/ShowDetails/22128/1", years: "2014/2015 – الفصل الأول", note: "صفحة رسمية تعرض نص امتحان مقرر تاريخ وفلسفة التربية الرياضية للفرقة الأولى، كلية التربية الرياضية بنات، قسم العلوم التربوية والاجتماعية." },
   { university: "جامعة المنيا – مستودع المقررات والامتحانات السابقة", url: "https://courses.minia.edu.eg/Courses/", years: "حسب الكلية والقسم والفرقة والسنة المتاحة في المستودع", note: "بوابة رسمية لجميع كليات جامعة المنيا تتيح البحث عن المقررات والمواد العلمية والامتحانات السابقة؛ اختر كلية التربية الرياضية والفرقة المطلوبة." },
@@ -52,6 +55,7 @@ export default function StudentPastExamsPage() {
   })();},[]);
   const benhaRows=catalog.filter(row=>row.university_id==="88ceba23-bb0a-4265-9e17-6cbc381ee604"&&row.academic_year===1);
   const beniSuefRows=catalog.filter(row=>row.university_id==="14e527f4-0e85-4830-9885-c92252df1c45"&&row.academic_year===1);
+  const miniaRows=catalog.filter(row=>row.university_id==="05da2745-5dc9-4ea1-bb04-39f07788cb6f"&&row.academic_year===1);
   const filteredArchives=archives.filter(item=>`${item.university} ${item.years} ${item.note}`.toLowerCase().includes(archiveSearch.trim().toLowerCase()));
   const activeBenhaSemesters=benhaRows.length?[
     {name:"الفصل الدراسي الأول",courses:benhaRows.filter(row=>row.semester===1)},
@@ -103,6 +107,21 @@ export default function StudentPastExamsPage() {
       </div>
       <p className="tiny">المصدر: الموقع الرسمي لكلية علوم الرياضة – جامعة بني سويف، قائمة المناهج الإلكترونية للفرقة الأولى.</p>
       <a className="btn btn-light" href="https://sport.bsu.edu.eg/" target="_blank" rel="noreferrer">فتح موقع كلية علوم الرياضة ببني سويف</a>
+    </section>
+    <section className="panel">
+      <h2>مقررات جامعات أخرى – مصادر رسمية</h2>
+      <article className="result-row">
+        <div><strong>جامعة المنيا – قسم علوم الصحة الرياضية</strong><p className="muted">أضيف إلى كتالوج فلوك مقررا التشريح الوظيفي (1) و(2) للفرقة الأولى، وفق قائمة مقررات القسم المنشورة على موقع الكلية. هذه مقررات قسمية ولا تعني أنها مقررات مشتركة لكل طلاب الفرقة الأولى.</p>
+        {miniaRows.map(row=><p className="tiny" key={row.id}>{row.course_name} · {row.source_status==="official_catalog"?"مصدر رسمي":"قيد المراجعة"}</p>)}
+        <a className="student-inline-link" href="https://www.minia.edu.eg/newfacs/phedu/miniaun/About4/%D8%B9%D9%84%D9%88%D9%85-%D8%A7%D9%84%D8%B5%D8%AD%D8%A9-%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A9" target="_blank" rel="noreferrer">قائمة مقررات قسم علوم الصحة الرياضية ←</a>
+        <a className="student-inline-link" href="https://www.minia.edu.eg/newfacs/phedu/miniaun/About4/%D8%B4%D8%A6%D9%88%D9%86-%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85-%D9%88%D8%A7%D9%84%D8%B7%D9%84%D8%A7%D8%A8" target="_blank" rel="noreferrer">خدمات الطلاب وجداول 2026/2027 ←</a>
+        <a className="student-inline-link" href="https://courses.minia.edu.eg/Courses/" target="_blank" rel="noreferrer">بوابة المقررات والامتحانات ←</a></div>
+      </article>
+      <article className="result-row">
+        <div><strong>جامعة أسوان – كلية علوم الرياضة</strong><p className="muted">الكلية تنشر لائحة الخطة الدراسية التي تتضمن جداول مقررات الفرق الأربعة، كما نشرت جدول الامتحانات الشفهية والتطبيقية للفرقة الأولى للعام 2026/2027. لم تُضف أسماء مقررات إلى قاعدة البيانات قبل استخراج جدول الخطة والتحقق من المقرر والفصل.</p>
+        <a className="student-inline-link" href="https://phy.aswu.edu.eg/educational-curriculums/" target="_blank" rel="noreferrer">خطة المقررات الدراسية الرسمية ←</a>
+        <a className="student-inline-link" href="https://phy.aswu.edu.eg/news/schedule-of-oral-and-practical-examinations-for-the-first-year-for-the-2026-2027-academic-year/" target="_blank" rel="noreferrer">جدول امتحانات الفرقة الأولى 2026/2027 ←</a></div>
+      </article>
     </section>
     <section className="panel">
       <h2>امتحانات سابقة منشورة رسميًا</h2>
