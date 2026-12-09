@@ -497,3 +497,16 @@ body{background:radial-gradient(ellipse at 12% 0%,#e9efff 0,transparent 34%),lin
 @media(max-width:1050px){.home-steps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.home-steps-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.home-step-card{min-height:180px;padding:15px}.home-step-number{top:11px;left:12px;font-size:15px}.home-step-icon{width:40px;height:40px;font-size:19px}.home-step-card h3{font-size:12px}.home-step-card p{font-size:10px;line-height:1.8}}
 @media(max-width:360px){.home-steps-grid{grid-template-columns:1fr}.home-step-card{min-height:0}}
+
+
+.schools-external-directory{margin:24px 0;padding:24px;border:1px solid #e4eaf3;border-radius:20px;background:linear-gradient(145deg,#fbfcff,#f3f7ff)}
+.schools-external-directory h2{margin:0 0 8px;color:#263a5c;font-size:22px;font-weight:900}
+.schools-external-directory>p{color:#5b687e;font-size:13px;line-height:1.9}
+.schools-external-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:18px 0}
+.schools-external-grid a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:12px;border:1px solid #e2e8f2;border-radius:12px;background:#fff;color:#2e4266;font-size:12px;font-weight:800}
+.schools-external-grid a span{flex:0 0 auto;color:#5067b4;font-size:10px}
+.schools-external-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.schools-external-actions a{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border-radius:11px;background:#263f9e;color:#fff;font-size:12px;font-weight:800}
+.schools-external-actions a+ a{background:#fff;border:1px solid #dbe3f0;color:#30466f}
+@media(max-width:850px){.schools-external-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.schools-external-directory{padding:16px}.schools-external-grid{grid-template-columns:1fr}.schools-external-grid a{font-size:13px}}
