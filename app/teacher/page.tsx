@@ -225,7 +225,7 @@ export default function TeacherPage(){
    let rows:string[][];
    if(extension==="csv"){rows=parseQuestionCsv(await csvImportFile.text());}
    else if(extension==="xlsx"){
-    const ExcelModule:any=await import("@wekanteam/exceljs");const ExcelJS=ExcelModule.default??ExcelModule;const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(await csvImportFile.arrayBuffer());const worksheet=workbook.worksheets[0];if(!worksheet)throw new Error("ملف Excel لا يحتوي على ورقة عمل.");if(worksheet.rowCount>101)throw new Error("الحد الأقصى 100 سؤال بالإضافة إلى صف العناوين.");rows=[];worksheet.eachRow((row:any)=>{const values=(row.values as unknown[]).slice(1).map(value=>{if(value==null)return "";if(typeof value==="object"&&"text" in value)return String((value as {text:unknown}).text);return String(value);});rows.push(values);});
+    const excelModule:any=await import("read-excel-file/universal-single-thread");const readSheet=excelModule.readSheet??excelModule.default;const parsed=await readSheet(csvImportFile);if(!Array.isArray(parsed))throw new Error("تعذر قراءة ورقة Excel الأولى.");if(parsed.length>101)throw new Error("الحد الأقصى 100 سؤال بالإضافة إلى صف العناوين.");rows=parsed.map((row:any[])=>row.map(value=>value==null?"":String(value)));
    }else if(extension==="docx"){
     const mammothModule:any=await import("mammoth");const mammoth=mammothModule.default??mammothModule;const result=await mammoth.extractRawText({arrayBuffer:await csvImportFile.arrayBuffer()});rows=parseQuestionCsv(result.value,"\t");
    }else throw new Error("الصيغ المدعومة: CSV أو Excel بصيغة XLSX أو Word بصيغة DOCX.");

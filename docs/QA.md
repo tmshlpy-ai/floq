@@ -82,3 +82,9 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 ## Safe health telemetry — 2026-12-09
 - Added a render-error boundary event containing only the signed-in user id, current route, and a fixed safe event code. Raw exception text, stack traces, passwords, tokens, and submitted form content are not stored.
 - Admin health page now displays the latest safe health events. The check remains manual and is not an external monitoring service or automated rollback system.
+
+
+## Direct Word and Excel import — current implementation
+- CSV, XLSX (first worksheet), and DOCX (structured Word table) are accepted in the teacher question-bank importer.
+- XLSX is parsed in-browser using read-excel-file 9.3.25 via its single-thread browser entry point; DOCX text is extracted with mammoth 1.13.1.
+- Files are limited to 5 MB and imports to 100 questions. The first ExcelJS package attempt failed the production build and was not deployed; it was replaced with the browser-specific parser before the next release attempt.
