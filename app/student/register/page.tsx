@@ -136,8 +136,8 @@ export default function StudentRegistrationPage() {
       student_number: studentNumber.trim() || null,
       school_name: track === "school" ? schoolName.trim() : null,
       school_type: track === "school" ? schoolType : null,
-      governorate,
-      educational_directorate: directorate.trim() || null,
+      governorate: track === "school" ? governorate : (selectedUniversity?.governorate ?? null),
+      educational_directorate: track === "school" ? (directorate.trim() || null) : null,
       grade_id: track === "school" ? gradeId : null,
     };
     const { data, error: signupError } = await supabase.auth.signUp({
