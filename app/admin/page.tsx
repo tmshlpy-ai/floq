@@ -295,7 +295,7 @@ export default function AdminPage() {
                 <div><strong>{parentCount}</strong><span>أولياء أمور</span></div>
               </section>
 
-              <section className="panel"><h2>اعتماد المحتوى</h2><p className="muted">راجع الدروس والواجبات قبل ظهورها للطلاب.</p><Link className="btn" href="/admin/review/">فتح قائمة مراجعة المحتوى</Link></section>
+              <section className="panel"><h2>مركز الخدمة والبلاغات</h2><p className="muted">متابعة بلاغات المستخدمين وتقييمات المنصة ومساهمات المعلمين الجديدة.</p><Link className="btn btn-light" href="/admin/services/">فتح مركز الخدمة</Link></section><section className="panel"><h2>اعتماد المحتوى</h2><p className="muted">راجع الدروس والواجبات قبل ظهورها للطلاب.</p><Link className="btn" href="/admin/review/">فتح قائمة مراجعة المحتوى</Link></section>
               <section className="panel"><h2>تقارير النظام</h2><p className="muted">إحصائيات الحسابات والفصول والاختبارات والنشاط خلال آخر 7 أيام.</p><Link className="btn btn-light" href="/admin/analytics/">فتح تقارير المنصة</Link></section>
               <section className="panel"><h2>إعدادات المنصة</h2><p className="muted">إدارة الإعلان العام والتنبيهات التي تظهر لجميع المستخدمين.</p><Link className="btn btn-light" href="/admin/settings/">فتح إعدادات المنصة</Link></section>
               <section className="panel">

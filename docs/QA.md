@@ -58,3 +58,10 @@
 
 ## Release status
 FLOQ is deployed, the live student exam submission and grading path is now verified, and the database health check is clean. It is not yet accurate to call the entire platform 100% complete: class enrollment, full teacher/admin browser workflows, live email delivery, persistent-session verification across roles, mobile/accessibility review, Google Search Console ownership, and comparison reports remain outstanding.
+
+## Additional services rollout — 2026-12-09
+- Added RLS-protected tables for teacher public profiles and content submissions, student portfolios, practical rubrics and assessments, video resources, exam schedules, user issue reports, platform feedback, and an Egyptian university directory.
+- Added student portfolio, support/feedback, public resource directory, teacher resource/profile submission, and admin service-desk routes.
+- Teacher-submitted materials require explicit rights confirmation and remain pending until admin review. Teacher profiles are not publicly visible until approved. Video resources are drafts until a teacher publishes them through a future moderation control.
+- The university directory starts empty by design; no unverified institution records are seeded. It needs curated official data.
+- These are initial service workflows, not completion of the full requested roadmap. Word/Excel parsing, AI PDF question generation, AI essay grading, English localization, practical student submission/scoring workflow, full exam schedule management, NVDA/Edge/Safari device tests, real offline exam interruption, and 500-concurrent-user load testing remain outstanding.
