@@ -72,3 +72,12 @@
 - المصدر: كتاب الأداءات والتقييمات الرسمي للوزارة:
   `https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Primary/Primary2/Term1/Book_of_Performance_and_Evaluations/Arabic_prim2_t1_Assmt.pdf`
 - هذا اختبار تدريبي لموضوعات مختارة، وليس تغطية كاملة لكل وحدات الفصل.
+
+
+## Added 2026-12-09 — الصف الثالث الإعدادي، اللغة العربية
+- الاختبار: الوحدة الأولى والقواعد – الفصل الأول 2026/2027.
+- 50 سؤالًا أصلي الصياغة، 200 اختيار، 50 مفتاح إجابة، 60 دقيقة ومحاولتان.
+- النطاق: آداب التعامل مع الوالدين، «أغلى من الذهب»، الصداقة، تحية للشباب، اسم الفاعل والمفعول، الأفعال اللازمة والمتعدية، الألف اللينة، والنص الإقناعي.
+- المصدر المرجعي: كتاب الأداءات والتقييمات الرسمي للوزارة:
+  `https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Prepratory/Prepratory3/Term1/Book_of_Performance_and_Evaluations/Arabic_prep3_t1_Assmt.pdf`
+- هذا اختبار تدريبي لموضوعات مختارة، وليس تغطية كاملة للفصل.
