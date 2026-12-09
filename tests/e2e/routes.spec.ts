@@ -300,3 +300,10 @@ test("public verified school directory renders and is mobile-friendly", async ({
   await page.setViewportSize({ width: 360, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+
+
+test("resource directory includes verified sports science course catalog", async ({ page }) => {
+  await page.goto("resources/");
+  await expect(page.getByRole("heading", { name: /مقررات كليات علوم الرياضة/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /دليل الجامعات المصرية/ })).toBeVisible();
+});
