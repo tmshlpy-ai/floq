@@ -36,7 +36,7 @@ jobs:
       - name: Checkout the isolated SMART TEST build
         uses: actions/checkout@v4
         with:
-          ref: smart-test-unified
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'smart-test-unified' }}
           path: smarttest-source
       - name: Setup Node.js
         uses: actions/setup-node@v4
