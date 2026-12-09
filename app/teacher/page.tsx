@@ -17,6 +17,8 @@ function authErrorArabic(message:string){
  const value=message.toLowerCase();
  if(value.includes("invalid login credentials"))return "البريد الإلكتروني أو كلمة المرور غير صحيحة. راجع البيانات أو استخدم خيار نسيت كلمة المرور.";
  if(value.includes("email not confirmed"))return "لم يتم تأكيد البريد الإلكتروني بعد. افتح رسالة التأكيد ثم حاول تسجيل الدخول.";
+ if(value.includes("over_email_send_rate_limit")||value.includes("email rate limit exceeded"))return "تم بلوغ حد رسائل البريد في الخدمة الحالية (رسالتان في الساعة للمشروع). انتظر ساعة قبل المحاولة، ويلزم تفعيل SMTP مخصص لإرسال رسائل المعلمين بصورة منتظمة.";
+ if(value.includes("email_address_not_authorized")||value.includes("email address not authorized"))return "خدمة البريد الافتراضية لا تسمح بإرسال رسائل التأكيد لهذا العنوان. يلزم تفعيل SMTP مخصص قبل تسجيل حسابات عامة.";
  if(value.includes("too many requests")||value.includes("rate limit"))return "محاولات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.";
  if(value.includes("network")||value.includes("fetch"))return "تعذر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.";
  return "تعذر تسجيل الدخول حاليًا. راجع البيانات وحاول مرة أخرى.";
