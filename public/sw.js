@@ -39,6 +39,12 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith((async () => {
+      // Firefox and some browser caches can resolve a navigation from HTTP cache while offline.
+      // Prefer the explicit offline shell whenever the browser reports no network.
+      if (self.navigator.onLine === false) {
+        const offlinePage = await caches.match(OFFLINE_URL, { ignoreSearch: true });
+        if (offlinePage) return offlinePage;
+      }
       try {
         const response = await fetch(request);
         if (response && response.ok) {
