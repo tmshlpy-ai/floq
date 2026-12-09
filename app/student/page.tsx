@@ -829,10 +829,10 @@ export default function StudentPage() {
     return (
       <main className="shell">
         <header className="topbar">
-          <Link className="brand" href="/">
+          <Link className="brand" href="/?home=1">
             <span className="mark">S</span>SMART TEST
           </Link>
-          <Link className="pill" href="/">الرئيسية</Link>
+          <Link className="pill" href="/?home=1">الرئيسية</Link>
         </header>
         <section className="auth-wrap">
           <div className="auth-card">
@@ -908,7 +908,7 @@ export default function StudentPage() {
       <main className="shell">
         <a className="skip-link" href="#exam-content">تخطي إلى أسئلة الاختبار</a>
         <header className="topbar">
-          <Link className="brand" href="/">SMART TEST</Link>
+          <Link className="brand" href="/?home=1">SMART TEST</Link>
           <span className="pill">بوابة الطالب</span>
         </header>
         <section className="empty"><p className="muted">جارٍ تحميل بياناتك...</p></section>
@@ -920,7 +920,7 @@ export default function StudentPage() {
     return (
       <main className="shell">
         <header className="topbar">
-          <Link className="brand" href="/">SMART TEST</Link>
+          <Link className="brand" href="/?home=1">SMART TEST</Link>
           <button className="btn btn-light" onClick={logout}>تسجيل الخروج</button>
         </header>
         <section className="panel">
@@ -928,7 +928,7 @@ export default function StudentPage() {
           <p>{message || "هذا الحساب مسجل بدور معلم، لذلك لا يمكنه استخدام اختبارات الطلاب."}</p>
           <p className="muted">لن يتم تحويلك تلقائيًا إلى بوابة المعلم. إذا كنت تريد حل اختبارات الصف الرابع، سجّل الخروج ثم ادخل بحساب طالب، أو أنشئ حساب طالب جديدًا.</p>
           <div className="row-between">
-            <Link className="btn btn-light" href="/">العودة للرئيسية</Link>
+            <Link className="btn btn-light" href="/?home=1">العودة للرئيسية</Link>
             <button className="btn" onClick={logout}>تسجيل الخروج</button>
           </div>
         </section>
@@ -940,7 +940,7 @@ export default function StudentPage() {
     return (
       <main className="shell">
         <header className="topbar">
-          <Link className="brand" href="/">SMART TEST</Link>
+          <Link className="brand" href="/?home=1">SMART TEST</Link>
           <span className={remainingSeconds !== null && remainingSeconds <= 60 ? "pill timer-warning" : "pill"}>
             {remainingSeconds === null ? "اختبار بلا مؤقت" : "الوقت المتبقي: " + formatTime(remainingSeconds)}
           </span>
@@ -1024,7 +1024,7 @@ export default function StudentPage() {
     <main className={"shell student-dashboard portal-shell portal-student " + (profile?.gender === "female" ? "portal-student-female" : "portal-student-male")}>
       <a className="skip-link" href="#student-content">تخطي إلى محتوى الطالب</a>
       <header className="topbar student-topbar">
-        <Link className="brand" href="/" aria-label="اختبر بذكاء، الصفحة الرئيسية">
+        <Link className="brand" href="/?home=1" aria-label="اختبر بذكاء، الصفحة الرئيسية">
           <span className="mark" aria-hidden="true">S</span>SMART TEST
         </Link>
         <nav className="student-nav portal-nav" aria-label="التنقل داخل مساحة الطالب">
@@ -1191,7 +1191,7 @@ export default function StudentPage() {
           </div>
         </details>
       </div>
-      <footer className="footer">SMART TEST — اختبر بذكاء · مساحة الطالب التعليمية</footer>
+      <footer className="footer">SMART TEST — اختبر بذكاء · مساحة الطالب التعليمية · <Link href="/?home=1">العودة إلى الصفحة الرئيسية</Link></footer>
     </main>
   );
 }
