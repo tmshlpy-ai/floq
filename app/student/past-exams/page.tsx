@@ -40,12 +40,19 @@ export default function StudentPastExamsPage() {
     </section>
     <section className="panel">
       <h2>الفرقة الأولى – كلية علوم الرياضة جامعة بنها</h2>
-      <p className="muted">الخطة التفصيلية أدناه من دليل الطالب الرسمي للكلية إصدار 2023/2024، وتمت مراجعتها مع جداول الفرقة الأولى المنشورة للعام 2025/2026. هذه أحدث خطة تفصيلية كاملة عثرت عليها منشورة في الدليل. صفحة الكلية الحالية تعرض جداول وشُعب 2026/2027، لكن جدول الشُعب لا يثبت وحده أسماء المقررات؛ لذلك يجب مطابقة الخطة التفصيلية مع جدول المواد النهائي قبل اعتمادها رسميًا للدفعة الحالية.</p>
+      <p className="muted">الخطة التفصيلية أدناه من دليل الطالب الرسمي للكلية إصدار 2023/2024، وتتطابق أسماء المقررات الأساسية مع صفحة توصيف الفرقة الأولى الرسمية (آخر تحديث ظاهر 25 أكتوبر 2022)، وتمت مراجعتها مع جداول الفرقة الأولى المنشورة للعام 2025/2026. هذه أحدث خطة تفصيلية كاملة عثرت عليها منشورة في الدليل. صفحة الكلية الحالية تعرض جداول وشُعب 2026/2027، لكن جدول الشُعب لا يثبت وحده أسماء المقررات؛ لذلك يجب مطابقة الخطة التفصيلية مع جدول المواد النهائي قبل اعتمادها رسميًا للدفعة الحالية.</p>
       {benhaSemesters.map(semester=><div className="semester-block" key={semester.name}>
         <h3>{semester.name} · {semester.courses.length} مقررًا</h3>
         <ol>{semester.courses.map(course=><li key={course}>{course}</li>)}</ol>
       </div>)}
       <div className="admin-tools-grid">
+        <a className="btn btn-light" href="https://fphe.bu.edu.eg/index.php/students-programs-and-courses/first-division-programs" target="_blank" rel="noreferrer">قائمة وتوصيف مقررات الفرقة الأولى (تحديث 25 أكتوبر 2022)</a>
+        <a className="btn btn-light" href="https://fphe.bu.edu.eg/images/news/Moqrarat/qshfia.pdf" target="_blank" rel="noreferrer">توصيف الحركة الكشفية والمعسكرات PDF</a>
+        <a className="btn btn-light" href="https://fphe.bu.edu.eg/images/news/Moqrarat/gmbaz%201.pdf" target="_blank" rel="noreferrer">توصيف الجمباز للفرقة الأولى PDF</a>
+        <a className="btn btn-light" href="https://fphe.bu.edu.eg/images/out/Description_Table%20Tennis_2018-2019.pdf" target="_blank" rel="noreferrer">توصيف تنس الطاولة PDF</a>
+        <a className="btn btn-light" href="https://fphe.bu.edu.eg/images/out/Entrance_in_management.pdf" target="_blank" rel="noreferrer">توصيف المدخل في الإدارة الرياضية PDF</a>
+        <a className="btn btn-light" href="https://fphe.bu.edu.eg/images/out/Entrance_in_recreation_sports.pdf" target="_blank" rel="noreferrer">توصيف المدخل في الترويح الرياضي PDF</a>
+        <a className="btn btn-light" href="https://fphe.bu.edu.eg/images/out/Description_Anatomy_Descriptive.pdf" target="_blank" rel="noreferrer">توصيف التشريح الوصفي والوظيفي PDF</a>
         <a className="btn btn-light" href="https://fphe.bu.edu.eg/images/dlel_taleb.pdf" target="_blank" rel="noreferrer">دليل الطالب والخطة التفصيلية 2023/2024</a>
         <a className="btn btn-light" href="https://fphe.bu.edu.eg/images/2025/20252026_-_1.pdf" target="_blank" rel="noreferrer">جدول الفرقة الأولى – الفصل الأول 2025/2026</a>
         <a className="btn btn-light" href="https://fphe.bu.edu.eg/images/%D8%A7%D9%84%D9%81%D8%B1%D9%82%D8%A9_%D8%A7%D9%84%D8%A7%D9%88%D9%84%D9%89.pdf" target="_blank" rel="noreferrer">جدول الفرقة الأولى – الفصل الثاني 2025/2026</a>
