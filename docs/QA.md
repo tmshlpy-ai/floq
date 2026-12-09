@@ -147,3 +147,10 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - English localization is incomplete.
 - Google index coverage is not confirmed. Sitemap, robots, canonical metadata, and public structured data are published; an exact `site:` search returned no indexed result at the time of review.
 - Arab-world expansion research is deliberately deferred until core release gates are closed.
+
+
+## Grade-specific exam expansion — 2026-12-09
+- Published a new original 50-question Grade 2 Preparatory Arabic practice exam aligned to the official 2026/2027 Ministry assessment book.
+- Verified in the live database: 50 linked questions, 200 answer options, and 50 private correct-answer keys; duration 60 minutes and two attempts.
+- The exam explicitly states its limited scope (Unit 1 and selected grammar/spelling topics), and does not claim to cover the entire semester.
+- Source: Ministry PDF for Grade 2 Preparatory Arabic, Term 1 2026/2027. All question wording is original rather than copied from the textbook.
