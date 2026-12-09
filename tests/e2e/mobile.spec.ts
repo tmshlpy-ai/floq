@@ -60,6 +60,7 @@ test("service worker registers for the GitHub Pages application scope", async ({
 test("offline navigation shows the cached Arabic offline fallback", async ({ page, context }) => {
   await page.goto("./");
   await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(async () => Boolean(await caches.match("/floq/offline.html")), null, { timeout: 15000 });
   await page.reload();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 15000 });
   await context.setOffline(true);
