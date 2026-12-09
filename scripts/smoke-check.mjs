@@ -45,7 +45,7 @@ const robots = readFileSync(robotsFile, "utf8");
 const sitemap = readFileSync(sitemapFile, "utf8");
 assert.match(robots, /sitemap\.xml/i, "robots.txt لا يشير إلى sitemap");
 assert.match(sitemap, /https:\/\/tmshlpy-ai\.github\.io\/floq\//i, "رابط الصفحة العامة غير موجود في sitemap");
-for (const privatePath of ["/student/</loc>", "/teacher/", "/admin/", "/reset-password/"]) {
+for (const privatePath of ["/student/", "/teacher/", "/admin/", "/reset-password/"]) {
   assert.ok(!sitemap.includes(privatePath), `مسار خاص موجود في sitemap: ${privatePath}`);
 }
 
@@ -58,3 +58,7 @@ assert.equal(manifest.start_url, "/floq/");
 assert.equal(manifest.scope, "/floq/");
 assert.match(readFileSync(join(output, "sw.js"), "utf8"), /OFFLINE_URL/);
 console.log("نجحت اختبارات الصفحات وSEO وملفات PWA الأساسية.");
+
+assert.match(home, /home-hero/, "الواجهة الرئيسية الجديدة غير موجودة");
+assert.match(home, /home-pathway-grid/, "مسارات التعليم غير موجودة في الرئيسية");
+assert.match(readFileSync(join(output, "manifest.webmanifest"), "utf8"), /"display":\s*"standalone"/, "إعداد التثبيت المستقل غير موجود");
