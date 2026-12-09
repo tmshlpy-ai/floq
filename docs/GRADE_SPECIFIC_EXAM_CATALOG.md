@@ -105,5 +105,5 @@
 - اختبار تأسيسي مناسب للمرحلة العمرية: 30 سؤالًا، 120 اختيارًا، 30 دقيقة ومحاولتان.
 - النطاق: آداب الفصل والأسرة، التعرف على الحروف وأصواتها، دمج الحروف لتكوين كلمات، الكلمات الشائعة، وأجزاء الجسم.
 - المصدر: نسخة منشورة من كتاب الأداءات والتقييمات للوزارة:
-  `https://gate.natega4dk.net/files/moe/Arabic_prim1_t1_Assmt.pdf`
+  `https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Primary/Primary1/Term1/Book_of_Performance_and_Evaluations/Arabic_prim1_t1_Assmt.pdf`
 - الاختبار تأسيسي لمهارات مختارة، وليس تغطية كاملة للفصل الدراسي.
