@@ -149,7 +149,7 @@ export default function StudentLearningCenter() {
     <main className="shell">
       <a className="skip-link" href="#learning-content">تخطي إلى محتوى مركز التعلم</a>
       <header className="topbar">
-        <Link className="brand" href="/student/">FLOQ · الطالب</Link>
+        <Link className="brand" href="/student/">SMART TEST · الطالب</Link>
         <Link className="pill" href="/student/">العودة للوحة الطالب</Link>
       </header>
       <section className="page-head">
@@ -214,7 +214,7 @@ export default function StudentLearningCenter() {
           </section>}
         </div>
       )}
-      <footer className="footer">FLOQ · مركز التعلم</footer>
+      <footer className="footer">SMART TEST · مركز التعلم</footer>
     </main>
   );
 }
