@@ -81,6 +81,7 @@ export default function StudentPage() {
   const [busy, setBusy] = useState(false);
   const [startingExamId, setStartingExamId] = useState<string | null>(null);
   const [emailCooldownRemaining, setEmailCooldownRemaining] = useState(0);
+  const [needsEmailConfirmation, setNeedsEmailConfirmation] = useState(false);
   const [profile, setProfile] = useState<any>(null);
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [grades, setGrades] = useState<Grade[]>([]);
@@ -391,9 +392,11 @@ export default function StudentPage() {
     }
     setBusy(false);
     if (response.error) {
+      setNeedsEmailConfirmation(response.error.code === "email_not_confirmed" || response.error.message.toLowerCase().includes("email not confirmed"));
       setMessage(authMessage(response.error));
       return;
     }
+    setNeedsEmailConfirmation(false);
     if (mode === "signup" && response.data.session) {
       const { error: transferError } = await supabase.auth.setSession({ access_token: response.data.session.access_token, refresh_token: response.data.session.refresh_token });
       await recoverySupabase.auth.signOut({ scope: "local" });
@@ -409,6 +412,23 @@ export default function StudentPage() {
       setProfileLoaded(false);
       setUser(response.data.user);
     }
+  }
+
+  async function resendConfirmation() {
+    if (!email.trim()) { setMessage("اكتب بريدك الإلكتروني أولًا."); return; }
+    if (emailCooldownRemaining > 0) { setMessage(`انتظر ${emailCooldownRemaining} ثانية قبل إعادة إرسال رسالة التأكيد.`); return; }
+    setBusy(true);
+    setMessage("");
+    const { error } = await recoverySupabase.auth.resend({
+      type: "signup",
+      email: email.trim().toLowerCase(),
+      options: { emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/student/` },
+    });
+    setBusy(false);
+    setEmailCooldownRemaining(error?.code === "over_email_send_rate_limit" ? 900 : 60);
+    setMessage(error
+      ? error.message.toLowerCase().includes("rate") ? "وصلت إلى حد إرسال الرسائل مؤقتًا. انتظر 15 دقيقة قبل المحاولة التالية." : "تعذر إعادة إرسال رسالة التأكيد: " + error.message
+      : "تم إرسال رسالة تأكيد جديدة. افتح بريدك واضغط الرابط للدخول إلى بوابة الطالب.");
   }
 
   async function sendPasswordReset() {
@@ -845,6 +865,7 @@ export default function StudentPage() {
                 نسيت كلمة المرور؟
               </button>
             )}
+            {needsEmailConfirmation && <button className="text-btn" disabled={busy || !email.trim() || emailCooldownRemaining > 0} onClick={() => void resendConfirmation()}>إعادة إرسال رسالة تأكيد البريد {emailCooldownRemaining > 0 ? `(${emailCooldownRemaining}ث)` : ""}</button>}
             <Link className="text-btn" href="/student/register/">
               ليس لديك حساب؟ أنشئ حسابًا جديدًا خطوة بخطوة
             </Link>
