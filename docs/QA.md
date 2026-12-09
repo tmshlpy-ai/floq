@@ -166,3 +166,9 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - The student timer now uses the earlier of the exam duration deadline and the scheduled closing time.
 - Answer writes are blocked after the scheduled closing time plus a 15-minute reconnection window. The UI auto-submits at the close; the grace exists only so locally cached answers can sync after a brief outage.
 - Final submission after the scheduled close is marked `expired` by the database, even when the saved answers are graded. A real-device airplane-mode test remains mandatory to validate the complete flow.
+
+
+## Grade-specific exam expansion — Grade 2 Primary Arabic — 2026-12-09
+- Added a 50-question original Arabic exam for Grade 2 Primary, Term 1 2026/2027, based on the Ministry's official assessment book.
+- Verified in the live database: 50 questions, 200 distinct options, 50 private answer keys; 60 minutes and two attempts.
+- Scope includes reading and manners, healthy habits, singular/dual, solar/lunar lam, distant demonstratives, and imperative forms. It is explicitly a selected-topics practice test, not the full semester.
