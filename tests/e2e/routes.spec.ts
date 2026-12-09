@@ -330,3 +330,23 @@ test("school directory distinguishes official aggregate counts from verified nam
   await expect(page.getByText("إجمالي الإحصاء الرسمي: ٦٬٢٩٢ مدرسة")).toBeVisible();
   await expect(page.getByText(/هذه الأرقام إحصائية ولا تتضمن أسماء المدارس/)).toBeVisible();
 });
+
+
+test("SEO sitemap lists public routes and excludes private portals", async ({ page }) => {
+  await page.goto("./");
+  const sitemapUrl = new URL("sitemap.xml", page.url()).toString();
+  const robotsUrl = new URL("robots.txt", page.url()).toString();
+  const sitemapResponse = await page.request.get(sitemapUrl);
+  expect(sitemapResponse.ok()).toBeTruthy();
+  const sitemap = await sitemapResponse.text();
+  expect(sitemap).toContain("/schools/");
+  expect(sitemap).toContain("/resources/");
+  expect(sitemap).toContain("/support/");
+  expect(sitemap).not.toContain("/student/");
+  expect(sitemap).not.toContain("/admin/");
+  const robotsResponse = await page.request.get(robotsUrl);
+  expect(robotsResponse.ok()).toBeTruthy();
+  const robots = await robotsResponse.text();
+  expect(robots).toContain("/floq/admin/");
+  expect(robots).toContain("/floq/student/");
+});
