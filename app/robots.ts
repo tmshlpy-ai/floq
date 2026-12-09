@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
         "/floq/teacher/",
         "/floq/parent/",
         "/floq/reset-password/",
+        "/floq/auth/callback/",
       ],
     },
     sitemap: "https://tmshlpy-ai.github.io/floq/sitemap.xml",
