@@ -106,6 +106,12 @@ export default function TeacherClasses() {
 
   async function saveEdit() {
     if (!user || !editingId || !editName.trim() || !editGrade) return;
+    const currentClass = classes.find((item) => item.id === editingId);
+    const currentMembers = members.filter((item) => item.class_id === editingId).length;
+    if (currentClass && currentClass.grade_id !== editGrade && currentMembers > 0) {
+      setMessage("لا يمكن تغيير صف الفصل بعد انضمام الطلاب حتى لا تتأثر سجلاتهم. أنشئ فصلًا جديدًا بالصف الصحيح.");
+      return;
+    }
     setBusy(true);
     const { error } = await supabase.from("classes")
       .update({ name: editName.trim(), grade_id: editGrade, subject_id: editSubject || null })
@@ -117,7 +123,7 @@ export default function TeacherClasses() {
       return;
     }
     setEditingId(null);
-    setMessage("تم تحديث الفصل. سيُطلب من الطلاب الانضمام فقط إذا تغير صف الفصل.");
+    setMessage("تم تحديث الفصل بنجاح.");
     await load(user.id);
   }
 
@@ -177,7 +183,7 @@ export default function TeacherClasses() {
               {isEditing ? (
                 <div className="form-grid">
                   <label>اسم الفصل<input value={editName} onChange={(event) => setEditName(event.target.value)} maxLength={100} /></label>
-                  <label>الصف<select value={editGrade} onChange={(event) => setEditGrade(event.target.value)}>{grades.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
+                  <label>الصف<select value={editGrade} disabled={busy || classMembers.length > 0} onChange={(event) => setEditGrade(event.target.value)}>{grades.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
                   <label>المادة<select value={editSubject} onChange={(event) => setEditSubject(event.target.value)}><option value="">كل المواد</option>{subjects.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
                   <div className="actions">
                     <button className="btn" disabled={busy || !editName.trim() || !editGrade} onClick={() => void saveEdit()}>حفظ التعديلات</button>
