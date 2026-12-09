@@ -49,7 +49,7 @@ export default function StudentPastExamsPage() {
         <a className="btn btn-light" href="https://fphe.bu.edu.eg/images/dlel_taleb.pdf" target="_blank" rel="noreferrer">دليل الطالب والخطة التفصيلية 2023/2024</a>
         <a className="btn btn-light" href="https://fphe.bu.edu.eg/images/2025/20252026_-_1.pdf" target="_blank" rel="noreferrer">جدول الفرقة الأولى – الفصل الأول 2025/2026</a>
         <a className="btn btn-light" href="https://fphe.bu.edu.eg/images/%D8%A7%D9%84%D9%81%D8%B1%D9%82%D8%A9_%D8%A7%D9%84%D8%A7%D9%88%D9%84%D9%89.pdf" target="_blank" rel="noreferrer">جدول الفرقة الأولى – الفصل الثاني 2025/2026</a>
-        <a className="btn btn-light" href="https://fphe.bu.edu.eg/model-answers" target="_blank" rel="noreferrer">نماذج امتحانات السنوات السابقة – بنها</a>
+        <a className="btn btn-light" href="https://fphe.bu.edu.eg/component/content/category/32-model-answer?Itemid=781" target="_blank" rel="noreferrer">نماذج امتحانات السنوات السابقة – بنها</a>
         <a className="btn btn-light" href="https://fphe.bu.edu.eg/index.php/study-schedules" target="_blank" rel="noreferrer">جداول الدراسة الرسمية – صفحة العام 2026/2027</a>
         <a className="btn btn-light" href="https://fphe.bu.edu.eg/item/10493-2027-2026" target="_blank" rel="noreferrer">شُعب الفرقة الأولى بنين 2026/2027</a>
         <a className="btn btn-light" href="https://mail.fphe.bu.edu.eg/item/10494-2027-2026" target="_blank" rel="noreferrer">شُعب الفرقة الأولى بنات 2026/2027</a>
