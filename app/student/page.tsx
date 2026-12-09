@@ -92,6 +92,10 @@ export default function StudentPage() {
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<any>(null);
+  const [siteMessageDraft, setSiteMessageDraft] = useState("");
+  const [siteMessageStatus, setSiteMessageStatus] = useState("");
+  const [siteMessageSending, setSiteMessageSending] = useState(false);
+  const [siteMessageCooldown, setSiteMessageCooldown] = useState(0);
 
   const submissionInFlight = useRef(false);
   const startInFlight = useRef(false);
@@ -155,6 +159,12 @@ export default function StudentPage() {
     const timer = window.setTimeout(() => setEmailCooldownRemaining((value) => Math.max(0, value - 1)), 1000);
     return () => window.clearTimeout(timer);
   }, [emailCooldownRemaining]);
+
+  useEffect(() => {
+    if (siteMessageCooldown <= 0) return;
+    const timer = window.setTimeout(() => setSiteMessageCooldown((value) => Math.max(0, value - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [siteMessageCooldown]);
 
   function restoreStudentCache(currentUser: User): boolean {
     try {
@@ -480,6 +490,38 @@ export default function StudentPage() {
     setRemainingSeconds(null);
     setAnswers({});
     setMessage(completionMessage);
+  }
+
+  async function sendMessageToSiteOwner() {
+    const text = siteMessageDraft.trim();
+    if (!user) {
+      setSiteMessageStatus("سجّل الدخول أولًا لإرسال رسالة إلى الإدارة.");
+      return;
+    }
+    if (text.length < 10 || text.length > 2000) {
+      setSiteMessageStatus("اكتب رسالة من 10 إلى 2000 حرف.");
+      return;
+    }
+    if (siteMessageCooldown > 0) {
+      setSiteMessageStatus(`انتظر ${siteMessageCooldown} ثانية قبل إرسال رسالة أخرى.`);
+      return;
+    }
+    setSiteMessageSending(true);
+    setSiteMessageStatus("");
+    const description = "[رسالة إلى إدارة SMART TEST]\\n\\n" + text;
+    const { data, error } = await supabase
+      .from("issue_reports")
+      .insert({ user_id: user.id, category: "other", description })
+      .select("id,status,created_at")
+      .single();
+    setSiteMessageSending(false);
+    if (error) {
+      setSiteMessageStatus("تعذر إرسال الرسالة: " + error.message);
+      return;
+    }
+    setSiteMessageDraft("");
+    setSiteMessageCooldown(30);
+    setSiteMessageStatus("تم إرسال رسالتك إلى إدارة SMART TEST بنجاح. رقم المتابعة: " + data.id.slice(0, 8) + " — ستظهر للإدارة في مركز الخدمة.");
   }
 
   async function startExam(exam: Exam) {
@@ -1055,6 +1097,27 @@ export default function StudentPage() {
               </article>)}
             </div>
           ) : <div className="student-empty student-empty-compact"><h3>نتيجتك الأولى في انتظارك</h3><p>ابدأ أحد الاختبارات المتاحة، وستظهر نتائجك هنا بعد التسليم.</p></div>}
+        </section>
+
+        <section className="panel student-message-panel" aria-labelledby="student-owner-message-title">
+          <div className="row-between">
+            <div>
+              <span className="eyebrow">تواصل مباشر</span>
+              <h2 id="student-owner-message-title">رسالة إلى إدارة SMART TEST</h2>
+              <p className="muted">اكتب استفسارك أو ملاحظتك. ستصل الرسالة إلى مركز خدمة الإدارة ويمكن متابعة حالتها.</p>
+            </div>
+            <span className="student-count">خاص بحسابك</span>
+          </div>
+          <label htmlFor="student-owner-message">نص الرسالة</label>
+          <textarea id="student-owner-message" className="field" rows={4} minLength={10} maxLength={2000} value={siteMessageDraft} onChange={(event) => setSiteMessageDraft(event.target.value)} placeholder="اكتب رسالتك إلى إدارة المنصة..." />
+          <div className="row-between">
+            <span className="tiny">{siteMessageDraft.trim().length}/2000 حرفًا</span>
+            <button className="btn" type="button" disabled={siteMessageSending || siteMessageDraft.trim().length < 10 || siteMessageCooldown > 0} onClick={() => void sendMessageToSiteOwner()}>
+              {siteMessageSending ? "جارٍ إرسال الرسالة..." : siteMessageCooldown > 0 ? `إعادة الإرسال بعد ${siteMessageCooldown} ثانية` : "إرسال إلى الإدارة"}
+            </button>
+          </div>
+          {siteMessageStatus && <p className="notice" role="status" aria-live="polite">{siteMessageStatus}</p>}
+          <p className="tiny">لا ترسل كلمة مرورك أو أي بيانات دفع أو معلومات شخصية حساسة. توجد مهلة قصيرة بين الرسائل لتقليل الإرسال المتكرر بالخطأ.</p>
         </section>
 
         <details className="student-profile-details">
