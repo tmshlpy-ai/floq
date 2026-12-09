@@ -8,7 +8,8 @@ export default function ServiceWorkerRegistration() {
     update();
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
-    const basePath = window.location.pathname.startsWith("/floq/") ? "/floq" : "";
+    const manifestHref = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')?.getAttribute("href") ?? "";
+    const basePath = manifestHref.replace(/\/manifest\.webmanifest(?:\?.*)?$/, "").replace(/\/$/, "");
     if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
       navigator.serviceWorker.register(`${basePath}/sw.js`, { scope: `${basePath}/` }).catch(() => {
         // The site remains usable as a normal website if installation is unavailable.

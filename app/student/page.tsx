@@ -355,7 +355,7 @@ export default function StudentPage() {
           password,
           options: {
             data: { display_name: name.trim() },
-            emailRedirectTo: `${window.location.origin}${window.location.pathname.startsWith("/floq/") ? "/floq" : ""}/student/`,
+            emailRedirectTo: `${window.location.origin}${document.querySelector('link[rel="manifest"]')?.getAttribute("href")?.replace(/\/manifest\.webmanifest(?:\?.*)?$/, "") || ""}/student/`,
           },
         })
       : supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -402,7 +402,7 @@ export default function StudentPage() {
     setBusy(true);
     setMessage("");
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}${window.location.pathname.startsWith("/floq/") ? "/floq" : ""}/reset-password/`,
+      redirectTo: `${window.location.origin}${document.querySelector('link[rel="manifest"]')?.getAttribute("href")?.replace(/\/manifest\.webmanifest(?:\?.*)?$/, "") || ""}/reset-password/`,
     });
     setBusy(false);
     if (error) {

@@ -3,6 +3,8 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 const output = join(process.cwd(), "out");
+const appBasePath = (process.env.NEXT_BASE_PATH || "/floq/smart-test").replace(/\/$/, "");
+const publicSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://tmshlpy-ai.github.io/floq/smart-test/").replace(/\/$/, "") + "/";
 const pages = [
   ["الرئيسية", "index.html", false],
   ["دليل المدارس", "schools/index.html", false],
@@ -45,12 +47,12 @@ assert.ok(existsSync(sitemapFile), "ملف sitemap.xml غير موجود");
 const robots = readFileSync(robotsFile, "utf8");
 const sitemap = readFileSync(sitemapFile, "utf8");
 assert.match(robots, /sitemap\.xml/i, "robots.txt لا يشير إلى sitemap");
-assert.match(sitemap, /https:\/\/tmshlpy-ai\.github\.io\/floq\//i, "رابط الصفحة العامة غير موجود في sitemap");
+assert.ok(sitemap.includes("<loc>" + publicSiteUrl + "</loc>"), "رابط الصفحة العامة غير موجود في sitemap");
 const sitemapPaths = sitemap.split("<loc>").slice(1).map((entry) => {
   const path = new URL(entry.split("</loc>")[0]).pathname;
   return path.endsWith("/") ? path : `${path}/`;
 });
-for (const privatePath of ["/floq/student/", "/floq/teacher/", "/floq/admin/", "/floq/reset-password/"]) {
+for (const privatePath of [appBasePath + "/student/", appBasePath + "/teacher/", appBasePath + "/admin/", appBasePath + "/reset-password/"]) {
   assert.ok(!sitemapPaths.includes(privatePath), `مسار خاص موجود في sitemap: ${privatePath}`);
 }
 
@@ -59,8 +61,8 @@ for (const asset of ["manifest.webmanifest", "sw.js", "offline.html"]) {
   assert.ok(existsSync(join(output, asset)), `ملف PWA غير موجود: ${asset}`);
 }
 const manifest = JSON.parse(readFileSync(join(output, "manifest.webmanifest"), "utf8"));
-assert.equal(manifest.start_url, "/floq/");
-assert.equal(manifest.scope, "/floq/");
+assert.equal(manifest.start_url, appBasePath + "/");
+assert.equal(manifest.scope, appBasePath + "/");
 assert.match(readFileSync(join(output, "sw.js"), "utf8"), /OFFLINE_URL/);
 console.log("نجحت اختبارات الصفحات وSEO وملفات PWA الأساسية.");
 

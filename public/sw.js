@@ -1,13 +1,14 @@
-const CACHE_NAME = "smart-test-shell-v1";
+const CACHE_NAME = "smart-test-shell-v2";
 const APP_ROOT = new URL(self.registration.scope).pathname;
-const OFFLINE_URL = new URL("offline.html", self.registration.scope).pathname;
+const APP_ROOT_URL = self.registration.scope;
+const OFFLINE_URL = new URL("offline.html", self.registration.scope).href;
 const CORE_URLS = [
-  APP_ROOT,
+  APP_ROOT_URL,
   OFFLINE_URL,
-  new URL("icon.svg", self.registration.scope).pathname,
-  new URL("icon-192.png", self.registration.scope).pathname,
-  new URL("icon-512.png", self.registration.scope).pathname,
-  new URL("manifest.webmanifest", self.registration.scope).pathname
+  new URL("icon.svg", self.registration.scope).href,
+  new URL("icon-192.png", self.registration.scope).href,
+  new URL("icon-512.png", self.registration.scope).href,
+  new URL("manifest.webmanifest", self.registration.scope).href
 ];
 
 self.addEventListener("install", (event) => {
@@ -24,10 +25,9 @@ self.addEventListener("fetch", (event) => {
   if (/\/(auth|rest|storage|realtime)\/v1\//.test(url.pathname)) return;
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).then((response) => {
-      if (response.ok) {
-        const copy = response.clone();
-        event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)));
-      }
+      if (!response.ok) throw new Error("Network response was not successful");
+      const copy = response.clone();
+      event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)));
       return response;
     }).catch(async () => {
       const cachedPage = await caches.match(request);

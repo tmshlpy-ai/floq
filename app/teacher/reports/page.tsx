@@ -78,7 +78,7 @@ export default function TeacherReports(){
  };
 
  return <main className="shell">
-  <header className="topbar"><Link className="brand" href="/teacher/">FLOQ · المعلم</Link><Link className="pill" href="/teacher/">العودة للبوابة</Link></header>
+  <header className="topbar"><Link className="brand" href="/teacher/">SMART TEST · المعلم</Link><Link className="pill" href="/teacher/">العودة للبوابة</Link></header>
   <section className="page-head"><span className="eyebrow">التقارير والتحليلات</span><h1>تقارير مقارنة نتائج الطلاب</h1><p className="muted">قارن أداء الاختبارات خلال فترة زمنية، وصدّر النتائج أو اطبع التقرير بصيغة PDF من المتصفح.</p></section>
   {msg&&<section className="notice" role="status">{msg}</section>}
   {user&&<>
@@ -115,6 +115,6 @@ export default function TeacherReports(){
    </section>
   </>}
   <style>{`@media print { .topbar,.footer,button,.pill,select { display:none !important; } body { background:#fff !important; } .shell { max-width:100% !important; padding:0 !important; } .panel { box-shadow:none !important; border:1px solid #bbb !important; break-inside:avoid; } }`}</style>
-  <footer className="footer">FLOQ · تقارير المعلم</footer>
+  <footer className="footer">SMART TEST · تقارير المعلم</footer>
  </main>;
 }

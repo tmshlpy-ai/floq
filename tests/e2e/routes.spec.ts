@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+const APP_BASE_PATH = (process.env.NEXT_BASE_PATH || "/floq/smart-test").replace(/\/$/, "");
+
 test("public home loads",async({page})=>{
  await page.goto("./");
  await expect(page.locator("body")).toContainText("SMART TEST");
@@ -276,20 +278,20 @@ test("PWA manifest exposes standalone install metadata", async ({ page, request 
   await page.goto("./");
   const manifestHref = await page.locator('link[rel="manifest"]').getAttribute("href");
   expect(manifestHref).toContain("manifest.webmanifest");
-  const response = await request.get("http://127.0.0.1:4173/floq/manifest.webmanifest");
+  const response = await request.get("http://127.0.0.1:4173" + APP_BASE_PATH + "/manifest.webmanifest");
   expect(response.ok()).toBeTruthy();
   const manifest = await response.json();
   expect(manifest.display).toBe("standalone");
-  expect(manifest.start_url).toBe("/floq/");
+  expect(manifest.start_url).toBe(APP_BASE_PATH + "/");
   expect(manifest.icons.length).toBeGreaterThan(0);
 });
 
-test("service worker registers with the FLOQ app scope", async ({ page }) => {
+test("service worker registers with the SMART TEST app scope", async ({ page }) => {
   await page.goto("./");
   await page.waitForFunction(() => "serviceWorker" in navigator);
-  await page.waitForFunction(async () => Boolean(await navigator.serviceWorker.getRegistration("/floq/")), null, { timeout: 10000 });
-  const scope = await page.evaluate(async () => (await navigator.serviceWorker.getRegistration("/floq/"))?.scope ?? "");
-  expect(scope).toContain("/floq/");
+  await page.waitForFunction(async () => Boolean(await navigator.serviceWorker.getRegistration(APP_BASE_PATH + "/")), null, { timeout: 10000 });
+  const scope = await page.evaluate(async () => (await navigator.serviceWorker.getRegistration(APP_BASE_PATH + "/"))?.scope ?? "");
+  expect(scope).toContain(APP_BASE_PATH + "/");
 });
 
 
@@ -311,7 +313,7 @@ test("resource directory includes verified sports science course catalog", async
 
 test("PWA exposes Android and iOS home-screen icon assets", async ({ page, request }) => {
   await page.goto("./");
-  const response = await request.get("http://127.0.0.1:4173/floq/manifest.webmanifest");
+  const response = await request.get("http://127.0.0.1:4173" + APP_BASE_PATH + "/manifest.webmanifest");
   const manifest = await response.json();
   for (const size of ["192x192", "512x512"]) {
     const icon = manifest.icons.find((item: { sizes: string }) => item.sizes === size);
@@ -347,8 +349,8 @@ test("SEO sitemap lists public routes and excludes private portals", async ({ pa
   const robotsResponse = await page.request.get(robotsUrl);
   expect(robotsResponse.ok()).toBeTruthy();
   const robots = await robotsResponse.text();
-  expect(robots).toContain("/floq/admin/");
-  expect(robots).toContain("/floq/student/");
+  expect(robots).toContain(APP_BASE_PATH + "/admin/");
+  expect(robots).toContain(APP_BASE_PATH + "/student/");
 });
 
 

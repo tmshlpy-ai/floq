@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
-  const basePath = process.env.GITHUB_PAGES === "true" ? "/floq" : "";
+  const basePath = process.env.GITHUB_PAGES === "true" ? (process.env.NEXT_BASE_PATH || "/floq/smart-test") : "";
   return {
     id: `${basePath}/`,
     name: "SMART TEST | اختبر بذكاء",

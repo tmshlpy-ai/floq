@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+const APP_BASE_PATH = (process.env.NEXT_BASE_PATH || "/floq/smart-test").replace(/\/$/, "");
+
 for (const width of [320, 360, 390, 430, 768]) {
   test(`homepage mobile layout has no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
@@ -39,8 +41,8 @@ test("PWA manifest exposes standalone install metadata and both required icon si
   expect(manifestResponse.ok()).toBeTruthy();
   const manifest = await manifestResponse.json();
   expect(manifest.display).toBe("standalone");
-  expect(manifest.start_url).toContain("/floq/");
-  expect(manifest.scope).toContain("/floq/");
+  expect(manifest.start_url).toContain(APP_BASE_PATH + "/");
+  expect(manifest.scope).toContain(APP_BASE_PATH + "/");
   expect(manifest.icons.some((icon: { sizes: string }) => icon.sizes === "192x192")).toBeTruthy();
   expect(manifest.icons.some((icon: { sizes: string }) => icon.sizes === "512x512")).toBeTruthy();
 });
@@ -48,13 +50,13 @@ test("PWA manifest exposes standalone install metadata and both required icon si
 test("service worker registers for the SMART TEST application scope", async ({ page }) => {
   await page.goto("./");
   await page.waitForFunction(() => "serviceWorker" in navigator);
-  await page.waitForFunction(async () => Boolean(await navigator.serviceWorker.getRegistration("/floq/")), null, { timeout: 10000 });
+  await page.waitForFunction(async () => Boolean(await navigator.serviceWorker.getRegistration(APP_BASE_PATH + "/")), null, { timeout: 10000 });
   const registration = await page.evaluate(async () => {
-    const existing = await navigator.serviceWorker.getRegistration("/floq/");
+    const existing = await navigator.serviceWorker.getRegistration(APP_BASE_PATH + "/");
     return existing ? { scope: existing.scope, active: Boolean(existing.active) } : null;
   });
   expect(registration).not.toBeNull();
-  expect(registration!.scope).toContain("/floq/");
+  expect(registration!.scope).toContain(APP_BASE_PATH + "/");
 });
 
 

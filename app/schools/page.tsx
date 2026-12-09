@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SchoolsDirectoryClient from "./directory-client";
 
-const publicBaseUrl = process.env.GITHUB_PAGES === "true" ? "https://tmshlpy-ai.github.io/floq" : (process.env.NEXT_PUBLIC_SITE_URL || "https://smart-test-unified.vercel.app").replace(/\/$/, "");
+const publicBaseUrl = (process.env.NEXT_PUBLIC_SITE_URL || (process.env.GITHUB_PAGES === "true" ? "https://tmshlpy-ai.github.io/floq/smart-test/" : "https://smart-test-unified.vercel.app/")).replace(/\/$/, "");
 
 export const metadata: Metadata = {
   title: "دليل المدارس المصرية حسب المحافظة",
