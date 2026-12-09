@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import {useEffect,useRef} from "react";
+import {supabase} from "../lib/supabase";
 
 export default function Error({
   reset,
@@ -8,6 +10,8 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const logged=useRef(false);
+  useEffect(()=>{if(logged.current)return;logged.current=true;void(async()=>{try{const {data}=await supabase.auth.getUser();if(data.user)await supabase.from("platform_health_events").insert({user_id:data.user.id,event_type:"client_render_error",route:window.location.pathname.slice(0,200),safe_code:"render_boundary"});}catch{/* Telemetry must never block recovery. */}})();},[]);
   return (
     <main className="shell">
       <header className="topbar">

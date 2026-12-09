@@ -77,3 +77,8 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - Seeded 28 Egyptian public-university directory entries from the published official accredited-institutions list. These are university-level entries only; faculty, department, study year, and specialty data remain explicitly marked as being completed and verified. Source: https://sis.gov.eg/en/egyptians-abroad-portal/education/university-education/updated-list-of-accredited-higher-education-institutions/
 - The directory now has cascading filters for governorate, university, faculty, department, degree/year, and subject; its deeper filters will populate as verified academic records are added.
 - Remaining release gates: real NVDA/Edge/Safari testing, actual offline exam recovery, and quota-safe load tests are still manual. AI PDF generation and AI essay grading are not implemented; no paid AI API has been added.
+
+
+## Safe health telemetry — 2026-12-09
+- Added a render-error boundary event containing only the signed-in user id, current route, and a fixed safe event code. Raw exception text, stack traces, passwords, tokens, and submitted form content are not stored.
+- Admin health page now displays the latest safe health events. The check remains manual and is not an external monitoring service or automated rollback system.

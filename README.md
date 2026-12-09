@@ -86,3 +86,5 @@ npm run dev
 - PWA installation help is shown through a user-triggered install control where the browser supports it. On iOS, use Safari Share > Add to Home Screen.
 
 All additional service tables use row-level security. Public users can read only approved teacher profiles/content, published videos, and active directory entries. Personal portfolios, reports, feedback, and pending submissions are not publicly readable.
+
+- Safe render-error telemetry is visible in /admin/health/; it records only a generic code and route, never credentials or raw exception details.
