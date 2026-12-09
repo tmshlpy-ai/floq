@@ -15,7 +15,7 @@ export default function Error({
   return (
     <main className="shell">
       <header className="topbar">
-        <Link className="brand" href="/"><span className="mark">F</span>SMART TEST</Link>
+        <Link className="brand" href="/"><span className="mark">S</span>SMART TEST</Link>
         <span className="pill">حدث خطأ</span>
       </header>
       <section className="auth-wrap">
