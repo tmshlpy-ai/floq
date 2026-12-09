@@ -428,3 +428,5 @@ body{background:radial-gradient(ellipse at 12% 0%,#e9efff 0,transparent 34%),lin
  .home-mobile-nav a{padding-inline:11px}
 }
 @media(prefers-reduced-motion:reduce){.home-mobile-nav{scroll-behavior:auto}}
+
+.schools-official-links{display:flex;flex-wrap:wrap;gap:10px}.schools-official-links a{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--brand);font-size:12px;font-weight:900}.schools-official-links a:focus-visible{outline:3px solid #595bdc;outline-offset:3px}@media(max-width:560px){.schools-official-links{display:grid}.schools-official-links a{width:100%;justify-content:center;text-align:center}}
