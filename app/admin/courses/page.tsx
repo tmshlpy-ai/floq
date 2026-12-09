@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { adminSupabase as supabase } from "../../../lib/supabase";
+import { verifyOwnerAdminDevice } from "../../../lib/admin-device";
 
 type University = { id: string; university: string };
 type Faculty = { id: string; university_id: string; faculty_name: string; branch: string };
@@ -35,6 +36,7 @@ export default function AdminCoursesPage() {
     setLoading(true);setMessage("");
     const {data:{user}}=await supabase.auth.getUser();
     if(!user){setIsAdmin(false);setLoading(false);setMessage("سجّل الدخول من بوابة المدير أولًا.");return;}
+    const deviceCheck=await verifyOwnerAdminDevice(supabase);if(!deviceCheck.ok){setIsAdmin(false);setLoading(false);setMessage("تم رفض الوصول إلى لوحة الإدارة: "+(deviceCheck.error??"تعذر التحقق من الجهاز."));return;}
     const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).single();
     if(profile?.role!=="admin"){setIsAdmin(false);setLoading(false);setMessage("هذه الصفحة مخصصة لمدير المنصة.");return;}
     setIsAdmin(true);
