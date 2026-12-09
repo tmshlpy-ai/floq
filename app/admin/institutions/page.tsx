@@ -27,6 +27,8 @@ export default function AdminInstitutionsPage() {
   const [schoolName, setSchoolName] = useState("");
   const [schoolType, setSchoolType] = useState("government");
   const [schoolSourceUrl, setSchoolSourceUrl] = useState("");
+  const [schoolCsvFile, setSchoolCsvFile] = useState<File | null>(null);
+  const [schoolImportBusy, setSchoolImportBusy] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -100,6 +102,58 @@ export default function AdminInstitutionsPage() {
     else { setSchoolName(""); setSchoolDirectorate(""); setSchoolSourceUrl(""); setMessage("أُضيفت المدرسة بانتظار التحقق من المصدر الرسمي قبل إظهارها للطلاب."); await load(); }
   }
 
+  function parseSchoolCsv(source: string): string[][] {
+    const rows: string[][] = []; let row: string[] = []; let cell = ""; let quoted = false;
+    const text = source.replace(/^\\uFEFF/, "");
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') { if (quoted && text[i + 1] === '"') { cell += '"'; i++; } else quoted = !quoted; }
+      else if (ch === "," && !quoted) { row.push(cell.trim()); cell = ""; }
+      else if ((ch === "\\n" || ch === "\\r") && !quoted) { if (ch === "\\r" && text[i + 1] === "\\n") i++; row.push(cell.trim()); cell = ""; if (row.some(v => v)) rows.push(row); row = []; }
+      else cell += ch;
+    }
+    if (quoted) throw new Error("يوجد اقتباس غير مغلق في ملف CSV.");
+    row.push(cell.trim()); if (row.some(v => v)) rows.push(row);
+    return rows;
+  }
+
+  function downloadSchoolCsvTemplate() {
+    const csv = "\\uFEFFgovernorate,educational_directorate,school_name,school_type,source_url\\r\\n";
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const anchor = document.createElement("a"); anchor.href = url; anchor.download = "floq-school-directory-template.csv";
+    document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+  }
+
+  async function importSchoolCsv() {
+    if (!schoolCsvFile) { setMessage("اختر ملف CSV أولًا."); return; }
+    if (schoolCsvFile.size > 5 * 1024 * 1024) { setMessage("الحد الأقصى لحجم الملف 5 ميجابايت."); return; }
+    setSchoolImportBusy(true); setMessage("");
+    try {
+      const rows = parseSchoolCsv(await schoolCsvFile.text());
+      if (rows.length < 2) throw new Error("الملف لا يحتوي على مدارس بعد صف العناوين.");
+      const headers = rows[0].map(value => value.toLowerCase());
+      const required = ["governorate", "educational_directorate", "school_name", "school_type", "source_url"];
+      if (required.some(key => !headers.includes(key))) throw new Error("الأعمدة المطلوبة: governorate, educational_directorate, school_name, school_type, source_url.");
+      const types = ["government", "private", "official_language", "distinguished_language", "international", "al_azhar", "technical", "other"];
+      const items = rows.slice(1).map((row, index) => {
+        const value = (key: string) => String(row[headers.indexOf(key)] ?? "").trim();
+        const schoolTypeValue = value("school_type");
+        if (!value("governorate") || !value("educational_directorate") || value("school_name").length < 3 || !types.includes(schoolTypeValue) || !/^https:\\/\\//i.test(value("source_url"))) {
+          throw new Error("بيانات المدرسة في الصف " + (index + 2) + " غير مكتملة. تحقق من المحافظة والإدارة والاسم والنوع ورابط HTTPS.");
+        }
+        return { governorate: value("governorate"), educational_directorate: value("educational_directorate"), school_name: value("school_name"), school_type: schoolTypeValue, education_track: schoolTypeValue === "al_azhar" ? "al_azhar" : schoolTypeValue === "technical" ? "technical" : "general", source_url: value("source_url"), active: true, verified: false };
+      });
+      if (items.length > 2000) throw new Error("الحد الأقصى 2000 سجل في الملف الواحد.");
+      for (let i = 0; i < items.length; i += 100) {
+        const { error } = await supabase.from("school_directory").upsert(items.slice(i, i + 100), { onConflict: "governorate,educational_directorate,school_name,school_type", ignoreDuplicates: true });
+        if (error) throw error;
+      }
+      setMessage("تمت معالجة " + items.length + " سجل مدرسة. أُضيفت كقيد التحقق، ولن تظهر للطلاب قبل مراجعة المصدر واعتمادها.");
+      setSchoolCsvFile(null); await load();
+    } catch (error: any) { setMessage("تعذر استيراد دليل المدارس: " + (error?.message ?? "خطأ غير معروف")); }
+    finally { setSchoolImportBusy(false); }
+  }
+
   async function verifySchool(id: string, verified: boolean) {
     const school = schools.find((item) => item.id === id);
     if (verified && !school?.source_url?.startsWith("https://")) { setMessage("لا يمكن اعتماد المدرسة دون رابط مصدر رسمي موثق."); return; }
@@ -142,6 +196,7 @@ export default function AdminInstitutionsPage() {
         <label>اسم المدرسة</label><input className="field" value={schoolName} onChange={e=>setSchoolName(e.target.value)} />
         <label>رابط مصدر رسمي للمدرسة (مطلوب)</label><input className="field" type="url" value={schoolSourceUrl} onChange={e=>setSchoolSourceUrl(e.target.value)} placeholder="https://moe.gov.eg/... أو صفحة الإدارة التعليمية"/><label>نوع المدرسة</label><select className="field" value={schoolType} onChange={e=>setSchoolType(e.target.value)}><option value="government">حكومي</option><option value="private">خاص</option><option value="official_language">رسمي لغات</option><option value="distinguished_language">رسمي متميز لغات</option><option value="international">دولي</option><option value="al_azhar">أزهري</option><option value="technical">فني</option><option value="other">أخرى</option></select>
         <button className="btn" onClick={()=>void addSchool()}>إضافة المدرسة</button>
+        <div className="result-row"><div><strong>استيراد قائمة مدارس من ملف CSV</strong><p className="tiny">استخدم ملفًا صادرًا من مصدر رسمي. كل المدارس المستوردة تبدأ «قيد التحقق» ولا تظهر للطلاب حتى يعتمد المدير كل سجل.</p><button className="btn btn-light" type="button" onClick={downloadSchoolCsvTemplate}>تنزيل نموذج CSV للمدارس</button><input className="field" type="file" accept=".csv,text/csv" onChange={e=>setSchoolCsvFile(e.target.files?.[0]??null)} /><button className="btn" type="button" disabled={schoolImportBusy||!schoolCsvFile} onClick={()=>void importSchoolCsv()}>{schoolImportBusy?"جارٍ الاستيراد...":"استيراد ملف المدارس"}</button></div></div>
         <div className="table-wrap"><table><thead><tr><th>المدرسة</th><th>المحافظة</th><th>النوع</th><th>المصدر</th><th>التحقق</th><th>الإجراء</th></tr></thead><tbody>{schools.map(item=><tr key={item.id}><td>{item.school_name}</td><td>{item.governorate}</td><td>{item.school_type}</td><td>{item.source_url?<a href={item.source_url} target="_blank" rel="noreferrer">فتح المصدر</a>:"غير موثق"}</td><td>{item.verified?"معتمدة":"قيد التحقق"}</td><td><button className="btn btn-light" onClick={()=>void verifySchool(item.id,!item.verified)}>{item.verified?"إلغاء الاعتماد":"اعتماد"}</button></td></tr>)}</tbody></table></div>
       </section>
     </>}
