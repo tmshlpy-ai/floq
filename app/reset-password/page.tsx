@@ -123,7 +123,8 @@ export default function ResetPasswordPage() {
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="8 أحرف على الأقل"
               />
-              <p className="tiny">نفحص كلمة المرور بطريقة تحافظ على الخصوصية: يُرسل أول 5 أحرف من بصمة SHA-1 فقط إلى Have I Been Pwned، ولا تُرسل كلمة المرور أو بصمتها الكاملة.</p>\n              <label>تأكيد كلمة المرور</label>
+              <p className="tiny">نفحص كلمة المرور بطريقة تحافظ على الخصوصية: يُرسل أول 5 أحرف من بصمة SHA-1 فقط إلى Have I Been Pwned، ولا تُرسل كلمة المرور أو بصمتها الكاملة.</p>
+              <label>تأكيد كلمة المرور</label>
               <input
                 className="field"
                 type="password"
