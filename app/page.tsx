@@ -13,7 +13,7 @@ const pathways = [
 const highlights = [
   { icon: "🧩", title: "اختبارات تفاعلية", detail: "تدريب منظم وأسئلة متنوعة مع حفظ المحاولة ومراجعة النتيجة." },
   { icon: "📈", title: "متابعة التقدم", detail: "افهم أداءك وحدد الموضوعات التي تحتاج إلى مزيد من التدريب." },
-  { icon: "🗂️", title: "مكتبة تعليمية", detail: "مصادر وشروحات وفيديوهات مرتبة في مكان واحد." },
+  { icon: "🗂️", title: "مكتبة تعليمية", detail: "مساحة منظمة للمصادر والشروحات والمواد التعليمية التي ينشرها المعلمون والإدارة." },
   { icon: "👩‍🏫", title: "أدوات المعلم", detail: "فصول وبنوك أسئلة وامتحانات وتقارير لمتابعة الطلاب." },
   { icon: "🏅", title: "ملف إنجاز الطالب", detail: "اجمع إنجازاتك وشهاداتك ومهاراتك في ملف واحد." },
   { icon: "🗓️", title: "جدول الامتحانات", detail: "تابع المواعيد المنشورة واستعد لاختباراتك مبكرًا." },
@@ -49,7 +49,7 @@ export default function Home() {
           <a href="#pathways">المراحل الدراسية</a>
           <a href="#features">مميزات المنصة</a>
           <a href="#faq">الأسئلة الشائعة</a>
-          <Link href="/resources/">المكتبة</Link><Link href="/schools/">دليل المدارس</Link>
+          <Link href="/resources/">المكتبة</Link><Link href="/schools/">دليل المدارس</Link><Link href="/parent/">ولي الأمر</Link>
         </nav>
         <div className="home-header-actions">
           <Link className="home-login" href="/teacher/">دخول المعلم</Link>
@@ -57,7 +57,7 @@ export default function Home() {
         </div>
       </header>
       <nav className="home-mobile-nav" aria-label="روابط سريعة">
-        <a href="#pathways">المراحل</a><a href="#features">المميزات</a><Link href="/schools/">دليل المدارس</Link><Link href="/resources/">المكتبة</Link><a href="#faq">الأسئلة الشائعة</a>
+        <a href="#pathways">المراحل</a><a href="#features">المميزات</a><Link href="/schools/">دليل المدارس</Link><Link href="/resources/">المكتبة</Link><Link href="/parent/">ولي الأمر</Link><a href="#faq">الأسئلة الشائعة</a>
       </nav>
 
       <div id="home-content">
@@ -95,7 +95,7 @@ export default function Home() {
         <section className="home-proof-strip" aria-label="نظرة سريعة على فلوك">
           <div><strong>٣</strong><span>مراحل دراسية مدرسية</span></div>
           <div><strong>٤</strong><span>مسارات تعليمية</span></div>
-          <div><strong>٢</strong><span>بوابتان مستقلتان للطالب والمعلم</span></div>
+          <div><strong>٤</strong><span>مساحات مستقلة للطالب والمعلم وولي الأمر والإدارة</span></div>
           <div><strong>٠</strong><span>رسوم اشتراك للطلاب والمعلمين</span></div>
           <p>تُضاف الاختبارات والمقررات والسجلات تدريجيًا بعد مراجعة مصادرها، ولا تُعرض البيانات غير الموثقة على أنها معتمدة.</p>
         </section>
@@ -161,7 +161,7 @@ export default function Home() {
           <div><Link href="/student/" className="home-primary-btn">ابدأ كطالب <span>←</span></Link><Link href="/teacher/" className="home-cta-teacher">بوابة المعلم</Link></div>
         </section>
       </div>
-      <footer className="home-footer"><Link className="home-brand" href="/"><span className="home-brand-mark">F</span><span><strong>FLOQ</strong><small>فلوك للتعلّم والاختبار</small></span></Link><p>منصة تعليمية عربية مستقلة — © {new Date().getFullYear()} FLOQ</p><div><Link href="/resources/">المكتبة</Link><Link href="/schools/">دليل المدارس</Link><Link href="/support/">الدعم</Link><Link href="/teacher/">المعلمون</Link></div></footer>
+      <footer className="home-footer"><Link className="home-brand" href="/"><span className="home-brand-mark">F</span><span><strong>FLOQ</strong><small>فلوك للتعلّم والاختبار</small></span></Link><p>منصة تعليمية عربية مستقلة — © {new Date().getFullYear()} FLOQ</p><div><Link href="/resources/">المكتبة</Link><Link href="/schools/">دليل المدارس</Link><Link href="/support/">الدعم</Link><Link href="/teacher/">المعلمون</Link><Link href="/parent/">ولي الأمر</Link></div></footer>
     </main>
   );
 }
