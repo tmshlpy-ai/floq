@@ -6,7 +6,7 @@ for (const width of [320, 360, 390, 430, 768]) {
   test(`homepage mobile layout has no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
     await page.goto("./");
-    await expect(page.getByRole("heading", { name: /تعلّم بوضوح/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /كل خطوة في تعلّمك/ })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
