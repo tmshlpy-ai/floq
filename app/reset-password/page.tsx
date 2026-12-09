@@ -49,7 +49,7 @@ export default function ResetPasswordPage() {
             if (alive) setMessage("تعذر تجهيز جلسة الاستعادة للبوابة المطلوبة. اطلب رابط استعادة جديدًا.");
             return;
           }
-          await recoverySupabase.auth.signOut();
+          await recoverySupabase.auth.signOut({ scope: "local" });
           const cleanUrl = new URL(window.location.href);
           ["code", "token_hash", "type"].forEach((key) => cleanUrl.searchParams.delete(key));
           cleanUrl.hash = "";
