@@ -5,6 +5,7 @@ import { join } from "node:path";
 const output = join(process.cwd(), "out");
 const pages = [
   ["الرئيسية", "index.html", false],
+  ["دليل المدارس", "schools/index.html", false],
   ["صفحة 404", "404.html", false],
   ["بوابة الطالب", "student/index.html", true],
   ["بوابة المعلم", "teacher/index.html", true],
