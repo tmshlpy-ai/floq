@@ -116,3 +116,12 @@
 - المصدر: ملف تقييم الأسبوع السابع على نطاق محتوى الوزارة:
   `https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry1/Term1/ClassrHomeAssessmentsTest/Arabic_Sec1_TR1_W7.pdf`
 - الاختبار يغطي موضوعات الأسبوع السابع فقط، وليس كامل الفصل.
+
+
+## Added 2026-12-09 — الصف الثاني الثانوي، اللغة العربية
+- الاختبار: تقييم الأسبوع الأول – الفصل الأول 2026/2027.
+- 20 سؤالًا أصلي الصياغة، 80 اختيارًا، 20 مفتاح إجابة، 30 دقيقة ومحاولتان.
+- النطاق: المعلقات، الطباق والمقابلة، إعراب الفعل المضارع، والتعبير الوظيفي (التعليق والدعوة).
+- المصدر: ملف التقييم الرسمي للأسبوع الأول:
+  `https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry2/Term1/ClassrHomeAssessmentsTest/Arabic_Sec2_TR1_C_W1.pdf`
+- الاختبار يغطي موضوعات الأسبوع الأول فقط، وليس كامل الفصل.
