@@ -1,0 +1,15 @@
+create index if not exists exam_schedule_exam_id_idx on public.exam_schedule (exam_id);
+create index if not exists exam_schedule_teacher_id_idx on public.exam_schedule (teacher_id);
+create index if not exists exam_templates_grade_id_idx on public.exam_templates (grade_id);
+create index if not exists exam_templates_question_bank_id_idx on public.exam_templates (question_bank_id);
+create index if not exists exam_templates_subject_id_idx on public.exam_templates (subject_id);
+create index if not exists issue_reports_user_id_idx on public.issue_reports (user_id);
+create index if not exists platform_feedback_user_id_idx on public.platform_feedback (user_id);
+create index if not exists platform_health_events_user_id_idx on public.platform_health_events (user_id);
+create index if not exists practical_assessments_rubric_id_idx on public.practical_assessments (rubric_id);
+create index if not exists practical_assessments_teacher_id_idx on public.practical_assessments (teacher_id);
+create index if not exists practical_rubrics_teacher_id_idx on public.practical_rubrics (teacher_id);
+create index if not exists teacher_content_submissions_reviewed_by_idx on public.teacher_content_submissions (reviewed_by);
+create index if not exists video_resources_grade_id_idx on public.video_resources (grade_id);
+create index if not exists video_resources_subject_id_idx on public.video_resources (subject_id);
+create index if not exists video_resources_teacher_id_idx on public.video_resources (teacher_id);
