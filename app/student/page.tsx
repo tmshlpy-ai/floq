@@ -625,10 +625,12 @@ export default function StudentPage() {
         .insert({ exam_id: exam.id, student_id: user.id })
         .select("id,started_at")
         .single();
-      const timeout = new Promise<never>((_, reject) =>
-        window.setTimeout(() => reject(new Error("انتهت مهلة الاتصال بالخادم بعد 15 ثانية")), 15000),
-      );
+      let timeoutId: number | undefined;
+      const timeout = new Promise<never>((_, reject) => {
+        timeoutId = window.setTimeout(() => reject(new Error("انتهت مهلة الاتصال بالخادم بعد 15 ثانية")), 15000);
+      });
       const { data, error } = await Promise.race([insertRequest, timeout]) as any;
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
 
       if (error) {
         const reason = error.message || "سبب غير معروف";
