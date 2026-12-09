@@ -15,6 +15,7 @@ type Challenge = { id: string; title: string; metric: "points" | "graded_exams";
 export default function TeacherLearningManager() {
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<string | null>(null);
+  const [universityId, setUniversityId] = useState<string | null>(null);
   const [grades, setGrades] = useState<Grade[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [resources, setResources] = useState<Resource[]>([]);
@@ -50,7 +51,7 @@ export default function TeacherLearningManager() {
   const load = useCallback(async (current: User) => {
     setBusy(true);
     const [profileResult, gradeResult, subjectResult, resourceResult, assignmentResult, submissionResult, challengeResult] = await Promise.all([
-      supabase.from("profiles").select("role").eq("id", current.id).single(),
+      supabase.from("profiles").select("role,university_id").eq("id", current.id).single(),
       supabase.from("grades").select("id,name").order("sort_order"),
       supabase.from("subjects").select("id,name").order("sort_order"),
       supabase.from("learning_resources").select("id,title,resource_type,is_published,approval_status,created_at,grades(name),subjects(name)").eq("teacher_id", current.id).order("created_at", { ascending: false }),
@@ -61,6 +62,7 @@ export default function TeacherLearningManager() {
     setBusy(false);
     const currentRole = profileResult.data?.role ?? null;
     setRole(currentRole);
+    setUniversityId(profileResult.data?.university_id ?? null);
     if (profileResult.error || (currentRole !== "teacher" && currentRole !== "admin")) {
       setMessage("هذه الأدوات متاحة لحساب المعلم المعتمد أو مدير المنصة فقط.");
       return;
@@ -105,7 +107,7 @@ export default function TeacherLearningManager() {
       teacher_id: user.id, grade_id: resourceGrade || null, subject_id: resourceSubject || null,
       title: resourceTitle.trim(), description: resourceDescription.trim() || null, resource_type: resourceType,
       content_url: resourceType === "article" ? null : resourceUrl.trim(), body: resourceType === "article" ? resourceBody.trim() : null,
-      is_published: true, published_at: new Date().toISOString()
+      is_published: true, published_at: new Date().toISOString(), university_id: universityId
     });
     setBusy(false);
     if (error) { setMessage("تعذر نشر الدرس: " + error.message); return; }
@@ -125,7 +127,7 @@ export default function TeacherLearningManager() {
     const { error } = await supabase.from("assignments").insert({
       teacher_id: user.id, grade_id: assignmentGrade || null, subject_id: assignmentSubject || null,
       title: assignmentTitle.trim(), instructions: assignmentInstructions.trim(), due_at: dueAt,
-      max_points: points, is_published: true, published_at: new Date().toISOString()
+      max_points: points, is_published: true, published_at: new Date().toISOString(), university_id: universityId
     });
     setBusy(false);
     if (error) { setMessage("تعذر نشر الواجب: " + error.message); return; }
@@ -160,7 +162,7 @@ export default function TeacherLearningManager() {
     const { error } = await supabase.from("learning_challenges").insert({
       teacher_id: user.id, grade_id: challengeGrade || null, title: challengeTitle.trim(),
       description: challengeDescription.trim(), metric: challengeMetric, goal_value: goal,
-      starts_at: startsAt.toISOString(), ends_at: endsAt.toISOString(), is_published: true
+      starts_at: startsAt.toISOString(), ends_at: endsAt.toISOString(), is_published: true, university_id: universityId
     });
     setBusy(false);
     if (error) { setMessage("تعذر نشر التحدي: " + error.message); return; }
