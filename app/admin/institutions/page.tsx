@@ -104,12 +104,12 @@ export default function AdminInstitutionsPage() {
 
   function parseSchoolCsv(source: string): string[][] {
     const rows: string[][] = []; let row: string[] = []; let cell = ""; let quoted = false;
-    const text = source.replace(/^\\uFEFF/, "");
+    const text = source.replace(/^\uFEFF/, "");
     for (let i = 0; i < text.length; i++) {
       const ch = text[i];
       if (ch === '"') { if (quoted && text[i + 1] === '"') { cell += '"'; i++; } else quoted = !quoted; }
       else if (ch === "," && !quoted) { row.push(cell.trim()); cell = ""; }
-      else if ((ch === "\\n" || ch === "\\r") && !quoted) { if (ch === "\\r" && text[i + 1] === "\\n") i++; row.push(cell.trim()); cell = ""; if (row.some(v => v)) rows.push(row); row = []; }
+      else if ((ch === "\n" || ch === "\r") && !quoted) { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell.trim()); cell = ""; if (row.some(v => v)) rows.push(row); row = []; }
       else cell += ch;
     }
     if (quoted) throw new Error("يوجد اقتباس غير مغلق في ملف CSV.");
@@ -118,7 +118,7 @@ export default function AdminInstitutionsPage() {
   }
 
   function downloadSchoolCsvTemplate() {
-    const csv = "\\uFEFFgovernorate,educational_directorate,school_name,school_type,source_url\\r\\n";
+    const csv = "\uFEFFgovernorate,educational_directorate,school_name,school_type,source_url\r\n";
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = "floq-school-directory-template.csv";
     document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
