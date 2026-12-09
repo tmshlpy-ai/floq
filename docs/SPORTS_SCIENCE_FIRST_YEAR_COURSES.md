@@ -113,6 +113,12 @@ https://b.aun.edu.eg/physical_education/sites/default/files/pdf/TimeTable/First%
 
 الاختبارات التدريبية أسئلة أصلية أُنشئت للتدريب وليست نسخًا من أوراق امتحانات تاريخية. تم ربط اختبارات الجامعات بمعرّف الجامعة والفرقة الأولى في قاعدة البيانات، واختبارات المدارس بالمرحلة التعليمية. يجب أن يراجع مدرس المقرر الأسئلة وفق توصيف المقرر واللائحة السارية قبل اعتمادها كتقييم نهائي.
 
+## أوراق أصلية إضافية من جامعة الزقازيق
+
+تم فتح مصدرين رسميين لجامعة الزقازيق والتحقق من أن المحتوى يعرض نص ورقة الامتحان، لا مجرد جدول:
+- اللغة العربية – الفرقة الأولى بنات – الفصل الأول 2014/2015. ملف PDF يتضمن ورقة الامتحان ونموذج الإجابة: https://news.zu.edu.eg/UploadedFiles/PDF/AR/Ar13122015054108P22304.pdf
+- مسابقات الميدان والمضمار – الفرقة الأولى بنات – الفصل الأول 2016/2017. صفحة الجامعة تعرض أسئلة الورقة ونموذج الإجابة: https://news.zu.edu.eg/ShowDetails/40816/19
+
 ## أرشيف امتحانات جامعية منشورة
 
 - [جامعة بنها – فهرس نماذج الإجابات](https://fphe.bu.edu.eg/component/content/category/32-model-answer?Itemid=781)\n- [بنها – نماذج الفرقة الأولى الفصل الأول 2019/2020](https://mail.fphe.bu.edu.eg/model-answer/2-uncategorised/383-mod-1-answer-2019-2020)\n- [بنها – نماذج الفرقة الأولى الفصل الأول 2021/2022](https://mail.fphe.bu.edu.eg/model-answer/2-uncategorised/231-1-1-2021-2022)\n- [بنها – نماذج الفرقة الأولى الفصل الثاني 2020/2021](https://mail.fphe.bu.edu.eg/model-answer/2-uncategorised/247-1-2-2020-2021)\n- [بنها – نماذج الفرقة الأولى الفصل الأول 2022/2023](https://mail.fphe.bu.edu.eg/index.php/students/model-answer/2-uncategorised/997-model-answer-1-1-2022-2023)\n- [بنها – نماذج الفرقة الأولى الفصل الثاني 2022/2023](https://mail.fphe.bu.edu.eg/index.php/students/model-answer/2-uncategorised/1001-model-answer-1-2-2022-2023)\n- [بنها – نماذج الفصل الأول 2023/2024](https://mail.fphe.bu.edu.eg/model-answer/2-uncategorised/1024-model-answer-1st-term-2023-2024)
