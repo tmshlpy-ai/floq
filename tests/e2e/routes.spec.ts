@@ -68,6 +68,13 @@ test("resource hub provides searchable teacher and content discovery", async ({ 
   await expect(page.getByLabel("فلترة الفيديوهات حسب المادة")).toBeVisible();
 });
 
+test("public university directory renders with searchable map links", async ({ page }) => {
+  await page.goto("universities/");
+  await expect(page.getByRole("heading", { name: "دليل الجامعات والكليات" })).toBeVisible();
+  await expect(page.getByLabel("ابحث عن جامعة أو كلية أو تخصص")).toBeVisible();
+  await expect(page.getByLabel("المحافظة")).toBeVisible();
+});
+
 test("school directory links to all 27 governorates and labels external sources", async ({ page }) => {
   await page.goto("schools/");
   await expect(page.getByRole("heading", { name: "دليل استرشادي لمدارس المحافظات الـ27" })).toBeVisible();
@@ -258,7 +265,7 @@ test("resource directory route renders",async({page})=>{
  await expect(page.getByRole("heading",{name:/دليل الجامعات المصرية/})).toBeVisible();
 });
 
-for(const route of ["student/portfolio/","teacher/tools/","support/","resources/","admin/services/"]){
+for(const route of ["student/portfolio/","teacher/tools/","support/","resources/","universities/","admin/services/"]){
  test(`new service route ${route} has no mobile horizontal overflow`,async({page})=>{
   await page.setViewportSize({width:360,height:800});
   await page.goto(route);
@@ -405,6 +412,7 @@ test("SEO sitemap lists public routes and excludes private portals", async ({ pa
   expect(sitemapResponse.ok()).toBeTruthy();
   const sitemap = await sitemapResponse.text();
   expect(sitemap).toContain("/schools/");
+  expect(sitemap).toContain("/universities/");
   expect(sitemap).toContain("/resources/");
   expect(sitemap).toContain("/support/");
   expect(sitemap).not.toContain("/student/");
