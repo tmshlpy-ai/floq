@@ -15,6 +15,18 @@ type AdminAuditLog = {
   created_at: string;
 };
 
+function getOwnerAdminDeviceToken() {
+  const key = "floq_owner_admin_device_v1";
+  let token = window.localStorage.getItem(key);
+  if (!token) {
+    const bytes = new Uint8Array(32);
+    window.crypto.getRandomValues(bytes);
+    token = Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
+    window.localStorage.setItem(key, token);
+  }
+  return token;
+}
+
 function authErrorArabic(message: string) {
   const value = message.toLowerCase();
   if (value.includes("invalid login credentials")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة. راجع البيانات أو استخدم خيار نسيت كلمة المرور.";
@@ -71,6 +83,27 @@ export default function AdminPage() {
   async function loadAdmin(currentUser: User) {
     setLoading(true);
     setMessage("");
+    let deviceToken = "";
+    try {
+      deviceToken = getOwnerAdminDeviceToken();
+    } catch {
+      setIsAdmin(false);
+      setMessage("تعذر حفظ معرّف جهاز الإدارة في هذا المتصفح. فعّل التخزين المحلي ثم أعد المحاولة.");
+      setLoading(false);
+      return;
+    }
+    const { error: deviceError } = await supabase.rpc("verify_admin_device", {
+      p_device_token: deviceToken,
+      p_device_label: navigator.userAgent,
+    });
+    if (deviceError) {
+      setIsAdmin(false);
+      setUsers([]);
+      setAuditLogs([]);
+      setMessage("تم رفض الوصول إلى لوحة الإدارة: " + deviceError.message);
+      setLoading(false);
+      return;
+    }
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("id,role,display_name")
@@ -258,7 +291,7 @@ export default function AdminPage() {
           <div className="auth-card">
             <span className="feature-icon">🛡️</span>
             <h2>دخول الإدارة</h2>
-            <p className="muted">هذه البوابة للمديرين الذين تم تعيين صلاحيتهم مسبقًا.</p>
+            <p className="muted">هذه البوابة لحساب مالك المنصة فقط، وتُربط تلقائيًا بأول جهاز موثوق يسجل الدخول.</p>
             <label>البريد الإلكتروني</label>
             <input
               className="field"
