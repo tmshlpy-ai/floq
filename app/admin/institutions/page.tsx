@@ -135,8 +135,8 @@ export default function AdminInstitutionsPage() {
         {!teachers.length && <p className="muted">لا توجد حسابات معلمين بعد.</p>}
       </section>
       <section className="panel">
-        <h2>دليل المدارس</h2>
-        <p className="muted">أضف المدرسة أولًا، ثم تحقق من بياناتها قبل إظهارها للطلاب في الاختيارات المعتمدة.</p>
+        <div className="row-between"><h2>دليل المدارس ({schools.length})</h2><span className="pill">{schools.filter(item=>item.verified&&item.active).length} معتمدة · {schools.filter(item=>!item.verified).length} قيد التحقق</span></div>
+        <p className="muted">أضف المدرسة مع رابط مصدر رسمي، ثم اعتمدها بعد التحقق لتظهر كاقتراح أثناء تسجيل الطالب. الدليل حاليًا لا يحتوي على قائمة وطنية مستوردة؛ لا تعتمد اسمًا دون إثبات.</p>
         <label>المحافظة</label><input className="field" value={schoolGovernorate} onChange={e=>setSchoolGovernorate(e.target.value)} />
         <label>الإدارة التعليمية</label><input className="field" value={schoolDirectorate} onChange={e=>setSchoolDirectorate(e.target.value)} />
         <label>اسم المدرسة</label><input className="field" value={schoolName} onChange={e=>setSchoolName(e.target.value)} />
