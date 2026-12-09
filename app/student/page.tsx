@@ -860,7 +860,7 @@ export default function StudentPage() {
             )}
             <button
               className="btn full"
-              disabled={busy || !email || password.length < 8 || (mode === "signup" && !name.trim())}
+              disabled={busy || !email || password.length < (mode === "signup" ? 8 : 6) || (mode === "signup" && !name.trim())}
               onClick={authenticate}
             >
               {busy ? (mode === "signup" ? "جارٍ إنشاء الحساب..." : "جارٍ تسجيل الدخول...") : mode === "login" ? "دخول الطالب" : "إنشاء الحساب"}
