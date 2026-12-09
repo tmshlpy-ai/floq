@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Checkout SMART TEST unified edition
         uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
