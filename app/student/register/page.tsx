@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "../../../lib/supabase";
+import { supabase, recoverySupabase } from "../../../lib/supabase";
 
 type University = { id: string; university: string; governorate: string };
 type Faculty = { id: string; university_id: string; faculty_name: string; branch: string };
@@ -205,12 +205,12 @@ export default function StudentRegistrationPage() {
       educational_directorate: track === "school" ? (directorate.trim() || null) : null,
       grade_id: track === "school" ? gradeId : null,
     };
-    const { data, error: signupError } = await supabase.auth.signUp({
+    const { data, error: signupError } = await recoverySupabase.auth.signUp({
       email: email.trim().toLowerCase(),
       password,
       options: {
         data: metadata,
-        emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/auth/callback/?portal=student&next=%2Fstudent%2F`,
+        emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/reset-password/?portal=student&mode=confirm`,
       },
     });
     setBusy(false);
@@ -220,6 +220,9 @@ export default function StudentRegistrationPage() {
       return;
     }
     if (data.session) {
+      const { error: transferError } = await supabase.auth.setSession({ access_token: data.session.access_token, refresh_token: data.session.refresh_token });
+      await recoverySupabase.auth.signOut({ scope: "local" });
+      if (transferError) { setMessage("تم إنشاء الحساب لكن تعذر تجهيز جلسة الطالب. سجّل الدخول من بوابة الطالب."); return; }
       router.push("/student/");
       router.refresh();
     } else {
