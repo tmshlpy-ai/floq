@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { adminSupabase as supabase } from "../../../lib/supabase";
+import { verifyOwnerAdminDevice } from "../../../lib/admin-device";
 
 type Bank={id:string;title:string;university_id:string|null;academic_year:number|null;grade_id:string|null;created_at:string};
 type Exam={id:string;title:string;status:string;university_id:string|null;academic_year:number|null;target_stage_id:string|null;grade_id:string|null;duration_minutes:number|null;published_at:string|null;exam_questions?:{question_id:string}[]};
@@ -14,6 +15,7 @@ export default function AdminQuestionBanksPage(){
   setLoading(true);setMessage("");
   const {data:{user}}=await supabase.auth.getUser();
   if(!user){setAllowed(false);setMessage("سجّل الدخول من بوابة الإدارة أولًا.");setLoading(false);return;}
+  const deviceCheck=await verifyOwnerAdminDevice(supabase);if(!deviceCheck.ok){setAllowed(false);setMessage("تم رفض الوصول إلى لوحة الإدارة: "+(deviceCheck.error??"تعذر التحقق من الجهاز."));setLoading(false);return;}
   const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).single();
   if(profile?.role!=="admin"){setAllowed(false);setMessage("هذه الصفحة مخصصة لمدير المنصة.");setLoading(false);return;}
   setAllowed(true);
