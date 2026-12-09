@@ -45,6 +45,6 @@ export default function SchoolsDirectoryClient(){
    <div className="schools-governorates">{governorates.map(g=><div key={g} className={counts[g]?"covered":""}><span>{g}</span><strong>{counts[g]?counts[g]+" مدرسة":"قيد الاستكمال"}</strong></div>)}</div>
    <p className="tiny">يمكن للإدارة استيراد ملفات CSV من مصادر المديريات الرسمية بعد مراجعة المصدر والحقول، من لوحة إدارة المؤسسات.</p>
   </section>
-  <section className="schools-source-note"><strong>مصادر التحقق</strong><p>يُراجع كل سجل على رابط رسمي تابع لوزارة التربية والتعليم أو المديرية التعليمية المختصة قبل إظهاره بوصفه موثقًا.</p><a href="https://emis.gov.eg/" target="_blank" rel="noreferrer">بوابة مركز معلومات وزارة التربية والتعليم ↗</a></section>
+  <section className="schools-source-note"><strong>مصادر التحقق</strong><p>يُراجع كل سجل على رابط رسمي تابع لوزارة التربية والتعليم أو المديرية التعليمية المختصة قبل إظهاره بوصفه موثقًا.</p><a href="https://search.emis.gov.eg/" target="_blank" rel="noreferrer">افتح دليل المدارس الرسمي الشامل من وزارة التربية والتعليم ↗</a><p>يمكنك البحث في الدليل الرسمي عن مدارس جميع المحافظات، بينما تعرض فلوك هنا السجلات التي تم التحقق منها وإضافتها إلى قاعدة بياناتها فقط.</p><a href="https://emis.gov.eg/" target="_blank" rel="noreferrer">بوابة مركز معلومات الوزارة ↗</a></section>
  </>;
 }
