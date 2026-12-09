@@ -50,6 +50,27 @@ for(const route of ["student/","teacher/","admin/","student/insights/","student/
  });
 }
 
+
+test("student login accepts legacy passwords shorter than signup minimum", async ({ page }) => {
+  await page.goto("student/");
+  await page.getByLabel("البريد الإلكتروني").fill("student@example.invalid");
+  await page.getByLabel("كلمة المرور").fill("Ab1!xy");
+  await expect(page.getByRole("button", { name: "دخول الطالب" })).toBeEnabled();
+});
+
+test("parent login accepts legacy passwords shorter than signup minimum", async ({ page }) => {
+  await page.goto("parent/");
+  await page.locator('input[type="email"]').fill("parent@example.invalid");
+  await page.locator('input[type="password"]').fill("Ab1!xy");
+  await expect(page.getByRole("button", { name: "دخول" })).toBeEnabled();
+});
+
+test("temporary announcement RPC failure does not block the public homepage", async ({ page }) => {
+  await page.route("**/rpc/get_platform_announcement", route => route.fulfill({ status: 502, body: "temporary gateway error" }));
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: /تعلّم بوضوح/ })).toBeVisible();
+});
+
 test("student sign-in controls are keyboard reachable",async({page})=>{
  await page.goto("student/");
  await page.keyboard.press("Tab");
