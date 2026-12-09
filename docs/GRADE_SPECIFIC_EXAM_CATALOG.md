@@ -90,3 +90,12 @@
 - المصدر المرجعي: كتاب الأداءات والتقييمات الرسمي للوزارة:
   `https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Primary/Primary3/Term1/Book_of_Performance_and_Evaluations/Arabic_prim3_t1_Assmt.pdf`
 - هذا اختبار تدريبي لموضوعات مختارة، وليس تغطية كاملة للفصل.
+
+
+## Added 2026-12-09 — الصف الخامس الابتدائي، اللغة العربية
+- الاختبار: الوحدة الأولى «نيلنا أمانة» – الفصل الأول 2026/2027.
+- 50 سؤالًا أصلي الصياغة، 200 اختيار، 50 مفتاح إجابة، 60 دقيقة ومحاولتان.
+- النطاق: أهمية النيل وحمايته، حل المشكلات، العطاء، المفعول به، همزة القطع وألف الوصل، والرسالة الرسمية.
+- المصدر المرجعي: كتاب الأداءات والتقييمات الرسمي للوزارة:
+  `https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Primary/Primary5/Term1/Book_of_Performance_and_Evaluations/Arabic_prim5_t1_Assmt.pdf`
+- هذا اختبار تدريبي لموضوعات مختارة، وليس تغطية كاملة للفصل.
