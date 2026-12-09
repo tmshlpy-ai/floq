@@ -81,3 +81,12 @@
 - المصدر المرجعي: كتاب الأداءات والتقييمات الرسمي للوزارة:
   `https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Prepratory/Prepratory3/Term1/Book_of_Performance_and_Evaluations/Arabic_prep3_t1_Assmt.pdf`
 - هذا اختبار تدريبي لموضوعات مختارة، وليس تغطية كاملة للفصل.
+
+
+## Added 2026-12-09 — الصف الثالث الابتدائي، اللغة العربية
+- الاختبار: الوحدة الأولى «العمل والأمل» – الفصل الأول 2026/2027.
+- 50 سؤالًا أصلي الصياغة، 200 اختيار، 50 مفتاح إجابة، 60 دقيقة ومحاولتان.
+- النطاق: ازرع نبتة، المثابرة، البطل الخفي، أسرار النجاح، أدوات الاستفهام، أسماء الإشارة، والمقاطع الصوتية.
+- المصدر المرجعي: كتاب الأداءات والتقييمات الرسمي للوزارة:
+  `https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Primary/Primary3/Term1/Book_of_Performance_and_Evaluations/Arabic_prim3_t1_Assmt.pdf`
+- هذا اختبار تدريبي لموضوعات مختارة، وليس تغطية كاملة للفصل.
