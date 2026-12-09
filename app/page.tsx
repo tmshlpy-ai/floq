@@ -1,4 +1,149 @@
+"use client";
+
 import Link from "next/link";
-const features=[["📝","اختبارات تفاعلية","تدرب واختبر مستواك في أي وقت."],["📊","متابعة التقدم","اعرف درجاتك ونقاط القوة التي تحتاج إلى تطوير."],["📚","محتوى منظم","مراحل وصفوف ومواد في مكان واحد."],["🔒","مساحات منفصلة","بوابة الطالب مستقلة عن أدوات المعلم."]];
-export default function Home(){
-  return <main className="shell"><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"FLOQ | فلوك","url":"https://tmshlpy-ai.github.io/floq/","description":"منصة تعليمية عربية مجانية للطلاب والمعلمين في المراحل الابتدائية والإعدادية والثانوية."},{"@type":"WebSite","name":"FLOQ | فلوك","url":"https://tmshlpy-ai.github.io/floq/","inLanguage":"ar"}]})}}/><header className="topbar"><div className="brand"><span className="mark">F</span><span>FLOQ</span></div><span className="pill">منصة تعليمية عربية مجانية</span></header><section className="hero"><span className="eyebrow">التعلّم والاختبارات في مكان واحد</span><h1>كل خطوة في تعلّمك<br/><span className="accent">تصنع فرقًا</span></h1><p className="lead">فلوك مساحة تعليمية للمدارس والجامعات، تساعد الطلاب على التدريب والاختبار، وتمنح المعلمين أدوات لتنظيم الفصول ومتابعة التقدم.</p><div className="hero-actions"><Link className="btn" href="/student">دخول الطالب <span>←</span></Link><Link className="btn btn-light" href="/teacher">دخول المعلم <span>←</span></Link><Link className="btn btn-light" href="/admin/">بوابة الإدارة <span>←</span></Link></div><div className="stats"><div><strong>4</strong><span>مسارات تعليمية</span></div><div><strong>100%</strong><span>مجانية</span></div><div><strong>24/7</strong><span>تعلّم في أي وقت</span></div></div></section><section className="section"><div className="section-heading"><span className="eyebrow">المراحل الدراسية</span><h2>تعليم واختبارات للابتدائي والإعدادي والثانوي</h2><p className="muted">مساحة واحدة للمدارس وكليات علوم الرياضة، تساعد الطالب على التدريب وتساعد المعلم على إعداد الاختبارات ومتابعة النتائج.</p></div><div className="stage-grid"><article className="stage-card"><span className="subject-tag">المرحلة الأولى</span><h3>المرحلة الابتدائية</h3><p>تنظيم الصفوف والمواد والتدرب على الأسئلة المناسبة للمرحلة.</p></article><article className="stage-card"><span className="subject-tag">المرحلة الثانية</span><h3>المرحلة الإعدادية</h3><p>متابعة الاختبارات والدرجات وبناء عادات مذاكرة منتظمة.</p></article><article className="stage-card"><span className="subject-tag">المرحلة الثالثة</span><h3>المرحلة الثانوية</h3><p>تدريب على الاختبارات ومراجعة الأداء حسب المادة والموضوع.</p></article><article className="stage-card"><span className="subject-tag">المسار الجامعي</span><h3>كليات علوم الرياضة</h3><p>مقررات جامعية واختبارات تدريبية مرتبطة بالجامعة والكلية والفرقة الدراسية.</p></article></div></section><section className="section"><div className="section-heading"><span className="eyebrow">ماذا تقدم فلوك؟</span><h2>أدوات بسيطة لتعلّم أفضل</h2></div><div className="feature-grid">{features.map(([icon,title,desc])=><article className="feature" key={title}><span className="feature-icon">{icon}</span><h3>{title}</h3><p>{desc}</p></article>)}</div></section><section className="section faq-section"><div className="section-heading"><span className="eyebrow">أسئلة شائعة</span><h2>كل ما تحتاج معرفته عن منصة فلوك</h2></div><div className="faq-grid"><article className="faq-item"><h3>هل منصة FLOQ مجانية؟</h3><p>نعم، استخدام المنصة التعليمية مجاني للطلاب والمعلمين، مع الالتزام بحدود الخدمات المجانية المتاحة للاستضافة والتشغيل.</p></article><article className="faq-item"><h3>كيف يبدأ الطالب استخدام المنصة؟</h3><p>ينشئ الطالب حسابًا ويختار مساره التعليمي وصفه أو جامعته وكليته وفرقتَه، ثم يدخل إلى الاختبارات المتاحة له.</p></article><article className="faq-item"><h3>ماذا يستطيع المعلم أن يفعل؟</h3><p>يمكن للمعلم إنشاء الفصول وبنوك الأسئلة والاختبارات، ومتابعة المحاولات والنتائج وتحليل أداء الطلاب.</p></article><article className="faq-item"><h3>هل تعمل المنصة على الهاتف؟</h3><p>نعم، واجهات الطالب والمعلم مصممة لتعمل على الهاتف والكمبيوتر من خلال المتصفح.</p></article></div></section><section className="cta"><div><span className="eyebrow">ابدأ الآن</span><h2>اختر مساحتك وابدأ رحلتك</h2><p>واجهة عربية واضحة تعمل على الهاتف والكمبيوتر.</p></div><div className="cta-actions"><Link className="btn" href="/student">أنا طالب</Link><Link className="btn btn-light" href="/teacher">أنا معلم</Link><Link className="btn btn-light" href="/admin/">أنا مدير</Link></div></section><footer className="footer">© {new Date().getFullYear()} FLOQ — فلوك. منصة تعليمية مستقلة.</footer></main>}
+import { useState } from "react";
+
+const pathways = [
+  { icon: "🎒", title: "المرحلة الابتدائية", detail: "تدريب منظم يناسب الصفوف والمواد الأساسية.", tone: "blue" },
+  { icon: "📘", title: "المرحلة الإعدادية", detail: "اختبارات ومراجعات تساعدك تتابع مستواك.", tone: "violet" },
+  { icon: "🎓", title: "المرحلة الثانوية", detail: "تدريب حسب المادة والموضوع والصف الدراسي.", tone: "teal" },
+  { icon: "🏅", title: "كليات علوم الرياضة", detail: "مسار جامعي للمقررات والمهارات والتقييم العملي.", tone: "gold" },
+];
+
+const highlights = [
+  { icon: "🧩", title: "اختبارات متنوعة", detail: "أنواع أسئلة متعددة وتجربة امتحان واضحة." },
+  { icon: "📈", title: "تقدمك بالأرقام", detail: "راجع نتائجك واعرف الموضوعات التي تحتاج إلى تدريب." },
+  { icon: "🗂️", title: "مكتبة تعليمية", detail: "مصادر وشروحات ومحتوى تعليمي منظم." },
+  { icon: "👩‍🏫", title: "مساحة للمعلم", detail: "فصول وبنوك أسئلة وامتحانات وتقارير." },
+];
+
+const faqs = [
+  ["هل استخدام فلوك مجاني؟", "نعم، المنصة موجهة للاستخدام المجاني، مع الالتزام بحدود الخدمات المجانية المتاحة للاستضافة والتشغيل."],
+  ["كيف أبدأ كطالب؟", "أنشئ حسابك من بوابة الطالب، واختر مرحلتك وصفك أو مسارك الجامعي، ثم تصفح الاختبارات والمحتوى المتاح."],
+  ["ماذا تقدم المنصة للمعلم؟", "توفر أدوات لإدارة الفصول وبنوك الأسئلة والاختبارات ومتابعة محاولات الطلاب ونتائجهم."],
+  ["هل يمكن تثبيت فلوك على الهاتف؟", "يمكن تثبيت المنصة على الأجهزة والمتصفحات المدعومة. استخدم زر التثبيت الموجود أسفل الصفحة أو تعليمات المتصفح."],
+];
+
+export default function Home() {
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  return (
+    <main className="home-shell">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "EducationalOrganization", name: "FLOQ | فلوك", url: "https://tmshlpy-ai.github.io/floq/", description: "منصة تعليمية عربية مجانية للطلاب والمعلمين في المراحل الابتدائية والإعدادية والثانوية وكليات علوم الرياضة." },
+          { "@type": "WebSite", name: "FLOQ | فلوك", url: "https://tmshlpy-ai.github.io/floq/", inLanguage: "ar" }
+        ]
+      }) }} />
+      <a className="home-skip" href="#home-content">انتقل إلى المحتوى</a>
+      <header className="home-header">
+        <Link className="home-brand" href="/" aria-label="فلوك - الصفحة الرئيسية">
+          <span className="home-brand-mark">F</span>
+          <span><strong>FLOQ</strong><small>فلوك للتعلّم والاختبار</small></span>
+        </Link>
+        <nav className="home-nav" aria-label="القائمة الرئيسية">
+          <a href="#pathways">المراحل الدراسية</a>
+          <a href="#features">مميزات المنصة</a>
+          <a href="#faq">الأسئلة الشائعة</a>
+          <Link href="/resources/">المكتبة والدليل</Link>
+        </nav>
+        <div className="home-header-actions">
+          <Link className="home-login" href="/teacher/">دخول المعلم</Link>
+          <Link className="home-header-cta" href="/student/">ابدأ كطالب <span aria-hidden="true">←</span></Link>
+        </div>
+      </header>
+
+      <div id="home-content">
+        <section className="home-hero">
+          <div className="home-hero-copy">
+            <span className="home-kicker"><i /> منصة تعليمية عربية متكاملة</span>
+            <h1>تعلّم بوضوح.<br /><em>اختبر قدراتك.</em><br />وتقدّم بثقة.</h1>
+            <p>فلوك تجمع التعلّم والاختبارات ومتابعة الأداء في مساحة واحدة، بتجربة بسيطة للطالب وأدوات عملية للمعلم.</p>
+            <div className="home-hero-actions">
+              <Link className="home-primary-btn" href="/student/">ابدأ رحلتك التعليمية <span aria-hidden="true">←</span></Link>
+              <Link className="home-secondary-btn" href="/teacher/">أنا معلم</Link>
+            </div>
+            <div className="home-trust-row">
+              <span><b>✓</b> واجهة عربية</span>
+              <span><b>✓</b> مناسبة للهاتف</span>
+              <span><b>✓</b> استخدام مجاني</span>
+            </div>
+          </div>
+          <div className="home-hero-art" aria-label="مساحة تعليمية رقمية" role="img">
+            <div className="home-art-orbit orbit-one" /><div className="home-art-orbit orbit-two" />
+            <div className="home-art-card home-art-main">
+              <div className="home-art-card-top"><span className="home-art-logo">F</span><span>رحلتك التعليمية</span><span className="home-art-live">● متاح</span></div>
+              <div className="home-art-title">خطوة صغيرة كل يوم</div>
+              <div className="home-art-subtitle">تعلّم • تدرب • راجع تقدمك</div>
+              <div className="home-art-progress"><span /></div>
+              <div className="home-art-bottom"><span>الاستمرار يصنع الفرق</span><strong>+1 خطوة</strong></div>
+            </div>
+            <div className="home-float-card float-top"><span>📝</span><div><strong>اختبارات تفاعلية</strong><small>تدرّب في أي وقت</small></div></div>
+            <div className="home-float-card float-bottom"><span>📊</span><div><strong>تابع تقدمك</strong><small>نتائجك في مكان واحد</small></div></div>
+            <div className="home-art-dot dot-one" /><div className="home-art-dot dot-two" />
+          </div>
+          <div className="home-hero-glow" />
+        </section>
+
+        <section className="home-pathways home-section" id="pathways">
+          <div className="home-section-heading">
+            <span className="home-overline">مساراتك التعليمية</span>
+            <h2>مساحة تناسب مرحلتك</h2>
+            <p>ابدأ من المسار المناسب لك، واستكشف ما هو متاح من اختبارات ومصادر تعليمية.</p>
+          </div>
+          <div className="home-pathway-grid">
+            {pathways.map((item) => <article className={`home-pathway-card tone-${item.tone}`} key={item.title}>
+              <span className="home-pathway-icon" aria-hidden="true">{item.icon}</span>
+              <div><h3>{item.title}</h3><p>{item.detail}</p></div>
+              <Link href="/student/" aria-label={`استكشف ${item.title}`}>استكشف المسار <span aria-hidden="true">←</span></Link>
+            </article>)}
+          </div>
+        </section>
+
+        <section className="home-features home-section" id="features">
+          <div className="home-section-heading">
+            <span className="home-overline">كل أدواتك في مكان واحد</span>
+            <h2>تجربة تعليمية مصممة لتسهّل عليك</h2>
+            <p>من أول تسجيل الدخول إلى متابعة النتائج، كل شيء مرتب وواضح.</p>
+          </div>
+          <div className="home-feature-grid">
+            {highlights.map((item, index) => <article className="home-feature-card" key={item.title}>
+              <span className="home-feature-number">0{index + 1}</span>
+              <span className="home-feature-icon" aria-hidden="true">{item.icon}</span>
+              <h3>{item.title}</h3><p>{item.detail}</p>
+            </article>)}
+          </div>
+          <div className="home-feature-links">
+            <Link href="/student/past-exams/">أرشيف الامتحانات السابقة <span>←</span></Link>
+            <Link href="/resources/">مكتبة الفيديوهات والمصادر <span>←</span></Link>
+            <Link href="/support/">تواصل وبلّغ عن مشكلة <span>←</span></Link>
+          </div>
+        </section>
+
+        <section className="home-roles">
+          <div className="home-roles-copy"><span className="home-overline">كل شخص له مساحته</span><h2>بوابة الطالب وبوابة المعلم، كل واحدة بتجربتها.</h2><p>الطالب يركز على التعلّم والاختبارات والنتائج. والمعلم يدير فصوله وأسئلته ومحتواه وتقاريره من مساحة مستقلة.</p></div>
+          <div className="home-role-cards">
+            <Link href="/student/" className="home-role-card"><span>🎒</span><div><strong>مساحة الطالب</strong><small>اختباراتك، نتائجك، إنجازاتك</small></div><b>←</b></Link>
+            <Link href="/teacher/" className="home-role-card"><span>👩‍🏫</span><div><strong>مساحة المعلم</strong><small>فصولك، أسئلتك، تقاريرك</small></div><b>←</b></Link>
+          </div>
+        </section>
+
+        <section className="home-faq home-section" id="faq">
+          <div className="home-section-heading"><span className="home-overline">إجابات سريعة</span><h2>أسئلة بتدور في بالك؟</h2><p>معلومات مختصرة تساعدك تبدأ.</p></div>
+          <div className="home-faq-list">
+            {faqs.map(([question, answer], index) => <article className={openFaq === index ? "home-faq-item is-open" : "home-faq-item"} key={question}>
+              <button type="button" aria-expanded={openFaq === index} onClick={() => setOpenFaq(openFaq === index ? null : index)}><span>{question}</span><b aria-hidden="true">{openFaq === index ? "−" : "+"}</b></button>
+              {openFaq === index && <p>{answer}</p>}
+            </article>)}
+          </div>
+        </section>
+
+        <section className="home-final-cta">
+          <div><span className="home-overline">ابدأ من هنا</span><h2>مستقبلك الدراسي يستحق بداية منظمة.</h2><p>انضم إلى فلوك وابدأ بخطوتك التالية.</p></div>
+          <div><Link href="/student/" className="home-primary-btn">ابدأ كطالب <span>←</span></Link><Link href="/teacher/" className="home-cta-teacher">بوابة المعلم</Link></div>
+        </section>
+      </div>
+      <footer className="home-footer"><Link className="home-brand" href="/"><span className="home-brand-mark">F</span><span><strong>FLOQ</strong><small>فلوك للتعلّم والاختبار</small></span></Link><p>منصة تعليمية عربية مستقلة — © {new Date().getFullYear()} FLOQ</p><div><Link href="/resources/">المكتبة</Link><Link href="/support/">الدعم</Link><Link href="/teacher/">المعلمون</Link></div></footer>
+    </main>
+  );
+}
