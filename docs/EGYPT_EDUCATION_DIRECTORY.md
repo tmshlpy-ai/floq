@@ -26,7 +26,7 @@ The registration wizard is available at `/student/register/`. The student login 
 - Student numbers are not exposed in public directory queries.
 
 ## Initial university faculty data
-The first 21 faculty/branch rows are seeded from Tanta University's official faculty directory:
+The initial faculty/branch set used Tanta University's official faculty directory as a starting reference. Institution-specific URLs must be reconciled against each university's own current official source; the Assiut Faculty of Sport Sciences row now points to its own official faculty site:
 https://phy.tanta.edu.eg/unit_labs/faclts.aspx
 
 The list is a useful official starting point, not a guarantee that every faculty name, current naming convention, or branch arrangement has been reconciled against each university's own current admissions rules. Administrators should verify names, branch availability, and official URLs before treating any new row as approved.
@@ -115,3 +115,8 @@ These numbers are **aggregate statistics only**. They do not identify individual
 - Individual school records verified and stored in FLOQ (currently 11, Kafr El Sheikh only).
 
 Do not use aggregate totals as a substitute for a school-name export. Continue importing individual school names only from traceable official records or an approved Ministry/directorate dataset.
+
+
+## Assiut University course source and review queue
+
+The Assiut faculty record now points to its own official site: https://b.aun.edu.eg/physical_education/. Its official internal bylaws PDF publishes a first-year bachelor's plan with semester-by-semester courses (Article 18): https://b.aun.edu.eg/physical_education/sites/default/files/pdf/firesst.pdf. Ten first-year semester-two courses were added to `institution_courses` with `source_status='needs_review'` and `active=false`. Together with nine earlier first-semester records from the 2024/2025 schedule, Assiut has 19 review-only course records. None are visible as active courses until the current 2026/2027 plan is confirmed by the college.
