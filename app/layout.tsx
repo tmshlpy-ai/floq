@@ -15,6 +15,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://tmshlpy-ai.github.io/floq/" },
   openGraph: { title: "FLOQ | فلوك", description: "منصة تعليمية عربية مجانية للطلاب والمعلمين في المدارس وكليات علوم الرياضة.", url: "https://tmshlpy-ai.github.io/floq/", siteName: "FLOQ | فلوك", locale: "ar_EG", type: "website" },
   twitter: { card: "summary", title: "FLOQ | فلوك", description: "منصة تعليمية عربية مجانية للمدارس والجامعات والطلاب والمعلمين." },
-  icons: { icon: "/floq/icon.svg", apple: "/floq/icon.svg" },
+  icons: { icon: [{ url: "/floq/icon-192.png", sizes: "192x192", type: "image/png" }, { url: "/floq/icon-512.png", sizes: "512x512", type: "image/png" }, { url: "/floq/icon.svg", sizes: "any", type: "image/svg+xml" }], apple: "/floq/icon-192.png" },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="ar" dir="rtl"><body><PlatformAnnouncement />{children}<AppearanceToggle /><PWAInstallButton /><ServiceWorkerRegistration /></body></html>; }
