@@ -263,7 +263,7 @@ body{background:radial-gradient(ellipse at 12% 0%,#e9efff 0,transparent 34%),lin
 .home-brand-mark{display:grid;place-items:center;width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#5276e5,#263f9e);color:#fff;font-size:23px;font-weight:900;box-shadow:0 9px 22px #3456c533}
 .home-brand>span:last-child{display:flex;flex-direction:column;line-height:1.2}
 .home-brand strong{font-size:19px;letter-spacing:.4px;color:#203456}
-.home-brand small{margin-top:4px;color:#77849a;font-size:10px;font-weight:700}
+.home-brand small{margin-top:4px;color:#5b687e;font-size:10px;font-weight:700}
 .home-nav{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,28px);flex-wrap:wrap}
 .home-nav a,.home-login{color:#53627b;font-size:13px;font-weight:800;transition:color .18s}
 .home-nav a:hover,.home-login:hover{color:var(--home-blue)}
@@ -290,15 +290,15 @@ body{background:radial-gradient(ellipse at 12% 0%,#e9efff 0,transparent 34%),lin
 .home-art-logo{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#eaf0ff;color:#3456c5;font-size:17px;font-weight:900}
 .home-art-live{margin-right:auto;color:#14936f;font-size:10px}
 .home-art-title{margin-top:27px;color:#21375d;font-size:23px;font-weight:900}
-.home-art-subtitle{margin-top:5px;color:#8490a4;font-size:11px}
+.home-art-subtitle{margin-top:5px;color:#5b687e;font-size:11px}
 .home-art-progress{height:9px;margin-top:27px;border-radius:99px;background:#e9eef7;overflow:hidden}
 .home-art-progress span{display:block;width:72%;height:100%;border-radius:99px;background:linear-gradient(90deg,#4d72dc,#23b39a)}
-.home-art-bottom{display:flex;justify-content:space-between;gap:12px;margin-top:14px;color:#7c899d;font-size:10px}
+.home-art-bottom{display:flex;justify-content:space-between;gap:12px;margin-top:14px;color:#5b687e;font-size:10px}
 .home-art-bottom strong{color:#3e5fc7}
 .home-float-card{position:absolute;z-index:3;display:flex;align-items:center;gap:10px;padding:12px 15px;border:1px solid #e6ebf4;border-radius:15px;background:#fff;box-shadow:0 13px 32px #1e37651c}
 .home-float-card>span{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:#eef2ff;font-size:19px}
 .home-float-card div{display:flex;flex-direction:column;gap:3px}
-.home-float-card strong{color:#2a3e61;font-size:11px}.home-float-card small{color:#8490a4;font-size:9px}
+.home-float-card strong{color:#2a3e61;font-size:11px}.home-float-card small{color:#5b687e;font-size:9px}
 .float-top{top:39px;right:-3px}.float-bottom{bottom:34px;left:-7px}.float-bottom>span{background:#e7f8f2}
 .home-art-dot{position:absolute;width:11px;height:11px;border-radius:50%;background:#3e62cd;box-shadow:0 0 0 7px #3e62cd17}
 .dot-one{top:60px;left:36px}.dot-two{right:30px;bottom:54px;width:7px;height:7px;background:#22aa8e;box-shadow:0 0 0 6px #22aa8e1c}
@@ -318,10 +318,10 @@ body{background:radial-gradient(ellipse at 12% 0%,#e9efff 0,transparent 34%),lin
 .home-features{margin-top:18px;padding:60px clamp(16px,3vw,35px);border:1px solid #e8edf6;border-radius:27px;background:linear-gradient(140deg,#f8faff,#f1f5ff)}
 .home-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .home-feature-card{position:relative;min-height:205px;padding:23px;border:1px solid #e7ecf5;border-radius:18px;background:#fff}
-.home-feature-number{position:absolute;top:18px;left:19px;color:#e1e7f2;font-size:20px;font-weight:900}
+.home-feature-number{position:absolute;top:18px;left:19px;color:#536b94;font-size:20px;font-weight:900}
 .home-feature-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#eff3ff;font-size:22px}
 .home-feature-card h3{margin:17px 0 6px;color:#2b3e60;font-size:14px;font-weight:900}
-.home-feature-card p{margin:0;color:#7c899d;font-size:11px;line-height:1.9}
+.home-feature-card p{margin:0;color:#5b687e;font-size:11px;line-height:1.9}
 .home-feature-links{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:22px}
 .home-feature-links a{padding:10px 13px;border:1px solid #dfe6f4;border-radius:11px;background:#fff;color:#4761b6;font-size:11px;font-weight:900}
 .home-roles{display:grid;grid-template-columns:1fr .9fr;align-items:center;gap:35px;padding:65px 5%}
@@ -331,14 +331,14 @@ body{background:radial-gradient(ellipse at 12% 0%,#e9efff 0,transparent 34%),lin
 .home-role-card{display:flex;align-items:center;gap:14px;padding:17px;border:1px solid #e3eaf4;border-radius:16px;background:#fff;box-shadow:0 9px 26px #20385a0b}
 .home-role-card>span{display:grid;place-items:center;width:47px;height:47px;border-radius:14px;background:#eef3ff;font-size:23px}
 .home-role-card div{display:flex;flex:1;flex-direction:column;gap:4px}
-.home-role-card strong{color:#2a3e61;font-size:13px}.home-role-card small{color:#7c899d;font-size:10px}
+.home-role-card strong{color:#2a3e61;font-size:13px}.home-role-card small{color:#5b687e;font-size:10px}
 .home-role-card>b{color:#4160c1}
 .home-faq{max-width:860px;margin:0 auto}
 .home-faq-list{display:grid;gap:10px}
 .home-faq-item{padding:0 18px;border:1px solid #e4eaf3;border-radius:14px;background:#fff}
 .home-faq-item button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:58px;padding:12px 0;border:0;background:transparent;color:#2d4163;text-align:right;font-size:13px;font-weight:900}
 .home-faq-item button b{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:9px;background:#eef2ff;color:#3c5dc4;font-size:18px}
-.home-faq-item p{margin:0;padding:0 0 17px;color:#728097;font-size:12px;line-height:1.95}
+.home-faq-item p{margin:0;padding:0 0 17px;color:#5b687e;font-size:12px;line-height:1.95}
 .home-final-cta{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:25px 0 42px;padding:32px clamp(20px,4vw,48px);border-radius:23px;background:linear-gradient(115deg,#1e347d,#3e60c7);box-shadow:0 18px 42px #263f9d24}
 .home-final-cta h2{color:#fff;font-size:clamp(22px,2.8vw,31px)}.home-final-cta p{color:#e0e8ff}
 .home-final-cta .home-overline{color:#c9d6ff}
