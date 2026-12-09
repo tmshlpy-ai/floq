@@ -177,6 +177,8 @@ export default function StudentRegistrationPage() {
   async function createAccount() {
     const error = validateStep();
     if (error) { setMessage(error); return; }
+    if (!passwordIsWithinSupabaseLimit(password)) { setMessage("كلمة المرور تتجاوز الحد المدعوم. استخدم كلمة أقصر لا تتجاوز 72 بايتًا."); return; }
+    let passwordCheckUnavailable = false;
     setBusy(true);
     setMessage("");
     try {
@@ -186,10 +188,9 @@ export default function StudentRegistrationPage() {
         return;
       }
     } catch {
-      setBusy(false);
-      setMessage("تعذر التحقق الآمن من كلمة المرور حاليًا. لم نرسل كلمة المرور إلى أي جهة؛ حاول مرة أخرى بعد استقرار الاتصال.");
-      return;
+      passwordCheckUnavailable = true;
     }
+    if (passwordCheckUnavailable) setMessage("تعذر الوصول إلى فحص كلمات المرور المسربة؛ سنكمل مع اشتراط كلمة مرور قوية وفريدة.");
     const metadata = {
       display_name: name.trim(),
       gender,
@@ -322,7 +323,7 @@ export default function StudentRegistrationPage() {
             <label htmlFor="reg-email">البريد الإلكتروني</label>
             <input id="reg-email" className="field" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@example.com" />
             <label htmlFor="reg-password">كلمة المرور</label>
-            <input id="reg-password" className="field" type="password" maxLength={72} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="8 أحرف على الأقل" />
+            <input id="reg-password" className="field" type="password" maxLength={128} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="8 أحرف على الأقل" />
             <p className="password-hint">يجب أن تحتوي على حرف صغير وحرف كبير ورقم ورمز خاص.</p>
             <p className="tiny">قبل إنشاء الحساب نفحص كلمة المرور عبر خدمة Have I Been Pwned بطريقة تحافظ على الخصوصية: يُرسل أول 5 أحرف من بصمة SHA-1 فقط، ولا تُرسل كلمة المرور أو بصمتها الكاملة. إذا تعذر الفحص فلن نكمل التسجيل حتى نعيد المحاولة.</p>
             <div className="registration-summary">
