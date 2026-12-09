@@ -45,7 +45,7 @@ export default function Home() {
           <a href="#pathways">المراحل الدراسية</a>
           <a href="#features">مميزات المنصة</a>
           <a href="#faq">الأسئلة الشائعة</a>
-          <Link href="/resources/">المكتبة والدليل</Link>
+          <Link href="/resources/">المكتبة</Link><Link href="/schools/">دليل المدارس</Link>
         </nav>
         <div className="home-header-actions">
           <Link className="home-login" href="/teacher/">دخول المعلم</Link>
@@ -115,7 +115,7 @@ export default function Home() {
           </div>
           <div className="home-feature-links">
             <Link href="/student/past-exams/">أرشيف الامتحانات السابقة <span>←</span></Link>
-            <Link href="/resources/">مكتبة الفيديوهات والمصادر <span>←</span></Link>
+            <Link href="/resources/">مكتبة الفيديوهات والمصادر <span>←</span></Link><Link href="/schools/">دليل المدارس المصرية <span>←</span></Link>
             <Link href="/support/">تواصل وبلّغ عن مشكلة <span>←</span></Link>
           </div>
         </section>
@@ -143,7 +143,7 @@ export default function Home() {
           <div><Link href="/student/" className="home-primary-btn">ابدأ كطالب <span>←</span></Link><Link href="/teacher/" className="home-cta-teacher">بوابة المعلم</Link></div>
         </section>
       </div>
-      <footer className="home-footer"><Link className="home-brand" href="/"><span className="home-brand-mark">F</span><span><strong>FLOQ</strong><small>فلوك للتعلّم والاختبار</small></span></Link><p>منصة تعليمية عربية مستقلة — © {new Date().getFullYear()} FLOQ</p><div><Link href="/resources/">المكتبة</Link><Link href="/support/">الدعم</Link><Link href="/teacher/">المعلمون</Link></div></footer>
+      <footer className="home-footer"><Link className="home-brand" href="/"><span className="home-brand-mark">F</span><span><strong>FLOQ</strong><small>فلوك للتعلّم والاختبار</small></span></Link><p>منصة تعليمية عربية مستقلة — © {new Date().getFullYear()} FLOQ</p><div><Link href="/resources/">المكتبة</Link><Link href="/schools/">دليل المدارس</Link><Link href="/support/">الدعم</Link><Link href="/teacher/">المعلمون</Link></div></footer>
     </main>
   );
 }
