@@ -155,16 +155,18 @@ export default function TeacherPage(){
    if(await isLeakedPassword(password)){setBusy(false);setMessage("كلمة المرور ظهرت في تسريبات سابقة. اختر كلمة مرور مختلفة.");return;}
   } catch {setBusy(false);setMessage("تعذر التحقق الآمن من كلمة المرور حاليًا. لم نرسل كلمة المرور؛ حاول مرة أخرى بعد استقرار الاتصال.");return;}
   setMessage("");
+  window.localStorage.setItem("floq-auth-flow", JSON.stringify({portal:"teacher",mode:"confirm"}));
   const {data,error}=await recoverySupabase.auth.signUp({
    email:email.trim(),
    password,
-   options:{data:{display_name:displayName.trim()},emailRedirectTo:`${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/reset-password/?portal=teacher&mode=confirm`}
+   options:{data:{display_name:displayName.trim()},emailRedirectTo:`${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/reset-password/`}
   });
   setBusy(false);
-  if(error){setMessage(authErrorArabic(error.message));return;}
+  if(error){window.localStorage.removeItem("floq-auth-flow");setMessage(authErrorArabic(error.message));return;}
   if(data.user&&data.session){
    const {error:transferError}=await supabase.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
    await recoverySupabase.auth.signOut({scope:"local"});
+   window.localStorage.removeItem("floq-auth-flow");
    if(transferError){setMessage("تم إنشاء الحساب لكن تعذر تجهيز جلسة المعلم. سجّل الدخول من بوابة المعلم.");return;}
    void supabase.rpc("record_floq_auth_event",{p_action:"signup_completed"});
    setUser(data.user);
@@ -184,8 +186,10 @@ export default function TeacherPage(){
  async function sendPasswordReset(){
   if(!email.trim()){setMessage("اكتب البريد الإلكتروني أولًا لاستلام رابط الاستعادة.");return;}
   setBusy(true);setMessage("");
-  const {error}=await recoverySupabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:"https://tmshlpy-ai.github.io/floq/reset-password/?portal=teacher"});
+  window.localStorage.setItem("floq-auth-flow", JSON.stringify({portal:"teacher",mode:"reset"}));
+  const {error}=await recoverySupabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:"https://tmshlpy-ai.github.io/floq/reset-password/"});
   setBusy(false);
+  if(error)window.localStorage.removeItem("floq-auth-flow");
   setMessage(error?"تعذر إرسال رابط الاستعادة: "+error.message:"إذا كان البريد مسجلًا، فسيصلك رابط إعادة تعيين كلمة المرور. افحص البريد والرسائل غير المرغوب فيها.");
  }
  async function logout(){await supabase.rpc("record_floq_auth_event",{p_action:"logout_requested"});await supabase.auth.signOut({ scope: "local" });setProfile(null);}
