@@ -389,3 +389,7 @@ body{background:radial-gradient(ellipse at 12% 0%,#e9efff 0,transparent 34%),lin
 .schools-source-note p{color:var(--muted);line-height:1.8}
 @media(max-width:700px){.schools-filters{grid-template-columns:1fr}.schools-governorates{grid-template-columns:repeat(2,minmax(0,1fr))}.schools-item{align-items:flex-start}.schools-item-source{font-size:10px}}
 @media(max-width:380px){.schools-summary{gap:7px}.schools-summary>div{padding:12px}.schools-summary strong{font-size:21px}.schools-summary span{font-size:10px}.schools-governorates{grid-template-columns:1fr}}
+
+/* Keep the PWA install affordance opposite the persistent theme toggle */
+.pwa-install-wrap{right:18px;left:auto}
+@media(max-width:560px){.pwa-install-wrap{right:12px;left:auto}}
