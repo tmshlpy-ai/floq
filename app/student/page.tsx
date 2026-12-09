@@ -340,12 +340,12 @@ export default function StudentPage() {
     }
     setMessage("");
     const request = mode === "signup"
-      ? supabase.auth.signUp({
+      ? recoverySupabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
             data: { display_name: name.trim() },
-            emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/auth/callback/?portal=student&next=%2Fstudent%2F`,
+            emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || "/floq"}/reset-password/?portal=student&mode=confirm`,
           },
         })
       : supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -367,8 +367,13 @@ export default function StudentPage() {
       setMessage(authMessage(response.error));
       return;
     }
+    if (mode === "signup" && response.data.session) {
+      const { error: transferError } = await supabase.auth.setSession({ access_token: response.data.session.access_token, refresh_token: response.data.session.refresh_token });
+      await recoverySupabase.auth.signOut({ scope: "local" });
+      if (transferError) { setMessage("تم إنشاء الحساب لكن تعذر تجهيز جلسة الطالب. سجّل الدخول من بوابة الطالب."); return; }
+    }
     if (mode === "signup" && !response.data.session) {
-      setMessage("تم إنشاء الحساب. يمكنك تسجيل الدخول بالبريد الإلكتروني وكلمة المرور.");
+      setMessage("تم إنشاء الحساب. افتح بريدك واضغط رابط التأكيد؛ سيعيدك تلقائيًا إلى بوابة الطالب.");
       return;
     }
     setMessage(mode === "signup" ? "تم إنشاء الحساب بنجاح." : "تم تسجيل الدخول بنجاح.");
