@@ -61,6 +61,8 @@ function authMessage(error: { message?: string; status?: number } | null | undef
   if (value.includes("already confirmed")) return "هذا البريد مؤكد بالفعل. سجّل الدخول بدلًا من طلب رسالة تأكيد جديدة.";
   if (value.includes("invalid login credentials")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
   if (value.includes("email not confirmed")) return "لم يتم تأكيد البريد الإلكتروني بعد. افتح رسالة التأكيد ثم حاول تسجيل الدخول.";
+  if (value.includes("over_email_send_rate_limit") || value.includes("email rate limit exceeded")) return "تم بلوغ حد رسائل البريد في الخدمة الحالية (رسالتان في الساعة للمشروع). انتظر ساعة قبل المحاولة، ويلزم تفعيل SMTP مخصص لإرسال رسائل الطلاب بصورة منتظمة.";
+  if (value.includes("email_address_not_authorized") || value.includes("email address not authorized")) return "خدمة البريد الافتراضية لا تسمح بإرسال رسائل التأكيد لهذا العنوان. يلزم تفعيل SMTP مخصص قبل تسجيل حسابات عامة.";
   if (value.includes("rate limit") || value.includes("too many requests")) return "طلبات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.";
   if (value.includes("network") || value.includes("fetch")) return "تعذر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.";
   return "تعذر إكمال العملية حاليًا. راجع البيانات والاتصال ثم حاول مرة أخرى.";
