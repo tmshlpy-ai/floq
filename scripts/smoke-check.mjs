@@ -63,3 +63,5 @@ console.log("نجحت اختبارات الصفحات وSEO وملفات PWA ا�
 assert.match(home, /home-hero/, "الواجهة الرئيسية الجديدة غير موجودة");
 assert.match(home, /home-pathway-grid/, "مسارات التعليم غير موجودة في الرئيسية");
 assert.match(readFileSync(join(output, "manifest.webmanifest"), "utf8"), /"display":\s*"standalone"/, "إعداد التثبيت المستقل غير موجود");
+assert.ok(existsSync(join(output, "icon-192.png")), "أيقونة PWA بقياس 192 غير موجودة");
+assert.ok(existsSync(join(output, "icon-512.png")), "أيقونة PWA بقياس 512 غير موجودة");
