@@ -64,6 +64,8 @@ test("resource hub provides searchable teacher and content discovery", async ({ 
   await page.goto("resources/");
   await expect(page.getByLabel("ابحث عن معلم أو تخصص")).toBeVisible();
   await expect(page.getByLabel("ابحث في المحتوى التعليمي")).toBeVisible();
+  await expect(page.getByLabel("فلترة الفيديوهات حسب الصف")).toBeVisible();
+  await expect(page.getByLabel("فلترة الفيديوهات حسب المادة")).toBeVisible();
 });
 
 test("school directory links to all 27 governorates and labels external sources", async ({ page }) => {
