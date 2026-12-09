@@ -36,6 +36,10 @@ export default function Home() {
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("home") === "1") return;
+    if (window.location.hostname.includes("smart-test-teacher-panel")) {
+      router.replace("/teacher/");
+      return;
+    }
     let active = true;
 
     async function openSavedPortal() {
