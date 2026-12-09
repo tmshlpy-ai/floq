@@ -160,3 +160,9 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - Applied indexes for the 15 foreign keys flagged by the Supabase performance advisor, including schedule, templates, reports, practical assessments, teacher submissions, and video resources.
 - The security advisor still reports the native Supabase Auth leaked-password protection warning because it is unavailable on the Free plan; app-level k-anonymity screening is enabled as a compensating control.
 - RLS-enabled tables in the private schema and the parent-link/application tables intentionally have no direct client policies; access is restricted to trusted database functions/RPCs. Do not add broad client policies to silence an informational lint.
+
+
+## Scheduled exam offline-sync grace — 2026-12-09
+- The student timer now uses the earlier of the exam duration deadline and the scheduled closing time.
+- Answer writes are blocked after the scheduled closing time plus a 15-minute reconnection window. The UI auto-submits at the close; the grace exists only so locally cached answers can sync after a brief outage.
+- Final submission after the scheduled close is marked `expired` by the database, even when the saved answers are graded. A real-device airplane-mode test remains mandatory to validate the complete flow.
