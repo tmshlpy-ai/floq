@@ -15,5 +15,5 @@ test("browser compatibility: public homepage and primary navigation", async ({ p
 test("browser compatibility: PWA manifest and service worker", async ({ page }) => {
   await page.goto("./");
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", /manifest\.webmanifest/);
-  await page.waitForFunction(async () => Boolean(await navigator.serviceWorker.getRegistration(APP_BASE_PATH + "/")), null, { timeout: 15000 });
+  await page.waitForFunction(async (basePath) => Boolean(await navigator.serviceWorker.getRegistration(basePath + "/")), APP_BASE_PATH, { timeout: 15000 });
 });

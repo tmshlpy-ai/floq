@@ -143,7 +143,7 @@ export default function AdminPage() {
     setLoading(true);
     setMessage("");
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}${document.querySelector('link[rel="manifest"]')?.getAttribute("href")?.replace(/\/manifest\.webmanifest(?:\?.*)?$/, "") || ""}/reset-password/?portal=admin`,
+      redirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/reset-password/?portal=admin`,
     });
     setLoading(false);
     setMessage(error

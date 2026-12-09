@@ -29,6 +29,7 @@ jobs:
     env:
       GITHUB_PAGES: "true"
       NEXT_BASE_PATH: "/floq/smart-test"
+      NEXT_PUBLIC_BASE_PATH: "/floq/smart-test"
       NEXT_PUBLIC_SITE_URL: "https://tmshlpy-ai.github.io/floq/smart-test/"
     steps:
       - name: Checkout

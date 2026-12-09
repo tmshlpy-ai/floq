@@ -8,8 +8,7 @@ export default function ServiceWorkerRegistration() {
     update();
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
-    const manifestHref = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')?.getAttribute("href") ?? "";
-    const basePath = manifestHref.replace(/\/manifest\.webmanifest(?:\?.*)?$/, "").replace(/\/$/, "");
+    const basePath = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
     if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
       navigator.serviceWorker.register(`${basePath}/sw.js`, { scope: `${basePath}/` }).catch(() => {
         // The site remains usable as a normal website if installation is unavailable.
