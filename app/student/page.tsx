@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
+import { isLeakedPassword } from "../../lib/password-security";
 
 type Grade = { id: string; name: string };
 
@@ -320,6 +321,20 @@ export default function StudentPage() {
       return;
     }
     setBusy(true);
+    setMessage(mode === "signup" ? "جارٍ فحص كلمة المرور بأمان..." : "");
+    if (mode === "signup") {
+      try {
+        if (await isLeakedPassword(password)) {
+          setBusy(false);
+          setMessage("كلمة المرور ظهرت في تسريبات سابقة. اختر كلمة مرور مختلفة.");
+          return;
+        }
+      } catch {
+        setBusy(false);
+        setMessage("تعذر التحقق الآمن من كلمة المرور حاليًا. لم نرسل كلمة المرور؛ حاول مرة أخرى بعد استقرار الاتصال.");
+        return;
+      }
+    }
     setMessage("");
     const request = mode === "signup"
       ? supabase.auth.signUp({
