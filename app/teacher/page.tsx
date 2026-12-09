@@ -207,7 +207,7 @@ export default function TeacherPage(){
  }
 
  function downloadQuestionCsvTemplate(){
-  const csv="\uFEFFquestion,option_a,option_b,option_c,option_d,correct_option,difficulty\r\n";
+  const csv="\uFEFFquestion,option_a,option_b,option_c,option_d,correct_option,difficulty,explanation,source_title,source_page,unit,lesson\r\n";
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob);
   const anchor=document.createElement("a");anchor.href=url;anchor.download="floq-question-bank-template.csv";
