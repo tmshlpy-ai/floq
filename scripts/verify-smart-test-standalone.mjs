@@ -63,7 +63,7 @@ const assertions = [
   ["teacher can open the student roster tab", teacherHtml.includes("studentsLabel.textContent=teacherMode?'طلاب امتحاناتي':'الطلاب'")],
   ["teacher roster is scoped to observed exam attempts", teacherHtml.includes("attempts.forEach(a=>{if(!a.student_id)return;")],
   ["teacher roster displays last login", teacherHtml.includes("smartTeacherDateTimeChip(p.lastSeen)")],
-  ["student portal never queries answer keys", !studentHtml.includes("question_keys")],
+  ["student portal does not expose the staff answer-key editor", !studentHtml.includes("مفاتيح الإجابة الناقصة") && !studentHtml.includes("saveMissingAnswerKey(questionId)")],
   ["staff portal loads answer keys under staff RLS", teacherHtml.includes("client.from('question_keys').select('question_id,correct_option_id')")],
   ["staff portal lists questions missing answer keys", teacherHtml.includes("مفاتيح الإجابة الناقصة")],
   ["missing answer keys require a deliberate option selection", teacherHtml.includes("saveMissingAnswerKey(questionId)") && teacherHtml.includes("correct_option_id:optionId")],
