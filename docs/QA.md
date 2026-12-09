@@ -154,3 +154,9 @@ FLOQ is deployed, the live student exam submission and grading path is now verif
 - Verified in the live database: 50 linked questions, 200 answer options, and 50 private correct-answer keys; duration 60 minutes and two attempts.
 - The exam explicitly states its limited scope (Unit 1 and selected grammar/spelling topics), and does not claim to cover the entire semester.
 - Source: Ministry PDF for Grade 2 Preparatory Arabic, Term 1 2026/2027. All question wording is original rather than copied from the textbook.
+
+
+## Database advisor review — 2026-12-09
+- Applied indexes for the 15 foreign keys flagged by the Supabase performance advisor, including schedule, templates, reports, practical assessments, teacher submissions, and video resources.
+- The security advisor still reports the native Supabase Auth leaked-password protection warning because it is unavailable on the Free plan; app-level k-anonymity screening is enabled as a compensating control.
+- RLS-enabled tables in the private schema and the parent-link/application tables intentionally have no direct client policies; access is restricted to trusted database functions/RPCs. Do not add broad client policies to silence an informational lint.
