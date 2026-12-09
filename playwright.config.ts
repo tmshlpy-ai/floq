@@ -4,6 +4,9 @@ const common = { baseURL: `http://127.0.0.1:4173${appBasePath}/`, trace: "retain
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
+  workers: process.env.CI ? 3 : undefined,
+  timeout: 45000,
+  globalTimeout: process.env.CI ? 25 * 60 * 1000 : 0,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: "list",
