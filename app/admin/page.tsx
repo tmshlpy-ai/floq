@@ -144,7 +144,7 @@ export default function AdminPage() {
     setMessage("");
     window.localStorage.setItem("floq-auth-flow", JSON.stringify({ portal: "admin", mode: "reset" }));
     const { error } = await recoverySupabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: "https://tmshlpy-ai.github.io/floq/reset-password/?portal=admin",
+      redirectTo: "https://tmshlpy-ai.github.io/floq/reset-password/",
     });
     setLoading(false);
     if (error) window.localStorage.removeItem("floq-auth-flow");
