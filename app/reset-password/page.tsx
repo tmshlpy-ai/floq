@@ -196,7 +196,6 @@ export default function ResetPasswordPage() {
               <label htmlFor="reset-new-password">كلمة المرور الجديدة</label>
               <input
                 id="reset-new-password"
-                id="reset-confirm-password"
                 className="field"
                 type="password"
                 autoComplete="new-password"
@@ -207,6 +206,7 @@ export default function ResetPasswordPage() {
               <p className="tiny">نفحص كلمة المرور بطريقة تحافظ على الخصوصية: يُرسل أول 5 أحرف من بصمة SHA-1 فقط إلى Have I Been Pwned، ولا تُرسل كلمة المرور أو بصمتها الكاملة.</p>
               <label htmlFor="reset-confirm-password">تأكيد كلمة المرور</label>
               <input
+                id="reset-confirm-password"
                 className="field"
                 type="password"
                 autoComplete="new-password"
