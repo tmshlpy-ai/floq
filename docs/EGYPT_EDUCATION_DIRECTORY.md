@@ -1,0 +1,61 @@
+# FLOQ Egypt Education Directory and Multi-Institution Scope
+
+## Product paths
+FLOQ supports two independent student registration paths:
+- University path: gender, university, approved sport-sciences/physical-education faculty, first-year cohort, optional student number and division.
+- School path: governorate, school type, school name, educational directorate, and one of grades 1–12.
+
+The registration wizard is available at `/student/register/`. The student login at `/student/` links to this wizard rather than keeping all registration fields in one form.
+
+## Database model
+- `universities_directory`: canonical institution rows.
+- `institution_faculties`: university-linked faculties and gender-specific branches, with verification status and source URL.
+- `profiles`: student affiliation, gender, education track, university/faculty, cohort, school, and grade.
+- `school_directory`: verified school registry; the initial table is intentionally empty until schools are imported from a verified official source or approved by an administrator.
+- University-scoped content tables: classes, question banks, exams, assignments, learning resources, video resources, exam schedules, learning challenges, practical rubrics, practical assessments, and teacher content submissions.
+
+## Isolation rules
+- A student's university/faculty is recorded in the profile during the auth-user creation trigger, so it is persisted even if email confirmation delays the first browser session.
+- Students cannot self-edit their university/faculty affiliation after registration; changes require an administrator.
+- A faculty must belong to the selected university, be active, and have an approved official-source status.
+- Gender-specific branches are checked on the database side.
+- University-specific published content is visible only to students with the same `university_id`; null `university_id` is the intentional global-content scope.
+- Anonymous users can read only global public content, not university-specific resources.
+- Teachers create scoped content only within the university assigned to their profile. Administrators assign teacher university scope using `admin_assign_teacher_university`.
+- School students see grade-matched content and global content; university-specific content is not shown to them.
+- Student numbers are not exposed in public directory queries.
+
+## Initial university faculty data
+The first 21 faculty/branch rows are seeded from Tanta University's official faculty directory:
+https://phy.tanta.edu.eg/unit_labs/faclts.aspx
+
+The list is a useful official starting point, not a guarantee that every faculty name, current naming convention, or branch arrangement has been reconciled against each university's own current admissions rules. Administrators should verify names, branch availability, and official URLs before treating any new row as approved.
+
+Beni Suef's official Faculty of Sport Sciences site documents first-year study and its department structure. It describes specialization/department distribution as dependent on student preferences, department capacity, and academic performance; therefore the registration wizard asks for the first year only and makes division optional rather than inventing an early specialization:
+https://www.sport.bsu.edu.eg/
+https://www.bsu.edu.eg/Content.aspx?cat_id=13&section_id=7421
+https://www.bsu.edu.eg/Content.aspx?cat_id=13&section_id=11186
+
+## School system
+The initial general-school grades are already seeded in `education_stages` and `grades`:
+- Primary: grades 1–6.
+- Preparatory: grades 1–3.
+- Secondary: grades 1–3.
+
+The Ministry of Education's published strategy describes the national education structure and school types:
+https://moe.gov.eg/media/ekfp2puv/strategic_plan_en.pdf
+
+The Ministry's school directory should be imported only from an official, reusable dataset with a clear update date and school identifiers. Until that is available, the registration wizard accepts a school name and the admin panel can maintain a verified directory. Unverified schools are not exposed as verified options.
+
+## Current limitations / next phases
+1. Import and reconcile the full official school registry (school code, directorate, stage, type, status).
+2. Reconcile every sport-sciences faculty against each university's official site and current 2026/27 regulations.
+3. Add multi-institution teacher memberships for teachers serving more than one university.
+4. Add admin review workflow for student transfer/correction requests.
+5. Apply university filters to public teacher profile pages only where content is institution-specific.
+6. Add year-specific subjects, course plans, practical assessment rubrics, schedules, and results per faculty.
+7. Add school-level class memberships and institution-scoped school content.
+8. Test role isolation with separate real student accounts from two universities and two schools.
+
+## Free-service constraint
+No paid AI API, paid domain, paid hosting plan, or auto-billed integration is required by this architecture. Keep the public deployment on the current free GitHub Pages setup and Supabase free-tier project until the owner explicitly authorizes a different cost model. Free-tier limits must be monitored before any nationwide campaign.
