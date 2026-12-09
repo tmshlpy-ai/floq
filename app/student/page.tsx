@@ -7,12 +7,16 @@ import { supabase, recoverySupabase } from "../../lib/supabase";
 import { isLeakedPassword } from "../../lib/password-security";
 import { getExamWindowState, getExamDeadline } from "../../lib/exam-availability";
 
-type Grade = { id: string; name: string };
+type Grade = { id: string; name: string; stage_id: string };
 
 type Exam = {
   id: string;
   title: string;
   grade_id: string | null;
+  class_id: string | null;
+  university_id: string | null;
+  academic_year: number | null;
+  target_stage_id: string | null;
   instructions: string | null;
   duration_minutes: number | null;
   starts_at: string | null;
@@ -69,7 +73,7 @@ function formatTime(totalSeconds: number) {
 }
 
 const EXAM_SELECT =
-  "id,title,grade_id,instructions,duration_minutes,starts_at,ends_at,subjects(name),exam_questions(question_id,points,sort_order,questions(id,body,difficulty,question_type,question_config,question_options(id,body,sort_order),question_attachments(id,file_name,mime_type,object_path,file_size)))";
+  "id,title,grade_id,class_id,university_id,academic_year,target_stage_id,instructions,duration_minutes,starts_at,ends_at,subjects(name),exam_questions(question_id,points,sort_order,questions(id,body,difficulty,question_type,question_config,question_options(id,body,sort_order),question_attachments(id,file_name,mime_type,object_path,file_size)))";
 
 export default function StudentPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -270,7 +274,7 @@ export default function StudentPage() {
         .select("id,role,display_name,grade_id,school_name,gender,education_track,university_id,faculty_id,academic_year,division,student_number,school_type,governorate,educational_directorate,universities_directory(university),institution_faculties(faculty_name,branch)")
         .eq("id", currentUser.id)
         .single(),
-      supabase.from("grades").select("id,name").order("sort_order"),
+      supabase.from("grades").select("id,name,stage_id").order("sort_order"),
       supabase
         .from("exams")
         .select(EXAM_SELECT)
@@ -554,6 +558,37 @@ export default function StudentPage() {
       if (exam.grade_id && profile?.grade_id !== exam.grade_id) {
         setMessage("الاختبار مخصص لصف دراسي مختلف. راجع الصف الدراسي واحفظه أولًا.");
         return;
+      }
+      if (exam.target_stage_id) {
+        const studentStage = grades.find(item => item.id === profile?.grade_id)?.stage_id;
+        if (studentStage !== exam.target_stage_id) {
+          setMessage("هذا الاختبار مخصص لمرحلة تعليمية مختلفة عن المرحلة المسجلة في حسابك.");
+          return;
+        }
+      }
+      if (exam.university_id && profile?.university_id !== exam.university_id) {
+        setMessage("هذا الاختبار مخصص لجامعة أخرى. راجع بيانات الجامعة في ملفك الدراسي.");
+        return;
+      }
+      if (exam.academic_year && profile?.academic_year !== exam.academic_year) {
+        setMessage("هذا الاختبار مخصص لفرقة أو سنة دراسية مختلفة. راجع بياناتك الجامعية.");
+        return;
+      }
+      if (exam.class_id) {
+        const { data: membership, error: membershipError } = await supabase
+          .from("class_members")
+          .select("id")
+          .eq("class_id", exam.class_id)
+          .eq("student_id", user.id)
+          .maybeSingle();
+        if (membershipError) {
+          setMessage("تعذر التحقق من عضويتك في الفصل. حدّث الصفحة أو حاول مرة أخرى.");
+          return;
+        }
+        if (!membership) {
+          setMessage("هذا الاختبار مخصص لفصل معين. انضم إلى الفصل أولًا من قسم «فصولي» باستخدام كود المعلم.");
+          return;
+        }
       }
       const hasActiveAttempt = attempts.some(item => item.exam_id === exam.id && item.status === "in_progress" && !item.submitted_at);
       const windowState = getExamWindowState(exam);
