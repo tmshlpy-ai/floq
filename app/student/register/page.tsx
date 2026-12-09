@@ -16,8 +16,8 @@ const GOVERNORATES = ["القاهرة","الجيزة","الإسكندرية","ا
 const SCHOOL_TYPES: { value: SchoolType; label: string }[] = [
   { value: "government", label: "حكومي" },
   { value: "private", label: "خاص" },
-  { value: "official_language", label: "رسمي لغات" },
-  { value: "distinguished_language", label: "رسمي متميز لغات" },
+  { value: "official_language", label: "رسمي لغات (تجريبي سابقًا)" },
+  { value: "distinguished_language", label: "رسمي متميز لغات (تجريبي متميز سابقًا)" },
   { value: "international", label: "دولي" },
   { value: "al_azhar", label: "أزهري" },
   { value: "technical", label: "فني" },
