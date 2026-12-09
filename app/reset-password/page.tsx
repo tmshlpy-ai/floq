@@ -20,8 +20,21 @@ export default function ResetPasswordPage() {
     const checkSession = async () => {
       const portal = new URLSearchParams(window.location.search).get("portal");
       const target = portal === "teacher" ? teacherSupabase : portal === "admin" ? adminSupabase : portal === "parent" ? parentSupabase : supabase;
-      const recoveryHash = window.location.hash.includes("type=recovery") || window.location.hash.includes("access_token=");
+      const callbackParams = new URLSearchParams(window.location.search);
+      const tokenHash = callbackParams.get("token_hash");
+      const otpType = callbackParams.get("type");
+      const recoveryHash = callbackParams.has("code") || Boolean(tokenHash && otpType) || window.location.hash.includes("type=recovery") || window.location.hash.includes("access_token=");
       if (recoveryHash) {
+        if (tokenHash && otpType) {
+          const { error: otpError } = await recoverySupabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: otpType as import("@supabase/supabase-js").EmailOtpType,
+          });
+          if (otpError) {
+            if (alive) setMessage("رابط الاستعادة غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.");
+            return;
+          }
+        }
         const { data: source } = await recoverySupabase.auth.getSession();
         if (!source.session) {
           if (alive) setMessage("رابط الاستعادة غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.");
@@ -37,6 +50,10 @@ export default function ResetPasswordPage() {
             return;
           }
           await recoverySupabase.auth.signOut();
+          const cleanUrl = new URL(window.location.href);
+          ["code", "token_hash", "type"].forEach((key) => cleanUrl.searchParams.delete(key));
+          cleanUrl.hash = "";
+          window.history.replaceState({}, "", cleanUrl.toString());
         }
       }
       if (!alive) return;
