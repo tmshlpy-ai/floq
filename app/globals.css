@@ -510,3 +510,8 @@ body{background:radial-gradient(ellipse at 12% 0%,#e9efff 0,transparent 34%),lin
 .schools-external-actions a+ a{background:#fff;border:1px solid #dbe3f0;color:#30466f}
 @media(max-width:850px){.schools-external-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.schools-external-directory{padding:16px}.schools-external-grid{grid-template-columns:1fr}.schools-external-grid a{font-size:13px}}
+
+
+.report-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.report-filters label{display:block;color:#334766;font-size:13px;font-weight:800}
+@media(max-width:650px){.report-filters{grid-template-columns:1fr;gap:4px}}
