@@ -8,7 +8,7 @@
 المصدر التفصيلي المتاح: [دليل الطالب بكلية التربية الرياضية/علوم الرياضة – جامعة بنها، إصدار 2023/2024](https://fphe.bu.edu.eg/images/dlel_taleb.pdf)، جداول الخطة التفصيلية للفرقة الأولى (بنين)، الفصلان الأول والثاني. وتمت المقارنة مع جداول الفرقة الأولى المنشورة للعام 2025/2026:
 - [جدول الفصل الدراسي الأول 2025/2026](https://fphe.bu.edu.eg/images/2025/20252026_-_1.pdf)
 - [جدول الفصل الدراسي الثاني 2025/2026](https://fphe.bu.edu.eg/images/%D8%A7%D9%84%D9%81%D8%B1%D9%82%D8%A9_%D8%A7%D9%84%D8%A7%D9%88%D9%84%D9%89.pdf)
-- [الموقع الرسمي للكلية](https://fphe.bu.edu.eg/)
+- [صفحة الجداول الدراسية الرسمية (تعرض العام 2026/2027)](https://fphe.bu.edu.eg/index.php/study-schedules)\n- [شعب الفرقة الأولى بنين 2026/2027](https://fphe.bu.edu.eg/item/10493-2027-2026)\n- [شعب الفرقة الأولى بنات 2026/2027](https://mail.fphe.bu.edu.eg/item/10494-2027-2026)\n- [الموقع الرسمي للكلية](https://fphe.bu.edu.eg/)
 
 ### الفصل الأول – 13 مقررًا
 1. أصول التربية الرياضية.
@@ -70,7 +70,7 @@
 
 ## أرشيف امتحانات جامعية منشورة
 
-- [جامعة بنها – نماذج امتحانات السنوات السابقة](https://fphe.bu.edu.eg/model-answers)
+- [جامعة بنها – فهرس نماذج الإجابات](https://fphe.bu.edu.eg/component/content/category/32-model-answer?Itemid=781)\n- [بنها – نماذج الفرقة الأولى الفصل الأول 2019/2020](https://mail.fphe.bu.edu.eg/model-answer/2-uncategorised/383-mod-1-answer-2019-2020)\n- [بنها – نماذج الفرقة الأولى الفصل الأول 2021/2022](https://mail.fphe.bu.edu.eg/model-answer/2-uncategorised/231-1-1-2021-2022)\n- [بنها – نماذج الفرقة الأولى الفصل الثاني 2020/2021](https://mail.fphe.bu.edu.eg/model-answer/2-uncategorised/247-1-2-2020-2021)\n- [بنها – نماذج الفرقة الأولى الفصل الأول 2022/2023](https://mail.fphe.bu.edu.eg/index.php/students/model-answer/2-uncategorised/997-model-answer-1-1-2022-2023)\n- [بنها – نماذج الفرقة الأولى الفصل الثاني 2022/2023](https://mail.fphe.bu.edu.eg/index.php/students/model-answer/2-uncategorised/1001-model-answer-1-2-2022-2023)\n- [بنها – نماذج الفصل الأول 2023/2024](https://mail.fphe.bu.edu.eg/model-answer/2-uncategorised/1024-model-answer-1st-term-2023-2024)
 - [جامعة كفر الشيخ – أرشيف امتحانات كلية علوم الرياضة](https://www.kfs.edu.eg/sports/display.aspx?topic=18556)\n- [كفر الشيخ – امتحانات الفرقة الأولى الفصل الأول 2013/2014 PDF](https://kfs.edu.eg/sports/display_pdf.aspx?pdf=3210)\n- [كفر الشيخ – امتحانات الفرقة الأولى الفصل الثاني 2015/2016 PDF](https://kfs.edu.eg/sports/display_pdf.aspx?pdf=5514)
 - [جامعة أسيوط – أرشيف الامتحانات السابقة لكلية علوم الرياضة](https://b.aun.edu.eg/physical_education/ar/stu/previous%20exams)\n- [أسيوط – امتحانات الفرقة الأولى الفصل الأول 2024/2025](https://b.aun.edu.eg/physical_education/index.php/ar/amthanat-alfrqt-alawly-llfsl-aldrasy-alawl-llam-aljamy-20252024m)
 - [جامعة أسيوط – جداول الامتحانات](https://serverdell.aun.edu.eg/physical_education/index.php/ar/node/39381)
