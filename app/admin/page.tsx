@@ -143,7 +143,7 @@ export default function AdminPage() {
     setLoading(true);
     setMessage("");
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: "https://tmshlpy-ai.github.io/floq/reset-password/?portal=admin",
+      redirectTo: `${window.location.origin}${window.location.pathname.startsWith("/floq/") ? "/floq" : ""}/reset-password/?portal=admin`,
     });
     setLoading(false);
     setMessage(error
@@ -227,7 +227,7 @@ export default function AdminPage() {
     <main className="shell portal-shell portal-admin">
       <header className="topbar">
         <Link className="brand" href="/">
-          <span className="mark">F</span>FLOQ
+          <span className="mark">S</span>SMART TEST
         </Link>
         {user ? (
           <button className="btn btn-light" type="button" disabled={loading} onClick={() => void logout()}>{loading ? "جارٍ الخروج..." : "تسجيل الخروج"}</button>
@@ -392,7 +392,7 @@ export default function AdminPage() {
           )}
         </>
       )}
-      <footer className="footer">FLOQ — فلوك · بوابة الإدارة</footer>
+      <footer className="footer">SMART TEST — اختبر بذكاء · بوابة الإدارة</footer>
     </main>
   );
 }
