@@ -13,6 +13,7 @@ export default function ResetPasswordPage() {
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
   const [activeClient,setActiveClient]=useState(supabase);
+  const [returnPath,setReturnPath]=useState("/student/");
 
   useEffect(() => {
     let alive = true;
@@ -30,6 +31,8 @@ export default function ResetPasswordPage() {
       const tokenHash = params.get("token_hash");
       const otpType = params.get("type");
       let confirmationOnly = marker?.mode === "confirm" || params.get("mode") === "confirm" || otpType === "signup" || otpType === "email";
+      const destinationForPortal = (value: string) => value === "teacher" ? "/teacher/" : value === "admin" ? "/admin/" : value === "parent" ? "/parent/" : "/student/";
+      setReturnPath(destinationForPortal(portal));
       const recoveryHash = params.has("code") || Boolean(tokenHash && otpType) || window.location.hash.includes("type=recovery") || window.location.hash.includes("access_token=");
 
       if (recoveryHash) {
@@ -69,6 +72,7 @@ export default function ResetPasswordPage() {
           }
         }
 
+        setReturnPath(destinationForPortal(portal));
         const target = portal === "teacher" ? teacherSupabase
           : portal === "admin" ? adminSupabase
           : portal === "parent" ? parentSupabase
@@ -176,7 +180,7 @@ export default function ResetPasswordPage() {
     <main className="shell">
       <header className="topbar">
         <Link className="brand" href="/"><span className="mark">F</span>FLOQ</Link>
-        <Link className="pill" href="/student/">بوابة الطالب</Link>
+        <Link className="pill" href={returnPath}>العودة إلى بوابتك</Link>
       </header>
       <section className="auth-wrap">
         <div className="auth-card">
@@ -214,7 +218,7 @@ export default function ResetPasswordPage() {
             </>
           )}
           {message && <p className="tiny">{message}</p>}
-          <Link className="text-btn" href="/student/">العودة إلى تسجيل الدخول</Link>
+          <Link className="text-btn" href={returnPath}>العودة إلى تسجيل الدخول</Link>
         </div>
       </section>
     </main>
