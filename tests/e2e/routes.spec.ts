@@ -307,3 +307,18 @@ test("resource directory includes verified sports science course catalog", async
   await expect(page.getByRole("heading", { name: /مقررات كليات علوم الرياضة/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: /دليل الجامعات المصرية/ })).toBeVisible();
 });
+
+
+test("PWA exposes Android and iOS home-screen icon assets", async ({ page, request }) => {
+  await page.goto("./");
+  const response = await request.get("http://127.0.0.1:4173/floq/manifest.webmanifest");
+  const manifest = await response.json();
+  for (const size of ["192x192", "512x512"]) {
+    const icon = manifest.icons.find((item: { sizes: string }) => item.sizes === size);
+    expect(icon).toBeTruthy();
+    const asset = await request.get("http://127.0.0.1:4173" + icon.src);
+    expect(asset.ok()).toBeTruthy();
+    expect(asset.headers()["content-type"]).toContain("image/png");
+  }
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", /icon-192\.png/);
+});
