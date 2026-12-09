@@ -16,8 +16,9 @@ export default function SchoolsDirectoryPage() {
     <SchoolsDirectoryClient />
     <section className="schools-source-note" aria-labelledby="schools-official-sources">
       <h2 id="schools-official-sources">مصادر رسمية للبحث في المحافظات الأخرى</h2>
-      <p>نعرض داخل فلوك السجلات التي تحققنا منها فقط. إلى أن تكتمل مراجعة بيانات باقي المحافظات، يمكنك الرجوع إلى الدليل الوطني الرسمي للمدارس أو دليل مديرية التعليم بالمحافظة.</p>
+      <p>نعرض داخل فلوك السجلات التي تحققنا منها فقط. أضفنا بجانبها إجماليات المدارس حسب كل محافظة من كتاب الإحصاء السنوي الرسمي للوزارة للعام 2025/2026؛ هذه الأرقام إحصائية ولا تتضمن أسماء المدارس أو اعتماد سجلاتها الفردية.</p>
       <div className="schools-official-links">
+        <a href="https://emis.gov.eg/statistics/books/2025-2026/pdf/ch2.pdf" target="_blank" rel="noopener noreferrer">إحصاء الوزارة الرسمي: المدارس والفصول حسب المحافظات 2025/2026</a>
         <a href="https://search.emis.gov.eg/" target="_blank" rel="noopener noreferrer">الدليل العام للمدارس المصرية – مركز معلومات الوزارة</a>
         <a href="https://kfsedu.gov.eg/schools" target="_blank" rel="noopener noreferrer">دليل المدارس الرسمي – مديرية كفر الشيخ</a>
       </div>
