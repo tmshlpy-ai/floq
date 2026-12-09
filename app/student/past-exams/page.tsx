@@ -50,6 +50,7 @@ export default function StudentPastExamsPage() {
   const [catalog,setCatalog]=useState<CourseRow[]>([]);
   const [catalogLoading,setCatalogLoading]=useState(true);
   const [archiveSearch,setArchiveSearch]=useState("");
+  const [archiveKind,setArchiveKind]=useState("all");
   useEffect(()=>{(async()=>{
     const {data,error}=await supabase.from("institution_courses").select("id,university_id,academic_year,semester,course_name,course_type,source_url,source_title,source_status").eq("active",true).order("course_name");
     if(!error)setCatalog((data??[]) as CourseRow[]);
@@ -58,7 +59,18 @@ export default function StudentPastExamsPage() {
   const benhaRows=catalog.filter(row=>row.university_id==="88ceba23-bb0a-4265-9e17-6cbc381ee604"&&row.academic_year===1);
   const beniSuefRows=catalog.filter(row=>row.university_id==="14e527f4-0e85-4830-9885-c92252df1c45"&&row.academic_year===1);
   const miniaRows=catalog.filter(row=>row.university_id==="05da2745-5dc9-4ea1-bb04-39f07788cb6f"&&row.academic_year===1);
-  const filteredArchives=archives.filter(item=>`${item.university} ${item.years} ${item.note}`.toLowerCase().includes(archiveSearch.trim().toLowerCase()));
+  const archiveKindOf=(item:{university:string;note:string})=>{
+    const text=`${item.university} ${item.note}`;
+    if(/ورقة أصلية|نص ورقة امتحان|امتحانات فعلية منشورة/.test(text))return "paper";
+    if(/نماذج إجابة|نماذج الإجابات|نموذج الإجابة/.test(text))return "answer";
+    if(/جداول الامتحانات|جداول نظرية|جداول/.test(item.university))return "schedule";
+    return "archive";
+  };
+  const archiveKindLabel=(kind:string)=>kind==="paper"?"ورقة امتحان منشورة رسميًا":kind==="answer"?"نماذج إجابة":kind==="schedule"?"جدول امتحانات":"أرشيف أو فهرس رسمي";
+  const filteredArchives=archives.filter(item=>
+    `${item.university} ${item.years} ${item.note}`.toLowerCase().includes(archiveSearch.trim().toLowerCase()) &&
+    (archiveKind==="all"||archiveKindOf(item)===archiveKind)
+  );
   const activeBenhaSemesters=benhaRows.length?[
     {name:"الفصل الدراسي الأول",courses:benhaRows.filter(row=>row.semester===1)},
     {name:"الفصل الدراسي الثاني",courses:benhaRows.filter(row=>row.semester===2)}
@@ -140,10 +152,10 @@ export default function StudentPastExamsPage() {
       <article className="result-row"><div><strong>جامعة كفر الشيخ – الفرقة الأولى – الفصل الأول 2013/2014</strong><p className="tiny">صفحة امتحانات رسمية من موقع الكلية، وقد يظهر الملف داخل الصفحة.</p></div><a className="btn btn-light" href="https://kfs.edu.eg/sports/display_pdf.aspx?pdf=3210" target="_blank" rel="noreferrer">فتح ملف الامتحانات</a></article>
       <article className="result-row"><div><strong>جامعة كفر الشيخ – الفرقة الأولى – الفصل الثاني 2015/2016</strong><p className="tiny">ملف PDF مباشر من موقع الكلية.</p></div><a className="btn btn-light" href="https://kfs.edu.eg/sports/display_pdf.aspx?pdf=5514" target="_blank" rel="noreferrer">فتح ملف الامتحانات</a></article>
       <article className="result-row"><div><strong>جامعة أسيوط – الفرقة الأولى – الفصل الأول 2024/2025</strong><p className="tiny">صفحة امتحانات فعلية منشورة للفرقة الأولى.</p></div><a className="btn btn-light" href="https://b.aun.edu.eg/physical_education/index.php/ar/amthanat-alfrqt-alawly-llfsl-aldrasy-alawl-llam-aljamy-20252024m" target="_blank" rel="noreferrer">فتح الامتحانات</a></article>
-      <label htmlFor="archive-search">ابحث باسم الجامعة أو السنة أو نوع الملف</label><input id="archive-search" className="field" value={archiveSearch} onChange={event=>setArchiveSearch(event.target.value)} placeholder="مثال: بنها، 2024/2025، الفرقة الأولى" />
+      <label htmlFor="archive-search">ابحث باسم الجامعة أو السنة أو نوع الملف</label><input id="archive-search" className="field" value={archiveSearch} onChange={event=>setArchiveSearch(event.target.value)} placeholder="مثال: بنها، 2024/2025، الفرقة الأولى" /><label htmlFor="archive-kind">نوع المصدر</label><select id="archive-kind" className="field" value={archiveKind} onChange={event=>setArchiveKind(event.target.value)}><option value="all">كل المصادر</option><option value="paper">أوراق امتحان منشورة رسميًا</option><option value="answer">نماذج إجابة</option><option value="schedule">جداول امتحانات</option><option value="archive">أرشيف وفهارس رسمية</option></select><p className="tiny">التصنيف يوضح طبيعة الصفحة الرسمية؛ افتح المصدر وتحقق من الملف والمرفق قبل اعتباره ورقة أصلية.</p>
       <p className="tiny">عدد المصادر المطابقة: {filteredArchives.length}</p>
       {filteredArchives.map(item=><article className="result-row" key={item.university}>
-        <div><strong>{item.university}</strong><p className="tiny">السنوات الظاهرة: {item.years}</p><p className="muted">{item.note}</p></div>
+        <div><strong>{item.university}</strong><p><span className="subject-tag">{archiveKindLabel(archiveKindOf(item))}</span></p><p className="tiny">السنوات الظاهرة: {item.years}</p><p className="muted">{item.note}</p></div>
         <a className="btn btn-light" href={item.url} target="_blank" rel="noreferrer">فتح الأرشيف</a>
       </article>)}
       {filteredArchives.length===0&&<p className="muted">لا توجد نتائج مطابقة. جرّب اسم جامعة أو سنة أخرى.</p>}
