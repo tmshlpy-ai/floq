@@ -274,6 +274,7 @@ export default function AdminPage() {
               className="field"
               aria-label="كلمة المرور"
               type="password"
+              maxLength={72}
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
