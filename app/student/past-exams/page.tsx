@@ -59,6 +59,7 @@ export default function StudentPastExamsPage() {
         <h3>{semester.name} · {semester.courses.length} مقررًا</h3>
         <ol>{semester.courses.map(course=><li key={course.course_name}>{course.course_name}</li>)}</ol>
       </div>)}
+      <p className="tiny">وفق ملاحظة دليل الطالب، مقررات الفرقة الأولى متطابقة للبنين والبنات في الفصلين. توجد ملاحظة تحريرية في الدليل: جدول الفصل الثاني يسمي مقرر الجهاز «الجهاز الفني 2»، بينما الحاشية تسمي جهاز طاولة القفز «الجهاز الفني 3»؛ لذلك يحتاج الاسم النهائي إلى تأكيد الكلية.</p>
       <div className="admin-tools-grid">
         <a className="btn btn-light" href="https://fphe.bu.edu.eg/index.php/students-programs-and-courses/first-division-programs" target="_blank" rel="noreferrer">قائمة وتوصيف مقررات الفرقة الأولى (تحديث 25 أكتوبر 2022)</a>
         <a className="btn btn-light" href="https://fphe.bu.edu.eg/images/news/Moqrarat/qshfia.pdf" target="_blank" rel="noreferrer">توصيف الحركة الكشفية والمعسكرات PDF</a>
