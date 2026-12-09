@@ -71,8 +71,8 @@
 ## أرشيف امتحانات جامعية منشورة
 
 - [جامعة بنها – نماذج امتحانات السنوات السابقة](https://fphe.bu.edu.eg/model-answers)
-- [جامعة كفر الشيخ – أرشيف امتحانات كلية علوم الرياضة](https://www.kfs.edu.eg/sports/display.aspx?topic=18556)
-- [جامعة أسيوط – أرشيف الامتحانات السابقة لكلية علوم الرياضة](https://aun.gov.eg/physical_education/ar/stu/previous%20exams)
+- [جامعة كفر الشيخ – أرشيف امتحانات كلية علوم الرياضة](https://www.kfs.edu.eg/sports/display.aspx?topic=18556)\n- [كفر الشيخ – امتحانات الفرقة الأولى الفصل الأول 2013/2014 PDF](https://kfs.edu.eg/sports/display_pdf.aspx?pdf=3210)\n- [كفر الشيخ – امتحانات الفرقة الأولى الفصل الثاني 2015/2016 PDF](https://kfs.edu.eg/sports/display_pdf.aspx?pdf=5514)
+- [جامعة أسيوط – أرشيف الامتحانات السابقة لكلية علوم الرياضة](https://b.aun.edu.eg/physical_education/ar/stu/previous%20exams)\n- [أسيوط – امتحانات الفرقة الأولى الفصل الأول 2024/2025](https://b.aun.edu.eg/physical_education/index.php/ar/amthanat-alfrqt-alawly-llfsl-aldrasy-alawl-llam-aljamy-20252024m)
 - [جامعة أسيوط – جداول الامتحانات](https://serverdell.aun.edu.eg/physical_education/index.php/ar/node/39381)
 
 لا تُنسب أوراق جامعة إلى جامعة أخرى، ولا يُسجل رابط جدول امتحان باعتباره ورقة أسئلة. يجب توثيق الجامعة والسنة والفرقة والفصل والمقرر لكل ملف قبل إدخاله إلى بنك الأسئلة.
