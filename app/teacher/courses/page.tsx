@@ -23,7 +23,7 @@ export default function TeacherCourseCatalogPage(){
  })();},[]);
  const years=[...new Set(courses.map(c=>c.academic_year))].sort((a,b)=>a-b);
  return <main className="shell portal-shell portal-teacher">
-  <header className="topbar"><Link className="brand" href="/teacher/"><span className="mark">F</span>SMART TEST</Link><Link className="pill" href="/teacher/">العودة إلى لوحة المعلم</Link></header>
+  <header className="topbar"><Link className="brand" href="/teacher/"><span className="mark">S</span>SMART TEST</Link><Link className="pill" href="/teacher/">العودة إلى لوحة المعلم</Link></header>
   <section className="page-head portal-hero"><span className="eyebrow">مكتبة المناهج</span><h1>مقررات الجامعة</h1><p>{universityName||"المقررات المرتبطة بحساب المعلم"}</p></section>
   {message&&<section className="notice">{message}</section>}
   {loading?<section className="panel">جارٍ تحميل المقررات...</section>:!courses.length?<section className="panel"><p className="muted">لا توجد مقررات نشطة مسجلة لهذه الجامعة بعد.</p></section>:years.map(year=><section className="panel" key={year}><h2>الفرقة {year}</h2>
