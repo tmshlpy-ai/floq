@@ -423,11 +423,13 @@ export default function StudentPage() {
     setEmailCooldownRemaining(60);
     setBusy(true);
     setMessage("");
+    window.localStorage.setItem("floq-auth-flow", JSON.stringify({ portal: "student", mode: "reset" }));
     const { error } = await recoverySupabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: "https://tmshlpy-ai.github.io/floq/reset-password/",
     });
     setBusy(false);
     if (error) {
+      window.localStorage.removeItem("floq-auth-flow");
       const rateLimited = /rate limit|too many requests/i.test(error.message);
       if (rateLimited) {
         setEmailCooldownRemaining(900);
