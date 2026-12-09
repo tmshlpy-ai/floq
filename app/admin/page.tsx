@@ -235,7 +235,7 @@ export default function AdminPage() {
           <Link className="pill" href="/">الرئيسية</Link>
         )}
       </header>
-      {isAdmin && <nav className="portal-nav admin-nav" aria-label="التنقل داخل لوحة الإدارة"><a href="#admin-overview">نظرة عامة</a><a href="#admin-requests">طلبات المعلمين</a><a href="#admin-users">المستخدمون</a><a href="#admin-audit">سجل العمليات</a><Link href="/admin/institutions/">المؤسسات التعليمية</Link><Link href="/admin/courses/">المقررات الجامعية</Link><Link href="/admin/question-banks/">بنوك الأسئلة والاختبارات</Link><Link href="/admin/analytics/">التحليلات</Link><Link href="/admin/review/">اعتماد المحتوى</Link><Link href="/admin/settings/">الإعدادات</Link></nav>}
+      {isAdmin && <nav className="portal-nav admin-nav" aria-label="التنقل داخل لوحة الإدارة"><a href="#admin-overview">نظرة عامة</a><a href="#admin-requests">طلبات المعلمين</a><a href="#admin-users">المستخدمون</a><a href="#admin-audit">سجل العمليات</a><Link href="/admin/institutions/">المؤسسات التعليمية</Link><Link href="/admin/courses/">المقررات الجامعية</Link><Link href="/admin/question-banks/">بنوك الأسئلة والاختبارات</Link><Link href="/admin/roadmap/">مراجعة الاكتمال</Link><Link href="/admin/analytics/">التحليلات</Link><Link href="/admin/review/">اعتماد المحتوى</Link><Link href="/admin/settings/">الإعدادات</Link></nav>}
       <section className="page-head portal-hero">
         <span className="eyebrow">إدارة المنصة</span>
         <h1>بوابة المدير</h1>
@@ -307,7 +307,7 @@ export default function AdminPage() {
                   <Link className="btn btn-light" href="/admin/learning/">📚 إدارة مركز التعلم</Link>
                   <Link className="btn btn-light" href="/admin/notifications/">🔔 إشعارات المنصة</Link>
                   <Link className="btn btn-light" href="/admin/challenges/">🎯 إدارة التحديات</Link>
-                  <Link className="btn btn-light" href="/admin/review/">✓ اعتماد المحتوى</Link>\n                  <Link className="btn btn-light" href="/admin/institutions/">🏫 الجامعات والكليات والمدارس</Link>\n                  <Link className="btn btn-light" href="/admin/courses/">📖 دليل المقررات الجامعية</Link>\n                  <Link className="btn btn-light" href="/admin/question-banks/">🧠 بنوك الأسئلة والاختبارات</Link>\n                  <Link className="btn btn-light" href="/admin/services/">🛟 مركز الخدمة والبلاغات</Link>\n                  <Link className="btn btn-light" href="/admin/health/">🩺 صحة المنصة</Link>\n                  <Link className="btn btn-light" href="/admin/settings/">⚙️ إعدادات المنصة</Link>
+                  <Link className="btn btn-light" href="/admin/review/">✓ اعتماد المحتوى</Link>\n                  <Link className="btn btn-light" href="/admin/institutions/">🏫 الجامعات والكليات والمدارس</Link>\n                  <Link className="btn btn-light" href="/admin/courses/">📖 دليل المقررات الجامعية</Link>\n                  <Link className="btn btn-light" href="/admin/question-banks/">🧠 بنوك الأسئلة والاختبارات</Link>\n                  <Link className="btn btn-light" href="/admin/roadmap/">🧾 مراجعة الاكتمال وخطة التطوير</Link>\n                  <Link className="btn btn-light" href="/admin/services/">🛟 مركز الخدمة والبلاغات</Link>\n                  <Link className="btn btn-light" href="/admin/health/">🩺 صحة المنصة</Link>\n                  <Link className="btn btn-light" href="/admin/settings/">⚙️ إعدادات المنصة</Link>
                 </div>
               </section>
               <section className="panel">
