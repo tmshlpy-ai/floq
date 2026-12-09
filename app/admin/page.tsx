@@ -224,7 +224,7 @@ export default function AdminPage() {
   const parentCount = users.filter((item) => item.role === "parent").length;
 
   return (
-    <main className="shell">
+    <main className="shell portal-shell portal-admin">
       <header className="topbar">
         <Link className="brand" href="/">
           <span className="mark">F</span>FLOQ
@@ -235,8 +235,8 @@ export default function AdminPage() {
           <Link className="pill" href="/">الرئيسية</Link>
         )}
       </header>
-
-      <section className="page-head">
+      {isAdmin && <nav className="portal-nav admin-nav" aria-label="التنقل داخل لوحة الإدارة"><a href="#admin-overview">نظرة عامة</a><a href="#admin-requests">طلبات المعلمين</a><a href="#admin-users">المستخدمون</a><a href="#admin-audit">سجل العمليات</a><Link href="/admin/institutions/">المؤسسات التعليمية</Link><Link href="/admin/analytics/">التحليلات</Link><Link href="/admin/review/">اعتماد المحتوى</Link><Link href="/admin/settings/">الإعدادات</Link></nav>}
+      <section className="page-head portal-hero">
         <span className="eyebrow">إدارة المنصة</span>
         <h1>بوابة المدير</h1>
         <p className="muted">إدارة حسابات الطلاب والمعلمين وصلاحياتهم.</p>
@@ -288,7 +288,7 @@ export default function AdminPage() {
           )}
           {isAdmin && (
             <>
-              <section className="stats student-stats">
+              <section id="admin-overview" className="stats student-stats portal-stat-grid">
                 <div><strong>{users.length}</strong><span>كل الحسابات</span></div>
                 <div><strong>{studentCount}</strong><span>طلاب</span></div>
                 <div><strong>{teacherCount}</strong><span>معلمون</span></div>
@@ -296,18 +296,18 @@ export default function AdminPage() {
               </section>
 
               <section className="panel"><h2>مركز الخدمة والبلاغات</h2><p className="muted">متابعة بلاغات المستخدمين وتقييمات المنصة ومساهمات المعلمين الجديدة.</p><Link className="btn btn-light" href="/admin/services/">فتح مركز الخدمة</Link></section><section className="panel"><h2>اعتماد المحتوى</h2><p className="muted">راجع الدروس والواجبات قبل ظهورها للطلاب.</p><Link className="btn" href="/admin/review/">فتح قائمة مراجعة المحتوى</Link></section>
-              <section className="panel"><h2>الجامعات والمدارس</h2><p className="muted">إدارة كليات علوم الرياضة، وربط المعلمين بالجامعات، وبناء دليل المدارس المصرية والتحقق منها.</p><Link className="btn" href="/admin/institutions/">إدارة المؤسسات التعليمية</Link></section>
+
               <section className="panel"><h2>صحة المنصة</h2><p className="muted">فحص اتصال قاعدة البيانات والإنترنت وعامل الخدمة من لوحة الإدارة.</p><Link className="btn btn-light" href="/admin/health/">فتح لوحة صحة المنصة</Link></section><section className="panel"><h2>تقارير النظام</h2><p className="muted">إحصائيات الحسابات والفصول والاختبارات والنشاط خلال آخر 7 أيام.</p><Link className="btn btn-light" href="/admin/analytics/">فتح تقارير المنصة</Link></section>
               <section className="panel"><h2>إعدادات المنصة</h2><p className="muted">إدارة الإعلان العام والتنبيهات التي تظهر لجميع المستخدمين.</p><Link className="btn btn-light" href="/admin/settings/">فتح إعدادات المنصة</Link></section>
               <section className="panel">
                 <h2>مركز أدوات الإدارة</h2>
                 <p className="muted">كل أدوات المتابعة وإدارة المحتوى والإشعارات من مكان واحد.</p>
-                <div className="row-between admin-tools-grid">
+                <div className="admin-tools-grid">
                   <Link className="btn btn-light" href="/admin/analytics/">📊 تحليلات المنصة</Link>
                   <Link className="btn btn-light" href="/admin/learning/">📚 إدارة مركز التعلم</Link>
                   <Link className="btn btn-light" href="/admin/notifications/">🔔 إشعارات المنصة</Link>
                   <Link className="btn btn-light" href="/admin/challenges/">🎯 إدارة التحديات</Link>
-                  <Link className="btn btn-light" href="/admin/review/">✓ اعتماد المحتوى</Link>
+                  <Link className="btn btn-light" href="/admin/review/">✓ اعتماد المحتوى</Link>\n                  <Link className="btn btn-light" href="/admin/institutions/">🏫 الجامعات والكليات والمدارس</Link>\n                  <Link className="btn btn-light" href="/admin/services/">🛟 مركز الخدمة والبلاغات</Link>\n                  <Link className="btn btn-light" href="/admin/health/">🩺 صحة المنصة</Link>\n                  <Link className="btn btn-light" href="/admin/settings/">⚙️ إعدادات المنصة</Link>
                 </div>
               </section>
               <section className="panel">
