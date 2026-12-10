@@ -103,6 +103,48 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <script src="/pwa.js" defer></script>
 
+
+<style id="smart-test-admin-redesign-v2">
+/* Desktop-first administration workspace; the six existing destinations remain unchanged. */
+#view-admin .teacher-dashboard-layout{display:block!important;margin-top:18px!important}
+#view-admin .teacher-sidebar{position:fixed!important;top:82px!important;right:18px!important;bottom:18px!important;width:246px!important;height:auto!important;max-height:calc(100vh - 100px)!important;overflow:auto!important;border-radius:18px!important;padding:15px!important}
+#view-admin .teacher-sidebar-title{font-size:16px!important;letter-spacing:.1px}
+#view-admin .teacher-sidebar button{min-height:48px!important;font-size:15px!important;padding:11px 12px!important}
+#view-admin .teacher-dashboard-content{margin-right:282px!important;padding:24px!important;min-height:calc(100vh - 160px);background:linear-gradient(180deg,#f7f9fc,#f2f5f8)!important;border:1px solid #e2e8ef!important;border-radius:20px!important}
+#view-admin .teacher-dashboard-content .teacher-tab-panel.active{animation:adminWorkspaceIn .2s ease both}
+#view-admin .teacher-dashboard-content .teacher-tab-panel{padding:24px!important;border-radius:17px!important;box-shadow:0 8px 26px rgba(23,43,77,.055)!important}
+#view-admin .teacher-dashboard-content h2{font-size:24px!important;margin-bottom:16px!important}
+#view-admin .teacher-dashboard-content h3{font-size:18px!important}
+#view-admin .teacher-dashboard-content .stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+#view-admin .teacher-dashboard-content .stat{min-width:0;padding:18px!important;border-radius:15px!important;background:#fff!important;border:1px solid #e2e8ef!important;box-shadow:0 6px 20px rgba(23,43,77,.045)!important}
+#view-admin .teacher-dashboard-content .stat b{font-size:27px;color:#315b78}
+#view-admin .teacher-dashboard-content .toolbar .btn{min-height:42px;border-radius:11px}
+#view-admin .teacher-dashboard-content .tablewrap{border-radius:14px!important;box-shadow:0 4px 16px rgba(23,43,77,.035)}
+#view-admin .teacher-dashboard-content th{background:#edf3f7;color:#244760;font-weight:800}
+#view-admin .teacher-dashboard-content tr:hover td{background:#f8fbfd}
+#view-admin .teacher-dashboard-content .notice{border-radius:12px}
+@keyframes adminWorkspaceIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1100px){
+ #view-admin .teacher-sidebar{right:10px!important;width:218px!important}
+ #view-admin .teacher-dashboard-content{margin-right:246px!important;padding:16px!important}
+ #view-admin .teacher-dashboard-content .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ #view-admin .teacher-sidebar{position:sticky!important;top:0!important;right:auto!important;bottom:auto!important;width:100%!important;height:auto!important;max-height:none!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;border-radius:14px!important;margin-bottom:12px!important}
+ #view-admin .teacher-sidebar-title{grid-column:1/-1}
+ #view-admin .teacher-sidebar button{justify-content:center!important;min-width:0!important;gap:5px!important;padding:9px 5px!important;font-size:13px!important}
+ #view-admin .teacher-sidebar button .teacher-nav-icon{flex:0 0 26px;width:26px;height:26px}
+ #view-admin .teacher-dashboard-content{margin:0!important;padding:0!important;min-height:0!important;border:0!important;background:transparent!important}
+ #view-admin .teacher-dashboard-content .teacher-tab-panel{padding:14px!important}
+ #view-admin .teacher-dashboard-content .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view-admin .teacher-dashboard-content h2{font-size:20px!important}
+}
+@media(max-width:420px){
+ #view-admin .teacher-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #view-admin .teacher-dashboard-content .stats{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){#view-admin .teacher-dashboard-content .teacher-tab-panel.active{animation:none}}
+</style>
 </head>
 <body dir="rtl">
 <header>
