@@ -16,7 +16,7 @@ for (const name of htmlFiles) {
     try {
       new vm.Script(source, { filename: file + "#inline-" + (index + 1) });
     } catch (error) {
-      throw new Error(file + " inline script " + (index + 1) + ": " + error.message);
+      throw new Error(file + " inline script " + (index + 1) + ": " + (error.stack || error.message));
     }
   });
   console.log("PASS " + file + ": parsed " + scripts.length + " inline scripts");
