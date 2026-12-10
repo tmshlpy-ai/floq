@@ -892,13 +892,13 @@ function renderQuestion(){
  if(q.question_type==='matching'){
   const data=q.question_data||{},left=data.left_items||[],right=data.right_items||[],saved=safeAnswerObject(answers[q.id]);
   if(!q._displayRight)q._displayRight=right.map((text,index)=>({text,index})).sort(()=>Math.random()-.5);
-  answerUI='<p class="muted">اختر العنصر المناسب من العمود الثاني أمام كل عنصر في العمود الأول.</p>'+left.map((item,i)=>'<div class="row matching-student-row"><div class="match-left-label">'+esc(item)+'</div><div><select onchange="smartTestUpdateMatchingAnswer(\\''+q.id+'\\','+i+',this.value)"><option value="">اختر المطابقة</option>'+q._displayRight.map(o=>'<option value="'+o.index+'" '+(String(saved[i]??'')===String(o.index)?'selected':'')+'>'+esc(o.text)+'</option>').join('')+'</select></div></div>').join('');
+  answerUI='<p class="muted">اختر العنصر المناسب من العمود الثاني أمام كل عنصر في العمود الأول.</p>'+left.map((item,i)=>'<div class="row matching-student-row"><div class="match-left-label">'+esc(item)+'</div><div><select onchange="smartTestUpdateMatchingAnswer(\''+q.id+'\','+i+',this.value)"><option value="">اختر المطابقة</option>'+q._displayRight.map(o=>'<option value="'+o.index+'" '+(String(saved[i]??'')===String(o.index)?'selected':'')+'>'+esc(o.text)+'</option>').join('')+'</select></div></div>').join('');
  }else if(['short_answer','essay','tournament'].includes(q.question_type)){
-  answerUI='<label for="writtenAnswer">اكتب إجابتك</label><textarea id="writtenAnswer" class="written-answer" rows="10" placeholder="اكتب إجابتك هنا... سيتم حفظها على هذا الجهاز عند الكتابة." oninput="smartTestPersistAnswer(\\''+q.id+'\\',this.value)">'+esc(answers[q.id]||'')+'</textarea>';
+  answerUI='<label for="writtenAnswer">اكتب إجابتك</label><textarea id="writtenAnswer" class="written-answer" rows="10" placeholder="اكتب إجابتك هنا... سيتم حفظها على هذا الجهاز عند الكتابة." oninput="smartTestPersistAnswer(\''+q.id+'\',this.value)">'+esc(answers[q.id]||'')+'</textarea>';
  }else{
   const opts=(q.question_options||[]).slice().sort((a,b)=>a.position-b.position);
   if(!opts.length){$('questionArea').innerHTML='<div class="notice danger-note">هذا السؤال لا يحتوي على اختيارات مسجلة. لا يمكن بدء هذا السؤال؛ يرجى إبلاغ المعلم.</div>';return;}
-  answerUI=opts.map(o=>'<label class="option"><input type="radio" name="answer" '+(answers[q.id]===o.id?'checked':'')+' onchange="smartTestPersistAnswer(\\''+q.id+'\\',\\''+o.id+'\\')"><span dir="auto">'+esc(o.option_text)+'</span></label>').join('');
+  answerUI=opts.map(o=>'<label class="option"><input type="radio" name="answer" '+(answers[q.id]===o.id?'checked':'')+' onchange="smartTestPersistAnswer(\''+q.id+'\',\''+o.id+'\')"><span dir="auto">'+esc(o.option_text)+'</span></label>').join('');
  }
  $('questionArea').innerHTML='<div class="exam-q"><div class="muted">السؤال '+(qIndex+1)+' من '+activeExam.questions.length+' • '+q.points+' درجة</div><h3 dir="auto">'+esc(q.body)+'</h3>'+answerUI+'</div>';
  $('examProgress').style.width=((qIndex+1)/activeExam.questions.length*100)+'%';$('prevBtn').disabled=qIndex===0;$('nextBtn').classList.toggle('hidden',qIndex===activeExam.questions.length-1);$('submitBtn').classList.remove('hidden');
