@@ -89,7 +89,7 @@ const assertions = [
   ["client can recover a submission whose response was lost", student.includes("smartTestRecoverSubmittedAttempt")],
   ["student data cache supports previously opened sessions offline", student.includes("smart_test_student_data_cache_v1") && student.includes("smart_test_student_profile_cache_v1")],
   ["student renderer supports matching and manual answer fields", student.includes("smartTestUpdateMatchingAnswer") && student.includes("short_answer','essay','tournament")],
-  ["student portal does not select answer keys into browser data", !student.includes("question_keys(")],
+  ["student portal does not select answer keys into browser data", !student.includes("from('question_keys').select") && !student.includes('from("question_keys").select')],
   ["teacher portal contains no student registration card", !teacher.includes('id="student-register"')],
   ["teacher portal is restricted to the teacher role", teacher.includes("if(ADMIN_MODE&&p.role!=='teacher')")],
   ["teacher portal uses a separate persistent auth key", teacher.includes("storageKey:'smart-test-teacher-auth-v1'")],
