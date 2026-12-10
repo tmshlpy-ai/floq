@@ -133,6 +133,14 @@ function readStoredZipEntries(buffer) {
   assert.equal(await page.locator("#publicSubjectFilter").inputValue(), firstSubject, "subject cards should filter the public exam catalogue");
   await page.locator("#publicSubjectFilter").selectOption("");
   assert.ok(await page.locator(".public-exam").count() >= 2, "public homepage should show the live catalogue fixture");
+  assert.ok(await page.locator('a[href="/exams/subjects.html"]').count() === 1, "homepage should link to the searchable subject directory");
+  const subjectPageResponse = await page.goto(base + "/exams/subjects.html", { waitUntil: "domcontentloaded" });
+  assert.equal(subjectPageResponse.status(), 200, "subject SEO directory should load");
+  assert.ok(await page.locator(".subject-section").count() >= 10, "subject directory should include all currently published subjects");
+  assert.equal(await page.locator(".exam").count(), 21, "subject directory should list all 21 published exams");
+  assert.equal(await page.locator(".review-state").count(), 8, "incomplete exams should be listed but not startable");
+  const sitemapResponse = await page.request.get(base + "/sitemap.xml");
+  assert.ok((await sitemapResponse.text()).includes("/exams/subjects.html"), "sitemap should include the subject directory");
   assert.equal(await page.locator(".exam-review-state").count(), 1, "unready exams should remain visible but not startable");
   const firstExamHref = await page.locator(".public-exam a").first().getAttribute("href");
   assert.ok(firstExamHref && firstExamHref.startsWith("/student/?exam="), "public exam cards must send students through the login portal with an exam id");
