@@ -712,12 +712,12 @@ async function reviewExamQuestions(examId){
  const cards=(data||[]).map((q,i)=>{
   const key=Array.isArray(q.question_keys)?(q.question_keys[0]||{}):(q.question_keys||{}),opts=(q.question_options||[]).slice().sort((a,b)=>a.position-b.position);
   let detail='';
-  if(q.question_type==='multiple_choice'){
+  if(['multiple_choice','true_false'].includes(q.question_type)){
    detail='<div class="question-review-options">'+opts.map(o=>'<div class="review-option '+(o.id===key.correct_option_id?'is-correct':'')+'">'+esc(o.option_text)+(o.id===key.correct_option_id?' ✓ الإجابة الصحيحة':'')+'</div>').join('')+'</div>';
    if(!key.correct_option_id)detail+='<div class="notice danger-note"><b>مفتاح الإجابة غير مسجل.</b><label for="key-select-'+q.id+'">حدد الإجابة الصحيحة بعد مراجعة المصدر</label><select id="key-select-'+q.id+'"><option value="">اختر الإجابة الصحيحة</option>'+opts.map(o=>'<option value="'+o.id+'">'+esc(o.option_text)+'</option>').join('')+'</select><button class="btn small" type="button" onclick="saveExamQuestionKey(\''+q.id+'\')">حفظ الإجابة الصحيحة</button></div>';
   }else if(q.question_type==='matching'){const d=q.question_data||{};detail='<p><b>التوصيل الصحيح (نموذج المعلم):</b></p>'+(d.left_items||[]).map((x,j)=>'<p>'+esc(x)+' ← '+esc((d.right_items||[])[j]||'')+'</p>').join('');}
   else detail='<p><b>نموذج الإجابة / عناصر التصحيح:</b> '+esc(key.correct_text||'تُراجع يدويًا بمعرفة المعلم')+'</p>';
-  return '<div class="exam-q"><div class="muted">السؤال '+(i+1)+' • '+q.points+' درجة • '+(q.question_type==='multiple_choice'?'اختياري':q.question_type==='matching'?'توصيل':q.question_type==='short_answer'?'إجابة قصيرة':'مقالي')+'</div><h3>'+esc(q.body)+'</h3>'+detail+'</div>';
+  return '<div class="exam-q"><div class="muted">السؤال '+(i+1)+' • '+q.points+' درجة • '+(q.question_type==='true_false'?'صح أو خطأ':q.question_type==='multiple_choice'?'اختياري':q.question_type==='matching'?'توصيل':q.question_type==='short_answer'?'إجابة قصيرة':'مقالي')+'</div><h3>'+esc(q.body)+'</h3>'+detail+'</div>';
  }).join('');
  $('modalRoot').innerHTML='<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><h2>مراجعة أسئلة: '+esc(exam?.title||'الاختبار')+'</h2><p class="muted">لا تحفظ إجابة إلا بعد التأكد منها من المصدر الدراسي المعتمد.</p>'+(cards||'<div class="empty">لا توجد أسئلة.</div>')+'<div class="actions"><button class="btn ghost" onclick="closeModal()">إغلاق</button></div></div></div>';
 }
