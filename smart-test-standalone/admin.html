@@ -186,7 +186,7 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 <section id="view-subjects" class="hidden"><div class="section"><h2>المواد المتاحة للصف الدراسي</h2><p class="muted">تظهر هنا المواد التي نُشرت بها امتحانات لصفك فقط.</p><div class="grid" id="subjectCards"></div><div id="noSubjects" class="empty hidden">لا توجد مواد بها امتحانات منشورة حتى الآن.</div></div></section>
 <section id="view-exams" class="hidden">
  <div id="studentWelcome" class="student-welcome hidden" role="status"></div><h2>الاختبارات المتاحة</h2><p class="muted">هذه اختبارات صفك الدراسي فقط. لا تحتاج إلى اختيار الصف مرة أخرى.</p>
- <div class="toolbar"><div class="field hidden"><select id="gradeFilter"><option value="all">كل الصفوف</option><option value="1">الأول الابتدائي</option><option value="2">الثاني الابتدائي</option><option value="3">الثالث الابتدائي</option><option value="4">الرابع الابتدائي</option><option value="5">الخامس الابتدائي</option><option value="6">السادس الابتدائي</option><option value="7">سنة أولى تربية رياضية</option></select></div><div class="field"><select id="subjectFilter"><option value="all">كل المواد</option></select></div></div>
+ <div class="toolbar"><div class="field hidden"><select id="gradeFilter"><option value="all">كل الصفوف</option><option value="1">الأول الابتدائي</option><option value="2">الثاني الابتدائي</option><option value="3">الثالث الابتدائي</option><option value="4">الرابع الابتدائي</option><option value="5">الخامس الابتدائي</option><option value="6">السادس الابتدائي</option><option value="7">سنة أولى تربية رياضية</option><option value="8">الأول الإعدادي</option><option value="9">الثاني الإعدادي</option><option value="10">الثالث الإعدادي</option><option value="11">الأول الثانوي</option><option value="12">الثاني الثانوي</option><option value="13">الثالث الثانوي</option></select></div><div class="field"><select id="subjectFilter"><option value="all">كل المواد</option></select></div></div>
  <div class="grid" id="examList"></div><div id="noExams" class="empty hidden">لا توجد اختبارات منشورة مطابقة حتى الآن.</div>
 </section>
 <section id="view-taking" class="hidden">
@@ -204,13 +204,13 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 const SUPABASE_URL='https://pgaxtparyylxouvieyci.supabase.co';
 const SUPABASE_KEY='sb_publishable_o0Hn14M_EktjprmXOffTAg_fe5eXWcv';
 const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'sb-pgaxtparyylxouvieyci-auth-token',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const gradeNames={1:'الأول الابتدائي',2:'الثاني الابتدائي',3:'الثالث الابتدائي',4:'الرابع الابتدائي',5:'الخامس الابتدائي',6:'السادس الابتدائي',7:'سنة أولى تربية رياضية'};
+const gradeNames={1:'الأول الابتدائي',2:'الثاني الابتدائي',3:'الثالث الابتدائي',4:'الرابع الابتدائي',5:'الخامس الابتدائي',6:'السادس الابتدائي',7:'سنة أولى تربية رياضية',8:'الأول الإعدادي',9:'الثاني الإعدادي',10:'الثالث الإعدادي',11:'الأول الثانوي',12:'الثاني الثانوي',13:'الثالث الثانوي'};
 const ADMIN_MODE=true;if(ADMIN_MODE){const r=document.createElement('meta');r.name='robots';r.content='noindex,nofollow,noarchive';document.head.appendChild(r)}
 let currentUser=null,profile=null,subjects=[],exams=[],attempts=[],staffStudents=[],activeExam=null,activeAttempt=null,answers={},qIndex=0,timeLeft=0,timerHandle=null,authMode=ADMIN_MODE?'admin':'register',authTransition=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
 function msg(text,kind='notice',target='authMessage'){const el=$(target);el.className='notice '+(kind==='error'?'danger-note':'');el.textContent=text;el.classList.remove('hidden')}
-async function submitAuth(){const name=$('authName').value.trim(),grade=Number($('authGrade').value);if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');if(!grade||grade<1||grade>7)return msg('اختر الصف الدراسي.','error');$('authSubmit').disabled=true;authTransition=true;try{const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade}}});if(error)throw error;if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الطالب. حاول مرة أخرى.','error')}finally{authTransition=false;$('authSubmit').disabled=false}}
+async function submitAuth(){const name=$('authName').value.trim(),grade=Number($('authGrade').value);if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');if(!grade||grade<1||grade>13)return msg('اختر الصف الدراسي.','error');$('authSubmit').disabled=true;authTransition=true;try{const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade}}});if(error)throw error;if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الطالب. حاول مرة أخرى.','error')}finally{authTransition=false;$('authSubmit').disabled=false}}
 function openTeacherSignup(){
  if(!ADMIN_MODE)return;
  $('admin-login')?.classList.add('hidden');
@@ -739,7 +739,13 @@ async function saveManualReview(attemptId){
     {grade:4,label:'رابعة ابتدائي'},
     {grade:5,label:'خامسة ابتدائي'},
     {grade:6,label:'سادسة ابتدائي'},
-    {grade:7,label:'أولى تربية رياضية'}
+    {grade:7,label:'أولى تربية رياضية'},
+    {grade:8,label:'أولى إعدادي'},
+    {grade:9,label:'تانية إعدادي'},
+    {grade:10,label:'تالتة إعدادي'},
+    {grade:11,label:'أولى ثانوي'},
+    {grade:12,label:'تانية ثانوي'},
+    {grade:13,label:'تالتة ثانوي'}
   ];
   function safeText(value){return typeof esc==='function'?esc(value??''):String(value??'')}
   function updateGradeOverview(){
