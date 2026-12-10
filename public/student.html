@@ -359,72 +359,39 @@ function smartTestNewRegistrationToken(){
 async function submitAuth(){
  const name=$('authName').value.trim(),grade=Number($('authGrade').value);
  if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');
- if(![1,2,3,4,5,6,7].includes(grade))return msg('اختر الصف أو المستوى الدراسي.','error');
- const priorName=localStorage.getItem('smart_test_student_registered_name_v1')||'';
- const registered=Boolean(localStorage.getItem('smart_test_student_registered_v1'));
- if(priorName&&smartTestNormalizeStudentName(name)===smartTestNormalizeStudentName(priorName)){
-  return msg('هذا الاسم سبق تسجيله على هذا الجهاز. إذا كنت صاحب الحساب، لا تنشئ حسابًا جديدًا بالاسم نفسه. استخدم اسمًا مختلفًا أو اطلب استعادة الدخول من الإدارة.','error');
- }
- if(registered){
-  localStorage.removeItem('smart_test_student_registered_v1');
-  localStorage.setItem('smart_test_student_registration_device_v1',smartTestNewRegistrationToken());
- }
+ if(!Number.isInteger(grade)||grade<1||grade>13)return msg('اختر الصف الدراسي من الأول الابتدائي حتى الثالث الثانوي أو المستوى الجامعي المتاح.','error');
  $('authSubmit').disabled=true;authTransition=true;
  try{
-  const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade,registration_device_token:smartTestRegistrationDeviceToken()}}});
-  if(error)throw error;if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');
-  await enterApp(data.user);
-  if(profile?.role==='student'){
-   localStorage.setItem('smart_test_student_registered_v1',data.user.id);
-   localStorage.setItem('smart_test_student_registered_name_v1',profile.full_name||name);
+  const current=await client.auth.getSession();
+  if(current.data?.session?.user?.is_anonymous){
+   await enterApp(current.data.session.user);
+   if(profile?.role!=='student')throw Error('تعذر تحميل بيانات الطالب. حدّث الصفحة وحاول مرة أخرى.');
+   return;
   }
+  const savedId=localStorage.getItem('smart_test_student_registered_v1')||'';
+  const savedName=localStorage.getItem('smart_test_student_registered_name_v1')||'';
+  if(savedId&&(!savedName||smartTestNormalizeStudentName(savedName)===smartTestNormalizeStudentName(name))){
+   await restoreLegacyStudentSession();
+   const restored=await client.auth.getSession();
+   if(restored.data?.session?.user?.is_anonymous){
+    await enterApp(restored.data.session.user);
+    if(profile?.role==='student')return;
+   }
+   throw Error('هذا الطالب مسجل بالفعل على هذا الجهاز. لم ننشئ حسابًا مكررًا حفاظًا على النتائج السابقة. حدّث الصفحة لمحاولة استعادة الجلسة، وإذا استمر التعذر اطلب من الإدارة استعادة الحساب.');
+  }
+  const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade,registration_device_token:smartTestRegistrationDeviceToken()}}});
+  if(error)throw error;
+  if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');
+  await enterApp(data.user);
+  if(profile?.role!=='student')throw Error('تم إنشاء الجلسة لكن تعذر تحميل ملف الطالب. حدّث الصفحة وحاول مرة أخرى.');
+  localStorage.setItem('smart_test_student_registered_v1',data.user.id);
+  localStorage.setItem('smart_test_student_registered_name_v1',profile.full_name||name);
  }catch(e){
-  const detail=String(e.message||'');
-  msg(/profiles_student_registration_device_uidx|duplicate key|registration_device_token/i.test(detail)?'هذا الجهاز مرتبط بتسجيل سابق. تأكد من استخدام اسم مختلف ثم حاول مرة أخرى.':(detail||'تعذر تسجيل الطالب. حاول مرة أخرى.'),'error');
+  const detail=String(e?.message||e||'');
+  if(/duplicate key|profiles_student_registration_device|Database error saving new user|registration_device_token/i.test(detail)){
+   msg('هذا الطالب مسجل بالفعل على هذا الجهاز. لم ننشئ حسابًا مكررًا حفاظًا على النتائج السابقة. حدّث الصفحة لاستعادة الجلسة، وإذا استمر التعذر اطلب من الإدارة استعادة الحساب.','error');
+  }else msg(detail||'تعذر تسجيل الطالب. حاول مرة أخرى.','error');
  }finally{authTransition=false;$('authSubmit').disabled=false}
-}
-function updateStats(){
- const g=Number(profile.grade),pub=exams.filter(e=>e.status==='published'&&Number(e.grade)===g);
- $('stat-exams').textContent=pub.length;
- $('stat-questions').textContent=pub.reduce((n,e)=>n+(e.questions?.length||0),0);
- $('stat-results').textContent=attempts.filter(a=>a.student_id===currentUser.id&&a.status==='submitted').length;
- $('stat-grade').textContent=gradeNames[g]||'—';
-}
-function renderHome(){
- const g=Number(profile.grade),grade=gradeNames[g]||'مستواك الدراسي';
- $('studentGreeting').textContent='مرحباً يا '+(profile.full_name||'طالبنا العزيز').trim();
- $('studentGradeLine').textContent='أهلاً بك في '+grade+' — هنا تجد قنواتك الدراسية والاختبارات المنشورة الخاصة بك.';
- updateStats();
- $('homeGrades').innerHTML=`
- <div class="home-intro"><h2>رحلتك التعليمية تبدأ من هنا</h2><p>منصة SMART TEST تجمع لك المواد والاختبارات في مكان واحد. تصفح قناة المادة، اختر الاختبار المتاح، وبعد الانتهاء تابع نتيجتك وتقدمك.</p></div>
- <div class="home-section"><div class="home-section-head"><div><h2>قنواتك الدراسية</h2><p class="muted">القنوات الخاصة بـ ${esc(grade)} فقط</p></div><span class="tag">${esc(grade)}</span></div><div class="grid" id="homeChannelCards"></div><div id="homeNoChannels" class="empty hidden">لا توجد قنوات بها اختبارات منشورة حالياً. ستظهر المواد هنا بمجرد نشر اختبار مناسب لمستواك.</div></div>
- <div class="home-section"><div class="home-section-head"><div><h2>الاختبارات المتاحة</h2><p class="muted">اختبارات منشورة ومخصصة لمستواك الدراسي</p></div><button class="btn light small" onclick="showView('exams')">كل الاختبارات</button></div><div class="home-exam-grid" id="homeAvailableExams"></div><div id="homeNoExams" class="empty hidden">لا توجد اختبارات متاحة الآن. تابع المنصة باستمرار للاطلاع على الجديد.</div></div>
- <div class="home-section"><div class="home-section-head"><h2>خطوات بسيطة للتعلم والنجاح</h2></div><div class="home-steps"><div class="home-step"><strong>١. افتح قناة المادة</strong><span>ستجد المواد التي نُشرت لها اختبارات لمستواك.</span></div><div class="home-step"><strong>٢. حل الاختبار</strong><span>اقرأ كل سؤال واختر الإجابة المناسبة بهدوء.</span></div><div class="home-step"><strong>٣. راجع نتيجتك</strong><span>تابع محاولاتك واعرف مستواك باستمرار.</span></div></div></div>
- <div class="home-section"><div class="home-feature-grid"><div class="home-feature"><b>محتوى منظم</b><span>مواد واختبارات في مكان واحد.</span></div><div class="home-feature"><b>متابعة مستمرة</b><span>سجل نتائجك ومحاولاتك السابقة.</span></div><div class="home-feature"><b>دخول سهل</b><span>يتم حفظ صفك وبيانات دخولك على هذا الجهاز.</span></div></div></div>
- <div class="home-tip"><b>نصيحة SMART TEST</b><div>خصص وقتاً للمراجعة كل يوم، وحاول حل الاختبارات بنفسك قبل مراجعة الإجابات.</div></div>`;
- const published=exams.filter(e=>e.status==='published'&&Number(e.grade)===g);
- const channelList=[...new Set(published.map(e=>e.subject_id))].map(id=>subjects.find(s=>s.id===id)).filter(Boolean);
- $('homeChannelCards').innerHTML=channelList.map(s=>{
-  const count=published.filter(e=>e.subject_id===s.id).length;
-  return `<div class="channel-card"><div class="channel-icon">📚</div><h3>${esc(s.name)}</h3><p>قناة ${esc(s.name)} — ${esc(grade)}</p><span class="tag">${count} اختبار متاح</span><div class="actions"><button class="btn" onclick="openSubjectExams('${s.id}')">دخول القناة</button></div></div>`;
- }).join('');
- $('homeNoChannels').classList.toggle('hidden',channelList.length>0);
- $('homeAvailableExams').innerHTML=published.map(e=>`<div class="home-exam"><span class="tag">${esc(e.subjects?.name||'اختبار تدريبي')}</span><h3>${esc(e.title)}</h3><p>${esc(e.description||'اختبار تدريبي')}</p><p class="muted">${e.questions?.length||0} سؤال • ${e.duration_minutes} دقيقة</p><button class="btn gold" onclick="startExam('${e.id}')">ابدأ الاختبار</button></div>`).join('');
- $('homeNoExams').classList.toggle('hidden',published.length>0);
-}
-function renderSubjects(){
- const g=Number(profile.grade),available=subjects.filter(s=>exams.some(e=>e.status==='published'&&Number(e.grade)===g&&e.subject_id===s.id));
- $('subjectCards').innerHTML=available.map(s=>{
-  const count=exams.filter(e=>e.status==='published'&&Number(e.grade)===g&&e.subject_id===s.id).length;
-  return `<div class="card"><span class="tag">${count} اختبار متاح</span><h3>${esc(s.name)}</h3><p>قناة ${esc(s.name)} — ${esc(gradeNames[g]||'')}</p><button class="btn" onclick="openSubjectExams('${s.id}')">عرض الاختبارات</button></div>`;
- }).join('');
- $('noSubjects').classList.toggle('hidden',available.length>0);
-}
-function renderExams(){
- const g=String(profile.grade),s=$('subjectFilter').value;
- const list=exams.filter(e=>e.status==='published'&&String(e.grade)===g&&(s==='all'||e.subject_id===s));
- $('examList').innerHTML=list.map(e=>`<div class="card"><span class="tag">${esc(e.subjects?.name||'')}</span><h3>${esc(e.title)}</h3><p>${esc(e.description||'اختبار تدريبي')}</p><p class="muted">${e.questions?.length||0} سؤال • ${e.duration_minutes} دقيقة</p><button class="btn" onclick="startExam('${e.id}')">ابدأ الاختبار</button></div>`).join('');
- $('noExams').classList.toggle('hidden',list.length>0);
 }
 async function enterApp(user){
  currentUser=user;
