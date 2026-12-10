@@ -259,6 +259,7 @@ async function smartTestRestoreInProgressExam(){
    }
   }
  }catch(_){}
+ for(const [questionId,value] of Object.entries(answers))smartTestQueueServerSave(questionId,value);
  qIndex=Math.max(0,Math.min(Number(draft?.qIndex)||0,exam.questions.length-1));
  const elapsed=Math.max(0,Math.floor((Date.now()-new Date(activeAttemptStartedAt).getTime())/1000));
  timeLeft=Math.max(0,Number(exam.duration_minutes||60)*60-elapsed);
@@ -270,7 +271,6 @@ async function smartTestRestoreInProgressExam(){
    if(submitted)return true;
    localStorage.removeItem('smart_test_active_attempt_v1');
    showView('exams');
-   alert('انتهت مهلة المحاولة القديمة. لم تصل إجابات محفوظة إلى الخادم، لذلك لم نغيّر درجتها أو نحذفها. يمكنك بدء محاولة جديدة، وتظل المسودة المحلية محفوظة على هذا الجهاز.');
    return false;
   }
   localStorage.setItem(smartTestPendingSubmissionKey(attemptId),'1');
