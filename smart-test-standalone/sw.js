@@ -1,4 +1,4 @@
-const CACHE="smart-test-shell-v2";
+const CACHE="smart-test-shell-v3";
 const SUPABASE_SCRIPT="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js";
 const SHELL=["/","/student/","/teacher/","/offline.html","/manifest.webmanifest","/icon.svg","/pwa.js"];
 self.addEventListener("install",event=>{
