@@ -140,23 +140,16 @@ export default function StudentPage() {
 
   async function syncLocalExamAnswers(id: string): Promise<boolean> {
     if (typeof navigator !== "undefined" && !navigator.onLine) return false;
-    const cached = readLocalExamAnswers(id);
-    const entries = Object.entries(cached);
+    const entries = Object.entries(readLocalExamAnswers(id));
     if (!entries.length) return true;
-    for (const [questionId, answer] of entries) {
-      let payload: Record<string, unknown>;
-      if (answer.kind === "option") {
-        payload = { selected_option_id: answer.value, answer_text: null, answer_json: null };
-      } else if (answer.kind === "json") {
-        try { payload = { selected_option_id: null, answer_text: null, answer_json: JSON.parse(answer.value || "{}") }; }
-        catch { return false; }
-      } else {
-        payload = { selected_option_id: null, answer_text: answer.value, answer_json: null };
-      }
-      const { error } = await supabase.from("answers").upsert({ attempt_id: id, question_id: questionId, ...payload }, { onConflict: "attempt_id,question_id" });
-      if (error) return false;
-    }
-    return true;
+    const p_answers = entries.map(([questionId, answer]) => ({
+      questionId,
+      optionId: answer.kind === "option" ? answer.value : null,
+      answerText: answer.kind === "option" ? null : answer.value,
+      clear: answer.kind !== "option" && answer.value.trim() === "",
+    }));
+    const { error } = await supabase.rpc("save_exam_attempt_answers", { p_attempt_id: id, p_answers });
+    return !error;
   }
 
   useEffect(() => {
@@ -275,7 +268,7 @@ export default function StudentPage() {
         .not("published_at", "is", null)
         .order("created_at", { ascending: false }),
       supabase
-        .from("attempts")
+        .from("exam_attempts")
         .select("id,exam_id,started_at,score,max_score,status,submitted_at,exams(title,duration_minutes,ends_at)")
         .eq("student_id", currentUser.id)
         .order("started_at", { ascending: false })
@@ -507,7 +500,32 @@ export default function StudentPage() {
         : "لم يتم التسليم بعد. إجاباتك محفوظة محليًا؛ أعد الاتصال وحاول التسليم مرة أخرى. أتمم المزامنة خلال مهلة 15 دقيقة بعد انتهاء الوقت.");
       return;
     }
-    const { data, error } = await supabase.rpc("submit_attempt", { p_attempt_id: id });
+    const { data: remoteAnswers, error: remoteError } = await supabase.rpc("get_my_attempt_answers", { p_attempt_id: id });
+    if (remoteError) {
+      setBusy(false);
+      submissionInFlight.current = false;
+      setMessage("تعذر استعادة الإجابات المحفوظة قبل التسليم: " + remoteError.message);
+      return;
+    }
+    const payloadByQuestion = new Map<string, { questionId: string; optionId: string | null; answerText: string | null }>();
+    for (const item of remoteAnswers ?? []) {
+      payloadByQuestion.set(item.question_id, {
+        questionId: item.question_id,
+        optionId: item.selected_option_id ?? null,
+        answerText: item.answer_text ?? null,
+      });
+    }
+    for (const [questionId, answer] of Object.entries(readLocalExamAnswers(id))) {
+      payloadByQuestion.set(questionId, {
+        questionId,
+        optionId: answer.kind === "option" ? answer.value : null,
+        answerText: answer.kind === "option" ? null : answer.value,
+      });
+    }
+    const { data, error } = await supabase.rpc("submit_exam_attempt", {
+      p_attempt_id: id,
+      p_answers: Array.from(payloadByQuestion.values()),
+    });
     setBusy(false);
     submissionInFlight.current = false;
 
@@ -521,8 +539,9 @@ export default function StudentPage() {
     }
 
     clearLocalExamAnswers(id);
-    setResult(data);
-    const completionMessage = data.pending_manual
+    const normalizedResult = { ...data, pending_manual: Number(data.manual_questions ?? 0) > 0, status: "submitted", submitted_at: new Date().toISOString() };
+    setResult(normalizedResult);
+    const completionMessage = normalizedResult.pending_manual
       ? "تم تسليم الاختبار. توجد إجابات مقالية تنتظر مراجعة المعلم، وستظهر الدرجة النهائية بعد التصحيح."
       : automatic ? "انتهى الوقت وتم تسليم الاختبار تلقائيًا." : "تم تسليم الاختبار وحساب النتيجة.";
     setMessage(completionMessage);
@@ -531,10 +550,10 @@ export default function StudentPage() {
         attempt.id === id
           ? {
               ...attempt,
-              status: data.status,
+              status: "submitted",
               score: data.score,
               max_score: data.max_score,
-              submitted_at: data.submitted_at,
+              submitted_at: normalizedResult.submitted_at,
             }
           : attempt,
       ),
@@ -621,7 +640,7 @@ export default function StudentPage() {
 
       // Create the attempt directly. Avoid a preliminary attempts query that delayed opening.
       const insertRequest = supabase
-        .from("attempts")
+        .from("exam_attempts")
         .insert({ exam_id: exam.id, student_id: user.id })
         .select("id,started_at")
         .single();
@@ -635,7 +654,7 @@ export default function StudentPage() {
         if (reason.includes("Maximum number of attempts")) {
           // A previous attempt may exist but not be present in the browser cache.
           const { data: latest } = await supabase
-            .from("attempts")
+            .from("exam_attempts")
             .select("id,exam_id,started_at,score,max_score,status,submitted_at")
             .eq("student_id", user.id)
             .eq("exam_id", exam.id)
@@ -725,7 +744,7 @@ export default function StudentPage() {
       setRemainingSeconds(dueAt === null ? null : Math.max(0, Math.ceil((dueAt - Date.now()) / 1000)));
       setMessage("");
 
-      void Promise.resolve(supabase.from("answers")
+      void Promise.resolve(supabase.from("attempt_answers")
         .select("question_id,selected_option_id,answer_text,answer_json")
         .eq("attempt_id", attempt.id))
         .then(({ data, error }) => {
@@ -764,7 +783,10 @@ export default function StudentPage() {
       setMessage(localSaved ? "انقطع الإنترنت؛ تم حفظ الإجابة على هذا الجهاز وستتم مزامنتها عند عودة الاتصال." : "تعذر حفظ نسخة محلية من الإجابة. لا تغلق الاختبار.");
       return;
     }
-    const { error } = await supabase.from("answers").upsert({ attempt_id: attemptId, question_id: questionId, selected_option_id: optionId, answer_text: null, answer_json: null }, { onConflict: "attempt_id,question_id" });
+    const { error } = await supabase.rpc("save_exam_attempt_answers", {
+      p_attempt_id: attemptId,
+      p_answers: [{ questionId, optionId, answerText: null }],
+    });
     if (error) setMessage(localSaved ? "تعذر تأكيد الحفظ على الخادم؛ النسخة المحلية محفوظة وستتم إعادة المزامنة." : "تعذر حفظ الإجابة على الخادم. حاول مرة أخرى.");
     else setMessage("تم تأكيد حفظ الإجابة على الخادم.");
   }
@@ -782,10 +804,10 @@ export default function StudentPage() {
       setMessage(localSaved ? "انقطع الإنترنت؛ تم حفظ الإجابة على هذا الجهاز وستتم مزامنتها عند عودة الاتصال." : "تعذر حفظ نسخة محلية من الإجابة. لا تغلق الاختبار.");
       return;
     }
-    const payload = structured
-      ? { answer_json: JSON.parse(normalized || "{}"), answer_text: null, selected_option_id: null }
-      : { answer_text: normalized, answer_json: null, selected_option_id: null };
-    const { error } = await supabase.from("answers").upsert({ attempt_id: attemptId, question_id: questionId, ...payload }, { onConflict: "attempt_id,question_id" });
+    const { error } = await supabase.rpc("save_exam_attempt_answers", {
+      p_attempt_id: attemptId,
+      p_answers: [{ questionId, optionId: null, answerText: normalized }],
+    });
     if (error) setMessage(localSaved ? "تعذر تأكيد الحفظ على الخادم؛ النسخة المحلية محفوظة وستتم إعادة المزامنة." : "تعذر حفظ الإجابة على الخادم. حاول مرة أخرى.");
     else setMessage("تم تأكيد حفظ الإجابة على الخادم.");
   }
