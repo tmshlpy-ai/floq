@@ -96,6 +96,11 @@ function readStoredZipEntries(buffer) {
   }
 
   await page.goto(base + "/student/", { waitUntil: "domcontentloaded" });
+  const skipLink = page.locator(".skip-link");
+  await page.keyboard.press("Tab");
+  assert.ok(await skipLink.isVisible(), "student portal must expose a keyboard-accessible skip link");
+  assert.ok(await page.locator("#main-content").count() === 1, "student portal must expose a main landmark");
+  assert.ok((await page.locator("#view-home").getAttribute("aria-labelledby")) === "studentGreeting", "student home must have a programmatic heading");
   const studentHomeReturn = page.locator("#smartTestHomeReturn");
   await studentHomeReturn.waitFor({ state: "visible" });
   assert.ok((await studentHomeReturn.textContent()).includes("الصفحة الرئيسية"), "student home button label must be visibly updated");
@@ -150,6 +155,11 @@ function readStoredZipEntries(buffer) {
   assert.ok(await adminHome.isVisible(), "admin home-return control should be visible");
   assert.equal(await adminHome.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(71, 124, 120)");
   assert.equal((await page.locator('#admin-login button[onclick="submitAdminLogin()"]').textContent()).trim(), "دخول لوحة الإدارة");
+
+  const adminSourceForA11y = fs.readFileSync("smart-test-standalone/admin.html", "utf8");
+  assert.ok(adminSourceForA11y.includes("admin-command-center-v2"), "admin dashboard must include redesigned command center styles");
+  assert.ok(adminSourceForA11y.includes("adminTeacherCount"), "admin dashboard must expose teacher account metrics");
+  assert.ok(adminSourceForA11y.includes("أقسام لوحة الإدارة"), "admin navigation must have an accessible label");
 
   await page.goto(base + "/", { waitUntil: "domcontentloaded" });
   await page.locator(".subject-card").first().waitFor();
