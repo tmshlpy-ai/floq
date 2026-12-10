@@ -807,7 +807,7 @@ function renderHome(){
  $('homeGrades').innerHTML=`
   <div class="home-section"><div class="home-section-head"><div><h2>الاختبارات المتاحة</h2><p class="muted">كل مادة تحت أيقونتها، وتظهر اختبارات المادة أسفلها</p></div><button class="btn light small" onclick="showView('exams')">كل الاختبارات</button></div><div id="homeAvailableExams"></div><div id="homeNoExams" class="empty hidden">لا توجد اختبارات متاحة الآن.</div></div>
   <div class="home-section"><div class="home-section-head"><h2>خطوات بسيطة للتعلم والنجاح</h2></div><div class="home-steps"><div class="home-step"><strong>١. اختر المادة</strong><span>افتح المادة التي تريد التدريب عليها.</span></div><div class="home-step"><strong>٢. حل الاختبار</strong><span>أجب عن الأسئلة قبل انتهاء الوقت المحدد.</span></div><div class="home-step"><strong>٣. راجع نتيجتك</strong><span>شاهد درجتك وإجاباتك بعد تسليم الاختبار.</span></div></div></div>
-  ${smartTestRenderDailyWisdom()}${smartTestRenderMessageForm()}`;
+  <div class="home-section card" id="platformFeedbackCard"><h2>قيّم تجربتك في SMART TEST</h2><p class="muted">رأيك يساعدنا على تحسين المنصة.</p><div class="row"><button type="button" class="btn light" onclick="savePlatformFeedback(1)">سيء</button><button type="button" class="btn light" onclick="savePlatformFeedback(2)">جيد</button><button type="button" class="btn light" onclick="savePlatformFeedback(3)">ممتاز</button></div><label>ملاحظاتك (اختياري)</label><textarea id="platformFeedbackComment" rows="2" maxlength="500"></textarea><span id="platformFeedbackMessage" class="notice hidden"></span></div>${smartTestRenderDailyWisdom()}${smartTestRenderMessageForm()}`;
  $('homeAvailableExams').innerHTML=smartTestExamGroupsHTML(published);
  $('homeNoExams').classList.toggle('hidden',published.length>0);
 }
