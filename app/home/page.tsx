@@ -22,18 +22,18 @@ export default function PublicHomePage() {
         <h1>اختبر بذكاء،<br /><em>وتقدّم بثقة.</em></h1>
         <p>مساحة تعليمية تجمع الطالب والمعلم في تجربة واضحة وسهلة؛ اختبارات إلكترونية، متابعة للنتائج، وأدوات تساعد على قياس التقدم.</p>
         <div className="public-home-actions">
-          <Link className="public-home-primary" href="/student/">دخول الطالب <span aria-hidden="true">←</span></Link>
-          <Link className="public-home-secondary" href="/teacher/">دخول المعلم</Link>
+          <Link className="public-home-primary" href="/student.html">دخول الطالب <span aria-hidden="true">←</span></Link>
+          <Link className="public-home-secondary" href="/teacher.html">دخول المعلم</Link>
         </div>
       </section>
 
       <section className="public-home-portals" aria-label="بوابات المنصة">
-        <Link href="/student/" className="public-home-card">
+        <Link href="/student.html" className="public-home-card">
           <span className="public-home-card-icon">01</span>
           <span className="public-home-card-copy"><strong>بوابة الطالب</strong><small>الوصول إلى الاختبارات، متابعة المحاولات، ومراجعة النتائج.</small></span>
           <span className="public-home-arrow" aria-hidden="true">←</span>
         </Link>
-        <Link href="/teacher/" className="public-home-card">
+        <Link href="/teacher.html" className="public-home-card">
           <span className="public-home-card-icon">02</span>
           <span className="public-home-card-copy"><strong>بوابة المعلم</strong><small>إنشاء الاختبارات، إدارة الأسئلة، ومتابعة أداء الطلاب.</small></span>
           <span className="public-home-arrow" aria-hidden="true">←</span>
