@@ -297,7 +297,7 @@
 - [x] تم التحقق من السياسات بعد التعديل، ومن بقاء `profiles_admin_select_all` و`profiles_select_own` وpolicy المعلم المقيّدة.
 - [x] migration: `20261210104740_scope_teacher_student_and_login_data_access`.
 - [x] أضيف نوع `essay` إلى قيد `questions_question_type_check` مع الإبقاء على `multiple_choice` و`matching`.
-- [x] migration: `2026121010xxxx_allow_essay_questions_with_manual_grading` (الإصدار الدقيق يعرضه سجل Supabase migrations).
+- [x] migration: `20261210104800_allow_essay_questions_with_manual_grading`.
 - [x] تحقق مباشر من القيد الجديد: الأنواع المسموحة `multiple_choice`, `matching`, `essay`.
 - [x] أعداد البيانات بعد التغييرات لم تتغير: 288 ملف مستخدم، 288 auth.users، 23 اختبارًا، 733 سؤالًا، 217 محاولة، 4,116 إجابة.
 - [x] لم يتم حذف أو تعديل أي صف طالب أو امتحان أو محاولة أو درجة.
@@ -310,7 +310,8 @@
 - [x] Vercel Preview: `dpl_75cJXrZGHVNY36XPWwFEbF4H7kSb` — READY، commit `19b33cfdd80d2e3176f92941b455051674576aa2`.
 - [x] فحص HTTP لصفحات /teacher/ و/admin/ و/student/ في Preview أعاد 200. صفحتا المعلم والإدارة تحتويان على خيارات المقال والتوصيل، ولا تحتويان على override القديم.
 - [ ] لم يُختبر حفظ سؤال مقالي وتسليمه وتصحيحه بحساب معلم وطالب حقيقيين حتى الآن.
-- [ ] لم يتم ترقية Preview إلى Production في هذه الدفعة؛ يلزم اختبار تدفق كامل قبل الترقية.
+- [x] تم نشر التحديث إلى Production عبر deployment `dpl_23aNGHpBfcHigYQhXYDNFHVYtjHR` — READY، commit `fdf91407440cd88190181b1c435efd21ce693be8`، مع aliases `smart-test-platform.vercel.app` و`smart-test-teacher.vercel.app`.
+- [ ] النطاق `smart-test-teacher-portal.vercel.app` لم يتأكد تحديثه؛ فحصه ما زال يعرض النسخة السابقة، ولا يظهر ضمن aliases للمشروع الحالي. يجب توحيد مصدر هذا النطاق قبل اعتباره منشورًا.
 
 ### ما بقي أمنيًا واحتياطات
 - 11 تحذيرًا من Advisor بشأن SECURITY DEFINER callable من authenticated ما زالت تتطلب مراجعة كل وظيفة؛ فحص الأجسام أظهر فحوص دور/ملكية داخل الوظائف المعروفة، لذلك لم يتم سحب EXECUTE بالجملة حتى لا يتعطل تسجيل الطالب أو التسليم أو التصحيح.
