@@ -54,7 +54,6 @@ console.log("PASS PWA manifest, icon, and offline fallback");
 const routes = JSON.parse(fs.readFileSync(root + "vercel.json", "utf8"));
 const rewrites = new Map((routes.rewrites || []).map((route) => [route.source, route.destination]));
 for (const [source, destination] of [
-  ["/", "/home.html"],
   ["/student", "/student.html"],
   ["/teacher", "/teacher.html"],
   ["/admin", "/admin.html"]
@@ -71,6 +70,7 @@ const pwaSource = fs.readFileSync(root + "pwa.js", "utf8");
 const swSource = fs.readFileSync(root + "sw.js", "utf8");
 const offlineSource = fs.readFileSync(root + "offline.html", "utf8");
 const assertions = [
+  ["root index is the public homepage", home.includes("<title>SMART TEST | اختبر بذكاء — المنصة التعليمية</title>")],
   ["public homepage links to student portal", home.includes('href="/student/"')],
   ["public homepage links to teacher portal", home.includes('href="/teacher/"')],
   ["public homepage does not expose an admin link", !home.includes('href="/admin')],
