@@ -203,7 +203,7 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 <script>
 const SUPABASE_URL='https://pgaxtparyylxouvieyci.supabase.co';
 const SUPABASE_KEY='sb_publishable_o0Hn14M_EktjprmXOffTAg_fe5eXWcv';
-const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'sb-pgaxtparyylxouvieyci-auth-token',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'smart-test-admin-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const gradeNames={1:'الأول الابتدائي',2:'الثاني الابتدائي',3:'الثالث الابتدائي',4:'الرابع الابتدائي',5:'الخامس الابتدائي',6:'السادس الابتدائي',7:'سنة أولى تربية رياضية',8:'الأول الإعدادي',9:'الثاني الإعدادي',10:'الثالث الإعدادي',11:'الأول الثانوي',12:'الثاني الثانوي',13:'الثالث الثانوي'};
 const ADMIN_MODE=true;if(ADMIN_MODE){const r=document.createElement('meta');r.name='robots';r.content='noindex,nofollow,noarchive';document.head.appendChild(r)}
 let currentUser=null,profile=null,subjects=[],exams=[],attempts=[],staffStudents=[],activeExam=null,activeAttempt=null,answers={},qIndex=0,timeLeft=0,timerHandle=null,authMode=ADMIN_MODE?'admin':'register',authTransition=false;
