@@ -286,7 +286,7 @@ ensureAdminView=function(){
  actions.append(makeButton('⟳ تحديث البيانات',()=>refreshData()),makeButton('＋ إنشاء اختبار',()=>openExamEditor(),'btn gold'));
  if(logoutButton){logoutButton.className='btn light';actions.append(logoutButton)}
  welcome.append(copy,actions);if(row)row.remove();if(intro&&intro.parentElement===main)intro.remove();
- const overview=main.querySelector('#adminOverview');if(overview)overview.id='adminSection0';
+ const overview=main.querySelector('#adminOverview');if(overview)overview.classList.add('admin-section');
  const groups=[
   ['adminExamTable','adminSection1','إدارة الاختبارات'],
   ['adminResults','adminSection2','النتائج والمحاولات المسلّمة'],
@@ -302,10 +302,10 @@ ensureAdminView=function(){
   main.insertBefore(wrapper,heading||node);if(heading)wrapper.appendChild(heading);wrapper.appendChild(node);
   if(id==='adminUsers'){const toolbar=main.querySelector('.student-registry-toolbar');if(toolbar)wrapper.insertBefore(toolbar,node)}
  });
- const statGrid=main.querySelector('#adminSection0 .stats');
+ const statGrid=main.querySelector('#adminOverview .stats');
  if(statGrid&&!main.querySelector('#adminTeacherCount')){const metric=document.createElement('div');metric.className='stat';metric.innerHTML='<b id="adminTeacherCount">—</b><span>حسابات المعلمين</span>';statGrid.appendChild(metric)}
  const heading=document.createElement('div');heading.className='admin-sidebar-title';heading.textContent='التنقل السريع';sidebar.appendChild(heading);
- [['adminSection0','نظرة عامة'],['adminSection1','الاختبارات'],['adminSection2','النتائج'],['adminSection3','مراجعة الإجابات'],['adminSection4','رسائل الطلاب'],['adminSection5','حسابات المستخدمين']].forEach(([id,label])=>{const a=document.createElement('a');a.href='#'+id;a.textContent=label;a.addEventListener('click',e=>{e.preventDefault();document.getElementById(id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});sidebar.appendChild(a)});
+ [['adminOverview','نظرة عامة'],['adminSection1','الاختبارات'],['adminSection2','النتائج'],['adminSection3','مراجعة الإجابات'],['adminSection4','رسائل الطلاب'],['adminSection5','حسابات المستخدمين']].forEach(([id,label])=>{const a=document.createElement('a');a.href='#'+id;a.textContent=label;a.addEventListener('click',e=>{e.preventDefault();document.getElementById(id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});sidebar.appendChild(a)});
  const note=document.createElement('div');note.className='admin-sidebar-note';note.textContent='صلاحيات الإدارة تُمنح من إعداد آمن، وليس من التسجيل العام.';sidebar.appendChild(note);
  layout.append(sidebar,main);host.append(welcome,layout);
 };
