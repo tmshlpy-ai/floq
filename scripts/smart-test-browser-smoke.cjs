@@ -78,6 +78,11 @@ function readStoredZipEntries(buffer) {
   assert.ok(xlsxSheet.includes("اختبار تجريبي") && xlsxSheet.includes("طالب تجريبي"), "XLSX must contain Arabic attempt data");
   assert.ok(xlsxSheet.includes("<v>9</v>") && xlsxSheet.includes("<v>10</v>") && xlsxSheet.includes("<v>90</v>"), "XLSX must preserve numeric scores and percentage");
 
+  await page.goto(base + "/exams/university-year-1.html", { waitUntil: "domcontentloaded" });
+  assert.equal(await page.locator(".exam").count(), 15, "university page should retain all 15 records");
+  assert.equal(await page.locator(".review-state").count(), 8, "unready university exams should be visible as under review");
+  assert.equal(await page.locator(".exam .actions a[href*=\"/student/?exam=\"]").count(), 7, "only seven university exams should be startable");
+
   await page.goto(base + "/admin/", { waitUntil: "domcontentloaded" });
   const adminHome = page.locator(".smart-admin-home");
   assert.ok(await adminHome.isVisible(), "admin home-return control should be visible");
@@ -139,7 +144,7 @@ function readStoredZipEntries(buffer) {
 
   for (const viewport of [{ width: 360, height: 800 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1366, height: 768 }]) {
     await page.setViewportSize(viewport);
-    for (const route of ["/", "/student/", "/teacher/", "/admin/", "/parent/"]) {
+    for (const route of ["/", "/student/", "/teacher/", "/admin/", "/parent/", "/exams/university-year-1.html"]) {
       await page.goto(base + route, { waitUntil: "domcontentloaded" });
       const width = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
       assert.ok(width.scroll <= width.client + 2, "responsive overflow at " + viewport.width + "px on " + route);
