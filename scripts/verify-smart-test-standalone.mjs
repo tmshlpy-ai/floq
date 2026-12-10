@@ -9,8 +9,8 @@ for (const name of htmlFiles) {
   const file = root + name;
   const html = fs.readFileSync(file, "utf8");
   loaded.set(name, html);
-  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-    .filter((match) => !/\\btype\\s*=\\s*["']application\\/ld\\+json["']/i.test(match[1]))
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter((match) => !/\btype\s*=\s*["']application\/ld\+json["']/i.test(match[1]))
     .map((match) => match[2])
     .filter((source) => source.trim().length);
   scripts.forEach((source, index) => {
