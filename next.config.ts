@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const isGitHubPages = process.env.GITHUB_PAGES === "true";
-const basePath = isGitHubPages ? (process.env.NEXT_BASE_PATH || "/floq/smart-test") : "";
+const basePath = isGitHubPages ? (process.env.NEXT_BASE_PATH || "/floq") : "";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   output: "export",
