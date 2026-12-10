@@ -122,7 +122,7 @@ const assertions = [
   ["student portal is statically marked non-indexable", student.includes('<meta name="robots" content="noindex,nofollow,noarchive">')],
   ["teacher portal is statically marked non-indexable", teacher.includes('<meta name="robots" content="noindex,nofollow,noarchive">')],
   ["admin portal is restricted to administrator role", admin.includes("if(ADMIN_MODE&&p.role!=='admin')")],
-  ["admin portal preserves the existing administrator auth key", admin.includes("storageKey:'sb-pgaxtparyylxouvieyci-auth-token'")],
+  ["admin portal uses its own isolated persistent auth key", admin.includes("storageKey:'smart-test-admin-auth-v1'")],
   ["admin portal removes teacher self-registration", !admin.includes('id="teacher-signup"') && !admin.includes('onclick="openTeacherSignup()"')],
   ["admin login button is labelled for the administrator, not the teacher", admin.includes("دخول لوحة الإدارة") && !admin.includes("دخول لوحة المعلم")],
   ["admin dashboard keeps all requested sections including login history", ["الرئيسية","الاختبارات","النتائج والمراجعة","الطلاب","رسائل الطلاب","سجل الدخول"].every((label)=>admin.includes(label))],
