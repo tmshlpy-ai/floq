@@ -400,6 +400,22 @@ export default function StudentPage() {
     }
   }
 
+  async function signInWithGoogle() {
+    setBusy(true);
+    setMessage("");
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/auth/callback/?portal=student&next=%2Fstudent%2F`,
+        queryParams: { access_type: "offline", prompt: "select_account" },
+      },
+    });
+    if (error) {
+      setBusy(false);
+      setMessage("تعذر بدء الدخول بحساب Google: " + authMessage(error));
+    }
+  }
+
   async function sendEmailLoginLink() {
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail) {
@@ -885,6 +901,10 @@ export default function StudentPage() {
             </button>
             {mode === "login" && (
               <>
+                <button className="btn full btn-light" type="button" disabled={busy} onClick={signInWithGoogle}>
+                  {busy ? "جارٍ التحويل إلى Google..." : "الدخول باستخدام حساب Google"}
+                </button>
+                <p className="tiny">يمكنك استخدام بريدك الإلكتروني وكلمة المرور أو حساب Google المرتبط بحسابك.</p>
                 <button className="text-btn" disabled={busy || !email.trim()} onClick={sendEmailLoginLink}>
                   دخول برابط آمن إلى البريد (بدون كلمة مرور)
                 </button>
