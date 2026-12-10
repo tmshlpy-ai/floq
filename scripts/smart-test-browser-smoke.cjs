@@ -95,6 +95,16 @@ function readStoredZipEntries(buffer) {
     assert.equal(dimensions.dir, "rtl");
   }
 
+  await page.goto(base + "/student/", { waitUntil: "domcontentloaded" });
+  const studentHomeReturn = page.locator("#smartTestHomeReturn");
+  await studentHomeReturn.waitFor({ state: "visible" });
+  assert.ok((await studentHomeReturn.textContent()).includes("الصفحة الرئيسية"), "student home button label must be visibly updated");
+  assert.equal(await studentHomeReturn.evaluate(el => getComputedStyle(el).backgroundColor), "rgba(0, 0, 0, 0)", "student home button should use its gold gradient background");
+  assert.ok(await studentHomeReturn.evaluate(el => getComputedStyle(el).backgroundImage.includes("linear-gradient")), "student home button must use the new gold gradient");
+  await studentHomeReturn.click();
+  await page.waitForURL("**/?home=1");
+  assert.equal(new URL(page.url()).pathname, "/");
+
   await page.goto(base + "/teacher/", { waitUntil: "domcontentloaded" });
   assert.ok(await page.locator("#teacher-signup").count() === 1, "teacher portal must provide a separate teacher application form");
   assert.ok((await page.locator("#admin-login").innerText()).includes("دخول المعلم"), "teacher portal must identify teacher login");
@@ -143,6 +153,10 @@ function readStoredZipEntries(buffer) {
 
   await page.goto(base + "/", { waitUntil: "domcontentloaded" });
   await page.locator(".subject-card").first().waitFor();
+  assert.equal(await page.locator("#gradeCards .stage").count(), 2, "homepage should hide preparatory/secondary stage cards when the catalogue has no exams in those stages");
+  const visibleStages = (await page.locator("#gradeCards .stage").allTextContents()).join(" ");
+  assert.ok(visibleStages.includes("المرحلة الابتدائية") && visibleStages.includes("التعليم الجامعي"), "homepage should retain only stages backed by published exams");
+  assert.ok(!visibleStages.includes("المرحلة الإعدادية") && !visibleStages.includes("المرحلة الثانوية"), "homepage must not show empty stage cards");
   assert.ok(await page.locator(".subject-card").count() >= 2, "public homepage should show a visual card for each published subject");
   const firstSubject = await page.locator(".subject-card").first().getAttribute("data-subject");
   await page.locator(".subject-card").first().click();
