@@ -57,7 +57,8 @@ export default function AcademicOperationsPage(){
    supabase.from("profiles").select("id,full_name,grade").eq("role","student").order("full_name").limit(500),
    supabase.from("course_enrollments").select("id,course_id,student_id,status,enrolled_at,course:rw_courses(title),student:profiles(full_name)").order("enrolled_at",{ascending:false}).limit(200),
    supabase.from("lesson_attachments").select("id,lesson_id,title,attachment_type,url,created_at,lesson:rw_lessons(title)").order("created_at",{ascending:false}).limit(200),
-   supabase.from("class_attendance").select("id,class_id,student_id,attendance_date,status,notes,student:profiles(full_name),class:teacher_classes(name)").order("attendance_date",{ascending:false}).limit(200)
+   supabase.from("class_attendance").select("id,class_id,student_id,attendance_date,status,notes,student:profiles(full_name),class:teacher_classes(name)").order("attendance_date",{ascending:false}).limit(200),
+   supabase.from("teacher_class_members").select("class_id,student_id,student:profiles(full_name)")
   ]);
   const failed=[c.error,l.error,cl.error,st.error,en.error,at.error,att.error,mem.error].filter(Boolean);
   if(failed.length)setMessage("تم تحميل البيانات المتاحة، وتعذر تحميل بعض الأقسام بسبب صلاحيات أو إعدادات الجدول. راجع رسائل الخطأ في قاعدة البيانات.");
