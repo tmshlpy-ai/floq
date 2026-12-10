@@ -139,9 +139,8 @@ const assertions = [
   ["authentication errors are translated before the student login form displays them", pwaSource.includes("originalShowAuth(arabicError(message))")],
   ["student submit has no confirmation popup", !student.includes("if(!auto&&!confirm('هل أنت متأكد من تسليم الاختبار؟'))return;")],
   ["teacher submit has no confirmation popup", !teacher.includes("if(!auto&&!confirm('هل أنت متأكد من تسليم الاختبار؟'))return;")],
-  ["no privileged Supabase service-role secret is shipped to browsers", ![student,teacher,admin].some((html)=>html.includes("sb_secret_")||html.includes("service_role"))]
-
-["student is told to sign in before opening a public exam link", student.includes("smartExamLoginGate") && student.includes("سيتم فتح الامتحان المطلوب تلقائيًا بعد الدخول")],
+  ["no privileged Supabase service-role secret is shipped to browsers", ![student,teacher,admin].some((html)=>html.includes("sb_secret_")||html.includes("service_role"))],
+  ["student is told to sign in before opening a public exam link", student.includes("smartExamLoginGate") && student.includes("سيتم فتح الامتحان المطلوب تلقائيًا بعد الدخول")],
   ["public exam cards route to the student portal with the selected exam id", index.includes('id="published-exams"') && index.includes("/student/?exam=")],
   ["public landing page advertises SMART TEST and Smart MS for search", index.includes("SMART TEST (Smart MS)") && index.includes("سمارت تيست") && index.includes('rel="canonical"') && index.includes('name="keywords"')],
   ["public landing page includes social search previews", index.includes('property="og:site_name"') && index.includes('name="twitter:card"')],
