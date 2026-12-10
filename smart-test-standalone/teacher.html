@@ -105,7 +105,7 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 </head>
 <body dir="rtl">
 <header>
- <a class="btn light small" href="/" aria-label="العودة للرئيسية">الرئيسية</a>
+ <a class="btn light small smart-admin-home" href="/" aria-label="العودة إلى الصفحة الرئيسية"><span aria-hidden="true">⌂</span> الصفحة الرئيسية</a>
  <a class="brand" href="#" onclick="if(profile?.role==='admin')showView('admin');else showView('exams');return false"><svg class="brand-logo brand-svg" viewBox="0 0 120 120" role="img" aria-label="SMART TEST ST" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="114" height="114" rx="27" fill="#172B4D"/><path d="M25 38c5-8 14-12 25-12 8 0 15 2 21 6l-8 12c-4-3-8-4-13-4-6 0-10 2-10 5 0 4 6 5 15 8 13 4 21 10 21 22 0 15-13 25-31 25-12 0-23-4-31-11l9-12c7 5 14 8 22 8 7 0 12-2 12-6 0-4-5-6-15-9-13-4-21-9-21-21 0-4 1-8 4-11z" fill="#F5F6F8"/><path d="M65 62l12 12 24-29" fill="none" stroke="#D6B982" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 91h26" stroke="#477C78" stroke-width="5" stroke-linecap="round"/></svg><span>اختبر بذكاء <small style="font-size:10px;color:#b9d8e8">SMART TEST</small></span></a>
  <nav id="mainNav" class="hidden">
  <button id="nav-home" class="active" onclick="showView('home')">الرئيسية</button>
@@ -124,7 +124,7 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
  <h1>دخول المعلم</h1><p>هذه الصفحة مخصصة لحسابات المعلمين المعتمدة فقط.</p>
  <label for="adminEmail">البريد الإلكتروني</label><input id="adminEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني">
  <label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
- <button class="btn" style="width:100%;margin-top:18px" onclick="submitAdminLogin()">دخول لوحة المعلم</button>
+ <button class="btn" style="width:100%;margin-top:18px" onclick="submitAdminLogin()">دخول المعلم</button>
  <button type="button" class="btn light" style="width:100%;margin-top:10px" onclick="openTeacherSignup()">إنشاء حساب معلم جديد</button>
  <div id="adminMessage" class="notice hidden" role="status" aria-live="polite"></div>
  </div>
@@ -906,4 +906,9 @@ function smartTeacherDateTimeChip(value){
  #view-admin .teacher-dashboard-content{margin-right:0;padding:14px}
 }
 @media(max-width:420px){#view-admin .teacher-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style id="smart-test-teacher-home-button-v2">
+.smart-admin-home{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 15px!important;border:1px solid #d6b982!important;border-radius:12px!important;background:#477c78!important;color:#fff!important;font-weight:800!important;box-shadow:0 5px 16px rgba(23,43,77,.14);transition:background .18s ease,transform .18s ease}
+.smart-admin-home:hover{background:#172b4d!important;transform:translateY(-1px)}
+@media(max-width:560px){header .smart-admin-home{min-height:42px;padding:8px 12px!important}}
 </style>
