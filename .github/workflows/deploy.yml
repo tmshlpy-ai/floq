@@ -37,6 +37,15 @@ jobs:
         run: npm test
       - name: Build static student portal
         run: npm run build
+      - name: Route legacy portal URLs to original standalone pages
+        run: |
+          mkdir -p out/student out/teacher
+          cat > out/student/index.html <<'HTML'
+          <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=/floq/student.html"><title>بوابة الطالب</title><script>location.replace('/floq/student.html'+location.search+location.hash)</script></head><body><a href="/floq/student.html">فتح صفحة الطالب القديمة</a></body></html>
+          HTML
+          cat > out/teacher/index.html <<'HTML'
+          <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=/floq/teacher.html"><title>بوابة المعلم</title><script>location.replace('/floq/teacher.html'+location.search+location.hash)</script></head><body><a href="/floq/teacher.html">فتح صفحة المعلم</a></body></html>
+          HTML
       - name: Verify exported student portal
         run: |
           test -f out/index.html
