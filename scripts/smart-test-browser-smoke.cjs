@@ -126,6 +126,12 @@ function readStoredZipEntries(buffer) {
   assert.equal((await page.locator('#admin-login button[onclick="submitAdminLogin()"]').textContent()).trim(), "دخول لوحة الإدارة");
 
   await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+  await page.locator(".subject-card").first().waitFor();
+  assert.ok(await page.locator(".subject-card").count() >= 2, "public homepage should show a visual card for each published subject");
+  const firstSubject = await page.locator(".subject-card").first().getAttribute("data-subject");
+  await page.locator(".subject-card").first().click();
+  assert.equal(await page.locator("#publicSubjectFilter").inputValue(), firstSubject, "subject cards should filter the public exam catalogue");
+  await page.locator("#publicSubjectFilter").selectOption("");
   assert.ok(await page.locator(".public-exam").count() >= 2, "public homepage should show the live catalogue fixture");
   assert.equal(await page.locator(".exam-review-state").count(), 1, "unready exams should remain visible but not startable");
   const firstExamHref = await page.locator(".public-exam a").first().getAttribute("href");
