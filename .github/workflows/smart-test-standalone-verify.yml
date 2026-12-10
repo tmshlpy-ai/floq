@@ -7,6 +7,8 @@ on:
     paths:
       - "smart-test-standalone/**"
       - "scripts/verify-smart-test-standalone.mjs"
+      - "scripts/serve-smart-test-standalone.mjs"
+      - "scripts/smart-test-browser-smoke.cjs"
       - ".github/workflows/smart-test-standalone-verify.yml"
   pull_request:
     paths:
