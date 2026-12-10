@@ -575,7 +575,7 @@ async function loadAllAttempts(){
 async function refreshData(){
  const [ss,ee,aa,kk]=await Promise.all([
   client.from('subjects').select('id,name').order('name'),
-  client.from('exams').select('id,title,grade,subject_id,description,duration_minutes,status,created_by,subjects(name),questions(id,body,question_type,question_data,points,position,question_options(id,option_text,position))').order('created_at',{ascending:false}),
+  client.from('exams').select('id,title,grade,subject_id,description,duration_minutes,pass_percentage,shuffle_questions,shuffle_options,starts_at,ends_at,status,created_by,subjects(name),questions(id,body,question_type,question_data,points,position,question_options(id,option_text,position))').order('created_at',{ascending:false}),
   loadAllAttempts(),
   client.from('question_keys').select('question_id,correct_option_id')
  ]);
@@ -590,55 +590,65 @@ async function refreshData(){
  }
  fillSubjectFilter();updateStats();renderHome();if(ADMIN_MODE&&profile.role==='admin')renderAdmin();
 }
+
 function questionEditorRow(){
- const mcq=[0,1,2,3].map(n=>'<div><label>الاختيار '+(n+1)+'</label><input class="qopt"></div>').join('');
- const pairs=[0,1,2,3].map(n=>'<div class="row matchPair"><div><label>العمود الأول - '+(n+1)+'</label><input class="matchLeft"></div><div><label>العمود الثاني - '+(n+1)+'</label><input class="matchRight"></div></div>').join('');
- return '<div class="exam-q qrow"><div class="row"><div><label>نوع السؤال</label><select class="qtype" onchange="toggleQuestionType(this)"><option value="multiple_choice">اختيار من متعدد</option><option value="essay">سؤال مقالي</option><option value="matching">توصيل بين الأعمدة</option></select></div><div><label>الدرجة</label><input class="qpoints" type="number" min="0.5" step="0.5" value="1"></div></div><label>نص السؤال</label><textarea class="qtext" rows="2" required></textarea><div class="mcqFields"><div class="row">'+mcq+'</div><label>الإجابة الصحيحة</label><select class="qcorrect"><option value="0">الاختيار 1</option><option value="1">الاختيار 2</option><option value="2">الاختيار 3</option><option value="3">الاختيار 4</option></select></div><div class="essayFields hidden"><label>نموذج الإجابة / عناصر التصحيح</label><textarea class="qmodel" rows="4" placeholder="اكتب الإجابة النموذجية أو عناصر التصحيح التي سيستخدمها المعلم عند المراجعة."></textarea><p class="muted">إجابة الطالب ستُراجع يدويًا من لوحة المعلم.</p></div><div class="matchingFields hidden"><p class="muted">اكتب عناصر العمود الأول وما يقابلها في العمود الثاني بالترتيب.</p>'+pairs+'</div><button type="button" class="btn danger small" onclick="this.closest(\'.qrow\').remove()">حذف السؤال</button></div>';
+ const mcq=[0,1,2,3,4,5].map(n=>'<div class="qopt-wrap"><label>الاختيار '+(n+1)+'</label><input class="qopt" '+(n<2?'required':'')+'></div>').join('');
+ const pairs=[0,1,2,3].map(n=>'<div class="row matchPair"><div><label>العمود الأول - '+(n+1)+'</label><input class="matchLeft" required></div><div><label>العمود الثاني - '+(n+1)+'</label><input class="matchRight" required></div></div>').join('');
+ return '<div class="exam-q qrow"><div class="row"><div><label>نوع السؤال</label><select class="qtype" onchange="toggleQuestionType(this)"><option value="multiple_choice">اختيار من متعدد</option><option value="true_false">صح أو خطأ</option><option value="short_answer">إجابة قصيرة</option><option value="essay">سؤال مقالي</option><option value="matching">توصيل بين الأعمدة</option><option value="tournament">سؤال تطبيقي / عملي (مراجعة يدوية)</option></select></div><div><label>الدرجة</label><input class="qpoints" type="number" min="0.5" step="0.5" value="1" required></div></div><label>نص السؤال</label><textarea class="qtext" rows="2" required></textarea><div class="mcqFields"><div class="row">'+mcq+'</div><label>مفتاح الإجابة (اختياري — لا تضعه إلا من مصدر موثوق)</label><select class="qcorrect"><option value="">بدون مفتاح — مراجعة يدوية</option>'+[0,1,2,3,4,5].map(n=>'<option value="'+n+'">الاختيار '+(n+1)+'</option>').join('')+'</select></div><div class="essayFields hidden"><label>نموذج الإجابة / عناصر التصحيح</label><textarea class="qmodel" rows="4" placeholder="اكتب نموذج الإجابة أو عناصر التصحيح اليدوي إن توفرت."></textarea><p class="muted">يمكن ترك النموذج فارغًا وسيظهر السؤال في قائمة المراجعة اليدوية.</p></div><div class="matchingFields hidden"><p class="muted">اكتب عناصر العمود الأول وما يقابلها في العمود الثاني.</p>'+pairs+'</div><button type="button" class="btn danger small" onclick="this.closest(\'.qrow\').remove()">حذف السؤال</button></div>';
 }
 function toggleQuestionType(sel){
- const row=sel.closest('.qrow'),type=sel.value;
- row.querySelector('.mcqFields').classList.toggle('hidden',type!=='multiple_choice');
- row.querySelector('.essayFields').classList.toggle('hidden',type!=='essay');
+ const row=sel.closest('.qrow'),type=sel.value,tf=type==='true_false';
+ row.querySelector('.mcqFields').classList.toggle('hidden',!['multiple_choice','true_false'].includes(type));
+ row.querySelector('.essayFields').classList.toggle('hidden',!['short_answer','essay','tournament'].includes(type));
  row.querySelector('.matchingFields').classList.toggle('hidden',type!=='matching');
+ const wraps=[...row.querySelectorAll('.qopt-wrap')],inputs=[...row.querySelectorAll('.qopt')];
+ wraps.forEach((w,i)=>{w.classList.toggle('hidden',tf&&i>1);inputs[i].required=tf?i<2:!['short_answer','essay','matching','tournament'].includes(type)&&i<2});
+ if(tf){inputs[0].value='صح';inputs[1].value='خطأ';inputs.slice(2).forEach(x=>x.value='');row.querySelector('.qcorrect').innerHTML='<option value="">بدون مفتاح — مراجعة يدوية</option><option value="0">صح</option><option value="1">خطأ</option>'}
+ else if(type==='multiple_choice'){row.querySelector('.qcorrect').innerHTML='<option value="">بدون مفتاح — مراجعة يدوية</option>'+[0,1,2,3,4,5].map(n=>'<option value="'+n+'">الاختيار '+(n+1)+'</option>').join('')}
 }
 async function saveExam(ev){
  ev.preventDefault();
  const form=new FormData(ev.target),rows=[...document.querySelectorAll('.qrow')];
  if(!rows.length)return alert('أضف سؤالًا واحدًا على الأقل.');
- const title=String(form.get('title')).trim(),grade=Number(form.get('grade')),subject_id=form.get('subject');
+ const title=String(form.get('title')||'').trim(),grade=Number(form.get('grade')),subject_id=form.get('subject');
  if(!subject_id)return alert('لا توجد مادة دراسية.');
  for(const row of rows){
   const type=row.querySelector('.qtype').value;
   if(!row.querySelector('.qtext').value.trim())return alert('اكتب نص كل سؤال.');
-  if(type==='multiple_choice'&&[...row.querySelectorAll('.qopt')].some(x=>!x.value.trim()))return alert('أكمل الاختيارات الأربعة للسؤال الاختياري.');
+  if(['multiple_choice','true_false'].includes(type)){
+   const opts=type==='true_false'?['صح','خطأ']:[...row.querySelectorAll('.qopt')].map(x=>x.value.trim());
+   const last=opts.reduce((n,v,i)=>v?n===-1?i:i:n,-1);
+   const used=opts.slice(0,last+1);
+   if(used.length<2||used.some(x=>!x))return alert('أدخل اختيارين صحيحين على الأقل دون ترك فراغات بين الاختيارات.');
+  }
   if(type==='matching'&&[...row.querySelectorAll('.matchLeft,.matchRight')].some(x=>!x.value.trim()))return alert('أكمل عناصر العمودين في سؤال التوصيل.');
  }
- const saveButton=$('modalRoot').querySelector('button[type=submit]');saveButton.disabled=true;
+ const saveButton=$('modalRoot').querySelector('button[type=submit]');saveButton.disabled=true;let examId=null;
  try{
-  const {data:e,error}=await client.from('exams').insert({title,grade,subject_id,created_by:currentUser.id,description:String(form.get('description')||''),duration_minutes:Number(form.get('duration')),status:'draft'}).select('id').single();
-  if(error)throw error;
+  const start=form.get('starts_at'),end=form.get('ends_at');
+  const payload={title,grade,subject_id,created_by:currentUser.id,description:String(form.get('description')||''),duration_minutes:Number(form.get('duration')),pass_percentage:Number(form.get('pass_percentage')||50),shuffle_questions:form.get('shuffle_questions')==='on',shuffle_options:form.get('shuffle_options')==='on',starts_at:start?new Date(start).toISOString():null,ends_at:end?new Date(end).toISOString():null,status:'draft'};
+  if(start&&end&&new Date(end)<=new Date(start))throw Error('موعد نهاية الاختبار يجب أن يكون بعد موعد البداية.');
+  const {data:e,error}=await client.from('exams').insert(payload).select('id').single();if(error)throw error;examId=e.id;
   for(let i=0;i<rows.length;i++){
    const row=rows[i],text=row.querySelector('.qtext').value.trim(),type=row.querySelector('.qtype').value,points=Number(row.querySelector('.qpoints').value)||1;
-   let questionData=null;
+   let questionData={};
    if(type==='matching')questionData={left_items:[...row.querySelectorAll('.matchLeft')].map(x=>x.value.trim()),right_items:[...row.querySelectorAll('.matchRight')].map(x=>x.value.trim())};
-   const qres=await client.from('questions').insert({exam_id:e.id,body:text,question_type:type,question_data:questionData||{},points,position:i+1}).select('id').single();
-   if(qres.error)throw qres.error;
-   if(type==='multiple_choice'){
-    const opts=[...row.querySelectorAll('.qopt')].map(x=>x.value.trim()),correct=Number(row.querySelector('.qcorrect').value);
-    const ores=await client.from('question_options').insert(opts.map((option_text,j)=>({question_id:qres.data.id,option_text,position:j+1}))).select('id');
-    if(ores.error)throw ores.error;
-    const kres=await client.from('question_keys').insert({question_id:qres.data.id,correct_option_id:ores.data[correct].id});
-    if(kres.error)throw kres.error;
+   else if(['short_answer','essay','tournament'].includes(type))questionData={rubric:row.querySelector('.qmodel').value.trim()};
+   const qres=await client.from('questions').insert({exam_id:e.id,body:text,question_type:type,question_data:questionData,points,position:i+1}).select('id').single();if(qres.error)throw qres.error;
+   if(['multiple_choice','true_false'].includes(type)){
+    const opts=type==='true_false'?['صح','خطأ']:[...row.querySelectorAll('.qopt')].map(x=>x.value.trim()).filter((x,j,a)=>x||a.slice(j+1).some(Boolean));
+    const ores=await client.from('question_options').insert(opts.map((option_text,j)=>({question_id:qres.data.id,option_text,position:j+1}))).select('id');if(ores.error)throw ores.error;
+    const correctRaw=row.querySelector('.qcorrect').value;
+    if(correctRaw!==''){const correct=Number(correctRaw);if(!ores.data[correct])throw Error('مفتاح الإجابة لا يطابق الاختيارات.');const kres=await client.from('question_keys').insert({question_id:qres.data.id,correct_option_id:ores.data[correct].id});if(kres.error)throw kres.error;}
    }else{
-    const model=type==='essay'?row.querySelector('.qmodel').value.trim():JSON.stringify(questionData.left_items.map((left,j)=>({left,right:questionData.right_items[j]})));
-    const kres=await client.from('question_keys').insert({question_id:qres.data.id,correct_text:model||null});
-    if(kres.error)throw kres.error;
+    const model=type==='matching'?JSON.stringify(questionData.left_items.map((left,j)=>({left,right:questionData.right_items[j]}))):String(row.querySelector('.qmodel')?.value||'').trim();
+    if(model){const kres=await client.from('question_keys').insert({question_id:qres.data.id,correct_text:model});if(kres.error)throw kres.error;}
    }
   }
   const pub=await client.from('exams').update({status:form.get('status')}).eq('id',e.id);if(pub.error)throw pub.error;
-  closeModal();await refreshData();showView('admin');alert('تم حفظ الاختبار والأسئلة بأنواعها بنجاح.');
- }catch(e){alert('تعذر حفظ الاختبار: '+e.message+'. راجع الحقول المطلوبة ثم حاول مرة أخرى.');}
- finally{const b=$('modalRoot').querySelector('button[type=submit]');if(b)b.disabled=false;}
+  closeModal();await refreshData();showView('admin');alert('تم حفظ الاختبار والأسئلة بنجاح.');
+ }catch(e){if(examId){const cleanup=await client.from('exams').delete().eq('id',examId);if(cleanup.error)console.error('Draft cleanup failed:',cleanup.error.message)}alert('تعذر حفظ الاختبار: '+(e.message||'حدث خطأ غير متوقع.'))}
+ finally{const b=$('modalRoot').querySelector('button[type=submit]');if(b)b.disabled=false}
 }
 function renderQuestion(){
  const q=activeExam.questions[qIndex];let answerUI='';
@@ -664,7 +674,7 @@ function renderAdmin(){
  $('adminAverage').textContent=submitted.length?Math.round(submitted.reduce((n,a)=>{const max=Number(a.max_score||0)+Number(a.manual_max_score||0);return n+(max?100*(Number(a.score||0)+Number(a.manual_score||0))/max:0)},0)/submitted.length)+'%':'—';
  $('adminExamTable').innerHTML=mine.length?'<div class="tablewrap"><table><thead><tr><th>الاختبار</th><th>الصف</th><th>المادة</th><th>الأسئلة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>'+mine.map(e=>'<tr><td>'+esc(e.title)+'</td><td>'+esc(gradeNames[e.grade]||'')+'</td><td>'+esc(e.subjects?.name||'')+'</td><td>'+(e.questions?.length||0)+'</td><td>'+(e.status==='published'?'منشور':e.status==='archived'?'مؤرشف':'مسودة')+'</td><td><button class="btn small light" onclick="reviewExamQuestions(\''+e.id+'\')">عرض الأسئلة</button> '+(profile.role==='admin'?'<button class="btn danger small" onclick="deleteExam(\''+e.id+'\')">حذف</button>':'')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا توجد اختبارات حتى الآن.</div>';
 
- const keyGaps=mine.flatMap(exam=>(exam.questions||[]).filter(q=>!q.question_key?.correct_option_id).map(q=>({exam,q})));
+ const keyGaps=mine.flatMap(exam=>(exam.questions||[]).filter(q=>['multiple_choice','true_false'].includes(q.question_type)&&!q.question_key?.correct_option_id).map(q=>({exam,q})));
  const keyGapRows=keyGaps.map(({exam,q})=>{const opts=(q.question_options||[]).slice().sort((a,b)=>a.position-b.position);return '<tr><td>'+esc(exam.title)+'</td><td>'+esc(q.body)+'</td><td><select id="missingKey-'+q.id+'"><option value="">اختر الإجابة الصحيحة</option>'+opts.map(option=>'<option value="'+option.id+'">'+esc(option.option_text)+'</option>').join('')+'</select></td><td><button class="btn small" onclick="saveMissingAnswerKey(\''+q.id+'\')">حفظ الإجابة</button></td></tr>'}).join('');
  $('adminExamTable').innerHTML+='<section class="answer-key-gap-list"><h3>مفاتيح الإجابة الناقصة ('+keyGaps.length+')</h3><p class="muted">راجع مصدر السؤال وحدد الإجابة الصحيحة قبل حفظها. لن يتم تخمين أي إجابة تلقائيًا.</p>'+(keyGaps.length?'<div class="tablewrap"><table><thead><tr><th>الاختبار</th><th>السؤال</th><th>الإجابة الصحيحة</th><th>حفظ</th></tr></thead><tbody>'+keyGapRows+'</tbody></table></div>':'<div class="empty">كل أسئلة اختباراتك لها مفاتيح إجابة محفوظة.</div>')+'</section>';
 
@@ -680,6 +690,7 @@ function renderAdmin(){
  });
  $('adminUsers').innerHTML=rows.length?'<div class="tablewrap"><table><thead><tr><th>اسم الطالب</th><th>الصف</th><th>محاولات مسلّمة</th><th>قيد التنفيذ</th><th>اختبارات لم يبدأها</th><th>آخر دخول</th></tr></thead><tbody>'+rows.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+esc(gradeNames[p.grade]||'—')+'</td><td>'+p.submitted+'</td><td>'+p.inProgress+'</td><td>'+p.notStarted+'</td><td>'+smartTeacherDateTimeChip(p.lastSeen)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا يوجد طلاب مسجلون في صفوف اختباراتك حتى الآن.</div>';
 }
+ renderTeacherAssignments();
 }
 async function saveMissingAnswerKey(questionId){
  if(!profile||profile.role!=='admin')return;
