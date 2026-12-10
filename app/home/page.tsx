@@ -7,7 +7,6 @@ export const metadata: Metadata = {
 };
 
 export default function PublicHomePage() {
-  const portalBasePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
   return (
     <main className="public-home" dir="rtl">
       <header className="public-home-header">
@@ -23,22 +22,22 @@ export default function PublicHomePage() {
         <h1>اختبر بذكاء،<br /><em>وتقدّم بثقة.</em></h1>
         <p>مساحة تعليمية تجمع الطالب والمعلم في تجربة واضحة وسهلة؛ اختبارات إلكترونية، متابعة للنتائج، وأدوات تساعد على قياس التقدم.</p>
         <div className="public-home-actions">
-          <a className="public-home-primary" href={`${portalBasePath}/student.html`}>دخول الطالب <span aria-hidden="true">←</span></a>
-          <a className="public-home-secondary" href={`${portalBasePath}/teacher.html`}>دخول المعلم</a>
+          <Link className="public-home-primary" href="/student/">دخول الطالب <span aria-hidden="true">←</span></Link>
+          <Link className="public-home-secondary" href="/teacher/">دخول المعلم</Link>
         </div>
       </section>
 
       <section className="public-home-portals" aria-label="بوابات المنصة">
-        <a href={`${portalBasePath}/student.html`} className="public-home-card">
+        <Link href="/student/" className="public-home-card">
           <span className="public-home-card-icon">01</span>
           <span className="public-home-card-copy"><strong>بوابة الطالب</strong><small>الوصول إلى الاختبارات، متابعة المحاولات، ومراجعة النتائج.</small></span>
           <span className="public-home-arrow" aria-hidden="true">←</span>
-        </a>
-        <a href={`${portalBasePath}/teacher.html`} className="public-home-card">
+        </Link>
+        <Link href="/teacher/" className="public-home-card">
           <span className="public-home-card-icon">02</span>
           <span className="public-home-card-copy"><strong>بوابة المعلم</strong><small>إنشاء الاختبارات، إدارة الأسئلة، ومتابعة أداء الطلاب.</small></span>
           <span className="public-home-arrow" aria-hidden="true">←</span>
-        </a>
+        </Link>
         <Link href="/admin/" className="public-home-card">
           <span className="public-home-card-icon">03</span>
           <span className="public-home-card-copy"><strong>إدارة المنصة</strong><small>الدخول المخصص لإدارة SMART TEST ومتابعة إعداداتها.</small></span>
