@@ -531,7 +531,7 @@ export default function StudentPage() {
 
     submissionInFlight.current = true;
     setBusy(true);
-    const gracePassed = Boolean(deadline && Date.now() > deadline.getTime() + 120000);
+    const gracePassed = Boolean(deadline && Date.now() > deadline + 120000);
     const localEntries = Object.entries(readLocalExamAnswers(id));
     let synced = false;
     try { synced = await syncLocalExamAnswers(id); } catch { synced = false; }
