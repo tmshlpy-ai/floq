@@ -1,18 +1,34 @@
 name: SMART TEST standalone verification
 
+concurrency:
+  group: smart-test-standalone-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
       - smart-test-standalone-*
     paths:
-      - "smart-test-standalone/**"
+      - "smart-test-standalone/*.html"
+      - "smart-test-standalone/*.js"
+      - "smart-test-standalone/*.json"
+      - "smart-test-standalone/*.webmanifest"
+      - "smart-test-standalone/*.xml"
+      - "smart-test-standalone/*.txt"
+      - "smart-test-standalone/*.svg"
       - "scripts/verify-smart-test-standalone.mjs"
       - "scripts/serve-smart-test-standalone.mjs"
       - "scripts/smart-test-browser-smoke.cjs"
       - ".github/workflows/smart-test-standalone-verify.yml"
   pull_request:
     paths:
-      - "smart-test-standalone/**"
+      - "smart-test-standalone/*.html"
+      - "smart-test-standalone/*.js"
+      - "smart-test-standalone/*.json"
+      - "smart-test-standalone/*.webmanifest"
+      - "smart-test-standalone/*.xml"
+      - "smart-test-standalone/*.txt"
+      - "smart-test-standalone/*.svg"
       - "scripts/verify-smart-test-standalone.mjs"
       - "scripts/serve-smart-test-standalone.mjs"
       - "scripts/smart-test-browser-smoke.cjs"
@@ -21,6 +37,7 @@ on:
 jobs:
   verify-static-portals:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,6 +48,7 @@ jobs:
 
   browser-smoke:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
