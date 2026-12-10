@@ -295,7 +295,7 @@ export default function TeacherPage(){
     return {body,options,correct,difficulty,explanation:value("explanation"),sourceTitle:value("source_title"),sourcePage:value("source_page"),unit:value("unit"),lesson:value("lesson")};
    });
    if(parsed.length>100)throw new Error("الحد الأقصى للاستيراد في المرة الواحدة 100 سؤال حفاظًا على استقرار قاعدة البيانات.");
-   const {data:bank,error:bankError}=await supabase.from("question_banks").insert({teacher_id:user.id,grade_id:csvImportGradeId,subject_id:csvImportSubjectId,title:csvImportTitle.trim(),university_id:profile?.university_id ?? null}).select("id").single();
+   const {data:bank,error:bankError}=await supabase.from("question_banks").insert({created_by:user.id,teacher_id:user.id,grade_id:csvImportGradeId,subject_id:csvImportSubjectId,name:csvImportTitle.trim(),title:csvImportTitle.trim(),description:"",is_shared:false}).select("id").single();
    if(bankError||!bank)throw bankError??new Error("تعذر إنشاء بنك الأسئلة.");
    createdBankId=bank.id;
    for(const item of parsed){
@@ -403,7 +403,7 @@ export default function TeacherPage(){
   try{
    const questionIds:string[]=[...selectedExistingQuestionIds];
    if(hasNewQuestions){
-    const {data:bank,error:bankError}=await supabase.from("question_banks").insert({teacher_id:user.id,grade_id:gradeId,subject_id:subjectId,title:"بنك أسئلة "+title.trim()}).select("id").single();
+    const {data:bank,error:bankError}=await supabase.from("question_banks").insert({created_by:user.id,teacher_id:user.id,grade_id:gradeId,subject_id:subjectId,name:"بنك أسئلة "+title.trim(),title:"بنك أسئلة "+title.trim(),description:"",is_shared:false}).select("id").single();
     if(bankError||!bank)throw bankError??new Error("تعذر إنشاء بنك الأسئلة");
     for(const draft of questions){
     const blankLines=draft.fillBlankAnswers.split("\n").map(line=>line.split("|").map(value=>value.trim()).filter(Boolean)).filter(values=>values.length);
@@ -449,7 +449,7 @@ export default function TeacherPage(){
    }
    const uniqueQuestionIds=[...new Set(questionIds)];
    if(uniqueQuestionIds.length===0)throw new Error("اختر سؤالًا واحدًا على الأقل");
-   const {data:exam,error:examError}=await supabase.from("exams").insert({teacher_id:user.id,grade_id:gradeId,subject_id:subjectId,title:title.trim(),duration_minutes:Number(duration)||20,max_attempts:1,status:"draft",starts_at:examStartsAt?new Date(examStartsAt).toISOString():null,ends_at:examEndsAt?new Date(examEndsAt).toISOString():null,university_id:profile?.university_id ?? null}).select("id").single();
+   const {data:exam,error:examError}=await supabase.from("exams").insert({created_by:user.id,teacher_id:user.id,grade_id:gradeId,subject_id:subjectId,title:title.trim(),duration_minutes:Number(duration)||20,max_attempts:1,status:"draft",student_ready:true,starts_at:examStartsAt?new Date(examStartsAt).toISOString():null,ends_at:examEndsAt?new Date(examEndsAt).toISOString():null,university_id:profile?.university_id ?? null}).select("id").single();
    if(examError||!exam)throw examError??new Error("تعذر إنشاء الاختبار");
    const {error:linkError}=await supabase.from("exam_questions").insert(uniqueQuestionIds.map((question_id,index)=>({exam_id:exam.id,question_id,points:1,sort_order:index})));
    if(linkError)throw linkError;
