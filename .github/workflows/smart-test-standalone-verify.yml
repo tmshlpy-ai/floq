@@ -59,7 +59,7 @@ jobs:
           node --check scripts/serve-smart-test-standalone.mjs
           node --check scripts/smart-test-browser-smoke.cjs
       - name: Install Playwright
-        run: npm install --prefix /tmp/smart-test-playwright playwright@1.55.0
+        run: npm install --prefix /tmp/smart-test-playwright playwright@1.65.2
       - name: Install Chromium
         run: /tmp/smart-test-playwright/node_modules/.bin/playwright install --with-deps chromium
       - name: Start standalone test server
