@@ -144,7 +144,19 @@ function msg(text,kind='notice',target='authMessage'){const el=$(target);el.clas
 async function submitAuth(){const name=$('authName').value.trim(),grade=Number($('authGrade').value);if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');if(!grade||grade<1||grade>7)return msg('اختر الصف الدراسي.','error');$('authSubmit').disabled=true;authTransition=true;try{const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade,registration_device_token:smartTestRegistrationDeviceToken()}}});if(error)throw error;if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الطالب. حاول مرة أخرى.','error')}finally{authTransition=false;$('authSubmit').disabled=false}}
 async function submitAdminLogin(){const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password)return msg('أدخل بريد المدير وكلمة المرور.','error','adminMessage');authTransition=true;try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user)throw Error('تعذر تسجيل الدخول.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الدخول.','error','adminMessage')}finally{authTransition=false}}
 async function logout(){clearInterval(timerHandle);if(profile?.role==='student'&&profile.full_name)localStorage.setItem('smart_test_student_registered_name_v1',profile.full_name);await client.auth.signOut();currentUser=null;profile=null;showAuth()}
-function showAuth(errorText=''){ $('appViews').classList.add('hidden');$('mainNav').classList.add('hidden');$('userPill').classList.add('hidden');$('view-auth').classList.remove('hidden');const studentRegister=$('student-register'),adminLogin=$('admin-login');if(studentRegister)studentRegister.classList.toggle('hidden',ADMIN_MODE);if(adminLogin)adminLogin.classList.toggle('hidden',!ADMIN_MODE);if(errorText)msg(errorText,'error',ADMIN_MODE?'adminMessage':'authMessage')}
+function showAuth(errorText=''){
+ $('appViews').classList.add('hidden');$('mainNav').classList.add('hidden');$('userPill').classList.add('hidden');$('view-auth').classList.remove('hidden');
+ const studentRegister=$('student-register'),adminLogin=$('admin-login');
+ if(studentRegister)studentRegister.classList.toggle('hidden',ADMIN_MODE);
+ if(adminLogin)adminLogin.classList.toggle('hidden',!ADMIN_MODE);
+ const requestedExamId=new URLSearchParams(location.search).get('exam');
+ if(studentRegister&&requestedExamId){
+  let gate=$('smartExamLoginGate');
+  if(!gate){gate=document.createElement('div');gate.id='smartExamLoginGate';gate.className='notice';gate.setAttribute('role','status');gate.style.cssText='margin:14px 0;border-right:4px solid #477c78;background:#eef5f4;color:#244760;font-weight:700';studentRegister.querySelector('h1')?.insertAdjacentElement('afterend',gate);}
+  gate.textContent='هذا الامتحان متاح للطلاب المسجلين فقط. سجّل دخولك أو أكمل تسجيل الطالب أولًا، وسيتم فتح الامتحان المطلوب تلقائيًا بعد الدخول.';
+ }else{$('smartExamLoginGate')?.remove();}
+ if(errorText)msg(errorText,'error',ADMIN_MODE?'adminMessage':'authMessage');
+}
 function smartTestIsNetworkError(error){
  const message=String(error?.message||error||'');
  return !navigator.onLine||/failed to fetch|networkerror|network request failed|fetch failed|load failed|timeout|timed out/i.test(message);
