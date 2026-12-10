@@ -17,6 +17,6 @@ export const metadata: Metadata = {
   alternates: { canonical: siteUrl },
   openGraph: { title: "SMART TEST | اختبر بذكاء", description: "منصة تعليمية عربية مجانية للطلاب والمعلمين في المدارس وكليات علوم الرياضة.", url: siteUrl, siteName: "SMART TEST | اختبر بذكاء", locale: "ar_EG", type: "website" },
   twitter: { card: "summary", title: "SMART TEST | اختبر بذكاء", description: "منصة تعليمية عربية مجانية للمدارس والجامعات والطلاب والمعلمين." },
-  icons: { icon: [{ url: `${pagesBase}/icon-192.png`, sizes: "192x192", type: "image/png" }, { url: `${pagesBase}/icon-512.png`, sizes: "512x512", type: "image/png" }, { url: `${pagesBase}/icon.svg`, sizes: "any", type: "image/svg+xml" }], apple: `${pagesBase}/icon-192.png` },
+  icons: { icon: [{ url: `${pagesBase}/icon.svg`, sizes: "any", type: "image/svg+xml" }], apple: `${pagesBase}/icon.svg` },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="ar" dir="rtl"><body><PlatformAnnouncement />{children}<AppearanceToggle /><PWAInstallButton /><ServiceWorkerRegistration /></body></html>; }
