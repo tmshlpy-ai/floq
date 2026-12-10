@@ -30,10 +30,10 @@ export default function AdminQuestionBanksPage(){
   if(error){setMessage("تعذر تحديث الاختبار: "+error.message);return;}
   setExams(old=>old.map(item=>item.id===exam.id?{...item,status:next,student_ready:next==="published",published_at:next==="published"?new Date().toISOString():null}:item));
  }
- const scope=(item:{university_id:string|null;academic_year:number|null;target_stage_id?:string|null;grade_id?:string|null})=>{
-  if(item.university_id)return "جامعة مرتبطة · الفرقة "+(item.academic_year??"غير محددة");
-  if(item.target_stage_id)return "اختبار مرحلة مدرسية";
-  if(item.grade_id)return "اختبار صف دراسي";
+ const scope=(item:{university_id?:string|null;academic_year_id?:string|null;stage_code?:string|null;grade_id?:string|null;subject_id?:string|null})=>{
+  if(item.university_id)return "جامعة مرتبطة"+(item.academic_year_id?" · سنة أكاديمية محددة":"");
+  if(item.stage_code)return "اختبار مرحلة "+item.stage_code;
+  if(item.grade_id)return "صف دراسي "+item.grade_id;
   return "محتوى عام";
  };
  return <main className="shell portal-shell portal-admin">
