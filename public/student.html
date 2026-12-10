@@ -156,7 +156,7 @@ async function submitAuth(){
   if(current.data?.session?.user?.is_anonymous){await enterApp(current.data.session.user);return;}
   const savedId=localStorage.getItem('smart_test_student_registered_v1')||'';
   const savedName=localStorage.getItem('smart_test_student_registered_name_v1')||'';
-  const normalize=value=>String(value||'').trim().replace(/\\s+/g,' ').toLocaleLowerCase();
+  const normalize=value=>String(value||'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
   if(savedId&&(!savedName||normalize(savedName)===normalize(name))){
    await restoreLegacyStudentSession();
    const restored=await client.auth.getSession();
