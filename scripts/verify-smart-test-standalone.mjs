@@ -87,7 +87,8 @@ const assertions = [
   ["public catalogue marks unavailable exams without start links", home.includes("exam-review-state") && home.includes("قيد مراجعة مفاتيح الإجابة")],
   ["public exam cards route through student sign-in with the requested exam id", home.includes('href="/student/?exam=') && student.includes("new URLSearchParams(location.search).get('exam')") && student.includes("startExam(requestedExamId)")],
   ["public homepage metadata includes Smart Test and Smart MS search names", home.includes("Smart MS") && home.includes("سمارت تيست") && home.includes('name="description"')],
-  ["student home return button uses the Smart Test navy blue gold palette", student.includes("background:#315B78") && student.includes("border:1px solid #315B78") && student.includes("outline:3px solid #D6B982")],
+  ["homepage renders only stages that have published exams", home.includes("function renderStageCards()") && home.includes("filter(stage=>stage.rows.length>0)") && home.includes("data-stage")],
+  ["student home return button uses the new high-contrast gold design", student.includes("smart-test-home-return-v4") && student.includes("background:linear-gradient(135deg,#D6B982") && student.includes("border:2px solid #fff") && student.includes("outline:3px solid #477C78")],
   ["PWA install button is removed after installation and on standalone launch", pwaSource.includes('window.addEventListener("appinstalled"') && pwaSource.includes("hideInstallButton();") && pwaSource.includes("const standalone=()")],
 
   ["public homepage does not expose an admin link", !home.includes('href="/admin')],
