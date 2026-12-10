@@ -484,6 +484,7 @@ async function enterApp(user){
   let {data:p,error}=await client.from('profiles').select('id,full_name,role,grade,governorate,city,school_name,university_name,faculty_name,academic_year,study_department').eq('id',user.id).maybeSingle();
   if(error)throw error;if(!p)throw Error('بيانات الطالب لم تكتمل بعد. حدّث الصفحة وحاول مرة أخرى.');
   if(ADMIN_MODE&&p.role!=='admin')throw Error('هذه الصفحة مخصصة للمعلم أو مدير المنصة فقط.');
+  const deviceCheck=await client.rpc('verify_admin_device',{p_token:getAdminDeviceToken()});if(deviceCheck.error)throw deviceCheck.error;
   if(!ADMIN_MODE&&(!user.is_anonymous||p.role!=='student'))throw Error('الدخول الطلابي متاح من صفحة تسجيل الطالب فقط.');
   profile=p;try{const presence=await client.rpc('record_profile_presence',{p_device_info:{user_agent:navigator.userAgent,platform:navigator.platform,language:navigator.language}});if(presence.error)console.warn('Presence update failed:',presence.error.message)}catch(presenceError){console.warn('Presence update failed:',presenceError)}$('view-auth').classList.add('hidden');$('appViews').classList.remove('hidden');$('userPill').classList.remove('hidden');
   const firstName=(p.full_name||'الطالب').trim().split(/\s+/)[0]||'الطالب';
