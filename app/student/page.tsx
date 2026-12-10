@@ -619,12 +619,7 @@ export default function StudentPage() {
     }
     setSiteMessageSending(true);
     setSiteMessageStatus("");
-    const description = "[رسالة إلى إدارة SMART TEST]\n\n" + text;
-    const { data, error } = await supabase
-      .from("issue_reports")
-      .insert({ user_id: user.id, category: "other", description })
-      .select("id,status,created_at")
-      .single();
+    const { data, error } = await supabase.rpc("submit_site_message", { p_message: text });
     setSiteMessageSending(false);
     if (error) {
       setSiteMessageStatus("تعذر إرسال الرسالة: " + error.message);
@@ -632,7 +627,8 @@ export default function StudentPage() {
     }
     setSiteMessageDraft("");
     setSiteMessageCooldown(30);
-    setSiteMessageStatus("تم إرسال رسالتك إلى إدارة SMART TEST بنجاح. رقم المتابعة: " + data.id.slice(0, 8) + " — ستظهر للإدارة في مركز الخدمة.");
+    const reference = typeof data === "string" ? data.slice(0, 8) : "تم الاستلام";
+    setSiteMessageStatus("تم إرسال رسالتك إلى إدارة SMART TEST بنجاح. رقم المتابعة: " + reference + ".");
   }
 
   async function startExam(exam: Exam) {
