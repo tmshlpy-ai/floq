@@ -156,6 +156,10 @@ function readStoredZipEntries(buffer) {
   assert.equal(await adminHome.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(71, 124, 120)");
   assert.equal((await page.locator('#admin-login button[onclick="submitAdminLogin()"]').textContent()).trim(), "دخول لوحة الإدارة");
 
+  const studentSourceForA11y = fs.readFileSync("smart-test-standalone/student.html", "utf8");
+  assert.ok(studentSourceForA11y.includes("studentRecentResults"), "student dashboard must show recent completed results");
+  assert.ok(studentSourceForA11y.includes("question-options"), "student question choices must be grouped semantically");
+  assert.ok(studentSourceForA11y.includes("aria-live=\\"polite\\""), "student updates must expose polite live regions");
   const adminSourceForA11y = fs.readFileSync("smart-test-standalone/admin.html", "utf8");
   assert.ok(adminSourceForA11y.includes("admin-command-center-v2"), "admin dashboard must include redesigned command center styles");
   assert.ok(adminSourceForA11y.includes("adminTeacherCount"), "admin dashboard must expose teacher account metrics");
