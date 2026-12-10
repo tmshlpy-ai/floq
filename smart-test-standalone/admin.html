@@ -952,6 +952,8 @@ function smartTeacherDateTimeChip(value){
   const sidebarTitle=side.querySelector('.teacher-sidebar-title');if(sidebarTitle)sidebarTitle.textContent=teacherMode?'لوحة المعلم':'أقسام لوحة الإدارة';
   side.querySelectorAll('[data-tab="login"]').forEach(button=>button.classList.toggle('hidden',teacherMode));
   content.querySelectorAll('[data-tab="login"]').forEach(panel=>panel.classList.toggle('hidden',teacherMode));
+  side.querySelectorAll('[data-tab="messages"]').forEach(button=>button.classList.toggle('hidden',teacherMode));
+  content.querySelectorAll('[data-tab="messages"]').forEach(panel=>panel.classList.toggle('hidden',teacherMode));
   const studentsTab=side.querySelector('[data-tab="students"]'),studentsLabel=studentsTab?.querySelector('span:last-child');if(studentsLabel)studentsLabel.textContent=teacherMode?'طلاب امتحاناتي':'الطلاب';
   const studentsHeading=content.querySelector('[data-tab="students"] h2');if(studentsHeading)studentsHeading.textContent=teacherMode?'طلاب امتحاناتي':'سجل الطلاب وإدارة الحسابات';
   if(!side.querySelector('[data-tab="login"]'))side.insertAdjacentHTML('beforeend','<button type="button" data-tab="login" onclick="smartTeacherSwitchTab(\'login\')"><span class="teacher-nav-icon">🕘</span><span>سجل الدخول</span></button>');
