@@ -1,7 +1,26 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const { chromium } = require("playwright");
 
 let browser;
+
+function readStoredZipEntries(buffer) {
+  const entries = new Map();
+  let offset = 0;
+  while (offset + 30 <= buffer.length && buffer.readUInt32LE(offset) === 0x04034b50) {
+    const method = buffer.readUInt16LE(offset + 8);
+    assert.equal(method, 0, "XLSX ZIP entries should use stored compression");
+    const size = buffer.readUInt32LE(offset + 18);
+    const nameLength = buffer.readUInt16LE(offset + 26);
+    const extraLength = buffer.readUInt16LE(offset + 28);
+    const nameStart = offset + 30;
+    const dataStart = nameStart + nameLength + extraLength;
+    const name = buffer.toString("utf8", nameStart, nameStart + nameLength);
+    entries.set(name, buffer.subarray(dataStart, dataStart + size).toString("utf8"));
+    offset = dataStart + size;
+  }
+  return entries;
+}
 
 (async () => {
   browser = await chromium.launch({ headless: true });
@@ -41,6 +60,15 @@ let browser;
   assert.ok(await teacherHome.isVisible(), "teacher home-return control should be visible");
   assert.equal(await teacherHome.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(71, 124, 120)");
   assert.equal((await page.locator('#admin-login button[onclick="submitAdminLogin()"]').textContent()).trim(), "دخول المعلم");
+  const [xlsxDownload] = await Promise.all([page.waitForEvent("download"), page.evaluate(() => window.downloadResultsXLSX())]);
+  assert.equal(xlsxDownload.suggestedFilename(), "smart-test-results-ar.xlsx");
+  const xlsxPath = await xlsxDownload.path();
+  const xlsxBuffer = fs.readFileSync(xlsxPath);
+  assert.equal(xlsxBuffer.readUInt32LE(0), 0x04034b50, "XLSX must be a ZIP-based Office workbook");
+  const xlsxEntries = readStoredZipEntries(xlsxBuffer);
+  assert.ok(xlsxEntries.has("[Content_Types].xml"));
+  assert.ok(xlsxEntries.has("xl/workbook.xml"));
+  assert.ok(xlsxEntries.get("xl/worksheets/sheet1.xml").includes("الاختبار"));
 
   await page.goto(base + "/admin/", { waitUntil: "domcontentloaded" });
   const adminHome = page.locator(".smart-admin-home");
