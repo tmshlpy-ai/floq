@@ -2,7 +2,7 @@ import fs from "node:fs";
 import vm from "node:vm";
 
 const root = "smart-test-standalone/";
-const htmlFiles = ["index.html", "teacher.html", "admin.html", "home.html"];
+const htmlFiles = ["index.html", "student.html", "teacher.html", "admin.html"];
 const loaded = new Map();
 
 for (const name of htmlFiles) {
@@ -55,7 +55,7 @@ const routes = JSON.parse(fs.readFileSync(root + "vercel.json", "utf8"));
 const rewrites = new Map((routes.rewrites || []).map((route) => [route.source, route.destination]));
 for (const [source, destination] of [
   ["/", "/home.html"],
-  ["/student", "/index.html"],
+  ["/student", "/student.html"],
   ["/teacher", "/teacher.html"],
   ["/admin", "/admin.html"]
 ]) {
@@ -63,10 +63,10 @@ for (const [source, destination] of [
 }
 console.log("PASS Vercel routes: public homepage and three separate portals");
 
-const student = loaded.get("index.html");
+const student = loaded.get("student.html");
 const teacher = loaded.get("teacher.html");
 const admin = loaded.get("admin.html");
-const home = loaded.get("home.html");
+const home = loaded.get("index.html");
 const pwaSource = fs.readFileSync(root + "pwa.js", "utf8");
 const swSource = fs.readFileSync(root + "sw.js", "utf8");
 const offlineSource = fs.readFileSync(root + "offline.html", "utf8");
