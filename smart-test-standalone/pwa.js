@@ -33,8 +33,9 @@
  let deferredPrompt=null;
  const hideInstallButton=()=>{const current=document.getElementById("pwaInstallBtn");if(current)current.remove();};
  const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
- window.addEventListener("appinstalled",()=>{deferredPrompt=null;hideInstallButton();});
- if(standalone())hideInstallButton();
+ const installedBefore=()=>{try{return localStorage.getItem("smart_test_pwa_installed_v1")==="1"}catch(_){return false}};
+ window.addEventListener("appinstalled",()=>{deferredPrompt=null;try{localStorage.setItem("smart_test_pwa_installed_v1","1")}catch(_){}hideInstallButton();});
+ if(standalone()||installedBefore())hideInstallButton();
  if(button){
   window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredPrompt=event;button.textContent="تنزيل المنصة على الجهاز";});
   button.addEventListener("click",async()=>{
