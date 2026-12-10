@@ -830,7 +830,7 @@ async function saveExam(ev){
  const oldEnsure=ensureAdminView;
  function panel(title,items){const p=document.createElement('section');p.className='teacher-tab-panel';if(title){const h=document.createElement('h2');h.textContent=title;p.appendChild(h)}items.filter(Boolean).forEach(n=>p.appendChild(n));return p}
  function take(id){return $(id)}
- window.smartTeacherSwitchTab=function(key){const root=$('view-admin');if(!root)return;root.querySelectorAll('.teacher-tab-panel').forEach(p=>p.classList.toggle('active',p.dataset.tab===key));root.querySelectorAll('.teacher-sidebar button').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));};
+ window.smartTeacherSwitchTab=function(key){const root=$('view-admin');if(!root)return;root.querySelectorAll('.teacher-tab-panel').forEach(p=>p.classList.toggle('active',p.dataset.tab===key));root.querySelectorAll('.teacher-sidebar button').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));if(key==='messages'&&typeof window.renderSiteMessagesAdmin==='function')void window.renderSiteMessagesAdmin();};
  window.smartTeacherMountSidebar=function(){
   const root=$('view-admin');if(!root||root.querySelector('.teacher-dashboard-layout'))return;
   const toolbar=root.querySelector(':scope > .toolbar');if(!toolbar)return;
