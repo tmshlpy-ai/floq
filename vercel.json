@@ -1,9 +1,7 @@
 {
   "redirects": [
-    {
-      "source": "/",
-      "destination": "/home/",
-      "permanent": false
-    }
+    { "source": "/", "destination": "/home/", "permanent": false },
+    { "source": "/student/", "destination": "/student.html", "permanent": false },
+    { "source": "/teacher/", "destination": "/teacher.html", "permanent": false }
   ]
 }
