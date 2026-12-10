@@ -141,6 +141,8 @@ function readStoredZipEntries(buffer) {
   assert.equal(await page.locator(".review-state").count(), 8, "incomplete exams should be listed but not startable");
   const sitemapResponse = await page.request.get(base + "/sitemap.xml");
   assert.ok((await sitemapResponse.text()).includes("/exams/subjects.html"), "sitemap should include the subject directory");
+  await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+  await page.locator(".public-exam").first().waitFor();
   assert.equal(await page.locator(".exam-review-state").count(), 1, "unready exams should remain visible but not startable");
   const firstExamHref = await page.locator(".public-exam a").first().getAttribute("href");
   assert.ok(firstExamHref && firstExamHref.startsWith("/student/?exam="), "public exam cards must send students through the login portal with an exam id");
