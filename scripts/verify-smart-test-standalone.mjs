@@ -147,6 +147,7 @@ const assertions = [
   ["PWA install control is removed after installation and remains hidden on later visits", pwaSource.includes('addEventListener("appinstalled"') && pwaSource.includes("smart_test_pwa_installed_v1") && pwaSource.includes("installedBefore()")],
   ["teacher home-return control follows the platform color palette", teacher.includes("smart-admin-home") && teacher.includes("background:#477c78!important")],
   ["teacher login action uses teacher-specific wording", teacher.includes("دخول المعلم") && !teacher.includes("دخول لوحة الإدارة")],
+  ["teacher and admin export native XLSX workbooks with valid OOXML ZIP parts", ["teacher","admin"].every((name)=>({teacher,admin})[name].includes("function downloadResultsXLSX()") && ({teacher,admin})[name].includes("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") && ({teacher,admin})[name].includes("[Content_Types].xml"))],
 ];
 
 for (const [label, passed] of assertions) {
