@@ -102,7 +102,7 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 </head>
 <body dir="rtl">
 <header>
- <a class="brand" href="#" onclick="if(profile?.role==='admin')showView('admin');else showView('exams');return false"><img class="brand-logo" src="./icon.svg" alt="SMART TEST"><span>اختبر بذكاء <small style="font-size:10px;color:#b9d8e8">SMART TEST</small></span></a>
+ <a class="brand" href="#" onclick="if(profile?.role==='admin')showView('admin');else showView('exams');return false"><img class="brand-logo" src="./icon.svg" alt="SMART TEST"><span>اختبر بذكاء <small style="font-size:10px;color:#b9d8e8">SMART TEST</small></span></a><a class="btn light small" href="./?home=1">الصفحة الرئيسية</a>
  <nav id="mainNav" class="hidden">
  <button id="nav-home" class="active" onclick="showView('home')">الرئيسية</button>
  <button id="nav-subjects" onclick="showView('subjects')">المواد</button>
@@ -115,7 +115,7 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 <main class="wrap">
 <section id="view-auth" class="auth-shell">
  <div id="student-register" class="auth-card">
- <div class="auth-logo"><svg class="auth-logo-svg" viewBox="0 0 120 120" role="img" aria-label="SMART TEST ST" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="114" height="114" rx="27" fill="#172B4D"/><path d="M25 38c5-8 14-12 25-12 8 0 15 2 21 6l-8 12c-4-3-8-4-13-4-6 0-10 2-10 5 0 4 6 5 15 8 13 4 21 10 21 22 0 15-13 25-31 25-12 0-23-4-31-11l9-12c7 5 14 8 22 8 7 0 12-2 12-6 0-4-5-6-15-9-13-4-21-9-21-21 0-4 1-8 4-11z" fill="#F5F6F8"/><path d="M65 62l12 12 24-29" fill="none" stroke="#D6B982" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 91h26" stroke="#477C78" stroke-width="5" stroke-linecap="round"/></svg></div>
+ <div class="auth-logo"><img class="auth-logo-svg" src="icon.svg" alt="SMART TEST"></div>
  <h1>تسجيل الطالب</h1><p>اكتب اسمك واختر صفك أو مستواك الدراسي مرة واحدة. سيتم حفظ دخولك وبيانات صفك على هذا الجهاز.</p>
  <label for="authName">اسم الطالب بالكامل</label><input id="authName" autocomplete="name" maxlength="100" placeholder="اكتب اسمك بالكامل">
  <label for="authGrade">الصف الدراسي</label><select id="authGrade" required><option value="">اختر الصف أو المستوى</option><option value="1">الصف الأول الابتدائي</option><option value="2">الصف الثاني الابتدائي</option><option value="3">الصف الثالث الابتدائي</option><option value="4" selected>الصف الرابع الابتدائي</option><option value="5">الصف الخامس الابتدائي</option><option value="6">الصف السادس الابتدائي</option><option value="7">سنة أولى تربية رياضية</option></select>
