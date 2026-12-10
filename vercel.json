@@ -2,7 +2,7 @@
   "redirects": [
     {
       "source": "/",
-      "destination": "/student/",
+      "destination": "/home/",
       "permanent": false
     }
   ]
