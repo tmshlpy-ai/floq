@@ -8,5 +8,6 @@ Disallow: /admin
 Disallow: /admin.html
 Disallow: /parent
 Disallow: /parent.html
+Disallow: /teacher-apply.html
 
 Sitemap: https://smart-test-platform.vercel.app/sitemap.xml
