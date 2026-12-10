@@ -54,5 +54,5 @@
  if(!status){status=document.createElement("div");status.id="networkStatus";status.setAttribute("role","status");status.setAttribute("aria-live","polite");document.body.appendChild(status);}
  const paintNetwork=()=>{if(!navigator.onLine){status.textContent="أنت غير متصل. يمكنك متابعة محاولة محفوظة على هذا الجهاز، لكن لا يمكن تأكيد التسليم للخادم حتى عودة الإنترنت.";status.style.cssText="position:fixed;bottom:12px;right:12px;left:12px;z-index:50;padding:10px 14px;background:#fff1d9;color:#72521e;border:1px solid #e9d9b8;border-radius:12px;font-size:13px;text-align:center";}else{status.textContent="";status.style.cssText="";}};
  window.addEventListener("online",paintNetwork);window.addEventListener("offline",paintNetwork);paintNetwork();
- if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{}));}
+ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){window.addEventListener("load",()=>navigator.serviceWorker.register("legacy-sw.js",{scope:"./"}).catch(()=>{}));}
 })();
