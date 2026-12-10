@@ -531,16 +531,26 @@ export default function StudentPage() {
 
     submissionInFlight.current = true;
     setBusy(true);
+    const gracePassed = Boolean(deadline && Date.now() > deadline.getTime() + 120000);
+    const localEntries = Object.entries(readLocalExamAnswers(id));
     let synced = false;
     try { synced = await syncLocalExamAnswers(id); } catch { synced = false; }
-    if (!synced) {
+
+    if (!synced && !gracePassed) {
       setBusy(false);
       submissionInFlight.current = false;
       setMessage(automatic
-        ? "انتهى الوقت، لكن تعذر مزامنة الإجابات بسبب انقطاع الاتصال. إجاباتك محفوظة على هذا الجهاز؛ أعد الاتصال واضغط إعادة محاولة التسليم. تتاح مهلة 15 دقيقة بعد انتهاء الوقت لمزامنة الإجابات المحفوظة محليًا."
-        : "لم يتم التسليم بعد. إجاباتك محفوظة محليًا؛ أعد الاتصال وحاول التسليم مرة أخرى. أتمم المزامنة خلال مهلة 15 دقيقة بعد انتهاء الوقت.");
+        ? "انتهى الوقت، لكن تعذر مزامنة الإجابات بسبب انقطاع الاتصال. أعد الاتصال وحاول التسليم مرة أخرى خلال مهلة الحفظ الإضافية البالغة دقيقتين."
+        : "لم يتم التسليم بعد. أعد الاتصال وحاول مرة أخرى. لا تغلق صفحة الاختبار قبل ظهور تأكيد التسليم.");
       return;
     }
+    if (!navigator.onLine) {
+      setBusy(false);
+      submissionInFlight.current = false;
+      setMessage("الاتصال بالإنترنت غير متاح. احتفظ بهذه الصفحة مفتوحة حتى يعود الاتصال؛ لن نعتبر الاختبار مُسلّمًا قبل تأكيد الخادم.");
+      return;
+    }
+
     const { data: remoteAnswers, error: remoteError } = await supabase.rpc("get_my_attempt_answers", { p_attempt_id: id });
     if (remoteError) {
       setBusy(false);
@@ -548,52 +558,97 @@ export default function StudentPage() {
       setMessage("تعذر استعادة الإجابات المحفوظة قبل التسليم: " + remoteError.message);
       return;
     }
-    const payloadByQuestion = new Map<string, { questionId: string; optionId: string | null; answerText: string | null }>();
-    for (const item of remoteAnswers ?? []) {
-      payloadByQuestion.set(item.question_id, {
-        questionId: item.question_id,
-        optionId: item.selected_option_id ?? null,
-        answerText: item.answer_text ?? null,
-      });
+
+    let submissionData: any = null;
+    let submissionError: any = null;
+    const hasServerAnswers = (remoteAnswers ?? []).length > 0;
+
+    if (gracePassed && !hasServerAnswers && localEntries.length === 0) {
+      const { data: expiryData, error: expiryError } = await supabase.rpc("expire_empty_exam_attempt", { p_attempt_id: id });
+      setBusy(false);
+      submissionInFlight.current = false;
+      if (expiryError || !expiryData?.success) {
+        setMessage("انتهت مهلة المحاولة السابقة، لكن تعذر إنهاؤها بأمان: " + (expiryError?.message ?? "حاول مرة أخرى."));
+        return;
+      }
+      clearLocalExamAnswers(id);
+      setAttempts((old) => old.map((attempt) => attempt.id === id
+        ? { ...attempt, status: "expired", submitted_at: new Date().toISOString(), score: null, max_score: null }
+        : attempt));
+      setActiveExam(null);
+      setAttemptId("");
+      setDeadline(null);
+      setRemainingSeconds(null);
+      setAnswers({});
+      setResult(null);
+      setMessage("انتهت المحاولة السابقة دون إجابات وصلت إلى الخادم. تم إنهاؤها دون احتسابها، ويمكنك بدء محاولة جديدة.");
+      return;
     }
-    for (const [questionId, answer] of Object.entries(readLocalExamAnswers(id))) {
-      payloadByQuestion.set(questionId, {
-        questionId,
-        optionId: answer.kind === "option" ? answer.value : null,
-        answerText: answer.kind === "option" ? null : answer.value,
+
+    if (!synced && gracePassed) {
+      const { data, error } = await supabase.rpc("submit_exam_attempt_from_saved", { p_attempt_id: id });
+      submissionData = data;
+      submissionError = error;
+    } else {
+      const payloadByQuestion = new Map<string, { questionId: string; optionId: string | null; answerText: string | null }>();
+      for (const item of remoteAnswers ?? []) {
+        payloadByQuestion.set(item.question_id, {
+          questionId: item.question_id,
+          optionId: item.selected_option_id ?? null,
+          answerText: item.answer_text ?? null,
+        });
+      }
+      for (const [questionId, answer] of localEntries) {
+        payloadByQuestion.set(questionId, {
+          questionId,
+          optionId: answer.kind === "option" ? answer.value : null,
+          answerText: answer.kind === "option" ? null : answer.value,
+        });
+      }
+      const { data, error } = await supabase.rpc("submit_exam_attempt", {
+        p_attempt_id: id,
+        p_answers: Array.from(payloadByQuestion.values()),
       });
+      submissionData = data;
+      submissionError = error;
     }
-    const { data, error } = await supabase.rpc("submit_exam_attempt", {
-      p_attempt_id: id,
-      p_answers: Array.from(payloadByQuestion.values()),
-    });
+
     setBusy(false);
     submissionInFlight.current = false;
-
-    if (error) {
+    if (submissionError) {
       setMessage(
         automatic
-          ? "انتهى الوقت، لكن تعذر التسليم التلقائي بسبب الاتصال. اضغط إعادة محاولة التسليم."
-          : "تعذر تسليم الاختبار: " + error.message,
+          ? "انتهى الوقت، لكن تعذر تأكيد التسليم من الخادم: " + submissionError.message
+          : "تعذر تسليم الاختبار: " + submissionError.message,
       );
       return;
     }
 
     clearLocalExamAnswers(id);
-    const normalizedResult = { ...data, pending_manual: Number(data.manual_questions ?? 0) > 0, status: "submitted", submitted_at: new Date().toISOString() };
+    const normalizedResult = {
+      ...submissionData,
+      score: submissionData.score ?? null,
+      max_score: submissionData.max_score ?? null,
+      results_published: submissionData.results_published === true,
+      pending_manual: Number(submissionData.manual_questions ?? 0) > 0,
+      status: "submitted",
+      submitted_at: new Date().toISOString(),
+    };
     setResult(normalizedResult);
-    const completionMessage = normalizedResult.pending_manual
-      ? "تم تسليم الاختبار. توجد إجابات مقالية تنتظر مراجعة المعلم، وستظهر الدرجة النهائية بعد التصحيح."
-      : automatic ? "انتهى الوقت وتم تسليم الاختبار تلقائيًا." : "تم تسليم الاختبار وحساب النتيجة.";
-    setMessage(completionMessage);
+    const completionMessage = !normalizedResult.results_published
+      ? "تم تسليم الاختبار بنجاح. ستظهر الدرجة بعد نشر النتائج من المعلم أو الإدارة."
+      : normalizedResult.pending_manual
+        ? "تم تسليم الاختبار. توجد إجابات مقالية تنتظر مراجعة المعلم، وستظهر الدرجة النهائية بعد التصحيح."
+        : automatic ? "انتهى الوقت وتم تسليم الاختبار تلقائيًا." : "تم تسليم الاختبار وحساب النتيجة.";
     setAttempts((old) =>
       old.map((attempt) =>
         attempt.id === id
           ? {
               ...attempt,
               status: "submitted",
-              score: data.score,
-              max_score: data.max_score,
+              score: normalizedResult.score,
+              max_score: normalizedResult.max_score,
+              results_published: normalizedResult.results_published,
               submitted_at: normalizedResult.submitted_at,
             }
           : attempt,
