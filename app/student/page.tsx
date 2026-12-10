@@ -1327,6 +1327,7 @@ export default function StudentPage() {
           </div>
         </details>
       </div>
+      <div className="portal-home-action"><Link className="btn btn-light" href="/home/">الصفحة الرئيسية</Link></div>
       <footer className="footer">SMART TEST — اختبر بذكاء · مساحة الطالب التعليمية</footer>
     </main>
   );
