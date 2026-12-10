@@ -122,6 +122,7 @@ const assertions = [
   ["admin login button is labelled for the administrator, not the teacher", admin.includes("دخول لوحة الإدارة") && !admin.includes("دخول لوحة المعلم")],
   ["admin dashboard keeps all requested sections including login history", ["الرئيسية","الاختبارات","النتائج والمراجعة","الطلاب","رسائل الطلاب","سجل الدخول"].every((label)=>admin.includes(label))],
   ["admin home return button matches the platform palette", admin.includes("smart-admin-home") && admin.includes("background:#477c78!important")],
+  ["admin dashboard collapses its sidebar into a mobile-first layout", admin.includes("@media(max-width:760px)") && admin.includes(".teacher-dashboard-layout{grid-template-columns:minmax(0,1fr)!important")],
 
   ["admin portal is statically marked non-indexable", admin.includes('<meta name="robots" content="noindex,nofollow,noarchive">')],
   ["teacher and admin portals have independent routes", rewrites.get("/teacher")==="/teacher.html" && rewrites.get("/admin")==="/admin.html"],
