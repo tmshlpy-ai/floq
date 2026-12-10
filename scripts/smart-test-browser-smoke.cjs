@@ -1,0 +1,89 @@
+const assert = require("node:assert/strict");
+const { chromium } = require("playwright");
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+
+  const base = "http://127.0.0.1:4173";
+  const routes = [
+    { path: "/", title: "SMART TEST | اختبر بذكاء — المنصة التعليمية", text: "كل مستخدم له مساحة مستقلة" },
+    { path: "/student/", title: "اختبر بذكاء | بوابة الطالب - SMART TEST", text: "تسجيل الطالب" },
+    { path: "/teacher/", title: "بوابة المعلم | اختبر بذكاء SMART TEST", text: "دخول المعلم" },
+    { path: "/admin/", title: "لوحة الإدارة | اختبر بذكاء SMART TEST", text: "دخول المدير" }
+  ];
+
+  for (const route of routes) {
+    await page.goto(base + route.path, { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(150);
+    assert.equal(await page.title(), route.title, "unexpected title for " + route.path);
+    assert.ok((await page.locator("body").innerText()).includes(route.text), "missing Arabic portal text for " + route.path);
+    const dimensions = await page.evaluate(() => ({
+      width: document.documentElement.clientWidth,
+      scroll: document.documentElement.scrollWidth,
+      lang: document.documentElement.lang,
+      dir: document.documentElement.dir
+    }));
+    assert.ok(dimensions.scroll <= dimensions.width + 2, "horizontal overflow on " + route.path + ": " + JSON.stringify(dimensions));
+    assert.equal(dimensions.lang, "ar");
+    assert.equal(dimensions.dir, "rtl");
+  }
+
+  await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+  assert.equal(await page.locator('a[href="/student/"]').count(), 2);
+  assert.equal(await page.locator('a[href="/teacher/"]').count(), 2);
+  assert.equal(await page.locator('a[href="/admin/"]').count(), 0);
+  await page.goto(base + "/student/", { waitUntil: "domcontentloaded" });
+  assert.equal(await page.locator("#pwaInstallBtn").count(), 1);
+  const manifest = await page.evaluate(async () => (await (await fetch("/manifest.webmanifest")).json()));
+  assert.equal(manifest.start_url, "/student/");
+  assert.equal(manifest.display, "standalone");
+
+  await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) await new Promise(resolve => navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true }));
+  });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const worker = await page.evaluate(async () => {
+    const cache = await caches.open("smart-test-shell-v2");
+    const keys = await cache.keys();
+    return {
+      controlled: Boolean(navigator.serviceWorker.controller),
+      cachedStudent: keys.some(request => new URL(request.url).pathname === "/student/"),
+      cachedTeacher: keys.some(request => new URL(request.url).pathname === "/teacher/"),
+      cachedAdmin: keys.some(request => new URL(request.url).pathname === "/admin/")
+    };
+  });
+  assert.ok(worker.controlled, "service worker did not control the app");
+  assert.ok(worker.cachedStudent, "student portal shell was not cached");
+  assert.ok(worker.cachedTeacher, "teacher portal shell was not cached");
+  assert.equal(worker.cachedAdmin, false, "admin portal must not be cached");
+
+  await context.setOffline(true);
+  await page.goto(base + "/student/", { waitUntil: "domcontentloaded" });
+  assert.equal(await page.title(), "اختبر بذكاء | بوابة الطالب - SMART TEST");
+  assert.ok((await page.locator("body").innerText()).includes("تسجيل الطالب"));
+  await page.goto(base + "/admin/", { waitUntil: "domcontentloaded" });
+  assert.equal(await page.title(), "أنت غير متصل — SMART TEST", "admin route must fall back to the safe offline page");
+  await context.setOffline(false);
+
+  for (const viewport of [{ width: 360, height: 800 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1366, height: 768 }]) {
+    await page.setViewportSize(viewport);
+    for (const route of ["/", "/student/", "/teacher/", "/admin/"]) {
+      await page.goto(base + route, { waitUntil: "domcontentloaded" });
+      const width = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+      assert.ok(width.scroll <= width.client + 2, "responsive overflow at " + viewport.width + "px on " + route);
+    }
+  }
+
+  assert.deepEqual(pageErrors, [], "browser JavaScript errors: " + pageErrors.join(" | "));
+  await browser.close();
+  process.stdout.write("PASS browser smoke: four portals, Arabic RTL, mobile widths, PWA cache, and offline fallback\n");
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
