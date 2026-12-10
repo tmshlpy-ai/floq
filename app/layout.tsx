@@ -4,7 +4,8 @@ import AppearanceToggle from "./components/appearance-toggle";
 import ServiceWorkerRegistration from "./components/service-worker-registration";
 import PlatformAnnouncement from "./components/platform-announcement";
 import PWAInstallButton from "./components/pwa-install-button";
-const pagesBase = process.env.NEXT_PUBLIC_BASE_PATH || process.env.NEXT_BASE_PATH || "";\nconst siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://smart-test-platform.vercel.app/";
+const pagesBase = process.env.NEXT_PUBLIC_BASE_PATH || process.env.NEXT_BASE_PATH || "";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://smart-test-platform.vercel.app/";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
