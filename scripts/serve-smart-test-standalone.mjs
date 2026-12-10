@@ -11,7 +11,9 @@ const rewrites = new Map([
   ["/teacher", "/teacher.html"],
   ["/teacher/", "/teacher.html"],
   ["/admin", "/admin.html"],
-  ["/admin/", "/admin.html"]
+  ["/admin/", "/admin.html"],
+  ["/parent", "/parent.html"],
+  ["/parent/", "/parent.html"]
 ]);
 const types = {
   ".html": "text/html; charset=utf-8",
