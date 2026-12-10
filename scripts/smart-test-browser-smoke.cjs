@@ -5,6 +5,8 @@ const { chromium } = require("playwright");
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  page.setDefaultNavigationTimeout(15000);
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
 
@@ -43,7 +45,10 @@ const { chromium } = require("playwright");
   assert.equal(manifest.display, "standalone");
 
   await page.goto(base + "/", { waitUntil: "domcontentloaded" });
-  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await Promise.race([
+    page.evaluate(async () => { await navigator.serviceWorker.ready; }),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("Service worker did not become ready within 15 seconds")), 15000))
+  ]);
   if (!await page.evaluate(() => Boolean(navigator.serviceWorker.controller))) await page.reload({ waitUntil: "domcontentloaded" });
   const worker = await page.evaluate(async () => {
     const cache = await caches.open("smart-test-shell-v2");
@@ -52,13 +57,15 @@ const { chromium } = require("playwright");
       controlled: Boolean(navigator.serviceWorker.controller),
       cachedStudent: keys.some(request => new URL(request.url).pathname === "/student/"),
       cachedTeacher: keys.some(request => new URL(request.url).pathname === "/teacher/"),
-      cachedAdmin: keys.some(request => new URL(request.url).pathname === "/admin/")
+      cachedAdmin: keys.some(request => new URL(request.url).pathname === "/admin/"),
+      cachedSupabase: keys.some(request => new URL(request.url).hostname === "cdn.jsdelivr.net" && new URL(request.url).pathname.includes("@supabase/supabase-js"))
     };
   });
   assert.ok(worker.controlled, "service worker did not control the app");
   assert.ok(worker.cachedStudent, "student portal shell was not cached");
   assert.ok(worker.cachedTeacher, "teacher portal shell was not cached");
   assert.equal(worker.cachedAdmin, false, "admin portal must not be cached");
+  assert.ok(worker.cachedSupabase, "Supabase browser client was not cached after the student portal loaded");
 
   await context.setOffline(true);
   await page.goto(base + "/student/", { waitUntil: "domcontentloaded" });
