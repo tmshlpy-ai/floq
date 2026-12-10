@@ -37,6 +37,8 @@ type Exam = {
 type LocalExamAnswer = { value: string; kind: "option" | "text" | "json"; updatedAt: number };
 type LocalExamAnswerCache = { version: 1; attemptId: string; answers: Record<string, LocalExamAnswer> };
 
+type StudentNotification = { id: string; title: string; body: string; notification_type: string; target_url: string | null; read_at: string | null; created_at: string };
+
 type Attempt = {
   id: string;
   exam_id: string;
@@ -88,6 +90,7 @@ export default function StudentPage() {
   const [grades, setGrades] = useState<Grade[]>([]);
   const [exams, setExams] = useState<Exam[]>([]);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [notifications, setNotifications] = useState<StudentNotification[]>([]);
   const [activeExam, setActiveExam] = useState<Exam | null>(null);
   const [attemptId, setAttemptId] = useState("");
   const [deadline, setDeadline] = useState<number | null>(null);
@@ -137,23 +140,16 @@ export default function StudentPage() {
 
   async function syncLocalExamAnswers(id: string): Promise<boolean> {
     if (typeof navigator !== "undefined" && !navigator.onLine) return false;
-    const cached = readLocalExamAnswers(id);
-    const entries = Object.entries(cached);
+    const entries = Object.entries(readLocalExamAnswers(id));
     if (!entries.length) return true;
-    for (const [questionId, answer] of entries) {
-      let payload: Record<string, unknown>;
-      if (answer.kind === "option") {
-        payload = { selected_option_id: answer.value, answer_text: null, answer_json: null };
-      } else if (answer.kind === "json") {
-        try { payload = { selected_option_id: null, answer_text: null, answer_json: JSON.parse(answer.value || "{}") }; }
-        catch { return false; }
-      } else {
-        payload = { selected_option_id: null, answer_text: answer.value, answer_json: null };
-      }
-      const { error } = await supabase.from("answers").upsert({ attempt_id: id, question_id: questionId, ...payload }, { onConflict: "attempt_id,question_id" });
-      if (error) return false;
-    }
-    return true;
+    const p_answers = entries.map(([questionId, answer]) => ({
+      questionId,
+      optionId: answer.kind === "option" ? answer.value : null,
+      answerText: answer.kind === "option" ? null : answer.value,
+      clear: answer.kind !== "option" && answer.value.trim() === "",
+    }));
+    const { error } = await supabase.rpc("save_exam_attempt_answers", { p_attempt_id: id, p_answers });
+    return !error;
   }
 
   useEffect(() => {
@@ -252,11 +248,48 @@ export default function StudentPage() {
     setBusy(true);
     setMessage("");
 
+    // Complete the educational profile captured before an OAuth/email confirmation redirect.
+    try {
+      const pendingRaw = window.localStorage.getItem("smart_test_google_registration_pending");
+      if (pendingRaw) {
+        const pending = JSON.parse(pendingRaw) as Record<string, unknown>;
+        const savedAt = Number(pending.savedAt ?? 0);
+        if (savedAt > 0 && Date.now() - savedAt < 7 * 24 * 60 * 60 * 1000) {
+          const { data: currentProfile } = await supabase.from("profiles").select("role").eq("id", currentUser.id).maybeSingle();
+          if (currentProfile?.role === "student") {
+            const { error: profileUpdateError } = await supabase.from("profiles").update({
+              full_name: String(pending.full_name ?? ""),
+              display_name: String(pending.display_name ?? pending.full_name ?? ""),
+              gender: pending.gender ?? null,
+              education_track: pending.education_track ?? null,
+              university_id: pending.university_id ?? null,
+              faculty_id: pending.faculty_id ?? null,
+              academic_year: pending.academic_year == null ? null : String(pending.academic_year),
+              division: pending.division ?? null,
+              student_number: pending.student_number ?? null,
+              school_name: pending.school_name ?? null,
+              school_type: pending.school_type ?? null,
+              governorate: pending.governorate ?? null,
+              educational_directorate: pending.educational_directorate ?? null,
+              grade_id: pending.grade_number ?? null,
+            }).eq("id", currentUser.id);
+            if (!profileUpdateError) window.localStorage.removeItem("smart_test_google_registration_pending");
+            else setMessage("تم تسجيل الدخول، لكن تعذر حفظ بعض بيانات الدراسة: " + profileUpdateError.message);
+          }
+        } else {
+          window.localStorage.removeItem("smart_test_google_registration_pending");
+        }
+      }
+    } catch {
+      setMessage("تم تسجيل الدخول، لكن تعذر استعادة بيانات التسجيل المحفوظة مؤقتًا.");
+    }
+
     const [
       { data: profileData, error: profileError },
       { data: gradeData },
       { data: examData, error: examError },
       { data: attemptData, error: attemptError },
+      { data: notificationData },
     ] = await Promise.all([
       supabase
         .from("profiles")
@@ -271,11 +304,12 @@ export default function StudentPage() {
         .not("published_at", "is", null)
         .order("created_at", { ascending: false }),
       supabase
-        .from("attempts")
+        .from("exam_attempts")
         .select("id,exam_id,started_at,score,max_score,status,submitted_at,exams(title,duration_minutes,ends_at)")
         .eq("student_id", currentUser.id)
         .order("started_at", { ascending: false })
         .limit(30),
+      supabase.from("notifications").select("id,title,body,notification_type,target_url,read_at,created_at").eq("recipient_id", currentUser.id).order("created_at", { ascending: false }).limit(8),
     ]);
 
     if (profileError) {
@@ -293,6 +327,7 @@ export default function StudentPage() {
     const loadedAttempts=(attemptData ?? []) as unknown as Attempt[];
     setExams(examsWithAttachments);
     setAttempts(loadedAttempts);
+    setNotifications((notificationData ?? []) as StudentNotification[]);
     setProfileLoaded(true);
     try {
       window.localStorage.setItem("smart_test_student_cache_" + currentUser.id, JSON.stringify({
@@ -366,7 +401,7 @@ export default function StudentPage() {
           password,
           options: {
             data: { display_name: name.trim() },
-            emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/auth/callback/?portal=student&next=%2Fstudent%2F`,
+            emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/student/`,
           },
         })
       : supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -400,6 +435,22 @@ export default function StudentPage() {
     }
   }
 
+  async function signInWithGoogle() {
+    setBusy(true);
+    setMessage("");
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/student/`,
+        queryParams: { access_type: "offline", prompt: "select_account" },
+      },
+    });
+    if (error) {
+      setBusy(false);
+      setMessage("تعذر بدء الدخول بحساب Google: " + authMessage(error));
+    }
+  }
+
   async function sendEmailLoginLink() {
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail) {
@@ -412,7 +463,7 @@ export default function StudentPage() {
       email: normalizedEmail,
       options: {
         shouldCreateUser: false,
-        emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/auth/callback/?portal=student&next=%2Fstudent%2F`,
+        emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/student/`,
       },
     });
     setBusy(false);
@@ -485,7 +536,32 @@ export default function StudentPage() {
         : "لم يتم التسليم بعد. إجاباتك محفوظة محليًا؛ أعد الاتصال وحاول التسليم مرة أخرى. أتمم المزامنة خلال مهلة 15 دقيقة بعد انتهاء الوقت.");
       return;
     }
-    const { data, error } = await supabase.rpc("submit_attempt", { p_attempt_id: id });
+    const { data: remoteAnswers, error: remoteError } = await supabase.rpc("get_my_attempt_answers", { p_attempt_id: id });
+    if (remoteError) {
+      setBusy(false);
+      submissionInFlight.current = false;
+      setMessage("تعذر استعادة الإجابات المحفوظة قبل التسليم: " + remoteError.message);
+      return;
+    }
+    const payloadByQuestion = new Map<string, { questionId: string; optionId: string | null; answerText: string | null }>();
+    for (const item of remoteAnswers ?? []) {
+      payloadByQuestion.set(item.question_id, {
+        questionId: item.question_id,
+        optionId: item.selected_option_id ?? null,
+        answerText: item.answer_text ?? null,
+      });
+    }
+    for (const [questionId, answer] of Object.entries(readLocalExamAnswers(id))) {
+      payloadByQuestion.set(questionId, {
+        questionId,
+        optionId: answer.kind === "option" ? answer.value : null,
+        answerText: answer.kind === "option" ? null : answer.value,
+      });
+    }
+    const { data, error } = await supabase.rpc("submit_exam_attempt", {
+      p_attempt_id: id,
+      p_answers: Array.from(payloadByQuestion.values()),
+    });
     setBusy(false);
     submissionInFlight.current = false;
 
@@ -499,8 +575,9 @@ export default function StudentPage() {
     }
 
     clearLocalExamAnswers(id);
-    setResult(data);
-    const completionMessage = data.pending_manual
+    const normalizedResult = { ...data, pending_manual: Number(data.manual_questions ?? 0) > 0, status: "submitted", submitted_at: new Date().toISOString() };
+    setResult(normalizedResult);
+    const completionMessage = normalizedResult.pending_manual
       ? "تم تسليم الاختبار. توجد إجابات مقالية تنتظر مراجعة المعلم، وستظهر الدرجة النهائية بعد التصحيح."
       : automatic ? "انتهى الوقت وتم تسليم الاختبار تلقائيًا." : "تم تسليم الاختبار وحساب النتيجة.";
     setMessage(completionMessage);
@@ -509,10 +586,10 @@ export default function StudentPage() {
         attempt.id === id
           ? {
               ...attempt,
-              status: data.status,
+              status: "submitted",
               score: data.score,
               max_score: data.max_score,
-              submitted_at: data.submitted_at,
+              submitted_at: normalizedResult.submitted_at,
             }
           : attempt,
       ),
@@ -542,12 +619,7 @@ export default function StudentPage() {
     }
     setSiteMessageSending(true);
     setSiteMessageStatus("");
-    const description = "[رسالة إلى إدارة SMART TEST]\n\n" + text;
-    const { data, error } = await supabase
-      .from("issue_reports")
-      .insert({ user_id: user.id, category: "other", description })
-      .select("id,status,created_at")
-      .single();
+    const { data, error } = await supabase.rpc("submit_site_message", { p_message: text });
     setSiteMessageSending(false);
     if (error) {
       setSiteMessageStatus("تعذر إرسال الرسالة: " + error.message);
@@ -555,7 +627,8 @@ export default function StudentPage() {
     }
     setSiteMessageDraft("");
     setSiteMessageCooldown(30);
-    setSiteMessageStatus("تم إرسال رسالتك إلى إدارة SMART TEST بنجاح. رقم المتابعة: " + data.id.slice(0, 8) + " — ستظهر للإدارة في مركز الخدمة.");
+    const reference = typeof data === "string" ? data.slice(0, 8) : "تم الاستلام";
+    setSiteMessageStatus("تم إرسال رسالتك إلى إدارة SMART TEST بنجاح. رقم المتابعة: " + reference + ".");
   }
 
   async function startExam(exam: Exam) {
@@ -599,7 +672,7 @@ export default function StudentPage() {
 
       // Create the attempt directly. Avoid a preliminary attempts query that delayed opening.
       const insertRequest = supabase
-        .from("attempts")
+        .from("exam_attempts")
         .insert({ exam_id: exam.id, student_id: user.id })
         .select("id,started_at")
         .single();
@@ -613,7 +686,7 @@ export default function StudentPage() {
         if (reason.includes("Maximum number of attempts")) {
           // A previous attempt may exist but not be present in the browser cache.
           const { data: latest } = await supabase
-            .from("attempts")
+            .from("exam_attempts")
             .select("id,exam_id,started_at,score,max_score,status,submitted_at")
             .eq("student_id", user.id)
             .eq("exam_id", exam.id)
@@ -703,9 +776,7 @@ export default function StudentPage() {
       setRemainingSeconds(dueAt === null ? null : Math.max(0, Math.ceil((dueAt - Date.now()) / 1000)));
       setMessage("");
 
-      void Promise.resolve(supabase.from("answers")
-        .select("question_id,selected_option_id,answer_text,answer_json")
-        .eq("attempt_id", attempt.id))
+      void Promise.resolve(supabase.rpc("get_my_attempt_answers", { p_attempt_id: attempt.id }))
         .then(({ data, error }) => {
           if (error) {
             setMessage("تم فتح الاختبار، لكن تعذر تحميل الإجابات السابقة: " + error.message);
@@ -715,7 +786,7 @@ export default function StudentPage() {
           for (const answer of data ?? []) {
             if (answer.selected_option_id) restored[answer.question_id] = answer.selected_option_id;
             else if (answer.answer_text !== null) restored[answer.question_id] = answer.answer_text;
-            else if (answer.answer_json !== null) restored[answer.question_id] = JSON.stringify(answer.answer_json);
+
           }
           const local = readLocalExamAnswers(attempt.id);
           for (const [questionId, answer] of Object.entries(local)) restored[questionId] = answer.value;
@@ -742,7 +813,10 @@ export default function StudentPage() {
       setMessage(localSaved ? "انقطع الإنترنت؛ تم حفظ الإجابة على هذا الجهاز وستتم مزامنتها عند عودة الاتصال." : "تعذر حفظ نسخة محلية من الإجابة. لا تغلق الاختبار.");
       return;
     }
-    const { error } = await supabase.from("answers").upsert({ attempt_id: attemptId, question_id: questionId, selected_option_id: optionId, answer_text: null, answer_json: null }, { onConflict: "attempt_id,question_id" });
+    const { error } = await supabase.rpc("save_exam_attempt_answers", {
+      p_attempt_id: attemptId,
+      p_answers: [{ questionId, optionId, answerText: null }],
+    });
     if (error) setMessage(localSaved ? "تعذر تأكيد الحفظ على الخادم؛ النسخة المحلية محفوظة وستتم إعادة المزامنة." : "تعذر حفظ الإجابة على الخادم. حاول مرة أخرى.");
     else setMessage("تم تأكيد حفظ الإجابة على الخادم.");
   }
@@ -760,10 +834,10 @@ export default function StudentPage() {
       setMessage(localSaved ? "انقطع الإنترنت؛ تم حفظ الإجابة على هذا الجهاز وستتم مزامنتها عند عودة الاتصال." : "تعذر حفظ نسخة محلية من الإجابة. لا تغلق الاختبار.");
       return;
     }
-    const payload = structured
-      ? { answer_json: JSON.parse(normalized || "{}"), answer_text: null, selected_option_id: null }
-      : { answer_text: normalized, answer_json: null, selected_option_id: null };
-    const { error } = await supabase.from("answers").upsert({ attempt_id: attemptId, question_id: questionId, ...payload }, { onConflict: "attempt_id,question_id" });
+    const { error } = await supabase.rpc("save_exam_attempt_answers", {
+      p_attempt_id: attemptId,
+      p_answers: [{ questionId, optionId: null, answerText: normalized }],
+    });
     if (error) setMessage(localSaved ? "تعذر تأكيد الحفظ على الخادم؛ النسخة المحلية محفوظة وستتم إعادة المزامنة." : "تعذر حفظ الإجابة على الخادم. حاول مرة أخرى.");
     else setMessage("تم تأكيد حفظ الإجابة على الخادم.");
   }
@@ -885,6 +959,10 @@ export default function StudentPage() {
             </button>
             {mode === "login" && (
               <>
+                <button className="btn full btn-light" type="button" disabled={busy} onClick={signInWithGoogle}>
+                  {busy ? "جارٍ التحويل إلى Google..." : "الدخول باستخدام حساب Google"}
+                </button>
+                <p className="tiny">يمكنك استخدام بريدك الإلكتروني وكلمة المرور أو حساب Google المرتبط بحسابك.</p>
                 <button className="text-btn" disabled={busy || !email.trim()} onClick={sendEmailLoginLink}>
                   دخول برابط آمن إلى البريد (بدون كلمة مرور)
                 </button>
@@ -1028,6 +1106,7 @@ export default function StudentPage() {
           <span className="mark" aria-hidden="true">S</span>SMART TEST
         </Link>
         <nav className="student-nav portal-nav" aria-label="التنقل داخل مساحة الطالب">
+          <Link href="#student-notifications">الإشعارات</Link>
           <Link href="#student-exams">الاختبارات</Link>
           <Link href="/student/past-exams/">أرشيف الامتحانات</Link>
           <Link href="/student/learning/">مركز التعلم</Link>
@@ -1061,6 +1140,17 @@ export default function StudentPage() {
         </section>
 
         {message && <section className="notice" role="status" aria-live="polite">{message}</section>}
+
+        <section id="student-notifications" className="student-section" aria-labelledby="student-notifications-title">
+          <div className="student-section-heading"><div><span className="eyebrow">تنبيهات حسابك</span><h2 id="student-notifications-title">الإشعارات</h2></div><span className="student-count">{notifications.filter(item => !item.read_at).length} غير مقروء</span></div>
+          {notifications.length ? <div className="student-results-list">
+            {notifications.map(item => <article className="student-result-card" key={item.id}>
+              <span className="student-result-icon" aria-hidden="true">{item.read_at ? "✓" : "●"}</span>
+              <div className="student-result-name"><strong>{item.title}</strong><small>{item.body} · {new Date(item.created_at).toLocaleString("ar-EG")}</small></div>
+              {item.target_url && <Link className="student-inline-link" href={item.target_url}>فتح</Link>}
+            </article>)}
+          </div> : <div className="student-empty student-empty-compact"><p>لا توجد إشعارات جديدة حتى الآن. ستظهر هنا تنبيهات النتائج والتحديثات المهمة.</p></div>}
+        </section>
 
         <section className="student-overview" aria-label="ملخص أدائك">
           <article className="student-stat-card"><span className="student-stat-icon" aria-hidden="true">📝</span><div><span>اختبارات متاحة</span><strong>{exams.length}</strong></div></article>

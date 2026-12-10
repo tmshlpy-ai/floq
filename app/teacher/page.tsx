@@ -119,10 +119,10 @@ export default function TeacherPage(){
  async function loadTeacher(currentUser:User){
   setBusy(true);
   const [{data:p,error:pError},{data:g},{data:s},{data:e,error:eError},{data:b,error:bError},{data:templateRows,error:templateError}]=await Promise.all([
-   supabase.from("profiles").select("id,role,display_name,university_id,universities_directory(university)").eq("id",currentUser.id).single(),
+   supabase.from("profiles").select("id,role,display_name,university_id").eq("id",currentUser.id).single(),
    supabase.from("grades").select("id,name").order("sort_order"),
    supabase.from("subjects").select("id,name").order("sort_order"),
-   supabase.from("exams").select("id,title,status,grade_id,subject_id,duration_minutes,starts_at,ends_at,attempts(id,student_id,score,max_score,status,submitted_at,student:profiles!attempts_student_id_fkey(display_name))").order("created_at",{ascending:false}),
+   supabase.from("exams").select("id,title,status,grade_id,subject_id,duration_minutes,starts_at,ends_at,attempts:exam_attempts(id,student_id,score,max_score,status,submitted_at,student:profiles!exam_attempts_student_id_fkey(display_name))").order("created_at",{ascending:false}),
    supabase.from("question_banks").select("id,title,grade_id,subject_id").order("created_at",{ascending:false}),
    supabase.from("exam_templates").select("id,title,grade_id,subject_id,duration_minutes,question_bank_id,question_ids").eq("teacher_id",currentUser.id).order("created_at",{ascending:false})
   ]);
@@ -163,7 +163,7 @@ export default function TeacherPage(){
   const {data,error}=await supabase.auth.signUp({
    email:email.trim(),
    password,
-   options:{data:{display_name:displayName.trim()},emailRedirectTo:`${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/auth/callback/?portal=teacher&next=%2Fteacher%2F`}
+   options:{data:{full_name:displayName.trim(),display_name:displayName.trim()},emailRedirectTo:`${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/auth/callback/?portal=teacher&next=%2Fteacher%2F`}
   });
   setBusy(false);
   if(error){setMessage(authErrorArabic(error.message));return;}
@@ -295,7 +295,7 @@ export default function TeacherPage(){
     return {body,options,correct,difficulty,explanation:value("explanation"),sourceTitle:value("source_title"),sourcePage:value("source_page"),unit:value("unit"),lesson:value("lesson")};
    });
    if(parsed.length>100)throw new Error("الحد الأقصى للاستيراد في المرة الواحدة 100 سؤال حفاظًا على استقرار قاعدة البيانات.");
-   const {data:bank,error:bankError}=await supabase.from("question_banks").insert({teacher_id:user.id,grade_id:csvImportGradeId,subject_id:csvImportSubjectId,title:csvImportTitle.trim(),university_id:profile?.university_id ?? null}).select("id").single();
+   const {data:bank,error:bankError}=await supabase.from("question_banks").insert({created_by:user.id,teacher_id:user.id,grade_id:csvImportGradeId,subject_id:csvImportSubjectId,name:csvImportTitle.trim(),title:csvImportTitle.trim(),description:"",is_shared:false}).select("id").single();
    if(bankError||!bank)throw bankError??new Error("تعذر إنشاء بنك الأسئلة.");
    createdBankId=bank.id;
    for(const item of parsed){
@@ -356,7 +356,7 @@ export default function TeacherPage(){
   setBusy(true);setMessage("");
   try{
    const {data:startedAttempt,error:attemptError}=await supabase
-    .from("attempts").select("id").eq("exam_id",exam.id).limit(1).maybeSingle();
+    .from("exam_attempts").select("id").eq("exam_id",exam.id).limit(1).maybeSingle();
    if(attemptError)throw attemptError;
    if(startedAttempt)throw new Error("لا يمكن تعديل الاختبار بعد أن يبدأ أي طالب المحاولة.");
    const {data:existingLinks,error:linksError}=await supabase
@@ -403,7 +403,7 @@ export default function TeacherPage(){
   try{
    const questionIds:string[]=[...selectedExistingQuestionIds];
    if(hasNewQuestions){
-    const {data:bank,error:bankError}=await supabase.from("question_banks").insert({teacher_id:user.id,grade_id:gradeId,subject_id:subjectId,title:"بنك أسئلة "+title.trim()}).select("id").single();
+    const {data:bank,error:bankError}=await supabase.from("question_banks").insert({created_by:user.id,teacher_id:user.id,grade_id:gradeId,subject_id:subjectId,name:"بنك أسئلة "+title.trim(),title:"بنك أسئلة "+title.trim(),description:"",is_shared:false}).select("id").single();
     if(bankError||!bank)throw bankError??new Error("تعذر إنشاء بنك الأسئلة");
     for(const draft of questions){
     const blankLines=draft.fillBlankAnswers.split("\n").map(line=>line.split("|").map(value=>value.trim()).filter(Boolean)).filter(values=>values.length);
@@ -449,7 +449,7 @@ export default function TeacherPage(){
    }
    const uniqueQuestionIds=[...new Set(questionIds)];
    if(uniqueQuestionIds.length===0)throw new Error("اختر سؤالًا واحدًا على الأقل");
-   const {data:exam,error:examError}=await supabase.from("exams").insert({teacher_id:user.id,grade_id:gradeId,subject_id:subjectId,title:title.trim(),duration_minutes:Number(duration)||20,max_attempts:1,status:"draft",starts_at:examStartsAt?new Date(examStartsAt).toISOString():null,ends_at:examEndsAt?new Date(examEndsAt).toISOString():null,university_id:profile?.university_id ?? null}).select("id").single();
+   const {data:exam,error:examError}=await supabase.from("exams").insert({created_by:user.id,teacher_id:user.id,grade_id:gradeId,subject_id:subjectId,title:title.trim(),duration_minutes:Number(duration)||20,max_attempts:1,status:"draft",student_ready:true,starts_at:examStartsAt?new Date(examStartsAt).toISOString():null,ends_at:examEndsAt?new Date(examEndsAt).toISOString():null,university_id:profile?.university_id ?? null}).select("id").single();
    if(examError||!exam)throw examError??new Error("تعذر إنشاء الاختبار");
    const {error:linkError}=await supabase.from("exam_questions").insert(uniqueQuestionIds.map((question_id,index)=>({exam_id:exam.id,question_id,points:1,sort_order:index})));
    if(linkError)throw linkError;
@@ -480,7 +480,7 @@ export default function TeacherPage(){
 
  if(profile?.role!=="teacher"&&profile?.role!=="admin")return <main className="shell"><header className="topbar"><Link className="brand" href="/">SMART TEST</Link><button className="btn btn-light" onClick={logout}>تسجيل الخروج</button></header><section className="panel"><h1>هذه البوابة مخصصة للمعلمين فقط</h1><p>حسابك الحالي مسجل كطالب. يمكنك استخدام بوابة الطالب، أو إرسال طلب للانضمام كمعلم وانتظار موافقة الإدارة.</p>{applicationStatus==="pending"?<p className="notice">طلبك قيد المراجعة لدى مدير المنصة.</p>:<button className="btn" disabled={busy} onClick={()=>void requestTeacherRole()}>{busy?"جارٍ إرسال الطلب...":applicationStatus==="rejected"?"إعادة إرسال طلب الانضمام كمعلم":"إرسال طلب الانضمام كمعلم"}</button>}<p><Link href="/student/">الانتقال إلى بوابة الطالب</Link></p>{message&&<p className="tiny" role="status">{message}</p>}</section></main>;
 
- return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">S</span>SMART TEST</Link><Link className="pill" href="/teacher/tools/">أدوات المعلم</Link><button className="btn btn-light" onClick={logout}>تسجيل الخروج</button></header><nav className="portal-nav teacher-nav" aria-label="أقسام لوحة المعلم"><a href="#teacher-overview">نظرة عامة</a><a href="#teacher-reports">التقارير</a><a href="#teacher-import">استيراد الأسئلة</a><a href="#teacher-bank">بنك الأسئلة</a><a href="#teacher-create">إنشاء اختبار</a><a href="#teacher-results">نتائج الطلاب</a><Link href="/teacher/classes/">الفصول والطلاب</Link><Link href="/teacher/courses/">مقررات الجامعة</Link><Link href="/ai/">تحليل الكتب والذكاء الاصطناعي</Link><Link href="/teacher/learning/">الدروس والواجبات</Link><Link href="/teacher/insights/">التحليلات</Link><Link href="/teacher/reports/">التقارير المتقدمة</Link></nav><section className="page-head portal-hero"><span className="eyebrow">بوابة المعلم</span><h1>مرحبًا، {profile?.display_name||user.email}</h1><p className="muted">أنشئ الاختبارات وتابع أداء الطلاب دون الحاجة إلى إنشاء فصول.</p><p className="tiny">نطاق المحتوى: <strong>{profile?.universities_directory?.university ?? "محتوى عام — لم يتم ربط حسابك بجامعة بعد"}</strong></p></section>{message&&<section className="notice">{message}</section>}
+ return <main className="shell"><header className="topbar"><Link className="brand" href="/"><span className="mark">S</span>SMART TEST</Link><Link className="pill" href="/teacher/tools/">أدوات المعلم</Link><button className="btn btn-light" onClick={logout}>تسجيل الخروج</button></header><nav className="portal-nav teacher-nav" aria-label="أقسام لوحة المعلم"><a href="#teacher-overview">نظرة عامة</a><a href="#teacher-reports">التقارير</a><a href="#teacher-import">استيراد الأسئلة</a><a href="#teacher-bank">بنك الأسئلة</a><a href="#teacher-create">إنشاء اختبار</a><a href="#teacher-results">نتائج الطلاب</a><Link href="/teacher/classes/">الفصول والطلاب</Link><Link href="/teacher/courses/">مقررات الجامعة</Link><Link href="/teacher/academic-operations/">الحضور ومرفقات الدروس</Link><Link href="/ai/">تحليل الكتب والذكاء الاصطناعي</Link><Link href="/teacher/learning/">الدروس والواجبات</Link><Link href="/teacher/insights/">التحليلات</Link><Link href="/teacher/reports/">التقارير المتقدمة</Link></nav><section className="page-head portal-hero"><span className="eyebrow">بوابة المعلم</span><h1>مرحبًا، {profile?.display_name||user.email}</h1><p className="muted">أنشئ الاختبارات وتابع أداء الطلاب دون الحاجة إلى إنشاء فصول.</p><p className="tiny">نطاق المحتوى: <strong>{profile?.universities_directory?.university ?? "محتوى عام — لم يتم ربط حسابك بجامعة بعد"}</strong></p></section>{message&&<section className="notice">{message}</section>}
  <section id="teacher-overview" className="stats portal-stat-grid"><div><strong>{exams.length}</strong><span>اختبارات</span></div><div><strong>{distinctStudents}</strong><span>طلاب</span></div><div><strong>{exams.reduce((n,e)=>n+e.attempts.length,0)}</strong><span>محاولات الطلاب</span></div></section>
  <section id="teacher-reports" className="panel portal-panel"><h2>تقارير الأداء</h2>
  <div className="stats report-summary"><div><strong>{allAttempts.length}</strong><span>كل المحاولات</span></div><div><strong>{submittedAttempts.length}</strong><span>تسليمات</span></div><div><strong>{distinctStudents}</strong><span>طلاب</span></div><div><strong>{averagePerformance.toFixed(1)}%</strong><span>متوسط الأداء</span></div></div>

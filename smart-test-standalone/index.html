@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172B4D">
+<meta name="description" content="SMART TEST اختبر بذكاء منصة امتحانات إلكترونية عربية مجانية. تصفح الاختبارات المنشورة حسب المرحلة والصف والمادة، وابدأ الاختبار بعد تسجيل الدخول، وتابع نتائجك وتقدمك الدراسي.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://smart-test-platform.vercel.app/">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="keywords" content="SMART TEST, اختبر بذكاء, امتحانات أونلاين, امتحانات علوم رابع ابتدائي, امتحانات علوم خامس ابتدائي, امتحانات إنجليزي ابتدائي, اختبارات كلية علوم الرياضة, امتحانات تربية رياضية, اختبارات إلكترونية, اختبارات الطلاب">
+<meta property="og:title" content="SMART TEST | اختبر بذكاء">
+<meta property="og:description" content="منصة تعليمية عربية مجانية للاختبارات والتعلم ومتابعة النتائج.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://smart-test-platform.vercel.app/">
+<meta property="og:site_name" content="SMART TEST | اختبر بذكاء">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="SMART TEST (Smart MS) | سمارت تيست - اختبر بذكاء">
+<meta name="twitter:description" content="منصة تعليمية عربية مجانية للاختبارات والتعلم ومتابعة النتائج.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"SMART TEST - اختبر بذكاء","alternateName":["Smart Test","Smart MS","سمارت تيست"],"url":"https://smart-test-platform.vercel.app/","description":"منصة تعليمية عربية مجانية للاختبارات والتعلم ومتابعة النتائج."}</script>
+<title>SMART TEST (Smart MS) | سمارت تيست - اختبر بذكاء</title>
+<style>
+:root{--navy:#172B4D;--blue:#315B78;--teal:#477C78;--gold:#D6B982;--ink:#243449;--muted:#718096;--paper:#F5F6F8;--line:#E3E7EC}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.8}a{text-decoration:none;color:inherit}button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:10;background:rgba(23,43,77,.97);color:#fff;padding:13px max(4%,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:0 8px 28px #172b4d20}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900}.brand-mark{width:44px;height:44px;border-radius:13px;background:#f5f6f8;color:var(--navy);display:grid;place-items:center;font-size:26px;font-weight:900;position:relative}.brand-mark:after{content:"";position:absolute;width:12px;height:6px;border-left:3px solid var(--gold);border-bottom:3px solid var(--gold);transform:rotate(-45deg);right:5px;bottom:8px}.brand small{display:block;font-size:10px;letter-spacing:1.6px;color:#c9d9e5}
+.header-actions,.hero-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 17px;border-radius:11px;font-weight:800;border:1px solid transparent;transition:.18s ease}
+.btn:hover{transform:translateY(-1px)}.btn-primary{background:var(--gold);color:var(--navy)}.btn-secondary{border-color:#8ca6b9;color:#fff;background:#ffffff12}.btn-outline{border-color:#cbd5de;color:var(--navy);background:#fff}
+main{max-width:1180px;margin:auto;padding:34px 4% 70px}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;padding:clamp(25px,5vw,58px);border-radius:28px;background:linear-gradient(125deg,#172B4D 0%,#244760 70%,#477C78 130%);color:#fff;overflow:hidden;position:relative;box-shadow:0 18px 45px #172b4d20}
+.hero:before,.hero:after{content:"";position:absolute;border:1px solid #ffffff20;border-radius:50%;width:360px;height:360px;left:-170px;top:-210px}.hero:after{width:240px;height:240px;left:-80px;top:-150px}
+.kicker{display:inline-flex;align-items:center;gap:8px;color:#e4d2aa;font-size:13px;font-weight:800}.kicker:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold)}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.28;margin:15px 0 13px;letter-spacing:-.7px}.hero p{max-width:640px;color:#dce7ef;margin:0 0 23px;font-size:17px}.hero-visual{min-height:280px;display:grid;place-items:center;position:relative}
+.study-card{width:min(100%,380px);padding:24px;border:1px solid #ffffff30;border-radius:24px;background:linear-gradient(145deg,#ffffff1e,#ffffff08);box-shadow:0 25px 50px #071b3033;backdrop-filter:blur(8px);transform:rotate(-3deg)}
+.study-top{display:flex;align-items:center;justify-content:space-between;color:#e9f1f5;font-size:13px}.study-logo{width:42px;height:42px;border-radius:13px;background:#f5f6f8;color:var(--navy);display:grid;place-items:center;font-size:24px;font-weight:900}.study-title{font-size:22px;font-weight:900;margin:22px 0 5px}.study-sub{color:#d8e4eb;font-size:13px}.progress{height:9px;background:#ffffff30;border-radius:20px;margin:18px 0 10px;overflow:hidden}.progress span{display:block;width:72%;height:100%;background:var(--gold);border-radius:20px}.study-foot{display:flex;justify-content:space-between;color:#e9f1f5;font-size:13px}.floating{position:absolute;padding:10px 14px;background:#fff;color:var(--navy);border-radius:13px;box-shadow:0 12px 28px #071b3033;font-weight:800;font-size:13px}.float-a{top:13px;right:0}.float-b{bottom:14px;left:0}
+.trust{display:flex;gap:17px;flex-wrap:wrap;margin-top:20px;color:#d9e5ec;font-size:12px}.trust span:before{content:"✓";color:var(--gold);font-weight:900;margin-left:6px}
+.section{margin-top:48px}.section-head{text-align:center;max-width:720px;margin:0 auto 22px}.section-head span{color:var(--teal);font-weight:900;font-size:13px}.section-head h2{color:var(--navy);font-size:clamp(24px,3vw,34px);margin:5px 0}.section-head p{color:var(--muted);margin:0}
+.portals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.portal{background:#fff;border:1px solid var(--line);border-radius:21px;padding:25px;box-shadow:0 8px 24px #172b4d08;display:flex;flex-direction:column;min-height:225px;transition:.2s ease}
+.portal:hover{transform:translateY(-3px);box-shadow:0 15px 32px #172b4d12}
+.portal-icon{width:52px;height:52px;border-radius:16px;background:#eef3f1;display:grid;place-items:center;font-size:26px}.portal h3{margin:14px 0 4px;color:var(--navy);font-size:21px}.portal p{color:var(--muted);margin:0 0 18px;font-size:14px;flex:1}.portal .btn{align-self:flex-start}.portal.teacher .portal-icon{background:#eef2f7}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.stage{background:#fff;border:1px solid var(--line);border-radius:17px;padding:18px}.stage b{color:var(--navy);font-size:17px}.stage p{color:var(--muted);font-size:13px;margin:4px 0 0}
+.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.feature{padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff}.feature strong{display:block;color:var(--navy);margin-bottom:4px}.feature p{color:var(--muted);font-size:13px;margin:0}
+footer{background:#10243b;color:#d6e0e8;text-align:center;padding:26px 4%;font-size:13px}footer b{color:var(--gold)}
+#networkStatus{position:fixed;bottom:12px;right:12px;z-index:40}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero-visual{min-height:230px}.portals{grid-template-columns:1fr 1fr}.stages,.features{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){header{padding:10px 4%}.header-actions{width:100%}.header-actions .btn{flex:1}.hero{padding:23px}.hero p{font-size:15px}.hero-visual{min-height:205px}.study-card{padding:18px}.portals,.stages,.features{grid-template-columns:1fr}.portal{min-height:0}.floating{font-size:11px;padding:8px 10px}.float-a{right:0}.float-b{left:0}}
+.catalog-filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:18px 0}.catalog-filters input,.catalog-filters select{min-width:0;border:1px solid #dce3e9;border-radius:12px;padding:12px;background:#fff;font:inherit}.catalog-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#718096;font-size:13px;margin:10px 0}.catalog-meta b{color:#315b78}.stage{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}.stage:hover{transform:translateY(-3px);box-shadow:0 12px 25px #172b4d12}.stage:focus-visible{outline:3px solid #d6b982;outline-offset:3px}@media(max-width:760px){.catalog-filters{grid-template-columns:1fr 1fr}}@media(max-width:520px){.catalog-filters{grid-template-columns:1fr}}.grade-landing-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.grade-landing-links a{display:inline-flex;align-items:center;padding:9px 14px;border-radius:12px;border:1px solid #dce4ea;background:#fff;color:var(--blue);font-weight:800;font-size:13px}.grade-landing-links a:hover{border-color:var(--gold);background:#fffaf1}@media(max-width:520px){.grade-landing-links{display:grid;grid-template-columns:1fr}.grade-landing-links a{justify-content:center}}.feature-link{display:inline-flex;margin-top:8px;color:var(--blue);font-weight:800;font-size:13px}.feature-link:hover{color:var(--navy);text-decoration:underline}.features{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.exam-review-state{border:1px solid #ead7b1;background:#fff9ec;color:#745a2c;border-radius:12px;padding:12px 14px;margin-top:12px}.exam-review-state b{font-size:13px}.exam-review-state p{font-size:12px;margin:4px 0 0;color:#7c6a4d}.subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}.subject-card{display:flex;flex-direction:column;gap:12px;text-align:right;padding:12px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 8px 24px #172b4d08;transition:transform .18s ease,box-shadow .18s ease}.subject-card:hover,.subject-card:focus-visible{transform:translateY(-3px);box-shadow:0 15px 32px #172b4d16;outline:3px solid #d6b982;outline-offset:2px}.subject-art{height:112px;border-radius:14px;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(135deg,#e9eff6,#d8e7e7)}.subject-art:before,.subject-art:after{content:"";position:absolute;border:1px solid #ffffff9c;border-radius:50%;width:130px;height:130px;right:-32px;top:-56px}.subject-art:after{width:82px;height:82px;right:auto;left:-14px;top:auto;bottom:-40px}.subject-art.theme-arabic{background:linear-gradient(135deg,#f3e6cc,#d6b982)}.subject-art.theme-language{background:linear-gradient(135deg,#e6edf9,#9eb8d4)}.subject-art.theme-science{background:linear-gradient(135deg,#d8eee7,#79b9aa)}.subject-art.theme-biology{background:linear-gradient(135deg,#e1efdc,#9abf88)}.subject-art.theme-physics{background:linear-gradient(135deg,#e3e5f8,#9ea6d9)}.subject-art.theme-chemistry{background:linear-gradient(135deg,#f3e4ee,#c89cbe)}.subject-art.theme-math{background:linear-gradient(135deg,#f7ead8,#d9a96f)}.subject-art.theme-general{background:linear-gradient(135deg,#e7edf1,#a9beca)}.subject-symbol{position:relative;z-index:1;font-size:48px;filter:drop-shadow(0 5px 5px #172b4d20)}.subject-card h3{margin:0;color:var(--navy);font-size:18px}.subject-card p{margin:0;color:var(--muted);font-size:13px}.subject-card .subject-count{display:flex;justify-content:space-between;align-items:center;color:var(--blue);font-size:12px;font-weight:800}.subject-card .subject-count span:last-child{color:var(--teal)}@media(max-width:520px){.subject-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.subject-card{padding:9px}.subject-art{height:92px}.subject-symbol{font-size:39px}.subject-card h3{font-size:15px}}.faq-list{display:grid;gap:10px;max-width:900px;margin:0 auto}.faq-list details{background:#fff;border:1px solid #e1e8ed;border-radius:14px;padding:15px 18px}.faq-list summary{cursor:pointer;font-weight:700;color:#243b53}.faq-list details p{margin:10px 0 0;color:#607487;line-height:1.8;font-size:14px}.faq-list summary:focus-visible{outline:3px solid #d6b982;outline-offset:3px}</style>
+<script src="/pwa.js" defer></script>
+<style id="smart-test-public-home-premium-v2">
+body{background:linear-gradient(180deg,#f2f5f7 0%,#f7f8fa 45%,#eef2f4 100%)}header{backdrop-filter:blur(14px);box-shadow:0 8px 24px #102a431c}.hero{border:1px solid #ffffff28;box-shadow:0 22px 50px #172b4d20;background:radial-gradient(circle at 12% 10%,#d6b98230,transparent 27%),linear-gradient(118deg,#142844 0%,#244b63 65%,#477c78 125%)}.hero h1{font-size:clamp(32px,5vw,58px);line-height:1.32}.hero p{line-height:1.95}.section{margin-top:54px}.section-head{margin-bottom:25px}.portal{border-radius:22px;padding:26px;box-shadow:0 10px 30px #172b4d0a}.portal:hover{transform:translateY(-4px);box-shadow:0 18px 38px #172b4d15}.portal-icon{width:58px;height:58px;border-radius:18px;background:linear-gradient(145deg,#edf3f2,#e1eaf0)}.stage,.feature{border-radius:18px;padding:20px;box-shadow:0 8px 22px #172b4d07}.subject-card{border-radius:22px;padding:14px;box-shadow:0 10px 26px #172b4d0a}.catalog-filters input,.catalog-filters select{min-height:48px;border-radius:14px}.a11y-skip{position:fixed;top:8px;right:8px;z-index:1000;padding:10px 14px;background:#172b4d;color:#fff;border:2px solid #d6b982;border-radius:10px;transform:translateY(-160%);font-weight:900}.a11y-skip:focus{transform:translateY(0)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #d6b982;outline-offset:3px}@media(max-width:520px){main{padding-top:20px}.hero{border-radius:21px}.portal{padding:20px}.section{margin-top:38px}}</style>
+<style id="smart-test-homepage-final-polish">
+.public-nav{display:flex;gap:20px;align-items:center}.public-nav a{color:#e8eef4;font-size:14px;font-weight:700}.public-nav a:hover{color:var(--gold)}
+.btn-install{background:#ffffff12;border-color:#ffffff38;color:#fff}
+.hero{grid-template-columns:1.05fr .95fr;min-height:470px}.hero-copy{position:relative;z-index:1}.hero-image{width:100%;height:auto;max-height:390px;aspect-ratio:4/3;border-radius:24px;border:5px solid #ffffffd9;box-shadow:0 24px 55px #071b3038;display:block}.hero-visual{min-height:330px}.hero .floating{z-index:2}
+.grade-stage-grid{display:grid;gap:18px}.grade-stage{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 9px 26px #172b4d0a}.grade-stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.grade-stage-head h3{margin:0;color:var(--navy);font-size:20px}.grade-stage-head p{margin:3px 0 0;color:var(--muted);font-size:13px}.grade-stage-head>span{white-space:nowrap;color:var(--teal);font-size:12px;font-weight:800;background:#eef5f2;padding:7px 11px;border-radius:20px}.grade-tile-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.grade-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:right;min-width:0;padding:12px;border:1px solid #e2e8ed;border-radius:16px;background:linear-gradient(155deg,#fff,#f5f8fa);color:var(--ink);font:inherit;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.grade-tile:hover{transform:translateY(-3px);border-color:#b9cdbf;box-shadow:0 10px 22px #172b4d12}.grade-tile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.grade-art{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#edf3f5;font-size:23px}.grade-name{font-size:13px;font-weight:900;color:var(--navy);line-height:1.45}.grade-count{font-size:11px;color:var(--muted)}.grade-arrow{position:absolute;left:10px;bottom:10px;color:var(--teal);font-weight:900}
+.portal{min-height:215px}.portal .btn{margin-top:4px}.portal-icon{font-size:28px}
+@media(max-width:900px){.grade-tile-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{grid-template-columns:1fr .9fr}.hero-image{max-height:320px}}
+@media(max-width:700px){.public-nav{order:3;width:100%;justify-content:center;padding:4px 0}.hero{grid-template-columns:1fr;gap:15px}.hero-visual{min-height:220px}.hero-image{max-height:260px}.header-actions{width:100%}.header-actions .btn{flex:1}.grade-stage{padding:15px}}
+@media(max-width:430px){.grade-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grade-tile{padding:11px}.grade-stage-head{align-items:flex-start;flex-direction:column}.hero-actions .btn{flex:1}.public-nav{gap:14px}.public-nav a{font-size:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+ <a class="brand" href="/" aria-label="SMART TEST - الصفحة الرئيسية"><span class="brand-mark" aria-hidden="true">S</span><span>اختبر بذكاء<small>SMART TEST</small></span></a>
+ <nav class="public-nav" aria-label="التنقل الرئيسي">
+  <a href="#grades">المراحل</a><a href="#subject-gallery">المواد</a><a href="#published-exams">الاختبارات</a>
+ </nav>
+ <div class="header-actions">
+  <a class="btn btn-secondary" href="/teacher/" aria-label="دخول كمعلم">دخول كمعلم</a>
+  <a class="btn btn-primary" href="/student/" aria-label="دخول كطالب">دخول كطالب ←</a>
+  <button id="pwaInstallBtn" class="btn btn-install" type="button">تثبيت التطبيق</button>
+ </div>
+</header></header>
+<main id="main-content" tabindex="-1" aria-label="المحتوى الرئيسي">
+ <a class="a11y-skip" href="#main-content">تجاوز إلى المحتوى الرئيسي</a>
+ <section class="hero" aria-labelledby="publicHeroTitle">
+  <div class="hero-copy">
+   <span class="kicker">SMART TEST · اختبر بذكاء</span>
+   <h1 id="publicHeroTitle">كل مرحلة لها طريقها،<br>وكل إنجاز يبدأ باختبار.</h1>
+   <p>من أولى ابتدائي حتى ثالثة ثانوي، اختبارات عربية منظمة، نتائج محفوظة، وتجربة سهلة للطالب والمعلم على الهاتف والكمبيوتر.</p>
+   <div class="hero-actions"><a class="btn btn-primary" href="/student/">دخول كطالب ←</a><a class="btn btn-secondary" href="/teacher/">دخول كمعلم</a></div>
+   <div class="trust"><span>مراحل دراسية متعددة</span><span>نتائج ومحاولات محفوظة</span><span>مجاني حاليًا</span></div>
+  </div>
+  <div class="hero-visual">
+   <svg class="hero-image" viewBox="0 0 640 480" role="img" aria-labelledby="smartTestArtTitle smartTestArtDesc" xmlns="http://www.w3.org/2000/svg">
+    <title id="smartTestArtTitle">طلاب يتعلمون ويستعدون للاختبارات</title><desc id="smartTestArtDesc">رسم تعليمي يضم طلابًا وكتبًا وأدوات مدرسية ورموزًا للعلوم والرياضيات.</desc>
+    <defs><linearGradient id="artBg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5f1f7"/><stop offset="1" stop-color="#d9ebe6"/></linearGradient><linearGradient id="desk" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d6b982"/><stop offset="1" stop-color="#b88f58"/></linearGradient></defs>
+    <rect width="640" height="480" rx="28" fill="url(#artBg)"/><circle cx="540" cy="85" r="56" fill="#fff" opacity=".65"/><circle cx="96" cy="80" r="38" fill="#fff" opacity=".7"/>
+    <path d="M0 350Q145 310 300 354T640 335V480H0Z" fill="#dce8e7"/>
+    <rect x="36" y="130" width="115" height="180" rx="10" fill="#fff" opacity=".9"/><path d="M52 154h80M52 177h80M52 200h80M52 223h80" stroke="#b6cbd5" stroke-width="7" stroke-linecap="round"/><path d="M60 270h24v-47H60zM91 270h24v-68H91zM121 270h18v-34h-18z" fill="#d6b982"/>
+    <g transform="translate(450 36)"><circle cx="55" cy="48" r="34" fill="#fff" stroke="#477c78" stroke-width="5"/><path d="M55 15v66M22 48h66M32 25l46 46M78 25L32 71" stroke="#477c78" stroke-width="3"/><circle cx="55" cy="48" r="8" fill="#d6b982"/></g>
+    <g transform="translate(245 25)"><path d="M0 35l54-23 54 23-54 22z" fill="#172b4d"/><path d="M25 43v24q29 17 58 0V43" fill="#315b78"/><path d="M108 35v35" stroke="#d6b982" stroke-width="5"/><circle cx="108" cy="73" r="6" fill="#d6b982"/></g>
+    <g transform="translate(155 150)"><circle cx="62" cy="52" r="43" fill="#f0c5a3"/><path d="M20 47q7-48 48-42 33 3 39 39-25-13-45-10-22 2-42 13" fill="#4b342d"/><path d="M12 165q3-70 50-70 55 0 62 70" fill="#315b78"/><path d="M35 104l27 30 27-30" fill="#fff"/><rect x="27" y="151" width="74" height="55" rx="8" fill="#d6b982"/><path d="M38 164h52M38 178h43" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+    <g transform="translate(330 142)"><circle cx="58" cy="54" r="42" fill="#edc09d"/><path d="M17 51q3-44 42-44 39 0 43 45-17-17-43-17-24 0-42 16" fill="#332c2a"/><path d="M5 167q6-67 53-67 52 0 58 67" fill="#477c78"/><path d="M31 105q26 31 54 0" fill="none" stroke="#fff" stroke-width="7"/><rect x="23" y="151" width="72" height="53" rx="8" fill="#fff"/><path d="M35 164h48M35 178h38" stroke="#d6b982" stroke-width="5" stroke-linecap="round"/></g>
+    <g transform="translate(505 192)"><circle cx="48" cy="45" r="34" fill="#e9b992"/><path d="M14 42q6-38 36-38 29 0 33 38-16-10-35-10-17 0-34 10" fill="#2d2725"/><path d="M4 154q3-61 44-61 43 0 47 61" fill="#d6b982"/><rect x="22" y="132" width="53" height="38" rx="6" fill="#fff"/><path d="M30 143h37M30 154h28" stroke="#477c78" stroke-width="4" stroke-linecap="round"/></g>
+    <path d="M70 370h500l-35 76H105z" fill="url(#desk)"/><path d="M70 370h500" stroke="#9c7548" stroke-width="8"/>
+    <g transform="translate(195 330)"><path d="M0 22q42-22 84 0v70q-42-22-84 0z" fill="#fff" stroke="#315b78" stroke-width="4"/><path d="M86 22q42-22 84 0v70q-42-22-84 0z" fill="#f6f1e7" stroke="#315b78" stroke-width="4"/><path d="M85 22v70" stroke="#d6b982" stroke-width="4"/><path d="M15 43h55M15 57h55M100 43h55M100 57h55" stroke="#b7cbd5" stroke-width="4" stroke-linecap="round"/></g>
+    <g transform="translate(65 320)"><rect x="0" y="35" width="95" height="24" rx="6" fill="#477c78"/><rect x="9" y="12" width="95" height="24" rx="6" fill="#d6b982"/><rect x="18" y="-10" width="95" height="24" rx="6" fill="#315b78"/></g>
+    <g transform="translate(495 350)"><path d="M0 0l18 28 18-28M18 28v55" stroke="#315b78" stroke-width="7" stroke-linecap="round"/><path d="M45 0l18 28 18-28M63 28v55" stroke="#d6b982" stroke-width="7" stroke-linecap="round"/></g>
+   </svg>
+   <div class="floating float-a">📚 من الابتدائي للثانوي</div><div class="floating float-b">🏆 تعلّم · اختبر · تقدّم</div>
+  </div>
+ </section>
+ <section class="section" id="portals">
+  <div class="section-head"><span>بوابات مستقلة</span><h2>اختَر مساحة العمل المناسبة</h2><p>بوابة الطالب منفصلة عن بوابة المعلم. التسجيل وإنشاء الحساب يتمان داخل البوابة المختارة فقط.</p></div>
+  <div class="portals">
+   <article class="portal student"><span class="portal-icon" aria-hidden="true">🎒</span><h3>بوابة الطالب</h3><p>الامتحانات المتاحة لصفك، محاولاتك السابقة، النتائج، الواجبات، وخطة المذاكرة.</p><a class="btn btn-primary" href="/student/">دخول كطالب ←</a></article>
+   <article class="portal teacher"><span class="portal-icon" aria-hidden="true">🧑‍🏫</span><h3>بوابة المعلم</h3><p>إنشاء الامتحانات، بنك الأسئلة، إدارة الفصول، متابعة الطلاب، والتصحيح والتقارير.</p><a class="btn btn-outline" href="/teacher/">دخول كمعلم ←</a></article>
+  </div>
+ </section>
+
+ <section class="section" id="grades">
+  <div class="section-head"><span>المراحل التعليمية</span><h2>من أولى ابتدائي حتى ثالثة ثانوي</h2><p>اختر صفك مباشرة لعرض الاختبارات المنشورة له. كل صف له بطاقة مستقلة وسهلة الوصول.</p></div>
+  <div class="grade-stage-grid" id="gradeCards" aria-label="الصفوف الدراسية">
+   <div class="empty">جارٍ تحميل الصفوف الدراسية…</div>
+  </div>
+ </section>
+ <section class="section" id="subject-gallery"> </section>
+ <section class="section" id="subject-gallery">
+  <div class="section-head"><span>مكتبة المواد</span><h2>اختر المادة التي تريد مذاكرتها</h2><p>بطاقات مرئية للمواد المنشورة. تصفح المحتوى بحرية، وادخل من بوابة الطالب لبدء الامتحان وحفظ نتيجتك.</p></div>
+  <div id="publicSubjectCards" class="subject-grid"><div class="empty">جارٍ تحميل المواد…</div></div>
+  <p class="catalog-meta"><a href="/exams/subjects.html">استكشف دليل المواد وكل الاختبارات المنشورة ←</a></p>
+ </section>
+
+ <section class="section" id="published-exams">
+  <div class="section-head"><span>مكتبة SMART TEST</span><h2>ابحث عن اختبارك وابدأ التدريب</h2><p>تصفح الاختبارات المنشورة حسب المرحلة والصف والمادة. بدء الامتحان وحفظ النتيجة متاحان من بوابة الطالب.</p></div>
+  <div class="catalog-filters"><input id="publicExamSearch" type="search" placeholder="ابحث باسم المادة أو الاختبار أو الصف…" aria-label="ابحث عن اختبار"><select id="publicStageFilter" aria-label="اختر المرحلة"><option value="">كل المراحل</option><option value="primary">الابتدائية</option><option value="prep">الإعدادية</option><option value="secondary">الثانوية</option><option value="university">الجامعة</option></select><select id="publicGradeFilter" aria-label="اختر الصف"><option value="">كل الصفوف</option></select><select id="publicSubjectFilter" aria-label="اختر المادة"><option value="">كل المواد</option></select></div>
+  <div class="catalog-meta"><b id="publicExamCount">جارٍ تحميل الاختبارات…</b><span>تظهر الاختبارات المنشورة والمتاحة فقط</span></div>
+  <div id="publicExamGrid" class="public-exam-grid"><div class="empty">جارٍ تحميل الاختبارات المنشورة من قاعدة البيانات…</div></div>
+  <p class="exam-login-note">🔐 بدء الامتحان وحفظ الإجابات والنتائج متاح بعد تسجيل دخول الطالب.</p>
+ </section>
+ <section class="section" id="teacher-content">
+  <div class="section-head"><span>محتوى المعلمين</span><h2>دروس ومذكرات ومواد تعليمية معتمدة</h2><p>محتوى يقدمه المعلمون ويُراجع قبل نشره. تصفح العناوين وادخل بحساب الطالب لفتح المادة أو الملف.</p></div>
+  <div id="teacherContentGrid" class="public-exam-grid"><div class="empty">جارٍ تحميل المحتوى المعتمد…</div></div>
+ </section>
+ 
+ <section class="section">
+  <div class="section-head"><span>تجربة متكاملة</span><h2>أدوات تساعد على التعلّم والمتابعة</h2></div>
+  <div class="features"><article class="feature"><strong>اختبارات تفاعلية</strong><p>حل الأسئلة ومتابعة الوقت وتسليم المحاولة بأمان.</p></article><article class="feature"><strong>نتائج محفوظة</strong><p>ارجع إلى محاولاتك ودرجاتك بعد تسجيل الدخول.</p></article><article class="feature"><strong>متابعة المعلم</strong><p>إدارة الاختبارات ومراجعة محاولات الطلاب وفق الصلاحيات.</p></article><article class="feature"><strong>واجبات وتسليمات</strong><p>استلم واجباتك، أرسل إجابتك أو ملفك، وتابع التصحيح.</p></article><article class="feature"><strong>متابعة ولي الأمر</strong><p>ربط آمن بكود خاص لمتابعة نتائج الأبناء وواجباتهم.</p></article><article class="feature"><strong>متابعة الدروس</strong><p>سجّل الدروس المكتملة وتابع تقدمك الدراسي.</p></article></div>
+ </section>
+<section class="section faq-section" id="faq">
+ <div class="section-head"><span>مساعدة سريعة</span><h2>أسئلة شائعة عن SMART TEST</h2><p>إجابات واضحة قبل بدء الاختبار.</p></div>
+ <div class="faq-list">
+  <details><summary>هل استخدام SMART TEST مجاني؟</summary><p>نعم، المنصة متاحة مجانًا حاليًا، ولا تحتاج إلى اشتراك مدفوع لبدء الاختبارات المنشورة.</p></details>
+  <details><summary>هل أحتاج إلى تسجيل الدخول لبدء الاختبار؟</summary><p>تصفح الاختبارات متاح للجميع، أما الحل وحفظ الإجابات والنتائج فيتطلب الدخول من بوابة الطالب.</p></details>
+  <details><summary>كيف أجد اختبار الصف أو المادة المطلوبة؟</summary><p>استخدم البحث والمرشحات في مكتبة الاختبارات، أو اختر المرحلة الدراسية من بطاقات الصفوف في الصفحة الرئيسية.</p></details>
+  <details><summary>هل تعمل المنصة على الهاتف؟</summary><p>نعم، الواجهات متجاوبة مع الهاتف والكمبيوتر، ويمكن تثبيت التطبيق على الأجهزة والمتصفحات الداعمة.</p></details>
+  <details><summary>لماذا يظهر اختبار بحالة قيد المراجعة؟</summary><p>لا نسمح ببدء اختبار قبل اكتمال مفاتيح الإجابة اللازمة للتصحيح، حتى لا يحصل الطالب على نتيجة غير دقيقة.</p></details>
+ </div>
+</section>
+</main>
+<footer>© SMART TEST — <b>اختبر بذكاء</b> · منصة تعليمية عربية مجانية</footer>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"SMART TEST","alternateName":"اختبر بذكاء","url":"https://smart-test-platform.vercel.app/","inLanguage":"ar-EG","description":"منصة امتحانات إلكترونية عربية مجانية للطلاب والمعلمين."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"هل استخدام SMART TEST مجاني؟","acceptedAnswer":{"@type":"Answer","text":"نعم، المنصة متاحة مجانًا حاليًا، ولا تحتاج إلى اشتراك مدفوع لبدء الاختبارات المنشورة."}},{"@type":"Question","name":"هل أحتاج إلى تسجيل الدخول لبدء الاختبار؟","acceptedAnswer":{"@type":"Answer","text":"يمكنك تصفح كتالوج الاختبارات دون حساب، لكن بدء الاختبار وحفظ الإجابات والنتيجة يتطلب تسجيل الدخول أو إنشاء حساب طالب."}},{"@type":"Question","name":"كيف أجد اختبار الصف أو المادة المطلوبة؟","acceptedAnswer":{"@type":"Answer","text":"استخدم البحث والمرشحات في مكتبة الاختبارات، أو اختر المرحلة الدراسية من بطاقات الصفوف في الصفحة الرئيسية."}},{"@type":"Question","name":"هل تعمل المنصة على الهاتف؟","acceptedAnswer":{"@type":"Answer","text":"نعم، الواجهات متجاوبة مع الهاتف والكمبيوتر، ويمكن تثبيت التطبيق على الأجهزة والمتصفحات الداعمة."}},{"@type":"Question","name":"لماذا يظهر اختبار بحالة قيد المراجعة؟","acceptedAnswer":{"@type":"Answer","text":"لا نسمح ببدء اختبار قبل اكتمال مفاتيح الإجابة اللازمة للتصحيح، حتى لا يحصل الطالب على نتيجة غير دقيقة."}}]}]}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+ const db=supabase.createClient('https://pgaxtparyylxouvieyci.supabase.co','sb_publishable_o0Hn14M_EktjprmXOffTAg_fe5eXWcv',{auth:{persistSession:false,autoRefreshToken:false}});
+ const grades={1:'الأول الابتدائي',2:'الثاني الابتدائي',3:'الثالث الابتدائي',4:'الرابع الابتدائي',5:'الخامس الابتدائي',6:'السادس الابتدائي',7:'الفرقة الأولى الجامعية',8:'الأول الإعدادي',9:'الثاني الإعدادي',10:'الثالث الإعدادي',11:'الأول الثانوي',12:'الثاني الثانوي',13:'الثالث الثانوي'};
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let exams=[];
+ const stageOf=g=>g===7?'university':g<=6?'primary':g<=10?'prep':g<=13?'secondary':'university';
+ const $=id=>document.getElementById(id);
+ function subjectVisual(name){const n=String(name||'').toLocaleLowerCase('ar');if(/arabic|عربي|لغة عربية/.test(n))return {icon:'📚',theme:'arabic',hint:'قراءة ونصوص وتدريبات'};if(/english|انجليزي|إنجليزي|لغة/.test(n))return {icon:'🔤',theme:'language',hint:'مفردات وقواعد ومهارات'};if(/biology|أحياء|احياء/.test(n))return {icon:'🧬',theme:'biology',hint:'الكائنات الحية وعلوم الحياة'};if(/science|علوم/.test(n))return {icon:'🔬',theme:'science',hint:'اكتشف المفاهيم العلمية'};if(/physics|فيزياء/.test(n))return {icon:'⚛️',theme:'physics',hint:'القوانين والتطبيقات'};if(/chemistry|كيمياء/.test(n))return {icon:'🧪',theme:'chemistry',hint:'التفاعلات والعناصر'};if(/math|رياضيات|حساب/.test(n))return {icon:'∑',theme:'math',hint:'مسائل وتفكير منطقي'};if(/anatomy|تشريح/.test(n))return {icon:'🦴',theme:'biology',hint:'أجهزة الجسم والتشريح'};return {icon:'📘',theme:'general',hint:'اختبارات ومراجعة للمادة'};}
+ function renderStageCards(){
+  const box=$('gradeCards');if(!box)return;
+  const definitions=[
+   {key:'primary',title:'المرحلة الابتدائية',subtitle:'من أولى إلى سادسة ابتدائي',grades:[1,2,3,4,5,6]},
+   {key:'prep',title:'المرحلة الإعدادية',subtitle:'من أولى إلى ثالثة إعدادي',grades:[8,9,10]},
+   {key:'secondary',title:'المرحلة الثانوية',subtitle:'من أولى إلى ثالثة ثانوي',grades:[11,12,13]}
+  ];
+  const icons={1:'🎈',2:'✏️',3:'📚',4:'🔬',5:'🧮',6:'🌍',8:'🧩',9:'🧪',10:'📐',11:'⚛️',12:'🧬',13:'🎓'};
+  box.innerHTML=definitions.map(stage=>{
+   const total=exams.filter(e=>stage.grades.includes(Number(e.grade))).length;
+   return '<section class="grade-stage" aria-labelledby="stage-'+stage.key+'"><div class="grade-stage-head"><div><h3 id="stage-'+stage.key+'">'+esc(stage.title)+'</h3><p>'+esc(stage.subtitle)+'</p></div><span>'+total+' اختبار منشور</span></div><div class="grade-tile-grid">'+stage.grades.map(g=>{
+    const count=exams.filter(e=>Number(e.grade)===g).length;
+    return '<button type="button" class="grade-tile" data-grade="'+g+'" data-stage="'+stage.key+'" aria-label="عرض اختبارات '+esc(grades[g]||'الصف '+g)+'"><span class="grade-art" aria-hidden="true">'+icons[g]+'</span><span class="grade-name">'+esc(grades[g]||'الصف '+g)+'</span><span class="grade-count">'+count+' اختبار</span><span class="grade-arrow" aria-hidden="true">←</span></button>';
+   }).join('')+'</div></section>';
+  }).join('');
+ }
+ function renderSubjectCards(){const box=$('publicSubjectCards');if(!box)return;const groups=[...new Set(exams.map(e=>String(e.subject_name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));box.innerHTML=groups.length?groups.map(name=>{const rows=exams.filter(e=>String(e.subject_name||'').trim()===name),ready=rows.filter(e=>e.is_available).length,visual=subjectVisual(name);return '<button type="button" class="subject-card" data-subject="'+esc(name)+'" aria-label="عرض اختبارات مادة '+esc(name)+'"><span class="subject-art theme-'+visual.theme+'"><span class="subject-symbol" aria-hidden="true">'+visual.icon+'</span></span><h3>'+esc(name)+'</h3><p>'+visual.hint+'</p><span class="subject-count"><span>'+rows.length+' اختبار</span><span>'+ready+' متاح للبدء ←</span></span></button>'}).join(''):'<div class="empty">ستظهر المواد هنا عند نشر أول اختبار لكل مادة.</div>';}
+ function render(){const q=$('publicExamSearch').value.trim().toLowerCase(),stage=$('publicStageFilter').value,grade=$('publicGradeFilter').value,subject=$('publicSubjectFilter').value;const rows=exams.filter(e=>(!q||(e.title+' '+e.description+' '+e.subject_name+' '+(grades[e.grade]||'')).toLowerCase().includes(q))&&(!stage||stageOf(e.grade)===stage)&&(!grade||String(e.grade)===grade)&&(!subject||e.subject_name===subject));const ready=rows.filter(e=>e.is_available).length;$('publicExamCount').textContent=rows.length+' اختبار ظاهر • '+ready+' متاح للبدء';$('publicExamGrid').innerHTML=rows.length?rows.map(e=>'<article class="public-exam"><div class="public-exam-top"><span>'+esc(e.subject_name)+'</span><span>'+e.duration_minutes+' دقيقة</span></div><h3>'+esc(e.title)+'</h3><p>'+esc(grades[e.grade]||'')+' • '+e.question_count+' سؤال</p>'+(e.is_available?'<a class="btn btn-primary" href="/student/?exam='+encodeURIComponent(e.exam_id)+'" aria-label="سجل الدخول لبدء '+esc(e.title)+'">دخول وبدء الامتحان ←</a>':'<div class="exam-review-state"><b>قيد مراجعة مفاتيح الإجابة</b><p>سيُتاح هذا الاختبار بعد استكمال الإجابات الصحيحة لضمان دقة التصحيح.</p></div>')+'</article>').join(''):'<div class="empty">لا توجد اختبارات تطابق البحث الحالي. جرّب صفًا أو مادة أخرى.</div>';}
+ async function loadTeacherContent(){const box=$('teacherContentGrid');try{const {data,error}=await db.rpc('get_public_teacher_content');if(error)throw error;const rows=data||[];box.innerHTML=rows.length?rows.map(x=>'<article class="public-exam"><div class="public-exam-top"><span>'+esc(x.subject_name)+'</span><span>'+esc(grades[x.grade]||'')+'</span></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.description||'')+'</p><p class="muted">إعداد: '+esc(x.teacher_name||'معلم')+' • '+esc(x.content_type)+'</p><a class="btn btn-primary" href="/student/?content='+encodeURIComponent(x.content_id)+'">دخول لفتح المحتوى ←</a></article>').join(''):'<div class="empty">لا يوجد محتوى معتمد منشور حتى الآن.</div>'}catch(e){box.innerHTML='<div class="empty">تعذر تحميل المحتوى التعليمي الآن.</div>'}}
+ async function init(){try{const {data,error}=await db.rpc('get_public_exam_catalog');if(error)throw error;exams=data||[];const grade=$('publicGradeFilter'),subject=$('publicSubjectFilter');grade.innerHTML='<option value="">كل الصفوف</option>'+Object.entries(grades).map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');const subjects=[...new Set(exams.map(e=>e.subject_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));subject.innerHTML='<option value="">كل المواد</option>'+subjects.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');renderStageCards();renderSubjectCards();render();await loadTeacherContent();}catch(e){$('publicExamCount').textContent='تعذر تحميل الاختبارات';$('publicExamGrid').innerHTML='<div class="empty">حدث خطأ في تحميل الاختبارات. حاول تحديث الصفحة بعد قليل.</div>';}}
+ ['publicExamSearch','publicStageFilter','publicGradeFilter','publicSubjectFilter'].forEach(id=>$(id).addEventListener('input',render));
+ $('publicSubjectCards').addEventListener('click',event=>{const card=event.target.closest('[data-subject]');if(!card)return;$('publicSubjectFilter').value=card.dataset.subject;render();$('published-exams').scrollIntoView({behavior:'smooth'});});
+ $('gradeCards').addEventListener('click',event=>{const card=event.target.closest('[data-grade][data-stage]');if(!card)return;$('publicStageFilter').value=card.dataset.stage;$('publicGradeFilter').value=card.dataset.grade;render();$('published-exams').scrollIntoView({behavior:'smooth'});});
+ init();
+})();
+</script>
+</body>
+</html>

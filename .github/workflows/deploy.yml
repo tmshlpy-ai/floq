@@ -2,7 +2,7 @@ name: Build and deploy FLOQ + SMART TEST to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, smart-test-final-polish-2026-12-10]
   workflow_dispatch:
 
 permissions:
