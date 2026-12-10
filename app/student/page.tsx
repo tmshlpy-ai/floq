@@ -26,13 +26,31 @@ type Exam = {
       id: string;
       body: string;
       difficulty: number;
-      question_type: "multiple_choice"|"true_false"|"short_answer"|"essay"|"matching"|"fill_blank"|"ordering"|"multiple_select";
+      question_type: "multiple_choice"|"true_false"|"short_answer"|"essay"|"matching"|"fill_blank"|"ordering"|"multiple_select"|"image_based"|"audio_based";
       question_config: {left_items?:string[];right_items?:string[];blank_count?:number;order_items?:string[]};
       question_options: Array<{ id: string; body: string; sort_order: number }>;
       question_attachments: Array<{id:string;file_name:string;mime_type:string;object_path:string;file_size:number;signedUrl?:string|null}>;
     };
   }>;
 };
+
+
+function getStudentDeviceToken(userId: string): string | null {
+  try {
+    const key = "smart_test_device_token:" + userId;
+    let token = window.localStorage.getItem(key);
+    if (!token) {
+      const bytes = new Uint8Array(32);
+      window.crypto.getRandomValues(bytes);
+      token = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+      window.localStorage.setItem(key, token);
+    }
+    return token;
+  } catch {
+    // Database-side per-student limits remain enforced if browser storage is unavailable.
+    return "student:" + userId;
+  }
+}
 
 type LocalExamAnswer = { value: string; kind: "option" | "text" | "json"; updatedAt: number };
 type LocalExamAnswerCache = { version: 1; attemptId: string; answers: Record<string, LocalExamAnswer> };
@@ -730,10 +748,17 @@ export default function StudentPage() {
         return;
       }
 
-      // Create the attempt directly. Avoid a preliminary attempts query that delayed opening.
+      // Keep a stable, account-scoped device token so different students sharing one device do not block each other.
+      const deviceToken = getStudentDeviceToken(user.id);
+      if (!deviceToken) {
+        setMessage("تعذر حفظ معرّف الجهاز بأمان. اسمح بالتخزين المحلي في المتصفح ثم أعد المحاولة.");
+        return;
+      }
+
+      // Create the attempt directly. The database enforces the attempt limit using both account and device identity.
       const insertRequest = supabase
         .from("exam_attempts")
-        .insert({ exam_id: exam.id, student_id: user.id })
+        .insert({ exam_id: exam.id, student_id: user.id, device_info: { device_token: deviceToken } })
         .select("id,started_at")
         .single();
       const timeout = new Promise<never>((_, reject) =>
@@ -743,7 +768,7 @@ export default function StudentPage() {
 
       if (error) {
         const reason = error.message || "سبب غير معروف";
-        if (reason.includes("Maximum number of attempts")) {
+        if (reason.includes("Maximum number of attempts") || reason.includes("تم استنفاد عدد المحاولات")) {
           // A previous attempt may exist but not be present in the browser cache.
           const { data: latest } = await supabase
             .from("exam_attempts")
@@ -1101,9 +1126,11 @@ export default function StudentPage() {
                   <div className="question-attachment" key={file.id}>
                     {file.mime_type.startsWith("image/")&&file.signedUrl
                       ? <img src={file.signedUrl} alt={file.file_name} style={{maxWidth:"100%",maxHeight:"320px",objectFit:"contain",borderRadius:"12px"}}/>
-                      : file.signedUrl
-                        ? <a href={file.signedUrl} target="_blank" rel="noreferrer">فتح المرفق: {file.file_name}</a>
-                        : <span className="tiny">المرفق غير متاح مؤقتًا: {file.file_name}</span>}
+                      : file.mime_type.startsWith("audio/")&&file.signedUrl
+                        ? <audio controls preload="metadata" src={file.signedUrl} aria-label={"ملف صوتي للسؤال: "+file.file_name}/>
+                        : file.signedUrl
+                          ? <a href={file.signedUrl} target="_blank" rel="noreferrer">فتح المرفق: {file.file_name}</a>
+                          : <span className="tiny">المرفق غير متاح مؤقتًا: {file.file_name}</span>}
                   </div>
                 ))}
                 {item.questions.question_type==="multiple_choice"&&<div className="answers">
@@ -1127,6 +1154,7 @@ export default function StudentPage() {
                 {item.questions.question_type==="true_false"&&<div className="answers">{["true","false"].map(value=><label className={answers[item.question_id]===value?"answer selected":"answer"} key={value}><input type="radio" name={item.question_id} checked={answers[item.question_id]===value} onChange={()=>void saveTypedAnswer(item.question_id,value)}/>{value==="true"?"صح":"خطأ"}</label>)}</div>}
                 {item.questions.question_type==="short_answer"&&<label className="field-label">إجابتك<textarea className="field" rows={2} aria-label={"إجابة السؤال "+(index+1)} value={answers[item.question_id]??""} onChange={e=>void saveTypedAnswer(item.question_id,e.target.value)}/></label>}
                 {item.questions.question_type==="essay"&&<label className="field-label">اكتب إجابتك المقالية<textarea className="field" rows={6} aria-label={"الإجابة المقالية للسؤال "+(index+1)} value={answers[item.question_id]??""} onChange={e=>void saveTypedAnswer(item.question_id,e.target.value)}/></label>}
+                {(item.questions.question_type==="image_based"||item.questions.question_type==="audio_based")&&<label className="field-label">إجابتك<textarea className="field" rows={3} aria-label={"إجابة السؤال "+(index+1)} value={answers[item.question_id]??""} onChange={e=>void saveTypedAnswer(item.question_id,e.target.value)}/></label>}
                 {item.questions.question_type==="fill_blank"&&<div className="answers">{Array.from({length:Math.max(1,Number(item.questions.question_config.blank_count)||1)},(_,blankIndex)=>{let values:string[]=[];try{const parsed=JSON.parse(answers[item.question_id]||"[]");if(Array.isArray(parsed))values=parsed;}catch{}return <label className="field-label" key={blankIndex}>الفراغ {blankIndex+1}<input className="field" aria-label={"إجابة الفراغ "+(blankIndex+1)} value={values[blankIndex]??""} onChange={e=>{const next=[...values];while(next.length<Number(item.questions.question_config.blank_count||1))next.push("");next[blankIndex]=e.target.value;void saveTypedAnswer(item.question_id,JSON.stringify(next),true);}}/></label>;})}</div>}
                 {item.questions.question_type==="multiple_select"&&<div className="answers">{[...item.questions.question_options].sort((a,b)=>a.sort_order-b.sort_order).map(option=>{let selected:string[]=[];try{const parsed=JSON.parse(answers[item.question_id]||"[]");if(Array.isArray(parsed))selected=parsed;}catch{}return <label className={selected.includes(option.id)?"answer selected":"answer"} key={option.id}><input type="checkbox" checked={selected.includes(option.id)} onChange={e=>{const next=e.target.checked?[...selected,option.id]:selected.filter(id=>id!==option.id);void saveTypedAnswer(item.question_id,JSON.stringify(next),true);}}/>{option.body}</label>;})}</div>}
                 {item.questions.question_type==="ordering"&&<div className="ordering-list">{(()=>{let order:string[]=[];try{const parsed=JSON.parse(answers[item.question_id]||"[]");if(Array.isArray(parsed))order=parsed;}catch{}if(!order.length)order=[...(item.questions.question_config.order_items??[])];return order.map((value,position)=><div className="answer ordering-item" key={value}><strong>{position+1}.</strong><span>{value}</span><button type="button" className="text-btn" aria-label={"تحريك "+value+" لأعلى"} disabled={position===0} onClick={()=>{const next=[...order];[next[position-1],next[position]]=[next[position],next[position-1]];void saveTypedAnswer(item.question_id,JSON.stringify(next),true);}}>↑</button><button type="button" className="text-btn" aria-label={"تحريك "+value+" لأسفل"} disabled={position===order.length-1} onClick={()=>{const next=[...order];[next[position+1],next[position]]=[next[position],next[position+1]];void saveTypedAnswer(item.question_id,JSON.stringify(next),true);}}>↓</button></div>);})()}</div>}
