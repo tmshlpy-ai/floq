@@ -123,6 +123,8 @@ const assertions = [
   ["admin dashboard keeps all requested sections including login history", ["الرئيسية","الاختبارات","النتائج والمراجعة","الطلاب","رسائل الطلاب","سجل الدخول"].every((label)=>admin.includes(label))],
   ["admin home return button matches the platform palette", admin.includes("smart-admin-home") && admin.includes("background:#477c78!important")],
   ["admin dashboard collapses its sidebar into a mobile-first layout", admin.includes("@media(max-width:760px)") && admin.includes(".teacher-dashboard-layout{grid-template-columns:minmax(0,1fr)!important")],
+  ["admin portal renders student messages through the RLS-protected site_messages table", admin.includes("async function renderSiteMessagesAdmin()") && admin.includes("site_messages") && admin.includes("markSiteMessageRead")],
+  ["teacher portal does not read administrator-only student messages", teacher.includes("رسائل الطلاب تظهر في لوحة الإدارة فقط") && !teacher.includes("site_messages")],
 
   ["admin portal is statically marked non-indexable", admin.includes('<meta name="robots" content="noindex,nofollow,noarchive">')],
   ["teacher and admin portals have independent routes", rewrites.get("/teacher")==="/teacher.html" && rewrites.get("/admin")==="/admin.html"],
