@@ -776,9 +776,7 @@ export default function StudentPage() {
       setRemainingSeconds(dueAt === null ? null : Math.max(0, Math.ceil((dueAt - Date.now()) / 1000)));
       setMessage("");
 
-      void Promise.resolve(supabase.from("attempt_answers")
-        .select("question_id,selected_option_id,answer_text,answer_json")
-        .eq("attempt_id", attempt.id))
+      void Promise.resolve(supabase.rpc("get_my_attempt_answers", { p_attempt_id: attempt.id }))
         .then(({ data, error }) => {
           if (error) {
             setMessage("تم فتح الاختبار، لكن تعذر تحميل الإجابات السابقة: " + error.message);
@@ -788,7 +786,7 @@ export default function StudentPage() {
           for (const answer of data ?? []) {
             if (answer.selected_option_id) restored[answer.question_id] = answer.selected_option_id;
             else if (answer.answer_text !== null) restored[answer.question_id] = answer.answer_text;
-            else if (answer.answer_json !== null) restored[answer.question_id] = JSON.stringify(answer.answer_json);
+
           }
           const local = readLocalExamAnswers(attempt.id);
           for (const [questionId, answer] of Object.entries(local)) restored[questionId] = answer.value;
