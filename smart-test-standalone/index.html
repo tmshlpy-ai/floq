@@ -73,9 +73,13 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 #smartTestHomeReturn:hover{background:#174d8a}
 @media(max-width:520px){#smartTestHomeReturn{bottom:8px;left:8px;padding:9px 12px;font-size:12px}}
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script src="/pwa.js" defer></script>
 </head>
 <body dir="rtl">
 <header>
+ <button id="pwaInstallBtn" class="btn light small" type="button" aria-label="تنزيل منصة اختبر بذكاء">تنزيل المنصة</button>
  <a class="brand" href="#" onclick="if(profile?.role==='admin')showView('admin');else showView('exams');return false"><svg class="brand-logo brand-svg" viewBox="0 0 120 120" role="img" aria-label="SMART TEST ST" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="114" height="114" rx="27" fill="#172B4D"/><path d="M25 38c5-8 14-12 25-12 8 0 15 2 21 6l-8 12c-4-3-8-4-13-4-6 0-10 2-10 5 0 4 6 5 15 8 13 4 21 10 21 22 0 15-13 25-31 25-12 0-23-4-31-11l9-12c7 5 14 8 22 8 7 0 12-2 12-6 0-4-5-6-15-9-13-4-21-9-21-21 0-4 1-8 4-11z" fill="#F5F6F8"/><path d="M65 62l12 12 24-29" fill="none" stroke="#D6B982" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 91h26" stroke="#477C78" stroke-width="5" stroke-linecap="round"/></svg><span>اختبر بذكاء <small style="font-size:10px;color:#b9d8e8">SMART TEST</small></span></a>
  <nav id="mainNav" class="hidden">
  <button id="nav-home" class="active" onclick="showView('home')">الرئيسية</button>
@@ -128,7 +132,8 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 <script>
 const SUPABASE_URL='https://pgaxtparyylxouvieyci.supabase.co';
 const SUPABASE_KEY='sb_publishable_o0Hn14M_EktjprmXOffTAg_fe5eXWcv';
-const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const legacyStudentClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'sb-pgaxtparyylxouvieyci-auth-token',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'smart-test-student-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const gradeNames={1:'الأول الابتدائي',2:'الثاني الابتدائي',3:'الثالث الابتدائي',4:'الرابع الابتدائي',5:'الخامس الابتدائي',6:'السادس الابتدائي',7:'سنة أولى تربية رياضية'};
 const ADMIN_MODE=false;if(ADMIN_MODE){const r=document.createElement('meta');r.name='robots';r.content='noindex,nofollow,noarchive';document.head.appendChild(r)}
 let currentUser=null,profile=null,subjects=[],exams=[],attempts=[],activeExam=null,activeAttempt=null,answers={},qIndex=0,timeLeft=0,timerHandle=null,authMode=ADMIN_MODE?'admin':'register',authTransition=false;
@@ -137,11 +142,24 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'
 function msg(text,kind='notice',target='authMessage'){const el=$(target);el.className='notice '+(kind==='error'?'danger-note':'');el.textContent=text;el.classList.remove('hidden')}
 async function submitAuth(){const name=$('authName').value.trim(),grade=Number($('authGrade').value);if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');if(!grade||grade<1||grade>7)return msg('اختر الصف الدراسي.','error');$('authSubmit').disabled=true;authTransition=true;try{const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade,registration_device_token:smartTestRegistrationDeviceToken()}}});if(error)throw error;if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الطالب. حاول مرة أخرى.','error')}finally{authTransition=false;$('authSubmit').disabled=false}}
 async function submitAdminLogin(){const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password)return msg('أدخل بريد المدير وكلمة المرور.','error','adminMessage');authTransition=true;try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user)throw Error('تعذر تسجيل الدخول.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الدخول.','error','adminMessage')}finally{authTransition=false}}
-async function logout(){clearInterval(timerHandle);await client.auth.signOut();currentUser=null;profile=null;showAuth()}
+async function logout(){clearInterval(timerHandle);if(profile?.role==='student'&&profile.full_name)localStorage.setItem('smart_test_student_registered_name_v1',profile.full_name);await client.auth.signOut();currentUser=null;profile=null;showAuth()}
 function showAuth(errorText=''){ $('appViews').classList.add('hidden');$('mainNav').classList.add('hidden');$('userPill').classList.add('hidden');$('view-auth').classList.remove('hidden');const studentRegister=$('student-register'),adminLogin=$('admin-login');if(studentRegister)studentRegister.classList.toggle('hidden',ADMIN_MODE);if(adminLogin)adminLogin.classList.toggle('hidden',!ADMIN_MODE);if(errorText)msg(errorText,'error',ADMIN_MODE?'adminMessage':'authMessage')}
-async function initialize(){const {data:{session}}=await client.auth.getSession();if(session){if(ADMIN_MODE&&!session.user.is_anonymous)await enterApp(session.user);else if(!ADMIN_MODE&&session.user.is_anonymous)await enterApp(session.user);else showAuth()}else showAuth();client.auth.onAuthStateChange((_event,nextSession)=>{if(authTransition)return;if(nextSession&&(!currentUser||currentUser.id!==nextSession.user.id)){if((ADMIN_MODE&&!nextSession.user.is_anonymous)||(!ADMIN_MODE&&nextSession.user.is_anonymous))setTimeout(()=>enterApp(nextSession.user),0)}else if(!nextSession){currentUser=null;profile=null;showAuth()}})}
+async function restoreLegacyStudentSession(){
+ try{
+  const {data,error}=await legacyStudentClient.auth.getSession();
+  const oldSession=data?.session;
+  if(error||!oldSession?.user?.is_anonymous)return null;
+  const {data:restored,error:restoreError}=await client.auth.setSession({access_token:oldSession.access_token,refresh_token:oldSession.refresh_token});
+  if(restoreError||!restored?.session)return null;
+  const {data:profileCheck,error:profileError}=await client.from('profiles').select('id,role').eq('id',oldSession.user.id).maybeSingle();
+  if(profileError||profileCheck?.role!=='student'){await client.auth.signOut({scope:'local'});return null;}
+  await legacyStudentClient.auth.signOut({scope:'local'});
+  return restored.session;
+ }catch(_){return null;}
+}
+async function initialize(){await restoreLegacyStudentSession();const {data:{session}}=await client.auth.getSession();if(session){if(ADMIN_MODE&&!session.user.is_anonymous)await enterApp(session.user);else if(!ADMIN_MODE&&session.user.is_anonymous)await enterApp(session.user);else showAuth()}else showAuth();client.auth.onAuthStateChange((_event,nextSession)=>{if(authTransition)return;if(nextSession&&(!currentUser||currentUser.id!==nextSession.user.id)){if((ADMIN_MODE&&!nextSession.user.is_anonymous)||(!ADMIN_MODE&&nextSession.user.is_anonymous))setTimeout(()=>enterApp(nextSession.user),0)}else if(!nextSession){currentUser=null;profile=null;showAuth()}})}
 function ensureAdminView(){if($('view-admin'))return;$('appViews').insertAdjacentHTML('beforeend',`<section id="view-admin" class="hidden"><div class="row" style="align-items:center;justify-content:space-between"><h2>لوحة الإدارة</h2><button class="btn light" onclick="logout()">تسجيل الخروج</button></div><p class="muted">إدارة الاختبارات والطلاب ومتابعة النتائج من قاعدة البيانات المركزية.</p><div class="toolbar"><button class="btn" onclick="openExamEditor()">＋ إنشاء اختبار جديد</button><button class="btn light" onclick="exportResultsCSV()">تصدير النتائج CSV</button></div><div class="stats"><div class="stat"><b id="adminExamCount">0</b><span>الاختبارات</span></div><div class="stat"><b id="adminQuestionCount">0</b><span>الأسئلة</span></div><div class="stat"><b id="adminResultCount">0</b><span>المحاولات المكتملة</span></div><div class="stat"><b id="adminAverage">—</b><span>متوسط الدرجات</span></div></div><h2 style="font-size:19px">إدارة الاختبارات</h2><div id="adminExamTable"></div><h2 style="font-size:19px;margin-top:25px">أحدث النتائج</h2><div id="adminResults"></div><h2 style="font-size:19px;margin-top:25px">مراجعة وتصحيح الإجابات المقالية وأسئلة التوصيل</h2><div id="adminManualReviews"></div><h2 style="font-size:19px;margin-top:25px">إدارة المستخدمين</h2><div id="adminUsers"></div></section>`)}
-async function enterApp(user){currentUser=user;try{let {data:p,error}=await client.from('profiles').select('id,full_name,role,grade').eq('id',user.id).maybeSingle();if(error)throw error;if(!p)throw Error('بيانات الطالب لم تكتمل بعد. حدّث الصفحة وحاول مرة أخرى.');if(p.role==='student'&&user.is_anonymous){const {data:claimedToken,error:claimError}=await client.rpc('claim_student_registration_device',{p_device_token:smartTestRegistrationDeviceToken()});if(claimError)throw claimError;if(claimedToken)localStorage.setItem('smart_test_student_registration_device_v1',claimedToken);localStorage.setItem('smart_test_student_registered_v1',user.id)}if(ADMIN_MODE&&p.role!=='admin')throw Error('هذه الصفحة مخصصة لمدير المنصة فقط.');if(!ADMIN_MODE&&(!user.is_anonymous||p.role!=='student'))throw Error('الدخول الطلابي متاح من صفحة تسجيل الطالب فقط.');profile=p;try{const presence=await client.rpc('record_profile_presence',{p_device_info:{user_agent:navigator.userAgent,platform:navigator.platform,language:navigator.language}});if(presence.error)console.warn('Presence update failed:',presence.error.message)}catch(presenceError){console.warn('Presence update failed:',presenceError)}$('view-auth').classList.add('hidden');$('appViews').classList.remove('hidden');$('userPill').classList.remove('hidden');const firstName=(p.full_name||'الطالب').trim().split(/\s+/)[0]||'الطالب';$('userPill').textContent=p.role==='admin'?'لوحة الإدارة':`مرحبًا يا ${firstName}`;if(p.role==='student'){$('studentWelcome').textContent=`مرحبًا يا ${firstName}، بالتوفيق في اختباراتك!`;$('studentWelcome').classList.remove('hidden')}if(p.role==='admin'){$('mainNav').classList.add('hidden');ensureAdminView();await refreshData();showView('admin')}else{$('mainNav').classList.remove('hidden');$('nav-home').classList.add('hidden');$('nav-exams').classList.remove('hidden');$('nav-results').classList.add('hidden');$('logoutBtn').classList.remove('hidden');$('gradeFilter').value=String(p.grade);$('gradeFilter').disabled=true;await refreshData();showView('home')}}catch(e){if(user.is_anonymous||ADMIN_MODE){await client.auth.signOut().catch(()=>{})}currentUser=null;profile=null;showAuth(e.message||'تعذر تحميل الحساب.')}}
+async function enterApp(user){currentUser=user;try{let {data:p,error}=await client.from('profiles').select('id,full_name,role,grade').eq('id',user.id).maybeSingle();if(error)throw error;if(!p)throw Error('بيانات الطالب لم تكتمل بعد. حدّث الصفحة وحاول مرة أخرى.');if(p.role==='student'&&user.is_anonymous){const {data:claimedToken,error:claimError}=await client.rpc('claim_student_registration_device',{p_device_token:smartTestRegistrationDeviceToken()});if(claimError)throw claimError;if(claimedToken)localStorage.setItem('smart_test_student_registration_device_v1',claimedToken);localStorage.setItem('smart_test_student_registered_v1',user.id)}if(ADMIN_MODE&&p.role!=='admin')throw Error('هذه الصفحة مخصصة لمدير المنصة فقط.');if(!ADMIN_MODE&&(!user.is_anonymous||p.role!=='student'))throw Error('الدخول الطلابي متاح من صفحة تسجيل الطالب فقط.');profile=p;if(p.role==='student'){localStorage.setItem('smart_test_student_registered_v1',user.id);localStorage.setItem('smart_test_student_registered_name_v1',p.full_name||'')}try{const presence=await client.rpc('record_profile_presence',{p_device_info:{user_agent:navigator.userAgent,platform:navigator.platform,language:navigator.language}});if(presence.error)console.warn('Presence update failed:',presence.error.message)}catch(presenceError){console.warn('Presence update failed:',presenceError)}$('view-auth').classList.add('hidden');$('appViews').classList.remove('hidden');$('userPill').classList.remove('hidden');const firstName=(p.full_name||'الطالب').trim().split(/\s+/)[0]||'الطالب';$('userPill').textContent=p.role==='admin'?'لوحة الإدارة':`مرحبًا يا ${firstName}`;if(p.role==='student'){$('studentWelcome').textContent=`مرحبًا يا ${firstName}، بالتوفيق في اختباراتك!`;$('studentWelcome').classList.remove('hidden')}if(p.role==='admin'){$('mainNav').classList.add('hidden');ensureAdminView();await refreshData();showView('admin')}else{$('mainNav').classList.remove('hidden');$('nav-home').classList.add('hidden');$('nav-exams').classList.remove('hidden');$('nav-results').classList.add('hidden');$('logoutBtn').classList.remove('hidden');$('gradeFilter').value=String(p.grade);$('gradeFilter').disabled=true;await refreshData();showView('home')}}catch(e){if(user.is_anonymous||ADMIN_MODE){await client.auth.signOut().catch(()=>{})}currentUser=null;profile=null;showAuth(e.message||'تعذر تحميل الحساب.')}}
 function roleLabel(role){return role==='admin'?'مدير':role==='teacher'?'معلم':'طالب'}
 async function refreshData(){const [ss,ee,aa]=await Promise.all([client.from('subjects').select('id,name').order('name'),client.from('exams').select('id,title,grade,subject_id,description,duration_minutes,status,created_by,subjects(name),questions(id,body,points,position,question_options(id,option_text,position))').order('created_at',{ascending:false}),client.from('exam_attempts').select('id,exam_id,student_id,status,score,max_score,started_at,submitted_at,exams(title,grade),profiles(full_name)').order('started_at',{ascending:false})]);if(ss.error)throw ss.error;if(ee.error)throw ee.error;if(aa.error)throw aa.error;subjects=ss.data||[];exams=ee.data||[];attempts=aa.data||[];fillSubjectFilter();updateStats();renderHome();if(profile.role==='admin')renderAdmin()}
 function fillSubjectFilter(){const sel=$('subjectFilter'),v=sel.value;sel.innerHTML='<option value="all">كل المواد</option>'+subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');sel.value=v||'all'}
@@ -221,19 +239,36 @@ function smartTestRegistrationDeviceToken(){
  if(!token){token=(crypto&&crypto.randomUUID)?crypto.randomUUID():'st-reg-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2);localStorage.setItem(key,token)}
  return token;
 }
+function smartTestNormalizeStudentName(value){return String(value||'').trim().replace(/\\s+/g,' ').toLocaleLowerCase('ar-EG')}
+function smartTestNewRegistrationToken(){
+ return (crypto&&crypto.randomUUID)?crypto.randomUUID():'st-reg-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+}
 async function submitAuth(){
- if(localStorage.getItem('smart_test_student_registered_v1'))return msg('تم تسجيل طالب من هذا الجهاز من قبل. لا يمكن إنشاء تسجيل جديد من الجهاز نفسه.','error');
  const name=$('authName').value.trim(),grade=Number($('authGrade').value);
  if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');
  if(![1,2,3,4,5,6,7].includes(grade))return msg('اختر الصف أو المستوى الدراسي.','error');
+ const priorName=localStorage.getItem('smart_test_student_registered_name_v1')||'';
+ const registered=Boolean(localStorage.getItem('smart_test_student_registered_v1'));
+ if(priorName&&smartTestNormalizeStudentName(name)===smartTestNormalizeStudentName(priorName)){
+  return msg('هذا الاسم سبق تسجيله على هذا الجهاز. إذا كنت صاحب الحساب، لا تنشئ حسابًا جديدًا بالاسم نفسه. استخدم اسمًا مختلفًا أو اطلب استعادة الدخول من الإدارة.','error');
+ }
+ if(registered){
+  localStorage.removeItem('smart_test_student_registered_v1');
+  localStorage.setItem('smart_test_student_registration_device_v1',smartTestNewRegistrationToken());
+ }
  $('authSubmit').disabled=true;authTransition=true;
  try{
   const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade,registration_device_token:smartTestRegistrationDeviceToken()}}});
   if(error)throw error;if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');
   await enterApp(data.user);
-  if(profile?.role==='student')localStorage.setItem('smart_test_student_registered_v1',data.user.id);
- }catch(e){const detail=String(e.message||'');msg(/profiles_student_registration_device_uidx|duplicate key|registration_device_token/i.test(detail)?'هذا الجهاز مسجل عليه طالب بالفعل. لا يمكن تكرار التسجيل.':(detail||'تعذر تسجيل الطالب. حاول مرة أخرى.'),'error')}
- finally{authTransition=false;$('authSubmit').disabled=false}
+  if(profile?.role==='student'){
+   localStorage.setItem('smart_test_student_registered_v1',data.user.id);
+   localStorage.setItem('smart_test_student_registered_name_v1',profile.full_name||name);
+  }
+ }catch(e){
+  const detail=String(e.message||'');
+  msg(/profiles_student_registration_device_uidx|duplicate key|registration_device_token/i.test(detail)?'هذا الجهاز مرتبط بتسجيل سابق. تأكد من استخدام اسم مختلف ثم حاول مرة أخرى.':(detail||'تعذر تسجيل الطالب. حاول مرة أخرى.'),'error');
+ }finally{authTransition=false;$('authSubmit').disabled=false}
 }
 function updateStats(){
  const g=Number(profile.grade),pub=exams.filter(e=>e.status==='published'&&Number(e.grade)===g);
