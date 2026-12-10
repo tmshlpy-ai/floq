@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "SMART TEST — اختبر بذكاء",
@@ -6,19 +7,14 @@ export const metadata: Metadata = {
 };
 
 export default function PublicHomePage() {
-  const basePath = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
-  const homeHref = `${basePath}/`;
-  const studentHref = `${basePath}/student/`;
-  const teacherHref = `${basePath}/teacher/`;
-  const adminHref = `${basePath}/admin/`;
-
+  const portalBasePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
   return (
     <main className="public-home" dir="rtl">
       <header className="public-home-header">
-        <a href={homeHref} className="public-home-brand" aria-label="SMART TEST الصفحة الرئيسية">
+        <Link href="/home/" className="public-home-brand" aria-label="SMART TEST الصفحة الرئيسية">
           <span className="public-home-mark">S</span>
           <span><strong>SMART TEST</strong><small>اختبر بذكاء</small></span>
-        </a>
+        </Link>
         <span className="public-home-tag">منصة تعليمية واختبارات إلكترونية</span>
       </header>
 
@@ -27,27 +23,27 @@ export default function PublicHomePage() {
         <h1>اختبر بذكاء،<br /><em>وتقدّم بثقة.</em></h1>
         <p>مساحة تعليمية تجمع الطالب والمعلم في تجربة واضحة وسهلة؛ اختبارات إلكترونية، متابعة للنتائج، وأدوات تساعد على قياس التقدم.</p>
         <div className="public-home-actions">
-          <a className="public-home-primary" href={studentHref}>دخول الطالب <span aria-hidden="true">←</span></a>
-          <a className="public-home-secondary" href={teacherHref}>دخول المعلم</a>
+          <a className="public-home-primary" href={`${portalBasePath}/student.html`}>دخول الطالب <span aria-hidden="true">←</span></a>
+          <a className="public-home-secondary" href={`${portalBasePath}/teacher.html`}>دخول المعلم</a>
         </div>
       </section>
 
       <section className="public-home-portals" aria-label="بوابات المنصة">
-        <a href={studentHref} className="public-home-card">
+        <a href={`${portalBasePath}/student.html`} className="public-home-card">
           <span className="public-home-card-icon">01</span>
           <span className="public-home-card-copy"><strong>بوابة الطالب</strong><small>الوصول إلى الاختبارات، متابعة المحاولات، ومراجعة النتائج.</small></span>
           <span className="public-home-arrow" aria-hidden="true">←</span>
         </a>
-        <a href={teacherHref} className="public-home-card">
+        <a href={`${portalBasePath}/teacher.html`} className="public-home-card">
           <span className="public-home-card-icon">02</span>
           <span className="public-home-card-copy"><strong>بوابة المعلم</strong><small>إنشاء الاختبارات، إدارة الأسئلة، ومتابعة أداء الطلاب.</small></span>
           <span className="public-home-arrow" aria-hidden="true">←</span>
         </a>
-        <a href={adminHref} className="public-home-card">
+        <Link href="/admin/" className="public-home-card">
           <span className="public-home-card-icon">03</span>
           <span className="public-home-card-copy"><strong>إدارة المنصة</strong><small>الدخول المخصص لإدارة SMART TEST ومتابعة إعداداتها.</small></span>
           <span className="public-home-arrow" aria-hidden="true">←</span>
-        </a>
+        </Link>
       </section>
 
       <footer className="public-home-footer">
