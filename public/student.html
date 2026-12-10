@@ -146,7 +146,34 @@ let currentUser=null,profile=null,subjects=[],exams=[],attempts=[],activeExam=nu
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
 function msg(text,kind='notice',target='authMessage'){const el=$(target);el.className='notice '+(kind==='error'?'danger-note':'');el.textContent=text;el.classList.remove('hidden')}
-async function submitAuth(){const name=$('authName').value.trim(),grade=Number($('authGrade').value);if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');if(!grade||grade<1||grade>13)return msg('اختر الصف الدراسي.','error');$('authSubmit').disabled=true;authTransition=true;try{const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade,registration_device_token:smartTestRegistrationDeviceToken()}}});if(error)throw error;if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الطالب. حاول مرة أخرى.','error')}finally{authTransition=false;$('authSubmit').disabled=false}}
+async function submitAuth(){
+ const name=$('authName').value.trim(),grade=Number($('authGrade').value);
+ if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');
+ if(!grade||grade<1||grade>13)return msg('اختر الصف الدراسي.','error');
+ $('authSubmit').disabled=true;authTransition=true;
+ try{
+  const current=await client.auth.getSession();
+  if(current.data?.session?.user?.is_anonymous){await enterApp(current.data.session.user);return;}
+  const savedId=localStorage.getItem('smart_test_student_registered_v1')||'';
+  const savedName=localStorage.getItem('smart_test_student_registered_name_v1')||'';
+  const normalize=value=>String(value||'').trim().replace(/\\s+/g,' ').toLocaleLowerCase();
+  if(savedId&&(!savedName||normalize(savedName)===normalize(name))){
+   await restoreLegacyStudentSession();
+   const restored=await client.auth.getSession();
+   if(restored.data?.session?.user?.is_anonymous){await enterApp(restored.data.session.user);return;}
+   throw Error('هذا الطالب مسجل بالفعل على هذا الجهاز. لم ننشئ حسابًا مكررًا حفاظًا على النتائج السابقة. حدّث الصفحة لمحاولة استعادة الجلسة، وإذا استمر التعذر اطلب من الإدارة استعادة الحساب.');
+  }
+  const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade,registration_device_token:smartTestRegistrationDeviceToken()}}});
+  if(error)throw error;
+  if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');
+  await enterApp(data.user);
+ }catch(e){
+  const detail=String(e?.message||e||'');
+  if(/duplicate key|profiles_student_registration_device|Database error saving new user|registration_device_token/i.test(detail)){
+   msg('هذا الطالب مسجل بالفعل على هذا الجهاز. لم ننشئ حسابًا مكررًا حفاظًا على النتائج السابقة. حدّث الصفحة لاستعادة الجلسة، وإذا استمر التعذر اطلب من الإدارة استعادة الحساب.','error');
+  }else msg(detail||'تعذر تسجيل الطالب. حاول مرة أخرى.','error');
+ }finally{authTransition=false;$('authSubmit').disabled=false;}
+}
 async function submitAdminLogin(){const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password)return msg('أدخل بريد المدير وكلمة المرور.','error','adminMessage');authTransition=true;try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user)throw Error('تعذر تسجيل الدخول.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الدخول.','error','adminMessage')}finally{authTransition=false}}
 async function logout(){clearInterval(timerHandle);if(profile?.role==='student'&&profile.full_name)localStorage.setItem('smart_test_student_registered_name_v1',profile.full_name);await client.auth.signOut();currentUser=null;profile=null;showAuth()}
 function showAuth(errorText=''){
