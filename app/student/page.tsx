@@ -292,7 +292,7 @@ export default function StudentPage() {
             const { error: pendingProfileError } = await supabase.from("profiles").update({
               display_name: String(pendingStudent.display_name ?? ""),
               full_name: String(pendingStudent.display_name ?? ""),
-              grade_id: String(pendingStudent.grade_id ?? ""),
+              grade_id: Number(pendingStudent.grade_id),
             }).eq("id", currentUser.id);
             if (!pendingProfileError) window.localStorage.removeItem("smart_test_student_registration_pending");
             else setMessage("تم تسجيل الدخول، لكن تعذر حفظ الصف المختار: " + pendingProfileError.message);
@@ -460,7 +460,7 @@ export default function StudentPage() {
     }
     setMessage(passwordCheckUnavailable ? "تعذر الوصول إلى فحص كلمات المرور المسربة؛ سنكمل مع اشتراط كلمة مرور قوية وفريدة." : "");
     if (mode === "signup") {
-      const selectedGrade = grades.find((grade) => grade.id === signupGradeId);
+      const selectedGrade = grades.find((grade) => String(grade.id) === signupGradeId);
       if (!name.trim() || !signupStage || !selectedGrade || getStudentStage(selectedGrade.name) !== signupStage) {
         setBusy(false);
         setMessage("اكتب اسمك واختر المرحلة الدراسية والصف الصحيح قبل إنشاء الحساب.");
@@ -1056,7 +1056,7 @@ export default function StudentPage() {
                 >
                   <option value="">{signupStage ? "اختر الصف الدراسي" : "اختر المرحلة أولًا"}</option>
                   {grades.filter((grade) => getStudentStage(grade.name) === signupStage).map((grade) => (
-                    <option key={grade.id} value={grade.id}>{grade.name}</option>
+                    <option key={grade.id} value={String(grade.id)}>{grade.name}</option>
                   ))}
                 </select>
               </>
