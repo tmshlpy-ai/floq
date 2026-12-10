@@ -51,7 +51,7 @@ let browser;
   await page.goto(base + "/", { waitUntil: "domcontentloaded" });
   assert.ok(await page.locator(".public-exam").count() >= 20, "public homepage should show the published exam catalogue");
   const firstExamHref = await page.locator(".public-exam a").first().getAttribute("href");
-  assert.ok(firstExamHref && /^\\/student\\/\\?exam=/.test(firstExamHref), "public exam cards must send students through the login portal with an exam id");
+  assert.ok(firstExamHref && firstExamHref.startsWith("/student/?exam="), "public exam cards must send students through the login portal with an exam id");
   assert.equal(await page.locator('a[href="/student/"]').count(), 3);
   assert.equal(await page.locator('a[href="/teacher/"]').count(), 3);
   assert.equal(await page.locator('a[href="/admin/"]').count(), 0);
