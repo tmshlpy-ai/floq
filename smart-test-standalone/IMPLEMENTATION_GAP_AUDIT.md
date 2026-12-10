@@ -331,7 +331,7 @@
 - [x] تحديث قيود `profiles.grade` و`exams.grade` إلى 1–13، وتحديث trigger إنشاء المستخدم لقبول الرموز الجديدة.
 - [x] migration: `20261210105206_add_preparatory_and_secondary_exam_grades`.
 - [x] تحديث تسجيل الطالب، مرشحات الاختبارات، قاموس أسماء الصفوف، وإحصاءات لوحة المعلم والإدارة في student/teacher/admin HTML.
-- [x] Preview للنسخة الجديدة READY، ثم Production deployment `dpl_81tYiQczRT2dKgquuXkFY9v7qxq3` — READY، commit `8ade883378d161c9ccba4bd661b9a837cc180711`.
+- [x] Preview للنسخة الجديدة READY، ثم Production deployment `dpl_61ckeYDoqCLL1okyoZ6qZetPxHRb` — READY، commit `8618303b431ea7e41c52a9fd3eec65c7d93bdfbf`.
 - [x] تحويل alias `smart-test-teacher-portal.vercel.app` إلى نسخة الإنتاج الجديدة؛ تم التحقق من /teacher/ بإجابة HTTP 200، وظهور الإعدادي والثانوي والمقال، واختفاء override القديم.
 - [x] روابط الإنتاج التي تم فحصها:
   - الطالب: `https://smart-test-platform.vercel.app/student/`
@@ -339,3 +339,13 @@
   - المعلم: `https://smart-test-teacher-portal.vercel.app/teacher/`
 - [x] أعداد البيانات بقيت كما هي بعد التعديلات: 288 profile، 288 auth.users، 23 امتحانًا، 733 سؤالًا، 217 محاولة، 4,116 إجابة.
 - [ ] لم يتم تنفيذ إنشاء حساب طالب تجريبي جديد فعليًا للصف 13، ولا حفظ اختبار تجريبي من حساب معلم؛ الفحص حتى الآن فحص قيود وواجهة وHTTP فقط.
+
+
+## 13. SEO وإصدار الإنتاج الأخير — 10 ديسمبر 2026
+
+- [x] تثبيت canonical للصفحة العامة على `https://smart-test-platform.vercel.app/index.html` لأن فحص alias الرئيسي عند المسار الجذري `/` ما زال يعرض بوابة الطالب القديمة، بينما `/index.html` يعرض الصفحة العامة القابلة للفهرسة.
+- [x] تحديث sitemap ليشير إلى `/index.html` بدل الجذر الذي قد يعرض بوابة الطالب.
+- [x] فحص Preview: `/` و`/index.html` كلاهما يعرضان الصفحة العامة مع `index,follow`، وsitemap يشير إلى `/index.html`.
+- [x] نشر نسخة SEO إلى Production: `dpl_61ckeYDoqCLL1okyoZ6qZetPxHRb` — READY.
+- [x] رابط الصفحة العامة الموثوق حاليًا: `https://smart-test-platform.vercel.app/index.html` (HTTP 200، index,follow). رابط الجذر على alias الرئيسي ما زال يحتاج فحصًا/إصلاحًا إضافيًا.
+- [ ] لم يتم ربط Google Search Console أو تقديم sitemap إلى Google؛ لم تتوفر صلاحية متصلة لذلك.
