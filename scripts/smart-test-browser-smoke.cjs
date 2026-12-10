@@ -30,13 +30,17 @@ function readStoredZipEntries(buffer) {
   page.setDefaultNavigationTimeout(15000);
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
+  // Deterministic fixture for the public catalogue; this does not create or modify production data.
+  await page.route("**/rest/v1/rpc/get_public_exam_catalog", route => route.fulfill({status:200,contentType:"application/json",body:JSON.stringify([{exam_id:"11111111-1111-4111-8111-111111111111",title:"اختبار علوم تجريبي",description:"اختبار للعرض الآلي",grade:4,duration_minutes:30,subject_name:"Science",question_count:5,is_available:true},{exam_id:"22222222-2222-4222-8222-222222222222",title:"اختبار قيد المراجعة",description:"اختبار لا يبدأ قبل استكمال المفتاح",grade:7,duration_minutes:25,subject_name:"Anatomy",question_count:4,is_available:false}])}));
+  await page.route("**/rest/v1/rpc/get_public_teacher_content", route => route.fulfill({status:200,contentType:"application/json",body:"[]"}));
 
   const base = "http://127.0.0.1:4173";
   const routes = [
     { path: "/", title: "SMART TEST (Smart MS) | سمارت تيست - اختبر بذكاء", text: "كل مستخدم له مساحة مستقلة" },
     { path: "/student/", title: "اختبر بذكاء | بوابة الطالب - SMART TEST", text: "تسجيل الطالب" },
     { path: "/teacher/", title: "بوابة المعلم | اختبر بذكاء SMART TEST", text: "دخول المعلم" },
-    { path: "/admin/", title: "لوحة الإدارة | اختبر بذكاء SMART TEST", text: "دخول المدير" }
+    { path: "/admin/", title: "لوحة الإدارة | اختبر بذكاء SMART TEST", text: "دخول المدير" },
+    { path: "/parent/", title: "بوابة ولي الأمر | SMART TEST", text: "متابعة الأبناء" }
   ];
 
   for (const route of routes) {
@@ -81,12 +85,14 @@ function readStoredZipEntries(buffer) {
   assert.equal((await page.locator('#admin-login button[onclick="submitAdminLogin()"]').textContent()).trim(), "دخول لوحة الإدارة");
 
   await page.goto(base + "/", { waitUntil: "domcontentloaded" });
-  assert.ok(await page.locator(".public-exam").count() >= 20, "public homepage should show the published exam catalogue");
+  assert.ok(await page.locator(".public-exam").count() >= 2, "public homepage should show the live catalogue fixture");
+  assert.equal(await page.locator(".exam-review-state").count(), 1, "unready exams should remain visible but not startable");
   const firstExamHref = await page.locator(".public-exam a").first().getAttribute("href");
   assert.ok(firstExamHref && firstExamHref.startsWith("/student/?exam="), "public exam cards must send students through the login portal with an exam id");
   assert.equal(await page.locator('a[href="/student/"]').count(), 3);
   assert.equal(await page.locator('a[href="/teacher/"]').count(), 3);
   assert.equal(await page.locator('a[href="/admin/"]').count(), 0);
+  assert.equal(await page.locator('a[href="/parent/"]').count(), 0, "parent portal should remain a separate route, not a homepage login CTA");
   await page.goto(base + "/student/", { waitUntil: "domcontentloaded" });
   assert.equal(await page.locator("#pwaInstallBtn").count(), 1);
   await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
@@ -133,7 +139,7 @@ function readStoredZipEntries(buffer) {
 
   for (const viewport of [{ width: 360, height: 800 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1366, height: 768 }]) {
     await page.setViewportSize(viewport);
-    for (const route of ["/", "/student/", "/teacher/", "/admin/"]) {
+    for (const route of ["/", "/student/", "/teacher/", "/admin/", "/parent/"]) {
       await page.goto(base + route, { waitUntil: "domcontentloaded" });
       const width = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
       assert.ok(width.scroll <= width.client + 2, "responsive overflow at " + viewport.width + "px on " + route);
