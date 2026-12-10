@@ -27,6 +27,14 @@
     {
       "source": "/admin/",
       "destination": "/admin.html"
+    },
+    {
+      "source": "/parent",
+      "destination": "/parent.html"
+    },
+    {
+      "source": "/parent/",
+      "destination": "/parent.html"
     }
   ]
 }
