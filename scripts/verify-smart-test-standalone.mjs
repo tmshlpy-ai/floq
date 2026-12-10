@@ -9,7 +9,7 @@ for (const name of htmlFiles) {
   const file = root + name;
   const html = fs.readFileSync(file, "utf8");
   loaded.set(name, html);
-  const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map((match) => match[1])
     .filter((source) => source.trim().length);
   scripts.forEach((source, index) => {
@@ -20,12 +20,12 @@ for (const name of htmlFiles) {
     }
   });
   console.log("PASS " + file + ": parsed " + scripts.length + " inline scripts");
-  const handlers = [...html.matchAll(/on(?:click|change|input|submit)=["']\\s*([A-Za-z_$][\\w$]*)\\s*\\(/g)]
+  const handlers = [...html.matchAll(/on(?:click|change|input|submit)=["']\s*([A-Za-z_$][\w$]*)\s*\(/g)]
     .map((match) => match[1])
     .filter((name) => name !== "if");
   const declared = new Set([
-    ...[...html.matchAll(/(?:async\\s+)?function\\s+([A-Za-z_$][\\w$]*)\\s*\\(/g)].map((match) => match[1]),
-    ...[...html.matchAll(/(?:window\\.)?([A-Za-z_$][\\w$]*)\\s*=\\s*(?:async\\s*)?function\\b/g)].map((match) => match[1]),
+    ...[...html.matchAll(/(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map((match) => match[1]),
+    ...[...html.matchAll(/(?:window\.)?([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?function\b/g)].map((match) => match[1]),
     "alert", "confirm", "prompt", "setTimeout", "clearTimeout", "setInterval", "clearInterval"
   ]);
   const missingHandlers = [...new Set(handlers.filter((name) => !declared.has(name)))];
@@ -67,6 +67,9 @@ const student = loaded.get("index.html");
 const teacher = loaded.get("teacher.html");
 const admin = loaded.get("admin.html");
 const home = loaded.get("home.html");
+const pwaSource = fs.readFileSync(root + "pwa.js", "utf8");
+const swSource = fs.readFileSync(root + "sw.js", "utf8");
+const offlineSource = fs.readFileSync(root + "offline.html", "utf8");
 const assertions = [
   ["public homepage links to student portal", home.includes('href="/student/"')],
   ["public homepage links to teacher portal", home.includes('href="/teacher/"')],
@@ -83,21 +86,21 @@ const assertions = [
   ["teacher portal contains no student registration card", !teacher.includes('id="student-register"')],
   ["teacher portal is restricted to the teacher role", teacher.includes("if(ADMIN_MODE&&p.role!=='teacher')")],
   ["teacher portal uses a separate persistent auth key", teacher.includes("storageKey:'smart-test-teacher-auth-v1'")],
-  ["teacher portal has no administrator account management controls in teacher mode", teacher.includes("teacherMode?'طلاب امتحاناتي':'سجل الطلاب وإدارة الحسابات'")],
+  ["teacher portal renders the teacher-specific roster label", teacher.includes("teacherMode?'طلاب امتحاناتي':'سجل الطلاب وإدارة الحسابات'")],
   ["teacher portal requires administrator approval for signup", teacher.includes("يعتمد المدير صلاحية المعلم")],
   ["teacher portal is marked non-indexable", teacher.includes("r.content='noindex,nofollow,noarchive'")],
   ["admin portal is restricted to administrator role", admin.includes("if(ADMIN_MODE&&p.role!=='admin')")],
   ["admin portal preserves the existing administrator auth key", admin.includes("storageKey:'sb-pgaxtparyylxouvieyci-auth-token'")],
-  ["admin portal hides teacher self-registration", admin.includes("#teacher-signup,[onclick=\"openTeacherSignup()\"]{display:none!important}")),
+  ["admin portal hides teacher self-registration", admin.includes('#teacher-signup,[onclick="openTeacherSignup()"]{display:none!important}')],
   ["admin portal is marked non-indexable", admin.includes("r.content='noindex,nofollow,noarchive'")],
   ["teacher and admin portals have independent routes", rewrites.get("/teacher")==="/teacher.html" && rewrites.get("/admin")==="/admin.html"],
   ["all portals have a home return link", student.includes("smartTestHomeReturn") && teacher.includes('href="/"') && admin.includes('href="/"')],
-  ["PWA service worker avoids caching admin routes", fs.readFileSync(root + "sw.js","utf8").includes("/admin(?:\\/|$)")],
-  ["offline fallback explains exam limitations honestly", fs.readFileSync(root + "offline.html","utf8").includes("لا تؤكد حفظ إجابات الامتحان")],
-  ["Arabic error helper covers network, permission, and expired-session failures", ["تعذر الاتصال بالخادم","ليست لديك صلاحية","انتهت جلسة الدخول"].every((text)=>fs.readFileSync(root+"pwa.js","utf8").includes(text))],
+  ["PWA service worker avoids caching admin routes", swSource.includes("/admin(?:\\/|$)")],
+  ["offline fallback explains exam limitations honestly", offlineSource.includes("لا تؤكد حفظ إجابات الامتحان")],
+  ["Arabic error helper covers network, permission, and expired-session failures", ["تعذر الاتصال بالخادم","ليست لديك صلاحية","انتهت جلسة الدخول"].every((text)=>pwaSource.includes(text))],
   ["student submit has no confirmation popup", !student.includes("if(!auto&&!confirm('هل أنت متأكد من تسليم الاختبار؟'))return;")],
   ["teacher submit has no confirmation popup", !teacher.includes("if(!auto&&!confirm('هل أنت متأكد من تسليم الاختبار؟'))return;")],
-  ["no privileged Supabase service-role secret is shipped to browsers", ![student,teacher,admin].some((html)=>html.includes("sb_secret_")||html.includes("service_role"))
+  ["no privileged Supabase service-role secret is shipped to browsers", ![student,teacher,admin].some((html)=>html.includes("sb_secret_")||html.includes("service_role"))]
 ];
 for (const [label, passed] of assertions) {
   if (!passed) throw new Error("Failed portal requirement: " + label);
