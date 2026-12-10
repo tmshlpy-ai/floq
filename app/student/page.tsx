@@ -37,6 +37,8 @@ type Exam = {
 type LocalExamAnswer = { value: string; kind: "option" | "text" | "json"; updatedAt: number };
 type LocalExamAnswerCache = { version: 1; attemptId: string; answers: Record<string, LocalExamAnswer> };
 
+type StudentNotification = { id: string; title: string; body: string; notification_type: string; target_url: string | null; read_at: string | null; created_at: string };
+
 type Attempt = {
   id: string;
   exam_id: string;
@@ -88,6 +90,7 @@ export default function StudentPage() {
   const [grades, setGrades] = useState<Grade[]>([]);
   const [exams, setExams] = useState<Exam[]>([]);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [notifications, setNotifications] = useState<StudentNotification[]>([]);
   const [activeExam, setActiveExam] = useState<Exam | null>(null);
   const [attemptId, setAttemptId] = useState("");
   const [deadline, setDeadline] = useState<number | null>(null);
@@ -257,6 +260,7 @@ export default function StudentPage() {
       { data: gradeData },
       { data: examData, error: examError },
       { data: attemptData, error: attemptError },
+      { data: notificationData },
     ] = await Promise.all([
       supabase
         .from("profiles")
@@ -276,6 +280,7 @@ export default function StudentPage() {
         .eq("student_id", currentUser.id)
         .order("started_at", { ascending: false })
         .limit(30),
+      supabase.from("notifications").select("id,title,body,notification_type,target_url,read_at,created_at").eq("recipient_id", currentUser.id).order("created_at", { ascending: false }).limit(8),
     ]);
 
     if (profileError) {
@@ -293,6 +298,7 @@ export default function StudentPage() {
     const loadedAttempts=(attemptData ?? []) as unknown as Attempt[];
     setExams(examsWithAttachments);
     setAttempts(loadedAttempts);
+    setNotifications((notificationData ?? []) as StudentNotification[]);
     setProfileLoaded(true);
     try {
       window.localStorage.setItem("smart_test_student_cache_" + currentUser.id, JSON.stringify({
@@ -1048,6 +1054,7 @@ export default function StudentPage() {
           <span className="mark" aria-hidden="true">S</span>SMART TEST
         </Link>
         <nav className="student-nav portal-nav" aria-label="التنقل داخل مساحة الطالب">
+          <Link href="#student-notifications">الإشعارات</Link>
           <Link href="#student-exams">الاختبارات</Link>
           <Link href="/student/past-exams/">أرشيف الامتحانات</Link>
           <Link href="/student/learning/">مركز التعلم</Link>
@@ -1081,6 +1088,17 @@ export default function StudentPage() {
         </section>
 
         {message && <section className="notice" role="status" aria-live="polite">{message}</section>}
+
+        <section id="student-notifications" className="student-section" aria-labelledby="student-notifications-title">
+          <div className="student-section-heading"><div><span className="eyebrow">تنبيهات حسابك</span><h2 id="student-notifications-title">الإشعارات</h2></div><span className="student-count">{notifications.filter(item => !item.read_at).length} غير مقروء</span></div>
+          {notifications.length ? <div className="student-results-list">
+            {notifications.map(item => <article className="student-result-card" key={item.id}>
+              <span className="student-result-icon" aria-hidden="true">{item.read_at ? "✓" : "●"}</span>
+              <div className="student-result-name"><strong>{item.title}</strong><small>{item.body} · {new Date(item.created_at).toLocaleString("ar-EG")}</small></div>
+              {item.target_url && <Link className="student-inline-link" href={item.target_url}>فتح</Link>}
+            </article>)}
+          </div> : <div className="student-empty student-empty-compact"><p>لا توجد إشعارات جديدة حتى الآن. ستظهر هنا تنبيهات النتائج والتحديثات المهمة.</p></div>}
+        </section>
 
         <section className="student-overview" aria-label="ملخص أدائك">
           <article className="student-stat-card"><span className="student-stat-icon" aria-hidden="true">📝</span><div><span>اختبارات متاحة</span><strong>{exams.length}</strong></div></article>
