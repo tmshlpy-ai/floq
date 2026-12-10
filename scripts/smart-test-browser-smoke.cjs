@@ -234,6 +234,13 @@ function readStoredZipEntries(buffer) {
       await page.goto(base + route, { waitUntil: "domcontentloaded" });
       const width = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
       assert.ok(width.scroll <= width.client + 2, "responsive overflow at " + viewport.width + "px on " + route);
+      if (route === "/student/") {
+        const homeButton = page.locator("#smartTestHomeReturn");
+        await homeButton.waitFor({ state: "visible" });
+        assert.ok((await homeButton.textContent()).includes("الصفحة الرئيسية"), "student home button label missing at " + viewport.width + "px");
+        const box = await homeButton.boundingBox();
+        assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height, "student home button must remain fully visible at " + viewport.width + "px");
+      }
     }
   }
 
