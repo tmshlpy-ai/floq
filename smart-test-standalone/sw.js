@@ -28,7 +28,10 @@ self.addEventListener("fetch",event=>{
   }
   return;
  }
- if(/\/admin(?:\/|$)/.test(url.pathname))return;
+ if(/\/admin(?:\/|$)/.test(url.pathname)){
+  event.respondWith(fetch(request).catch(async()=>await caches.match("/offline.html")));
+  return;
+ }
  if(request.mode==="navigate"){
   event.respondWith(fetch(request).then(response=>{
    if(!response.ok)throw new Error("HTTP");
