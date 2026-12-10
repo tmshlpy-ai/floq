@@ -28,9 +28,9 @@
 <section id="dashboard" class="hidden"><div class="card"><div class="row" style="align-items:center"><div><h1>لوحة ولي الأمر</h1><p id="parentName"></p></div><button class="secondary" onclick="logout()">تسجيل الخروج</button></div></div><div id="children"></div></section>
 </main><footer>© SMART TEST — اختبر بذكاء</footer>
 <script>
-const URL='https://pgaxtparyylxouvieyci.supabase.co';
+const SUPABASE_URL='https://pgaxtparyylxouvieyci.supabase.co';
 const KEY='sb_publishable_o0Hn14M_EktjprmXOffTAg_fe5eXWcv';
-const db=supabase.createClient(URL,KEY,{auth:{storageKey:'smart-test-parent-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const db=supabase.createClient(SUPABASE_URL,KEY,{auth:{storageKey:'smart-test-parent-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let mode='login',user=null,profile=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
