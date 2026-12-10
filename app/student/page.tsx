@@ -493,32 +493,38 @@ export default function StudentPage() {
   }
 
   async function sendPasswordReset() {
+    const normalizedEmail = email.trim().toLowerCase();
     if (emailCooldownRemaining > 0) {
       setMessage(`انتظر ${emailCooldownRemaining} ثانية قبل طلب رابط استعادة جديد.`);
       return;
     }
-    if (!email.trim()) {
-      setMessage("اكتب البريد الإلكتروني أولًا لاستلام رابط إعادة تعيين كلمة المرور.");
+    if (!normalizedEmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
+      setMessage("اكتب بريدًا إلكترونيًا صحيحًا مرتبطًا بحسابك أولًا.");
       return;
     }
     setEmailCooldownRemaining(60);
     setBusy(true);
-    setMessage("");
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/reset-password/`,
-    });
-    setBusy(false);
-    if (error) {
-      const rateLimited = /rate limit|too many requests/i.test(error.message);
-      if (rateLimited) {
-        setEmailCooldownRemaining(900);
-        setMessage("خدمة البريد وصلت إلى حد طلبات الاستعادة. انتظر 15 دقيقة قبل المحاولة التالية، ولا تكرر الضغط حتى لا يستمر الحظر.");
-      } else {
-        setMessage("تعذر إرسال رابط الاستعادة: " + error.message);
+    setMessage("جارٍ طلب رابط استعادة كلمة المرور...");
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+        redirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/reset-password/`,
+      });
+      if (error) {
+        const rateLimited = /rate limit|too many requests|over_email_send_rate_limit/i.test(error.message);
+        if (rateLimited) {
+          setEmailCooldownRemaining(900);
+          setMessage("وصلنا إلى حد رسائل البريد في الخدمة المجانية. انتظر 15 دقيقة قبل المحاولة التالية، ولا تكرر الضغط.");
+        } else {
+          setMessage("تعذر طلب رابط الاستعادة حاليًا. " + authMessage(error));
+        }
+        return;
       }
-      return;
+      setMessage("تم قبول طلب الاستعادة. افحص البريد الوارد والرسائل غير المرغوب فيها. إذا لم تصل الرسالة، فقد يكون السبب حد الإرسال في خدمة البريد المجانية.");
+    } catch {
+      setMessage("تعذر الاتصال بخدمة البريد الآن. تحقق من الإنترنت ثم حاول مرة أخرى بعد قليل.");
+    } finally {
+      setBusy(false);
     }
-    setMessage("قبل الخادم طلب الاستعادة. افحص الوارد والرسائل غير المرغوب فيها؛ قبول الطلب لا يؤكد وحده وصول الرسالة إلى صندوق البريد.");
   }
 
   async function saveProfile() {
@@ -868,8 +874,17 @@ export default function StudentPage() {
   }
 
   async function logout() {
-    await supabase.rpc("record_floq_auth_event", { p_action: "logout_requested" });
-    await supabase.auth.signOut();
+    // A logging/analytics failure must never prevent the student from signing out.
+    try {
+      await supabase.rpc("record_floq_auth_event", { p_action: "logout_requested" });
+    } catch {
+      // Sign-out is the priority; analytics are best-effort only.
+    }
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      setMessage("تعذر إنهاء الجلسة بالكامل. تحقق من الاتصال وحاول تسجيل الخروج مرة أخرى.");
+      return;
+    }
     setActiveExam(null);
     setAttemptId("");
     setDeadline(null);
@@ -877,6 +892,7 @@ export default function StudentPage() {
     setAnswers({});
     setProfile(null);
     setProfileLoaded(false);
+    setMessage("تم تسجيل الخروج. يمكنك العودة لاحقًا باستخدام البريد وكلمة المرور نفسيهما.");
   }
 
   useEffect(() => {
@@ -956,6 +972,7 @@ export default function StudentPage() {
               className="field"
               aria-label="البريد الإلكتروني"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="name@example.com"
@@ -965,6 +982,7 @@ export default function StudentPage() {
               className="field"
               aria-label="كلمة المرور"
               type="password"
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
               maxLength={128}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
