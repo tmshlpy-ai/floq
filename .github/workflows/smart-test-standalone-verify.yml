@@ -61,7 +61,7 @@ jobs:
       - name: Install Playwright
         run: npm install --prefix /tmp/smart-test-playwright playwright@1.65.2
       - name: Install Chromium
-        run: /tmp/smart-test-playwright/node_modules/.bin/playwright install --with-deps chromium
+        run: /tmp/smart-test-playwright/node_modules/.bin/playwright install chromium
       - name: Start standalone test server
         run: |
           node scripts/serve-smart-test-standalone.mjs > /tmp/smart-test-server.log 2>&1 &
