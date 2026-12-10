@@ -93,11 +93,23 @@ function formatTime(totalSeconds: number) {
 const EXAM_SELECT =
   "id,title,grade_id,instructions,duration_minutes,starts_at,ends_at,subjects(name),exam_questions(question_id,points,sort_order,questions(id,body,difficulty,question_type,question_config,question_options(id,body,sort_order),question_attachments(id,file_name,mime_type,object_path,file_size)))";
 
+type StudentStage = "primary" | "preparatory" | "secondary";
+
+function getStudentStage(gradeName: string): StudentStage | null {
+  const value = gradeName.replace(/[أإآ]/g, "ا").replace(/ى/g, "ي");
+  if (value.includes("ابتدائي")) return "primary";
+  if (value.includes("اعدادي")) return "preparatory";
+  if (value.includes("ثانوي")) return "secondary";
+  return null;
+}
+
 export default function StudentPage() {
   const [user, setUser] = useState<User | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [signupStage, setSignupStage] = useState<StudentStage | "">("");
+  const [signupGradeId, setSignupGradeId] = useState("");
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -266,6 +278,33 @@ export default function StudentPage() {
     setBusy(true);
     setMessage("");
 
+    // Apply the class selected during email/password registration, only to the matching email.
+    try {
+      const pendingStudentRaw = window.localStorage.getItem("smart_test_student_registration_pending");
+      if (pendingStudentRaw) {
+        const pendingStudent = JSON.parse(pendingStudentRaw) as Record<string, unknown>;
+        const pendingEmail = String(pendingStudent.email ?? "").trim().toLowerCase();
+        const currentEmail = String(currentUser.email ?? "").trim().toLowerCase();
+        const savedAt = Number(pendingStudent.savedAt ?? 0);
+        if (pendingEmail && pendingEmail === currentEmail && savedAt > 0 && Date.now() - savedAt < 7 * 24 * 60 * 60 * 1000) {
+          const { data: currentProfile } = await supabase.from("profiles").select("role").eq("id", currentUser.id).maybeSingle();
+          if (currentProfile?.role === "student") {
+            const { error: pendingProfileError } = await supabase.from("profiles").update({
+              display_name: String(pendingStudent.display_name ?? ""),
+              full_name: String(pendingStudent.display_name ?? ""),
+              grade_id: String(pendingStudent.grade_id ?? ""),
+            }).eq("id", currentUser.id);
+            if (!pendingProfileError) window.localStorage.removeItem("smart_test_student_registration_pending");
+            else setMessage("تم تسجيل الدخول، لكن تعذر حفظ الصف المختار: " + pendingProfileError.message);
+          }
+        } else if (savedAt <= 0 || Date.now() - savedAt >= 7 * 24 * 60 * 60 * 1000) {
+          window.localStorage.removeItem("smart_test_student_registration_pending");
+        }
+      }
+    } catch {
+      setMessage("تم تسجيل الدخول، لكن تعذر استعادة الصف المختار أثناء التسجيل.");
+    }
+
     // Complete the educational profile captured before an OAuth/email confirmation redirect.
     try {
       const pendingRaw = window.localStorage.getItem("smart_test_google_registration_pending");
@@ -362,6 +401,13 @@ export default function StudentPage() {
   }
 
   useEffect(() => {
+    if (!user) {
+      void supabase.from("grades").select("id,name").order("sort_order")
+        .then(({ data }) => setGrades(data ?? []));
+    }
+  }, [user]);
+
+  useEffect(() => {
     if (user) {
       void loadStudent(user);
     } else {
@@ -413,12 +459,20 @@ export default function StudentPage() {
       }
     }
     setMessage(passwordCheckUnavailable ? "تعذر الوصول إلى فحص كلمات المرور المسربة؛ سنكمل مع اشتراط كلمة مرور قوية وفريدة." : "");
+    if (mode === "signup") {
+      const selectedGrade = grades.find((grade) => grade.id === signupGradeId);
+      if (!name.trim() || !signupStage || !selectedGrade || getStudentStage(selectedGrade.name) !== signupStage) {
+        setBusy(false);
+        setMessage("اكتب اسمك واختر المرحلة الدراسية والصف الصحيح قبل إنشاء الحساب.");
+        return;
+      }
+    }
     const request = mode === "signup"
       ? supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
-            data: { display_name: name.trim() },
+            data: { display_name: name.trim(), grade_id: signupGradeId },
             emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/student/`,
           },
         })
@@ -440,6 +494,16 @@ export default function StudentPage() {
     if (response.error) {
       setMessage(authMessage(response.error));
       return;
+    }
+    if (mode === "signup") {
+      try {
+        window.localStorage.setItem("smart_test_student_registration_pending", JSON.stringify({
+          email: email.trim().toLowerCase(),
+          display_name: name.trim(),
+          grade_id: signupGradeId,
+          savedAt: Date.now(),
+        }));
+      } catch { /* Registration can still continue if local storage is unavailable. */ }
     }
     if (mode === "signup" && !response.data.session) {
       setMessage("تم إنشاء الحساب. يمكنك تسجيل الدخول بالبريد الإلكتروني وكلمة المرور.");
@@ -957,14 +1021,44 @@ export default function StudentPage() {
             <p className="muted">حسابك يعمل على قاعدة بيانات SMART TEST ويمكنك الدخول من أي جهاز.</p>
             {mode === "signup" && (
               <>
-                <label>اسم الطالب</label>
+                <label htmlFor="signup-student-name">اسم الطالب</label>
                 <input
+                  id="signup-student-name"
                   className="field"
                   aria-label="اسم الطالب"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   placeholder="الاسم بالكامل"
+                  autoComplete="name"
                 />
+                <label htmlFor="signup-student-stage">المرحلة الدراسية</label>
+                <select
+                  id="signup-student-stage"
+                  className="field"
+                  value={signupStage}
+                  onChange={(event) => {
+                    setSignupStage(event.target.value as StudentStage | "");
+                    setSignupGradeId("");
+                  }}
+                >
+                  <option value="">اختر المرحلة الدراسية</option>
+                  <option value="primary">المرحلة الابتدائية</option>
+                  <option value="preparatory">المرحلة الإعدادية</option>
+                  <option value="secondary">المرحلة الثانوية</option>
+                </select>
+                <label htmlFor="signup-student-grade">الصف الدراسي</label>
+                <select
+                  id="signup-student-grade"
+                  className="field"
+                  value={signupGradeId}
+                  onChange={(event) => setSignupGradeId(event.target.value)}
+                  disabled={!signupStage}
+                >
+                  <option value="">{signupStage ? "اختر الصف الدراسي" : "اختر المرحلة أولًا"}</option>
+                  {grades.filter((grade) => getStudentStage(grade.name) === signupStage).map((grade) => (
+                    <option key={grade.id} value={grade.id}>{grade.name}</option>
+                  ))}
+                </select>
               </>
             )}
             <label>البريد الإلكتروني</label>
@@ -995,7 +1089,7 @@ export default function StudentPage() {
             )}
             <button
               className="btn full"
-              disabled={busy || !email || password.length < 8 || (mode === "signup" && !name.trim())}
+              disabled={busy || !email || password.length < 8 || (mode === "signup" && (!name.trim() || !signupStage || !signupGradeId))}
               onClick={authenticate}
             >
               {busy ? (mode === "signup" ? "جارٍ إنشاء الحساب..." : "جارٍ تسجيل الدخول...") : mode === "login" ? "دخول الطالب" : "إنشاء الحساب"}
