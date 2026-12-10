@@ -3,5 +3,7 @@ Allow: /
 Disallow: /student
 Disallow: /teacher
 Disallow: /admin
+Disallow: /parent
+Disallow: /parent.html
 
 Sitemap: https://smart-test-platform.vercel.app/sitemap.xml
