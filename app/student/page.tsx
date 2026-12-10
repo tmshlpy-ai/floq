@@ -1151,7 +1151,6 @@ export default function StudentPage() {
         <Link className="brand" href="/" aria-label="اختبر بذكاء، الصفحة الرئيسية">
           <span className="mark" aria-hidden="true">S</span>SMART TEST
         </Link>
-        <Link className="home-link" href="/" aria-label="العودة إلى الصفحة الرئيسية"><span aria-hidden="true">⌂</span> الرئيسية</Link>
         <nav className="student-nav portal-nav" aria-label="التنقل داخل مساحة الطالب">
           <Link href="#student-notifications">الإشعارات</Link>
           <Link href="#student-exams">الاختبارات</Link>
