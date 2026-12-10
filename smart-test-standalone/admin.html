@@ -611,7 +611,7 @@ async function saveExam(ev){
    const row=rows[i],text=row.querySelector('.qtext').value.trim(),type=row.querySelector('.qtype').value,points=Number(row.querySelector('.qpoints').value)||1;
    let questionData=null;
    if(type==='matching')questionData={left_items:[...row.querySelectorAll('.matchLeft')].map(x=>x.value.trim()),right_items:[...row.querySelectorAll('.matchRight')].map(x=>x.value.trim())};
-   const qres=await client.from('questions').insert({exam_id:e.id,body:text,question_type:type,question_data:questionData,points,position:i+1}).select('id').single();
+   const qres=await client.from('questions').insert({exam_id:e.id,body:text,question_type:type,question_data:questionData||{},points,position:i+1}).select('id').single();
    if(qres.error)throw qres.error;
    if(type==='multiple_choice'){
     const opts=[...row.querySelectorAll('.qopt')].map(x=>x.value.trim()),correct=Number(row.querySelector('.qcorrect').value);
@@ -887,38 +887,8 @@ async function saveManualReview(attemptId){
 @media(max-width:420px){#view-admin .teacher-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </body></html>
-<style id="smart-test-teacher-mcq-only-v2">
-.question-mcq-only-note{padding:10px 13px;border-radius:10px;background:#eef6f4;color:#245f56;margin:10px 0;font-size:13px}
-</style>
-<script id="smart-test-teacher-mcq-only-v2">
-function questionEditorRow(){
- const options=[0,1,2,3].map(n=>'<div><label>الاختيار '+(n+1)+'</label><input class="qopt" required maxlength="500"></div>').join('');
- return '<div class="exam-q qrow"><div class="question-mcq-only-note">كل أسئلة المنصة اختيار من متعدد بأربعة اختيارات، مع تحديد إجابة صحيحة واحدة.</div><label>نص السؤال</label><textarea class="qtext" rows="2" required maxlength="2000"></textarea><div class="row">'+options+'</div><div class="row"><div><label>الإجابة الصحيحة</label><select class="qcorrect"><option value="0">الاختيار 1</option><option value="1">الاختيار 2</option><option value="2">الاختيار 3</option><option value="3">الاختيار 4</option></select></div><div><label>الدرجة</label><input class="qpoints" type="number" min="0.5" step="0.5" value="1" required></div></div><button type="button" class="btn danger small" onclick="this.closest(\'.qrow\').remove()">حذف السؤال</button></div>';
-}
-function toggleQuestionType(){return;}
-async function saveExam(ev){
- ev.preventDefault();const form=new FormData(ev.target),rows=[...document.querySelectorAll('.qrow')];
- if(!rows.length)return alert('أضف سؤالًا واحدًا على الأقل.');
- const title=String(form.get('title')||'').trim(),grade=Number(form.get('grade')),subject_id=form.get('subject');
- if(!title||!subject_id)return alert('أكمل اسم الاختبار والمادة.');
- const prepared=rows.map((row,i)=>({row,i,text:row.querySelector('.qtext').value.trim(),opts:[...row.querySelectorAll('.qopt')].map(x=>x.value.trim()),points:Number(row.querySelector('.qpoints').value)||1,correct:Number(row.querySelector('.qcorrect').value)}));
- const invalid=prepared.find(x=>!x.text||x.opts.length!==4||x.opts.some(v=>!v)||new Set(x.opts).size!==4);
- if(invalid)return alert('السؤال رقم '+(invalid.i+1)+': اكتب نص السؤال وأربعة اختيارات مختلفة غير فارغة.');
- const submit=$('modalRoot').querySelector('button[type=submit]');if(submit)submit.disabled=true;
- try{
-  const {data:e,error}=await client.from('exams').insert({title,grade,subject_id,created_by:currentUser.id,description:String(form.get('description')||''),duration_minutes:Number(form.get('duration')),status:'draft'}).select('id').single();
-  if(error)throw error;
-  for(const item of prepared){
-   const qres=await client.from('questions').insert({exam_id:e.id,body:item.text,question_type:'multiple_choice',question_data:{},points:item.points,position:item.i+1}).select('id').single();if(qres.error)throw qres.error;
-   const ores=await client.from('question_options').insert(item.opts.map((option_text,j)=>({question_id:qres.data.id,option_text,position:j+1}))).select('id');if(ores.error)throw ores.error;
-   const kres=await client.from('question_keys').insert({question_id:qres.data.id,correct_option_id:ores.data[item.correct].id});if(kres.error)throw kres.error;
-  }
-  const publish=await client.from('exams').update({status:form.get('status')}).eq('id',e.id);if(publish.error)throw publish.error;
-  closeModal();await refreshData();showView('admin');alert('تم حفظ الاختبار. جميع الأسئلة اختيار من متعدد وبها أربعة اختيارات وإجابة صحيحة محددة.');
- }catch(err){alert('تعذر حفظ الاختبار: '+(err.message||'حاول مرة أخرى.'))}
- finally{const b=$('modalRoot').querySelector('button[type=submit]');if(b)b.disabled=false}
-}
-</script>
+
+
 
 
 <style id="smart-test-teacher-sidebar-v1">
