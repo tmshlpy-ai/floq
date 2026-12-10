@@ -69,8 +69,12 @@ const home = loaded.get("index.html");
 const pwaSource = fs.readFileSync(root + "pwa.js", "utf8");
 const swSource = fs.readFileSync(root + "sw.js", "utf8");
 const offlineSource = fs.readFileSync(root + "offline.html", "utf8");
+const robotsSource = fs.readFileSync(root + "robots.txt", "utf8");
+const sitemapSource = fs.readFileSync(root + "sitemap.xml", "utf8");
 const assertions = [
   ["root index is the public homepage", home.includes("<title>SMART TEST | اختبر بذكاء — المنصة التعليمية</title>")],
+  ["robots.txt excludes private portals and advertises sitemap", robotsSource.includes("Disallow: /student") && robotsSource.includes("Disallow: /teacher") && robotsSource.includes("Disallow: /admin") && robotsSource.includes("Sitemap: https://smart-test-platform.vercel.app/sitemap.xml")],
+  ["sitemap contains only the public homepage", sitemapSource.includes("<loc>https://smart-test-platform.vercel.app/</loc>") && !sitemapSource.includes("/student") && !sitemapSource.includes("/teacher") && !sitemapSource.includes("/admin")],
   ["public homepage links to student portal", home.includes('href="/student/"')],
   ["public homepage links to teacher portal", home.includes('href="/teacher/"')],
   ["public homepage does not expose an admin link", !home.includes('href="/admin')],
