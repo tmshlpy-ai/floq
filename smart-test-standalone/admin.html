@@ -300,7 +300,7 @@ async function renderUsers(){const {data,error}=await client.from('profiles').se
 async function changeRole(id,role){if(id===currentUser.id&&role!=='admin'&&!confirm('أنت تغيّر دور حسابك الحالي. هل تريد المتابعة؟')){renderUsers();return}const {error}=await client.rpc('set_profile_role',{p_user_id:id,p_role:role});if(error){alert(error.message);renderUsers();return}if(id===currentUser.id){profile.role=role;$('userPill').textContent=(profile.full_name||currentUser.email)+' • '+roleLabel(role)}alert('تم تحديث الدور.');await refreshData()}
 
 function smartTestXlsxEscape(value){
- return String(value??'').replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+ return String(value??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 }
 function smartTestXlsxCrc32(bytes){
  let crc=0xFFFFFFFF;
