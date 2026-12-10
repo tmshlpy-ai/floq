@@ -159,6 +159,7 @@ const assertions = [
   ["teacher and admin can review missing MCQ keys", teacher.includes("saveExamQuestionKey") && admin.includes("saveExamQuestionKey")],
   ["parent portal has secure independent linking and results", parent.includes("smart-test-parent-auth-v1") && parent.includes("claim_parent_invite") && parent.includes("get_parent_exam_results")],
   ["parent portal is noindex", parent.includes('<meta name="robots" content="noindex,nofollow,noarchive">')],
+  ["admin portal is bound to the first trusted browser device", admin.includes("verify_admin_device") && admin.includes("getAdminDeviceToken") && admin.includes("smart-test-admin-device-token")],
   ["university SEO page has eight review cards and no unavailable exam IDs", blockedUniversityExamIds().every((id)=>!universityExams.includes(id)) && (universityExams.match(/class="tag review-state"/g)||[]).length===8],
   ["university SEO structured data lists seven ready exams", universityExams.includes('"numberOfItems":7')],
   ["answer-key readiness migration is versioned", fs.existsSync(root+"supabase/migrations/20261210112420_smart_test_require_ready_keys_for_student_exam_access.sql")],
