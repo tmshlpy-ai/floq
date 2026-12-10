@@ -130,10 +130,7 @@ export default function TeacherPage(){
   let teacherAttemptRows:any[]=[];
   let teacherAttemptError:any=null;
   if(teacherExamIds.length){
-   const {data:attemptRows,error:attemptRowsError}=await supabase
-    .from("teacher_exam_attempts")
-    .select("id,exam_id,student_id,score,max_score,status,submitted_at,student_name")
-    .in("exam_id",teacherExamIds);
+   const {data:attemptRows,error:attemptRowsError}=await supabase.rpc("get_teacher_exam_attempts",{p_exam_ids:teacherExamIds});
    teacherAttemptRows=attemptRows??[];
    teacherAttemptError=attemptRowsError;
   }
