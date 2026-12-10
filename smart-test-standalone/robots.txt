@@ -1,8 +1,11 @@
 User-agent: *
 Allow: /
 Disallow: /student
+Disallow: /student.html
 Disallow: /teacher
+Disallow: /teacher.html
 Disallow: /admin
+Disallow: /admin.html
 Disallow: /parent
 Disallow: /parent.html
 
