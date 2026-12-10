@@ -164,7 +164,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
 function msg(text,kind='notice',target='authMessage'){const el=$(target);el.className='notice '+(kind==='error'?'danger-note':'');el.textContent=text;el.classList.remove('hidden')}
 function toggleGeoFields(){const university=Number($('authGrade')?.value)===7;$('authUniversityFields')?.classList.toggle('hidden',!university);$('authSchoolFields')?.classList.toggle('hidden',university);if($('authUniversity'))$('authUniversity').required=university;if($('authFaculty'))$('authFaculty').required=university}
-async function submitAuth(){const name=$('authName').value.trim(),grade=Number($('authGrade').value),governorate=$('authGovernorate').value,city=$('authCity').value.trim(),school_name=$('authSchool').value.trim(),university_name=$('authUniversity').value.trim(),faculty_name=$('authFaculty').value.trim(),academic_year=$('authAcademicYear').value,study_department=$('authDepartment').value.trim();if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');if(!grade||grade<1||grade>13)return msg('اختر الصف الدراسي.','error');if(!governorate)return msg('اختر المحافظة لإكمال بياناتك التعليمية.','error');if(grade===7&&(!university_name||!faculty_name))return msg('اكتب اسم الجامعة والكلية.','error');$('authSubmit').disabled=true;authTransition=true;try{const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade,registration_device_token:smartTestRegistrationDeviceToken()}}});if(error)throw error;if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');const update=await client.from('profiles').update({governorate,city,school_name,university_name,faculty_name,academic_year,study_department}).eq('id',data.user.id).select('id').single();if(update.error)throw update.error;if(!update.data)throw Error('تعذر حفظ بياناتك التعليمية. أعد المحاولة.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الطالب. حاول مرة أخرى.','error')}finally{authTransition=false;$('authSubmit').disabled=false}}
+// Legacy registration handler removed; the validated handler below is the single source of truth.
 async function submitAdminLogin(){const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password)return msg('أدخل بريد المدير وكلمة المرور.','error','adminMessage');authTransition=true;try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user)throw Error('تعذر تسجيل الدخول.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الدخول.','error','adminMessage')}finally{authTransition=false}}
 async function logout(){clearInterval(timerHandle);if(profile?.role==='student'&&profile.full_name)localStorage.setItem('smart_test_student_registered_name_v1',profile.full_name);await client.auth.signOut();currentUser=null;profile=null;showAuth()}
 function showAuth(errorText=''){
@@ -335,7 +335,7 @@ async function joinTeacherClass(){const code=$('classJoinCode').value.trim().toU
 
 async function initialize(){await restoreLegacyStudentSession();const {data:{session}}=await client.auth.getSession();if(session){if(ADMIN_MODE&&!session.user.is_anonymous)await enterApp(session.user);else if(!ADMIN_MODE&&session.user.is_anonymous)await enterApp(session.user);else showAuth()}else showAuth();client.auth.onAuthStateChange((_event,nextSession)=>{if(authTransition)return;if(nextSession&&(!currentUser||currentUser.id!==nextSession.user.id)){if((ADMIN_MODE&&!nextSession.user.is_anonymous)||(!ADMIN_MODE&&nextSession.user.is_anonymous))setTimeout(()=>enterApp(nextSession.user),0)}else if(!nextSession){currentUser=null;profile=null;showAuth()}})}
 function ensureAdminView(){if($('view-admin'))return;$('appViews').insertAdjacentHTML('beforeend',`<section id="view-admin" class="hidden"><div class="row" style="align-items:center;justify-content:space-between"><h2>لوحة الإدارة</h2><button class="btn light" onclick="logout()">تسجيل الخروج</button></div><p class="muted">إدارة الاختبارات والطلاب ومتابعة النتائج من قاعدة البيانات المركزية.</p><div class="toolbar"><button class="btn" onclick="openExamEditor()">＋ إنشاء اختبار جديد</button><button class="btn light" onclick="exportResultsCSV()">تصدير النتائج CSV</button></div><div class="stats"><div class="stat"><b id="adminExamCount">0</b><span>الاختبارات</span></div><div class="stat"><b id="adminQuestionCount">0</b><span>الأسئلة</span></div><div class="stat"><b id="adminResultCount">0</b><span>المحاولات المكتملة</span></div><div class="stat"><b id="adminAverage">—</b><span>متوسط الدرجات</span></div></div><h2 style="font-size:19px">إدارة الاختبارات</h2><div id="adminExamTable"></div><h2 style="font-size:19px;margin-top:25px">أحدث النتائج</h2><div id="adminResults"></div><h2 style="font-size:19px;margin-top:25px">مراجعة وتصحيح الإجابات المقالية وأسئلة التوصيل</h2><div id="adminManualReviews"></div><h2 style="font-size:19px;margin-top:25px">إدارة المستخدمين</h2><div id="adminUsers"></div></section>`)}
-async function enterApp(user){currentUser=user;try{let {data:p,error}=await client.from('profiles').select('id,full_name,role,grade,governorate,city,school_name,university_name,faculty_name,academic_year,study_department').eq('id',user.id).maybeSingle();if(error)throw error;if(!p)throw Error('بيانات الطالب لم تكتمل بعد. حدّث الصفحة وحاول مرة أخرى.');if(p.role==='student'&&user.is_anonymous){const {data:claimedToken,error:claimError}=await client.rpc('claim_student_registration_device',{p_device_token:smartTestRegistrationDeviceToken()});if(claimError)throw claimError;if(claimedToken)localStorage.setItem('smart_test_student_registration_device_v1',claimedToken);localStorage.setItem('smart_test_student_registered_v1',user.id)}if(ADMIN_MODE&&p.role!=='admin')throw Error('هذه الصفحة مخصصة لمدير المنصة فقط.');if(!ADMIN_MODE&&(!user.is_anonymous||p.role!=='student'))throw Error('الدخول الطلابي متاح من صفحة تسجيل الطالب فقط.');profile=p;if(p.role==='student'){localStorage.setItem('smart_test_student_registered_v1',user.id);localStorage.setItem('smart_test_student_registered_name_v1',p.full_name||'')}try{const presence=await client.rpc('record_profile_presence',{p_device_info:{user_agent:navigator.userAgent,platform:navigator.platform,language:navigator.language}});if(presence.error)console.warn('Presence update failed:',presence.error.message)}catch(presenceError){console.warn('Presence update failed:',presenceError)}$('view-auth').classList.add('hidden');$('appViews').classList.remove('hidden');$('userPill').classList.remove('hidden');const firstName=(p.full_name||'الطالب').trim().split(/\s+/)[0]||'الطالب';$('userPill').textContent=p.role==='admin'?'لوحة الإدارة':`مرحبًا يا ${firstName}`;if(p.role==='student'){$('studentWelcome').textContent=`مرحبًا يا ${firstName}، بالتوفيق في اختباراتك!`;$('studentWelcome').classList.remove('hidden')}if(p.role==='admin'){$('mainNav').classList.add('hidden');ensureAdminView();await refreshData();showView('admin')}else{$('mainNav').classList.remove('hidden');$('nav-home').classList.add('hidden');$('nav-exams').classList.remove('hidden');$('nav-results').classList.add('hidden');$('logoutBtn').classList.remove('hidden');$('gradeFilter').value=String(p.grade);$('gradeFilter').disabled=true;await refreshData();showView('home');const requestedExamId=new URLSearchParams(location.search).get('exam');if(requestedExamId){history.replaceState(null,'',location.pathname);const requestedExam=exams.find(item=>item.id===requestedExamId&&item.status==='published');if(requestedExam)setTimeout(()=>startExam(requestedExamId),0);}}}catch(e){if(user.is_anonymous||ADMIN_MODE){await client.auth.signOut().catch(()=>{})}currentUser=null;profile=null;showAuth(e.message||'تعذر تحميل الحساب.')}}
+async function enterApp(user){currentUser=user;try{let {data:p,error}=await client.from('profiles').select('id,full_name,role,grade,governorate,city,school_name,university_name,faculty_name,academic_year,study_department').eq('id',user.id).maybeSingle();if(error)throw error;if(!p)throw Error('بيانات الطالب لم تكتمل بعد. حدّث الصفحة وحاول مرة أخرى.');if(p.role==='student'&&user.is_anonymous){const {data:claimedToken,error:claimError}=await client.rpc('claim_student_registration_device',{p_device_token:smartTestRegistrationDeviceToken()});if(claimError)throw claimError;if(claimedToken)localStorage.setItem('smart_test_student_registration_device_v1',claimedToken);localStorage.setItem('smart_test_student_registered_v1',user.id)}if(ADMIN_MODE&&p.role!=='admin')throw Error('هذه الصفحة مخصصة لمدير المنصة فقط.');if(!ADMIN_MODE&&(!user.is_anonymous||p.role!=='student'))throw Error('الدخول الطلابي متاح من صفحة تسجيل الطالب فقط.');profile=p;if(p.role==='student'){localStorage.setItem('smart_test_student_registered_v1',user.id);localStorage.setItem('smart_test_student_registered_name_v1',p.full_name||'')}try{const presence=await client.rpc('record_profile_presence',{p_device_info:{user_agent:navigator.userAgent,platform:navigator.platform,language:navigator.language}});if(presence.error)console.warn('Presence update failed:',presence.error.message)}catch(presenceError){console.warn('Presence update failed:',presenceError)}$('view-auth').classList.add('hidden');$('appViews').classList.remove('hidden');$('userPill').classList.remove('hidden');const firstName=(p.full_name||'الطالب').trim().split(/\s+/)[0]||'الطالب';$('userPill').textContent=p.role==='admin'?'لوحة الإدارة':`مرحبًا يا ${firstName}`;if(p.role==='student'){$('studentWelcome').textContent=`مرحبًا يا ${firstName}، بالتوفيق في اختباراتك!`;$('studentWelcome').classList.remove('hidden')}if(p.role==='admin'){$('mainNav').classList.add('hidden');ensureAdminView();await refreshData();showView('admin')}else{$('mainNav').classList.remove('hidden');$('nav-home').classList.add('hidden');$('nav-exams').classList.remove('hidden');$('nav-results').classList.add('hidden');$('logoutBtn').classList.remove('hidden');$('gradeFilter').value=String(p.grade);$('gradeFilter').disabled=true;await refreshData();showView('home');const requestedExamId=new URLSearchParams(location.search).get('exam');if(requestedExamId){history.replaceState(null,'',location.pathname);const requestedExam=exams.find(item=>item.id===requestedExamId&&item.status==='published');if(requestedExam)setTimeout(()=>startExam(requestedExamId),0);}}}catch(e){currentUser=null;profile=null;showAuth(e.message||'تعذر تحميل الحساب.')}}
 function roleLabel(role){return role==='admin'?'مدير':role==='teacher'?'معلم':'طالب'}
 async function refreshData(){const [ss,ee,aa]=await Promise.all([client.from('subjects').select('id,name').order('name'),client.from('exams').select('id,title,grade,subject_id,description,duration_minutes,pass_percentage,shuffle_questions,shuffle_options,starts_at,ends_at,status,created_by,subjects(name),questions(id,body,question_type,question_data,points,position,question_options(id,option_text,position))').order('created_at',{ascending:false}),client.from('exam_attempts').select('id,exam_id,student_id,status,score,max_score,started_at,submitted_at,exams(title,grade),profiles(full_name)').order('started_at',{ascending:false})]);if(ss.error)throw ss.error;if(ee.error)throw ee.error;if(aa.error)throw aa.error;subjects=ss.data||[];exams=ee.data||[];attempts=aa.data||[];fillSubjectFilter();updateStats();renderHome();if(profile.role==='admin')renderAdmin()}
 function fillSubjectFilter(){const sel=$('subjectFilter'),v=sel.value;sel.innerHTML='<option value="all">كل المواد</option>'+subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');sel.value=v||'all'}
@@ -459,31 +459,58 @@ function smartTestNewRegistrationToken(){
  return (crypto&&crypto.randomUUID)?crypto.randomUUID():'st-reg-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 }
 async function submitAuth(){
- const name=$('authName').value.trim(),grade=Number($('authGrade').value);
+ const name=$('authName').value.trim();
+ const grade=Number($('authGrade').value);
  if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');
- if(![1,2,3,4,5,6,7].includes(grade))return msg('اختر الصف أو المستوى الدراسي.','error');
+ if(!Number.isInteger(grade)||grade<1||grade>13)return msg('اختر صفًا دراسيًا من الأول الابتدائي حتى الثالث الثانوي أو المستوى الجامعي المتاح.','error');
+ const governorate=$('authGovernorate')?.value||'';
+ if(!governorate)return msg('اختر المحافظة لإكمال بياناتك التعليمية.','error');
+ if(grade===7&&(!$('authUniversity')?.value.trim()||!$('authFaculty')?.value.trim()))return msg('اكتب اسم الجامعة والكلية.','error');
  const priorName=localStorage.getItem('smart_test_student_registered_name_v1')||'';
- const registered=Boolean(localStorage.getItem('smart_test_student_registered_v1'));
- if(priorName&&smartTestNormalizeStudentName(name)===smartTestNormalizeStudentName(priorName)){
-  return msg('هذا الاسم سبق تسجيله على هذا الجهاز. إذا كنت صاحب الحساب، لا تنشئ حسابًا جديدًا بالاسم نفسه. استخدم اسمًا مختلفًا أو اطلب استعادة الدخول من الإدارة.','error');
+ const registeredId=localStorage.getItem('smart_test_student_registered_v1')||'';
+ if(registeredId&&priorName&&smartTestNormalizeStudentName(name)===smartTestNormalizeStudentName(priorName)){
+  return msg('هذا الحساب سبق تسجيله على هذا الجهاز. حدّث الصفحة أولًا لاستعادة الجلسة المحفوظة. لا تنشئ حسابًا جديدًا بالاسم نفسه حتى لا تنفصل نتائجك ومحاولاتك عن حسابك. إذا استمر تعذر الدخول، اطلب من الإدارة استعادة الحساب.','error');
  }
- if(registered){
-  localStorage.removeItem('smart_test_student_registered_v1');
-  localStorage.setItem('smart_test_student_registration_device_v1',smartTestNewRegistrationToken());
- }
- $('authSubmit').disabled=true;authTransition=true;
+ $('authSubmit').disabled=true;
+ authTransition=true;
  try{
-  const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade,registration_device_token:smartTestRegistrationDeviceToken()}}});
-  if(error)throw error;if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');
+  const {data,error}=await client.auth.signInAnonymously({options:{data:{
+   full_name:name,
+   grade,
+   registration_device_token:smartTestRegistrationDeviceToken()
+  }}});
+  if(error)throw error;
+  if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');
+  const update=await client.from('profiles').update({
+   governorate,
+   city:$('authCity')?.value.trim()||'',
+   school_name:grade===7?'':($('authSchool')?.value.trim()||''),
+   university_name:grade===7?($('authUniversity')?.value.trim()||''):'',
+   faculty_name:grade===7?($('authFaculty')?.value.trim()||''):'',
+   academic_year:grade===7?($('authAcademicYear')?.value||''):'',
+   study_department:grade===7?($('authDepartment')?.value.trim()||''):''
+  }).eq('id',data.user.id).select('id').single();
+  if(update.error)throw update.error;
+  if(!update.data)throw Error('تعذر حفظ بياناتك التعليمية. أعد المحاولة.');
   await enterApp(data.user);
   if(profile?.role==='student'){
    localStorage.setItem('smart_test_student_registered_v1',data.user.id);
    localStorage.setItem('smart_test_student_registered_name_v1',profile.full_name||name);
   }
  }catch(e){
-  const detail=String(e.message||'');
-  msg(/profiles_student_registration_device_uidx|duplicate key|registration_device_token/i.test(detail)?'هذا الجهاز مرتبط بتسجيل سابق. تأكد من استخدام اسم مختلف ثم حاول مرة أخرى.':(detail||'تعذر تسجيل الطالب. حاول مرة أخرى.'),'error');
- }finally{authTransition=false;$('authSubmit').disabled=false}
+  const detail=String(e?.message||e||'');
+  const code=String(e?.code||'');
+  if(/profiles_student_registration_device_name_uidx|profiles_student_registration_device_uidx|duplicate key|registration_device_token/i.test(detail)){
+   msg('هذا الطالب لديه حساب سابق مرتبط بهذا الجهاز. لم ننشئ حسابًا مكررًا حفاظًا على نتائجه ومحاولاته. حدّث الصفحة لاستعادة الجلسة، وإذا لم تُفتح البوابة فتواصل مع الإدارة لاستعادة الحساب.','error');
+  }else if(/Database error saving new user|unexpected_failure/i.test(detail)||code==='unexpected_failure'){
+   msg('تعذر حفظ الحساب في قاعدة البيانات. تم إصلاح مشكلة صلاحيات الحسابات؛ حدّث الصفحة وحاول مرة واحدة. إذا تكرر الخطأ، لا تكرر التسجيل حتى لا تتكون حسابات متعارضة.','error');
+  }else{
+   msg(detail||'تعذر تسجيل الطالب. حاول مرة أخرى.','error');
+  }
+ }finally{
+  authTransition=false;
+  $('authSubmit').disabled=false;
+ }
 }
 function updateStats(){
  const g=Number(profile.grade),pub=exams.filter(e=>e.status==='published'&&Number(e.grade)===g);
