@@ -248,6 +248,42 @@ export default function StudentPage() {
     setBusy(true);
     setMessage("");
 
+    // Complete the educational profile captured before an OAuth/email confirmation redirect.
+    try {
+      const pendingRaw = window.localStorage.getItem("smart_test_google_registration_pending");
+      if (pendingRaw) {
+        const pending = JSON.parse(pendingRaw) as Record<string, unknown>;
+        const savedAt = Number(pending.savedAt ?? 0);
+        if (savedAt > 0 && Date.now() - savedAt < 7 * 24 * 60 * 60 * 1000) {
+          const { data: currentProfile } = await supabase.from("profiles").select("role").eq("id", currentUser.id).maybeSingle();
+          if (currentProfile?.role === "student") {
+            const { error: profileUpdateError } = await supabase.from("profiles").update({
+              full_name: String(pending.full_name ?? ""),
+              display_name: String(pending.display_name ?? pending.full_name ?? ""),
+              gender: pending.gender ?? null,
+              education_track: pending.education_track ?? null,
+              university_id: pending.university_id ?? null,
+              faculty_id: pending.faculty_id ?? null,
+              academic_year: pending.academic_year == null ? null : String(pending.academic_year),
+              division: pending.division ?? null,
+              student_number: pending.student_number ?? null,
+              school_name: pending.school_name ?? null,
+              school_type: pending.school_type ?? null,
+              governorate: pending.governorate ?? null,
+              educational_directorate: pending.educational_directorate ?? null,
+              grade_id: pending.grade_number ?? null,
+            }).eq("id", currentUser.id);
+            if (!profileUpdateError) window.localStorage.removeItem("smart_test_google_registration_pending");
+            else setMessage("تم تسجيل الدخول، لكن تعذر حفظ بعض بيانات الدراسة: " + profileUpdateError.message);
+          }
+        } else {
+          window.localStorage.removeItem("smart_test_google_registration_pending");
+        }
+      }
+    } catch {
+      setMessage("تم تسجيل الدخول، لكن تعذر استعادة بيانات التسجيل المحفوظة مؤقتًا.");
+    }
+
     const [
       { data: profileData, error: profileError },
       { data: gradeData },
