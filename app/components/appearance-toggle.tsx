@@ -13,5 +13,5 @@ export default function AppearanceToggle() {
     document.documentElement.dataset.theme = next ? "dark" : "light";
     window.localStorage.setItem("floq-theme", next ? "dark" : "light");
   }
-  return <button className="appearance-toggle" type="button" onClick={toggle} aria-pressed={dark} aria-label={dark ? "تفعيل الوضع النهاري" : "تفعيل الوضع الليلي"} title={dark ? "الوضع النهاري" : "الوضع الليلي"}>{dark ? "☀️" : "🌙"}<span>{dark ? "نهاري" : "ليلي"}</span></button>;
+  return <button className="appearance-toggle" type="button" onClick={toggle} aria-pressed={dark} aria-label={dark ? "نهاري، تفعيل الوضع النهاري" : "ليلي، تفعيل الوضع الليلي"} title={dark ? "الوضع النهاري" : "الوضع الليلي"}>{dark ? "☀️" : "🌙"}<span>{dark ? "نهاري" : "ليلي"}</span></button>;
 }
