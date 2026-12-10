@@ -29,7 +29,7 @@ function readStoredZipEntries(buffer) {
   page.setDefaultTimeout(10000);
   page.setDefaultNavigationTimeout(15000);
   const pageErrors = [];
-  page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("pageerror", error => pageErrors.push(error.stack || error.message));
   // Seed a minimal Supabase client before any page script executes; CI never uses production accounts.
   await page.addInitScript(() => {
     const catalog = [
