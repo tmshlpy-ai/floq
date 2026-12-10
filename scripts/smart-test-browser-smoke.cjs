@@ -33,8 +33,8 @@ const { chromium } = require("playwright");
   }
 
   await page.goto(base + "/", { waitUntil: "domcontentloaded" });
-  assert.equal(await page.locator('a[href="/student/"]').count(), 2);
-  assert.equal(await page.locator('a[href="/teacher/"]').count(), 2);
+  assert.equal(await page.locator('a[href="/student/"]').count(), 3);
+  assert.equal(await page.locator('a[href="/teacher/"]').count(), 3);
   assert.equal(await page.locator('a[href="/admin/"]').count(), 0);
   await page.goto(base + "/student/", { waitUntil: "domcontentloaded" });
   assert.equal(await page.locator("#pwaInstallBtn").count(), 1);
@@ -43,11 +43,8 @@ const { chromium } = require("playwright");
   assert.equal(manifest.display, "standalone");
 
   await page.goto(base + "/", { waitUntil: "domcontentloaded" });
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller) await new Promise(resolve => navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true }));
-  });
-  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  if (!await page.evaluate(() => Boolean(navigator.serviceWorker.controller))) await page.reload({ waitUntil: "domcontentloaded" });
   const worker = await page.evaluate(async () => {
     const cache = await caches.open("smart-test-shell-v2");
     const keys = await cache.keys();
