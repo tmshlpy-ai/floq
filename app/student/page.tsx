@@ -34,6 +34,23 @@ type Exam = {
   }>;
 };
 
+
+function getStudentDeviceToken(userId: string): string | null {
+  try {
+    const key = "smart_test_device_token:" + userId;
+    let token = window.localStorage.getItem(key);
+    if (!token) {
+      const bytes = new Uint8Array(32);
+      window.crypto.getRandomValues(bytes);
+      token = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+      window.localStorage.setItem(key, token);
+    }
+    return token;
+  } catch {
+    return null;
+  }
+}
+
 type LocalExamAnswer = { value: string; kind: "option" | "text" | "json"; updatedAt: number };
 type LocalExamAnswerCache = { version: 1; attemptId: string; answers: Record<string, LocalExamAnswer> };
 
@@ -670,10 +687,17 @@ export default function StudentPage() {
         return;
       }
 
-      // Create the attempt directly. Avoid a preliminary attempts query that delayed opening.
+      // Keep a stable, account-scoped device token so different students sharing one device do not block each other.
+      const deviceToken = getStudentDeviceToken(user.id);
+      if (!deviceToken) {
+        setMessage("تعذر حفظ معرّف الجهاز بأمان. اسمح بالتخزين المحلي في المتصفح ثم أعد المحاولة.");
+        return;
+      }
+
+      // Create the attempt directly. The database enforces the attempt limit using both account and device identity.
       const insertRequest = supabase
         .from("exam_attempts")
-        .insert({ exam_id: exam.id, student_id: user.id })
+        .insert({ exam_id: exam.id, student_id: user.id, device_info: { device_token: deviceToken } })
         .select("id,started_at")
         .single();
       const timeout = new Promise<never>((_, reject) =>
@@ -683,7 +707,7 @@ export default function StudentPage() {
 
       if (error) {
         const reason = error.message || "سبب غير معروف";
-        if (reason.includes("Maximum number of attempts")) {
+        if (reason.includes("Maximum number of attempts") || reason.includes("تم استنفاد عدد المحاولات")) {
           // A previous attempt may exist but not be present in the browser cache.
           const { data: latest } = await supabase
             .from("exam_attempts")
