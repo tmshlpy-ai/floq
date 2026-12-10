@@ -763,10 +763,11 @@ async function saveManualReview(attemptId){
 #view-admin .teacher-dashboard-content .stat{border-radius:13px;border:1px solid #e2e8ef;box-shadow:0 5px 16px rgba(23,43,77,.05)}
 #view-admin .teacher-dashboard-content .tablewrap{border:1px solid #e2e8ef;border-radius:12px;overflow:auto;background:#fff}
 @media(max-width:760px){
+ #view-admin .teacher-dashboard-layout{grid-template-columns:minmax(0,1fr)!important;gap:10px}
  #view-admin .teacher-sidebar{position:sticky;top:0;right:auto;left:auto;bottom:auto;width:100%;height:auto;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:0!important;padding:8px!important}
  #view-admin .teacher-sidebar-title{grid-column:1/-1}
  #view-admin .teacher-sidebar button{justify-content:center;text-align:center;gap:5px;font-size:13px;padding:9px 5px!important}
- #view-admin .teacher-dashboard-content{margin-right:0;padding:10px;background:transparent;border:0}
+ #view-admin .teacher-dashboard-content{width:100%;min-width:0;margin-right:0;padding:10px;background:transparent;border:0}
  #view-admin .teacher-dashboard-content .teacher-tab-panel{padding:13px}
 }
 @media(max-width:420px){#view-admin .teacher-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
