@@ -11,7 +11,7 @@ function createPortalClient(storageKey:string,detectSessionInUrl=false){
  });
 }
 export const portalAuthStorageKeys={student:"smart-test-student-auth-v1",teacher:"smart-test-teacher-auth-v1",admin:"smart-test-admin-auth-v1",parent:"smart-test-parent-auth-v1",recovery:"smart-test-recovery-auth-v1"} as const;
-export const supabase=createPortalClient(portalAuthStorageKeys.student);
+export const supabase=createPortalClient(portalAuthStorageKeys.student,true);
 export const teacherSupabase=createPortalClient(portalAuthStorageKeys.teacher);
 export const adminSupabase=createPortalClient(portalAuthStorageKeys.admin);
 export const parentSupabase=createPortalClient(portalAuthStorageKeys.parent);
