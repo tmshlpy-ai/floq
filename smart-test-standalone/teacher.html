@@ -141,6 +141,12 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
   <label for="teacherSignupEmail">البريد الإلكتروني</label><input id="teacherSignupEmail" type="email" autocomplete="email" required placeholder="name@example.com">
   <label for="teacherSignupPassword">كلمة المرور</label><input id="teacherSignupPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل">
   <label for="teacherSignupConfirm">تأكيد كلمة المرور</label><input id="teacherSignupConfirm" type="password" autocomplete="new-password" minlength="8" required placeholder="أعد كتابة كلمة المرور">
+  <label for="teacherSignupPhone">رقم الهاتف (اختياري)</label><input id="teacherSignupPhone" maxlength="40" placeholder="رقم للتواصل">
+  <label for="teacherSignupGovernorate">المحافظة</label><select id="teacherSignupGovernorate" required><option value="">اختر المحافظة</option><option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>الدقهلية</option><option>الشرقية</option><option>القليوبية</option><option>الغربية</option><option>المنوفية</option><option>كفر الشيخ</option><option>البحيرة</option><option>دمياط</option><option>بورسعيد</option><option>الإسماعيلية</option><option>السويس</option><option>شمال سيناء</option><option>جنوب سيناء</option><option>بني سويف</option><option>الفيوم</option><option>المنيا</option><option>أسيوط</option><option>سوهاج</option><option>قنا</option><option>الأقصر</option><option>أسوان</option><option>البحر الأحمر</option><option>الوادي الجديد</option><option>مطروح</option></select>
+  <label for="teacherSignupSubject">المادة أو التخصص</label><select id="teacherSignupSubject" required></select>
+  <label for="teacherSignupInstitution">المدرسة / الجامعة / المؤسسة</label><input id="teacherSignupInstitution" maxlength="180">
+  <label for="teacherSignupExperience">سنوات الخبرة</label><input id="teacherSignupExperience" type="number" min="0" max="60" value="0">
+  <label for="teacherSignupMessage">نبذة عنك والمحتوى الذي تريد تقديمه</label><textarea id="teacherSignupMessage" rows="3" maxlength="3000"></textarea>
   <button class="btn" type="submit" style="width:100%;margin-top:18px">إنشاء الحساب</button>
   <div id="teacherSignupMessage" class="notice hidden" role="status" aria-live="polite"></div>
  </form>
@@ -185,33 +191,33 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
 function msg(text,kind='notice',target='authMessage'){const el=$(target);el.className='notice '+(kind==='error'?'danger-note':'');el.textContent=text;el.classList.remove('hidden')}
 async function submitAuth(){const name=$('authName').value.trim(),grade=Number($('authGrade').value);if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');if(!grade||grade<1||grade>13)return msg('اختر الصف الدراسي.','error');$('authSubmit').disabled=true;authTransition=true;try{const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade}}});if(error)throw error;if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الطالب. حاول مرة أخرى.','error')}finally{authTransition=false;$('authSubmit').disabled=false}}
-function openTeacherSignup(){
+async function openTeacherSignup(){
  if(!ADMIN_MODE)return;
- $('admin-login')?.classList.add('hidden');
- $('teacher-signup')?.classList.remove('hidden');
+ $('admin-login')?.classList.add('hidden');$('teacher-signup')?.classList.remove('hidden');
  const message=$('teacherSignupMessage');if(message){message.className='notice hidden';message.textContent=''}
+ try{const {data,error}=await client.from('subjects').select('id,name').order('name');if(error)throw error;$('teacherSignupSubject').innerHTML=(data||[]).map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('')}catch(e){msg(e.message||'تعذر تحميل المواد.','error','teacherSignupMessage')}
 }
-function backToTeacherLogin(){
- $('teacher-signup')?.classList.add('hidden');
- $('admin-login')?.classList.remove('hidden');
-}
+function backToTeacherLogin(){$('teacher-signup')?.classList.add('hidden');$('admin-login')?.classList.remove('hidden')}
 async function submitTeacherSignup(event){
  event.preventDefault();
  const name=$('teacherSignupName').value.trim(),email=$('teacherSignupEmail').value.trim(),password=$('teacherSignupPassword').value,confirmPassword=$('teacherSignupConfirm').value;
- if(!name||!email||!password)return msg('أكمل جميع البيانات المطلوبة.','error','teacherSignupMessage');
+ const governorate=$('teacherSignupGovernorate').value,subject=$('teacherSignupSubject').value;
+ if(!name||!email||!password||!governorate||!subject)return msg('أكمل الاسم والبريد وكلمة المرور والمحافظة والمادة.','error','teacherSignupMessage');
  if(password.length<8)return msg('كلمة المرور يجب ألا تقل عن 8 أحرف.','error','teacherSignupMessage');
  if(password!==confirmPassword)return msg('كلمتا المرور غير متطابقتين.','error','teacherSignupMessage');
- const button=$('teacherSignupName').closest('form').querySelector('button[type="submit"]');
- button.disabled=true;button.textContent='جارٍ إنشاء الحساب...';authTransition=true;
+ const button=$('teacherSignupName').closest('form').querySelector('button[type="submit"]');button.disabled=true;button.textContent='جارٍ إرسال الطلب...';authTransition=true;
  try{
-  const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:name}}});
-  if(error)throw error;
-  if(data.session){const signedOut=await client.auth.signOut();if(signedOut.error)console.warn('Teacher signup sign-out:',signedOut.error.message)}
-  currentUser=null;profile=null;
-  msg('تم إنشاء الحساب. سيظهر في قائمة المستخدمين ليعتمد المدير دور «معلم». إذا طُلب تأكيد البريد الإلكتروني، أكمل التأكيد أولاً.','notice','teacherSignupMessage');
+  let session=null;const created=await client.auth.signUp({email,password,options:{data:{full_name:name}}});
+  if(!created.error)session=created.data.session;
+  else{const login=await client.auth.signInWithPassword({email,password});if(login.error)throw Error('إذا كان الحساب جديدًا، أكّد البريد الإلكتروني أولًا ثم أعد إرسال الطلب. '+login.error.message);session=login.data.session}
+  if(!session)throw Error('تم إنشاء الحساب. أكّد البريد الإلكتروني، ثم أعد إدخال بياناتك واضغط إرسال الطلب مرة أخرى.');
+  const {error:appError}=await client.rpc('submit_teacher_application',{p_phone:$('teacherSignupPhone').value.trim(),p_governorate:governorate,p_subject_id:subject,p_institution:$('teacherSignupInstitution').value.trim(),p_experience_years:Number($('teacherSignupExperience').value)||0,p_message:$('teacherSignupMessage').value.trim()});
+  if(appError)throw appError;
+  await client.auth.signOut({scope:'local'});currentUser=null;profile=null;
+  msg('تم استلام طلبك بنجاح. سيظل الحساب غير قادر على دخول لوحة المعلم حتى يراجع المدير الطلب ويعتمده.','notice','teacherSignupMessage');
   $('teacherSignupPassword').value='';$('teacherSignupConfirm').value='';
- }catch(error){msg(error.message||'تعذر إنشاء الحساب.','error','teacherSignupMessage')}
- finally{authTransition=false;button.disabled=false;button.textContent='إنشاء الحساب'}
+ }catch(error){msg(error.message||'تعذر إرسال طلب المعلم.','error','teacherSignupMessage')}
+ finally{authTransition=false;button.disabled=false;button.textContent='إنشاء الحساب وإرسال الطلب'}
 }
 async function submitAdminLogin(){const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password)return msg('أدخل البريد الإلكتروني وكلمة المرور.','error','adminMessage');authTransition=true;try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user)throw Error('تعذر تسجيل الدخول.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الدخول.','error','adminMessage')}finally{authTransition=false}}
 async function logout(){clearInterval(timerHandle);await client.auth.signOut();currentUser=null;profile=null;showAuth()}
