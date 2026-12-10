@@ -31,13 +31,16 @@
  }
  const button=document.getElementById("pwaInstallBtn");
  let deferredPrompt=null;
+ const hideInstallButton=()=>{const current=document.getElementById("pwaInstallBtn");if(current)current.remove();};
+ window.addEventListener("appinstalled",()=>{deferredPrompt=null;hideInstallButton();});
+ if(standalone())hideInstallButton();
  const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
  if(button){
-  if(standalone()){button.textContent="المنصة مثبتة";button.disabled=true;}
+  if(standalone()){button.remove();}
   window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredPrompt=event;button.textContent="تنزيل المنصة على الجهاز";});
   button.addEventListener("click",async()=>{
    if(deferredPrompt){
-    try{await deferredPrompt.prompt();const choice=await deferredPrompt.userChoice;if(choice.outcome==="accepted"){button.textContent="تم طلب التثبيت";button.disabled=true;}deferredPrompt=null;}
+    try{await deferredPrompt.prompt();const choice=await deferredPrompt.userChoice;if(choice.outcome==="accepted"){button.textContent="جارٍ إكمال التثبيت…";button.disabled=true;}deferredPrompt=null;}
     catch(_){button.textContent="طريقة تثبيت المنصة";}
     return;
    }
