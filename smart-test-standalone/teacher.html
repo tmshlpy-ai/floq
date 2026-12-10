@@ -202,7 +202,7 @@ const SMART_TEST_PENDING_TEACHER_APPLICATION_KEY='smart_test_pending_teacher_app
 function smartTestReadPendingTeacherApplication(){try{return JSON.parse(localStorage.getItem(SMART_TEST_PENDING_TEACHER_APPLICATION_KEY)||'null')}catch(_){return null}}
 function smartTestShowTeacherApplicationStatus(messageText){showAuth();$('admin-login')?.classList.add('hidden');$('teacher-signup')?.classList.remove('hidden');msg(messageText,'notice','teacherSignupMessage')}
 async function smartTestCompletePendingTeacherApplication(session){
- const pending=smartTestReadPendingTeacherApplication();
+ const pending=session?.user?.user_metadata?.smart_test_teacher_application||smartTestReadPendingTeacherApplication();
  if(!pending||!session?.user?.id)return false;
  const signedInEmail=String(session.user.email||'').trim().toLowerCase();
  if(!signedInEmail||signedInEmail!==String(pending.email||'').trim().toLowerCase())return false;
@@ -214,6 +214,8 @@ async function smartTestCompletePendingTeacherApplication(session){
   const existing=await client.from('teacher_applications').select('id,status').eq('user_id',session.user.id).maybeSingle();
   if(existing.error||!existing.data||!['pending','approved'].includes(existing.data.status))throw error;
  }
+ const metadataClear=await client.auth.updateUser({data:{smart_test_teacher_application:null}});
+ if(metadataClear.error)throw metadataClear.error;
  localStorage.removeItem(SMART_TEST_PENDING_TEACHER_APPLICATION_KEY);
  const signedOut=await client.auth.signOut({scope:'local'});
  if(signedOut.error)throw signedOut.error;
@@ -232,12 +234,11 @@ async function submitTeacherSignup(event){
  const button=$('teacherSignupName').closest('form').querySelector('button[type="submit"]');
  button.disabled=true;button.textContent='جارٍ إنشاء الحساب وإرسال الطلب...';authTransition=true;
  try{
-  const redirectUrl=new URL(window.location.href);redirectUrl.hash='';redirectUrl.searchParams.set('completeTeacherApplication','1');
-  const created=await client.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:redirectUrl.toString()}});
+  const created=await client.auth.signUp({email,password,options:{data:{full_name:name,smart_test_teacher_application:pending}}});
   let session=created.data?.session||null;
   if(created.error||!session){
    const login=await client.auth.signInWithPassword({email,password});
-   if(!login.error)session=login.data.session;
+   if(!login.error){session=login.data.session;const metadataUpdate=await client.auth.updateUser({data:{smart_test_teacher_application:pending}});if(metadataUpdate.error)throw metadataUpdate.error}
    else if(/email not confirmed/i.test(login.error.message||'')||(!created.error&&!session)){
     $('teacherSignupPassword').value='';$('teacherSignupConfirm').value='';
     msg('تم إنشاء الحساب أو التعرف عليه. افتح رسالة تأكيد البريد واضغط رابط التأكيد، ثم ارجع إلى بوابة المعلم وسجّل الدخول بالبريد نفسه؛ سيُرسل طلبك تلقائيًا دون إعادة كتابة البيانات.','notice','teacherSignupMessage');
