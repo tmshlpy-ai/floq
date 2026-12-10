@@ -120,7 +120,7 @@ export default function AcademicOperationsPage(){
     <label>الطالب</label><select className="field" value={enrollStudentId} onChange={e=>setEnrollStudentId(e.target.value)}><option value="">اختر الطالب</option>{students.map(s=><option key={s.id} value={s.id}>{s.full_name}</option>)}</select>
     <button className="btn full" disabled={busy} onClick={()=>void addEnrollment()}>حفظ التسجيل</button>
     <div className="admin-workspace-list">{enrollments.slice(0,8).map(e=><div className="admin-workspace-row" key={e.id}><span><b>{e.student?.full_name??"طالب"}</b><small>{e.course?.title??"مقرر"} · {e.status}</small></span><select className="field compact" value={e.status} onChange={x=>void updateEnrollment(e.id,x.target.value)}><option value="active">نشط</option><option value="paused">متوقف مؤقتًا</option><option value="completed">مكتمل</option><option value="withdrawn">منسحب</option></select></div>)}</div>
-   </article>
+   </article>}
    <article className="panel admin-workspace-card"><div className="admin-workspace-heading"><span>02</span><div><h2>مرفقات الدروس</h2><p>روابط فيديو وملفات ومستندات ومصادر مرتبطة بالدرس.</p></div></div>
     <label>الدرس</label><select className="field" value={lessonId} onChange={e=>setLessonId(e.target.value)}><option value="">اختر الدرس</option>{lessons.map(l=><option key={l.id} value={l.id}>{l.title}</option>)}</select>
     <label>اسم المرفق</label><input className="field" value={attachmentTitle} onChange={e=>setAttachmentTitle(e.target.value)} placeholder="مثال: شرح الدرس أو ورقة العمل"/>
