@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /student
+Disallow: /teacher
+Disallow: /admin
+
+Sitemap: https://smart-test-platform.vercel.app/sitemap.xml
