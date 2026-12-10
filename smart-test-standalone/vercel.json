@@ -1,16 +1,12 @@
 {
   "rewrites": [
     {
-      "source": "/",
-      "destination": "/home.html"
-    },
-    {
       "source": "/student",
-      "destination": "/index.html"
+      "destination": "/student.html"
     },
     {
       "source": "/student/",
-      "destination": "/index.html"
+      "destination": "/student.html"
     },
     {
       "source": "/teacher",
