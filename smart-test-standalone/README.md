@@ -1,18 +1,47 @@
-# SMART TEST — isolated standalone source
+# SMART TEST — النسخة المستقلة
 
-This directory isolates the latest recovered SMART TEST student and administration portals from the FLOQ application in the same repository.
+هذا المجلد يحتوي على بوابات Smart Test المعزولة عن تطبيق FLOQ الموجود في جذر المستودع. جميع صفحات هذا المجلد تتصل بمشروع Smart Test الأصلي فقط:
+`pgaxtparyylxouvieyci`.
 
-- Student entry: `/index.html` (also rewritten from `/student`).
-- Teacher/admin entry: `/teacher.html` (also rewritten from `/teacher`).
-- Student source recovered from the Dec 9, 2026 Library version `student.html`.
-- Admin source recovered from the Dec 9, 2026 Library version `admin-restored.html`.
-- Supabase project used by both historical portals: `pgaxtparyylxouvieyci`.
+## روابط ومسارات البوابات
+- الصفحة الرئيسية العامة: `/` → `home.html`
+- الطالب: `/student/` → `index.html`
+- المعلم: `/teacher/` → `teacher.html`
+- الإدارة: `/admin/` → `admin.html` (للمدير فقط، ولا يظهر رابطها في الصفحة العامة)
 
-## Safety status
+## حدود الأدوار
+- بوابة الطالب تقبل جلسة طالب مجهولة من نوع Supabase anonymous فقط.
+- بوابة المعلم تقبل حسابًا يحمل الدور `teacher` فقط. إنشاء حساب المعلم لا يمنح الصلاحية تلقائيًا؛ اعتماد المدير مطلوب.
+- بوابة الإدارة تقبل الدور `admin` فقط.
+- صفحة المعلم والإدارة تضيفان `noindex,nofollow,noarchive`.
+- تم فصل مفاتيح تخزين الجلسات: الطالب `smart-test-student-auth-v1`، المعلم `smart-test-teacher-auth-v1`، والإدارة تحتفظ بمفتاح Supabase القديم لتجنب فقد جلسة المدير الحالية.
+- عند أول فتح بعد التحديث، تحاول بوابة الطالب نقل جلسة الطالب المجهولة القديمة إلى مفتاح الطالب الجديد، بعد التحقق من دور الحساب.
 
-This is an isolated source snapshot, not a verified production release. It still connects to the existing SMART TEST production Supabase project. Do not point a public production domain at it until schema compatibility, authentication, RLS, teacher/admin access, student exam submission, and all original production routes have been verified. No production database migrations or user-data changes are included here.
+## PWA والاتصال الضعيف
+- `manifest.webmanifest` و`icon.svg` يعرّفان التطبيق القابل للتثبيت.
+- `pwa.js` يعرض تعليمات التثبيت، حالة الاتصال، ورسائل عربية لأخطاء شائعة.
+- `sw.js` يخزن صفحات الواجهة العامة/الطالب/المعلم والملفات الثابتة فقط، ولا يخزن صفحة الإدارة أو استجابات Supabase.
+- `offline.html` يوضح أن بدء اختبار جديد أو ضمان حفظ الإجابات والمزامنة غير متاح دون اتصال.
+- هذا إصدار **offline shell** فقط، وليس نظام امتحانات offline-first. مزامنة إجابات الامتحان بعد عودة الشبكة ما زالت تتطلب تصميمًا واختبارات خاصة لمنع فقد الإجابات أو تكرار التسليم.
 
-The Vercel Git integration available to the current Vercel team does not include the `tmshlpy-ai` GitHub namespace. A Git-linked Vercel project creation attempt was rejected by Vercel with `repo_no_access`. This branch is not deployed automatically. Keep it separate from `main` until CI and manual acceptance checks pass.
+## بيانات الإنتاج والسلامة
+- قاعدة Smart Test الأصلية: `pgaxtparyylxouvieyci`.
+- لا تستخدم قاعدة FLOQ `oeurmdrvohdnhmsemgll` لبيانات Smart Test.
+- لا تُشغّل migrations أو تغييرات RLS على الإنتاج قبل نسخة احتياطية كاملة قابلة للاستعادة ومراجعة أثر.
+- لا تحذف أو تعيد ترميز طلاب أو اختبارات أو محاولات أو درجات.
+- لا تُنشئ مفاتيح إجابة للأسئلة التي لا تملك مفتاحًا دون مصدر معتمد.
+- لا توجد حتى الآن نسخة احتياطية كاملة موثقة قابلة للاستعادة؛ لذلك لم تُنفذ تغييرات مخطط قاعدة البيانات في هذه الدفعة.
 
+## النشر
+المستودع المتصل بمشروع Vercel الحالي هو `tmshlpy-ai/floq` والفرع الجاري تطويره:
+`smart-test-standalone-release-candidate`.
 
-Static JavaScript parsing and route configuration are checked by `.github/workflows/smart-test-standalone-verify.yml`.
+تم استعادة الوصول إلى فريق Vercel `anasiii` ومشروع `smart-test-platform`. لا يعني ذلك أن النسخة الحالية أصبحت Production؛ كل تحديث يُفحص على Preview أولًا، ولا يتم الترويج إلى رابط الإنتاج إلا بعد نجاح اختبارات القبول والتأكد من توافق قاعدة البيانات.
+
+تطبيق Next.js الموجود في جذر المستودع ليس مصدر النشر لهذه النسخة؛ بعض ملفات الجذر وملفات migrations مرتبطة بتصميم FLOQ، ولا يجوز تبديل جذر مشروع Vercel إليها أو تشغيل تلك migrations على قاعدة Smart Test دون مواءمة مستقلة.
+
+## التحقق
+شغّل:
+`node scripts/verify-smart-test-standalone.mjs`
+
+ويفحص ذلك parsing لسكريبتات HTML، أزرار inline، مسارات Vercel، فصل الأدوار، مفاتيح الجلسات، وملفات PWA. هذا فحص ثابت وليس بديلًا عن اختبار متصفح حقيقي أو حسابات اختبار فعلية.
