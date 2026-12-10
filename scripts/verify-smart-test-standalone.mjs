@@ -91,7 +91,7 @@ const assertions = [
   ["teacher portal is marked non-indexable", teacher.includes("r.content='noindex,nofollow,noarchive'")],
   ["admin portal is restricted to administrator role", admin.includes("if(ADMIN_MODE&&p.role!=='admin')")],
   ["admin portal preserves the existing administrator auth key", admin.includes("storageKey:'sb-pgaxtparyylxouvieyci-auth-token'")],
-  ["admin portal hides teacher self-registration", admin.includes('#teacher-signup,[onclick="openTeacherSignup()"]{display:none!important}')],
+  ["admin portal removes teacher self-registration", !admin.includes('id="teacher-signup"') && !admin.includes('onclick="openTeacherSignup()"')],
   ["admin portal is marked non-indexable", admin.includes("r.content='noindex,nofollow,noarchive'")],
   ["teacher and admin portals have independent routes", rewrites.get("/teacher")==="/teacher.html" && rewrites.get("/admin")==="/admin.html"],
   ["all portals have a home return link", student.includes("smartTestHomeReturn") && teacher.includes('href="/"') && admin.includes('href="/"')],
