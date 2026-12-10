@@ -60,6 +60,7 @@ function readStoredZipEntries(buffer) {
   assert.ok(await teacherHome.isVisible(), "teacher home-return control should be visible");
   assert.equal(await teacherHome.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(71, 124, 120)");
   assert.equal((await page.locator('#admin-login button[onclick="submitAdminLogin()"]').textContent()).trim(), "دخول المعلم");
+  await page.evaluate(() => { attempts = [{ status: "submitted", score: 8, manual_score: 1, max_score: 10, exams: { title: "اختبار تجريبي", grade: 4 }, profiles: { full_name: "طالب تجريبي" }, student_id: "demo", submitted_at: "2026-12-10T00:00:00Z" }]; });
   const [xlsxDownload] = await Promise.all([page.waitForEvent("download"), page.evaluate(() => window.downloadResultsXLSX())]);
   assert.equal(xlsxDownload.suggestedFilename(), "smart-test-results-ar.xlsx");
   const xlsxPath = await xlsxDownload.path();
@@ -68,7 +69,10 @@ function readStoredZipEntries(buffer) {
   const xlsxEntries = readStoredZipEntries(xlsxBuffer);
   assert.ok(xlsxEntries.has("[Content_Types].xml"));
   assert.ok(xlsxEntries.has("xl/workbook.xml"));
-  assert.ok(xlsxEntries.get("xl/worksheets/sheet1.xml").includes("الاختبار"));
+  const xlsxSheet = xlsxEntries.get("xl/worksheets/sheet1.xml");
+  assert.ok(xlsxSheet.includes("الاختبار"));
+  assert.ok(xlsxSheet.includes("اختبار تجريبي") && xlsxSheet.includes("طالب تجريبي"), "XLSX must contain Arabic attempt data");
+  assert.ok(xlsxSheet.includes("<v>9</v>") && xlsxSheet.includes("<v>10</v>") && xlsxSheet.includes("<v>90</v>"), "XLSX must preserve numeric scores and percentage");
 
   await page.goto(base + "/admin/", { waitUntil: "domcontentloaded" });
   const adminHome = page.locator(".smart-admin-home");
