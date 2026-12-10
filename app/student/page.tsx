@@ -47,6 +47,8 @@ type Attempt = {
   max_score: number | null;
   status: string;
   submitted_at: string | null;
+  results_published?: boolean;
+  allow_answer_review?: boolean;
   exams: { title: string; duration_minutes: number | null; ends_at: string | null } | null;
 };
 
