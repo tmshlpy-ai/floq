@@ -417,7 +417,7 @@ async function enterApp(user){
  }
 }
 
-initialize();
+// Boot is deferred until all portal overrides are loaded.
 </script>
 
 <style id="smart-test-vertical-cards">
@@ -947,4 +947,6 @@ async function startExam(id){
 async function smartTestRecordStudentLogin(){if(!profile||profile.role!=='student'||!currentUser)return;const {error}=await client.from('profile_login_events').insert({user_id:currentUser.id,event_type:'login',device_info:{portal:'student'}});if(error)console.warn('تعذر تسجيل دخول الطالب:',error.message)}
 const smartTestEnterAppBeforeLogin=enterApp;
 enterApp=async function(user){const result=await smartTestEnterAppBeforeLogin.apply(this,arguments);if(profile?.role==='student'){try{localStorage.setItem('smart_test_student_registered_v1',user.id);smartTestRegistrationDeviceToken()}catch(_){}await smartTestRecordStudentLogin()}return result};
+
+initialize();
 </script>
