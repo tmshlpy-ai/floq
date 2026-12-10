@@ -377,7 +377,12 @@ async function submitAuth(){
     await enterApp(restored.data.session.user);
     if(profile?.role==='student')return;
    }
-   throw Error('هذا الطالب مسجل بالفعل على هذا الجهاز. لم ننشئ حسابًا مكررًا حفاظًا على النتائج السابقة. حدّث الصفحة لمحاولة استعادة الجلسة، وإذا استمر التعذر اطلب من الإدارة استعادة الحساب.');
+  }
+  if(savedId){
+   localStorage.removeItem('smart_test_student_registered_v1');
+   localStorage.removeItem('smart_test_student_registered_name_v1');
+   localStorage.setItem('smart_test_student_registration_device_v1',smartTestNewRegistrationToken());
+   msg('تعذرت استعادة الجلسة القديمة؛ جاري إنشاء جلسة دخول جديدة للطالب.','notice');
   }
   const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade,registration_device_token:smartTestRegistrationDeviceToken()}}});
   if(error)throw error;
@@ -389,7 +394,7 @@ async function submitAuth(){
  }catch(e){
   const detail=String(e?.message||e||'');
   if(/duplicate key|profiles_student_registration_device|Database error saving new user|registration_device_token/i.test(detail)){
-   msg('هذا الطالب مسجل بالفعل على هذا الجهاز. لم ننشئ حسابًا مكررًا حفاظًا على النتائج السابقة. حدّث الصفحة لاستعادة الجلسة، وإذا استمر التعذر اطلب من الإدارة استعادة الحساب.','error');
+   msg('تعذر إنشاء حساب الطالب بسبب تسجيل سابق على هذا الجهاز. حدّث الصفحة وحاول مرة أخرى، وإذا استمرت المشكلة اطلب استعادة الحساب من الإدارة.','error');
   }else msg(detail||'تعذر تسجيل الطالب. حاول مرة أخرى.','error');
  }finally{authTransition=false;$('authSubmit').disabled=false}
 }
