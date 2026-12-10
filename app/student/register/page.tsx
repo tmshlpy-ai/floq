@@ -204,6 +204,7 @@ export default function StudentRegistrationPage() {
     }
     if (passwordCheckUnavailable) setMessage("تعذر الوصول إلى فحص كلمات المرور المسربة؛ سنكمل مع اشتراط كلمة مرور قوية وفريدة.");
     const metadata = {
+      full_name: name.trim(),
       display_name: name.trim(),
       gender,
       education_track: track,
