@@ -47,7 +47,8 @@ function getStudentDeviceToken(userId: string): string | null {
     }
     return token;
   } catch {
-    return null;
+    // Database-side per-student limits remain enforced if browser storage is unavailable.
+    return "student:" + userId;
   }
 }
 
