@@ -242,6 +242,52 @@ export default function StudentRegistrationPage() {
     }
   }
 
+  async function continueWithGoogle() {
+    if (step !== 5) {
+      const error = validateStep();
+      if (error) { setMessage(error); return; }
+    }
+    if (!name.trim() || !gender || !track) {
+      setMessage("أكمل الاسم والنوع ونوع الدراسة قبل المتابعة بحساب Google.");
+      return;
+    }
+    if (track === "school" && (!governorate || !schoolType || !schoolName.trim() || !gradeId)) {
+      setMessage("أكمل بيانات المدرسة والصف أولًا.");
+      return;
+    }
+    if (track === "university" && (!universityId || !facultyId)) {
+      setMessage("اختر الجامعة والكلية أولًا.");
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    const metadata = {
+      full_name: name.trim(), display_name: name.trim(), gender, education_track: track,
+      university_id: track === "university" ? universityId : null,
+      faculty_id: track === "university" ? facultyId : null,
+      academic_year: track === "university" ? 1 : null,
+      division: track === "university" ? division.trim() : null,
+      student_number: studentNumber.trim() || null,
+      school_name: track === "school" ? schoolName.trim() : null,
+      school_type: track === "school" ? schoolType : null,
+      governorate: track === "school" ? governorate : (selectedUniversity?.governorate ?? null),
+      educational_directorate: track === "school" ? (directorate.trim() || null) : null,
+      grade_id: track === "school" ? gradeId : null,
+    };
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/student/`,
+        data: metadata,
+        queryParams: { access_type: "offline", prompt: "select_account" },
+      },
+    });
+    if (error) {
+      setBusy(false);
+      setMessage("تعذر بدء التسجيل بحساب Google: " + error.message);
+    }
+  }
+
   const titles = ["اسمك","النوع","نوع الدراسة","المؤسسة التعليمية","بيانات الدراسة","بيانات الحساب"];
   const progress = ((step + 1) / titles.length) * 100;
 
@@ -336,6 +382,9 @@ export default function StudentRegistrationPage() {
             <label htmlFor="reg-password">كلمة المرور</label>
             <input id="reg-password" className="field" type="password" maxLength={128} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="8 أحرف على الأقل" />
             <p className="password-hint">يجب أن تحتوي على حرف صغير وحرف كبير ورقم ورمز خاص.</p>
+            <div className="registration-google-divider"><span>أو</span></div>
+            <button type="button" className="btn btn-light full" disabled={busy} onClick={() => void continueWithGoogle()}>المتابعة باستخدام حساب Google</button>
+            <p className="tiny">يمكنك إنشاء حسابك ببريد إلكتروني وكلمة مرور، أو المتابعة بحساب Google. لا تحتاج إلى كلمة مرور جديدة عند اختيار Google.</p>
             <p className="tiny">قبل إنشاء الحساب نفحص كلمة المرور عبر خدمة Have I Been Pwned بطريقة تحافظ على الخصوصية: يُرسل أول 5 أحرف من بصمة SHA-1 فقط، ولا تُرسل كلمة المرور أو بصمتها الكاملة. إذا تعذر الفحص فلن نكمل التسجيل حتى نعيد المحاولة.</p>
             <div className="registration-summary">
               <strong>مراجعة بياناتك</strong>
