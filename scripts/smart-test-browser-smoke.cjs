@@ -117,12 +117,13 @@ function readStoredZipEntries(buffer) {
   await page.goto(base + "/student/", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), { timeout: 10000 });
   const worker = await page.evaluate(async () => {
-    const cache = await caches.open("smart-test-shell-v3");
+    const cache = await caches.open("smart-test-shell-v4");
     const keys = await cache.keys();
     return {
       controlled: Boolean(navigator.serviceWorker.controller),
       cachedStudent: keys.some(request => new URL(request.url).pathname === "/student/"),
       cachedTeacher: keys.some(request => new URL(request.url).pathname === "/teacher/"),
+      cachedParent: keys.some(request => new URL(request.url).pathname === "/parent/"),
       cachedAdmin: keys.some(request => new URL(request.url).pathname === "/admin/"),
       cachedSupabase: keys.some(request => new URL(request.url).hostname === "cdn.jsdelivr.net" && new URL(request.url).pathname.includes("@supabase/supabase-js"))
     };
@@ -130,6 +131,7 @@ function readStoredZipEntries(buffer) {
   assert.ok(worker.controlled, "service worker did not control the app");
   assert.ok(worker.cachedStudent, "student portal shell was not cached");
   assert.ok(worker.cachedTeacher, "teacher portal shell was not cached");
+  assert.ok(worker.cachedParent, "parent portal shell was not cached");
   assert.equal(worker.cachedAdmin, false, "admin portal must not be cached");
   if (worker.cachedSupabase) console.log("PASS Supabase CDN response cached by the service worker");
   else console.warn("WARN Supabase CDN cache not verified: external CDN did not return a cacheable response in this runner");
@@ -140,6 +142,8 @@ function readStoredZipEntries(buffer) {
   assert.ok((await page.locator("body").innerText()).includes("تسجيل الطالب"));
   await page.goto(base + "/admin/", { waitUntil: "domcontentloaded" });
   assert.equal(await page.title(), "أنت غير متصل — SMART TEST", "admin route must fall back to the safe offline page");
+  await page.goto(base + "/parent/", { waitUntil: "domcontentloaded" });
+  assert.equal(await page.title(), "بوابة ولي الأمر | SMART TEST", "parent portal shell should remain available offline");
   await context.setOffline(false);
 
   for (const viewport of [{ width: 360, height: 800 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1366, height: 768 }]) {
