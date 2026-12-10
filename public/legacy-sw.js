@@ -1,6 +1,6 @@
 const CACHE="smart-test-shell-v4";
 const SUPABASE_SCRIPT="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js";
-const SHELL=["./","./student.html","./teacher.html","./parent.html","./offline.html","./manifest.webmanifest","./icon.svg","./pwa.js"];
+const SHELL=["./","./student.html","./teacher.html","./parent.html","./offline.html","./legacy-manifest.webmanifest","./icon.svg","./pwa.js"];
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
@@ -32,7 +32,7 @@ self.addEventListener("fetch",event=>{
   event.respondWith(fetch(request).then(response=>{
    if(!response.ok)throw new Error("HTTP");
    const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(request,copy)));return response;
-  }).catch(async()=>await caches.match(request)||await caches.match("/offline.html")));
+  }).catch(async()=>await caches.match(request)||await caches.match("./offline.html")));
   return;
  }
  if(/\/(?:_next|assets)\//.test(url.pathname)||/\.(?:css|js|svg|png|woff2?)$/.test(url.pathname)){
