@@ -12,7 +12,7 @@ const { chromium } = require("playwright");
 
   const base = "http://127.0.0.1:4173";
   const routes = [
-    { path: "/", title: "SMART TEST | اختبر بذكاء — المنصة التعليمية", text: "كل مستخدم له مساحة مستقلة" },
+    { path: "/", title: "SMART TEST (Smart MS) | سمارت تيست - اختبر بذكاء", text: "كل مستخدم له مساحة مستقلة" },
     { path: "/student/", title: "اختبر بذكاء | بوابة الطالب - SMART TEST", text: "تسجيل الطالب" },
     { path: "/teacher/", title: "بوابة المعلم | اختبر بذكاء SMART TEST", text: "دخول المعلم" },
     { path: "/admin/", title: "لوحة الإدارة | اختبر بذكاء SMART TEST", text: "دخول المدير" }
@@ -35,11 +35,14 @@ const { chromium } = require("playwright");
   }
 
   await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+  assert.ok(await page.locator(".public-exam").count() >= 20, "public homepage should show the published exam catalogue");
   assert.equal(await page.locator('a[href="/student/"]').count(), 3);
   assert.equal(await page.locator('a[href="/teacher/"]').count(), 3);
   assert.equal(await page.locator('a[href="/admin/"]').count(), 0);
   await page.goto(base + "/student/", { waitUntil: "domcontentloaded" });
   assert.equal(await page.locator("#pwaInstallBtn").count(), 1);
+  await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+  assert.equal(await page.locator("#pwaInstallBtn").count(), 0, "install button should disappear after appinstalled");
   const manifest = await page.evaluate(async () => (await (await fetch("/manifest.webmanifest")).json()));
   assert.equal(manifest.start_url, "/student/");
   assert.equal(manifest.display, "standalone");
