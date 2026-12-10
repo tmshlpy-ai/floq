@@ -154,7 +154,7 @@ export default function StudentRegistrationPage() {
       gender,
       education_track: track,
       university_id: track === "university" ? universityId : null,
-      faculty_id: track === "university" ? facultyId : null,
+      faculty_id: track === "university" && facultyId ? facultyId : null,
       academic_year: track === "university" ? "1" : null,
       division: track === "university" ? division.trim() : null,
       student_number: studentNumber.trim() || null,
@@ -175,7 +175,7 @@ export default function StudentRegistrationPage() {
     if (step === 1 && !gender) return "اختر النوع للمتابعة.";
     if (step === 2 && !track) return "اختر نوع دراستك.";
     if (step === 3) {
-      if (track === "university" && (!universityId || !facultyId)) return "اختر الجامعة والكلية.";
+      if (track === "university" && !universityId) return "اختر الجامعة للمتابعة.";
       if (track === "school" && (!governorate || !schoolType || schoolName.trim().length < 2)) return "أكمل المحافظة ونوع المدرسة واسم المدرسة.";
     }
     if (step === 4 && track === "school" && !gradeId) return "اختر الصف الدراسي.";
@@ -270,8 +270,8 @@ export default function StudentRegistrationPage() {
       setMessage("أكمل بيانات المدرسة والصف أولًا.");
       return;
     }
-    if (track === "university" && (!universityId || !facultyId)) {
-      setMessage("اختر الجامعة والكلية أولًا.");
+    if (track === "university" && !universityId) {
+      setMessage("اختر الجامعة أولًا. اختيار الكلية اختياري حاليًا.");
       return;
     }
     const metadata = buildRegistrationMetadata();
@@ -346,13 +346,14 @@ export default function StudentRegistrationPage() {
               <option value="">اختر الجامعة</option>
               {visibleUniversities.map((item) => <option key={item.id} value={item.id}>{item.university} — {item.governorate}</option>)}
             </select>
-            <label htmlFor="reg-faculty">الكلية / الفرع</label>
+            <label htmlFor="reg-faculty">الكلية / الفرع (اختياري)</label>
             <select id="reg-faculty" className="field" value={facultyId} onChange={(event) => setFacultyId(event.target.value)} disabled={!universityId}>
-              <option value="">اختر الكلية</option>
+              <option value="">يمكنك اختيارها لاحقًا</option>
               {visibleFaculties.filter((item) => item.university_id === universityId).map((item) => <option key={item.id} value={item.id}>{item.faculty_name}{item.branch ? " — " + item.branch : ""}</option>)}
             </select>
             {loadingCatalog && <p className="muted">جارٍ تحميل دليل الجامعات والكليات...</p>}
-            {!loadingCatalog && visibleUniversities.length === 0 && <p className="registration-note">دليل كليات علوم الرياضة قيد التحديث. يمكنك المحاولة لاحقًا أو إبلاغ الإدارة.</p>}
+            {!loadingCatalog && visibleUniversities.length === 0 && <p className="registration-note">دليل الجامعات قيد التحديث. أعد تحميل الصفحة لاحقًا.</p>}
+            {!loadingCatalog && universityId && !visibleFaculties.some((item) => item.university_id === universityId) && <p className="registration-note">يمكنك إكمال التسجيل الآن دون تحديد الكلية؛ ستتمكن من إضافتها لاحقًا بعد استكمال دليل الكليات.</p>}
           </div>}
 
           {step === 3 && track === "school" && <div className="registration-step">
