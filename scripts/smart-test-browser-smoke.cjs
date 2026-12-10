@@ -108,7 +108,7 @@ function readStoredZipEntries(buffer) {
   assert.ok(adminSource.includes("اعتماد المعلم") && adminSource.includes("رفض الطلب"), "admin dashboard must provide approve/reject actions");
   await page.goto(base + "/admin/", { waitUntil: "domcontentloaded" });
   assert.equal(await page.locator("#teacher-signup").count(), 0, "teacher application form must not be mixed into the admin portal");
-  await page.evaluate(() => { profile = { role: "admin" }; currentUser = { id: "ci-admin" }; exams = []; attempts = []; ensureAdminView(); renderAdmin(); });
+  await page.evaluate(() => { profile = { role: "admin" }; currentUser = { id: "ci-admin" }; exams = []; attempts = []; ensureAdminView(); showView("admin"); renderAdmin(); });
   await page.locator("#teacherApplicationsPanel").waitFor();
   await page.waitForFunction(() => (document.querySelector("#teacherApplicationsList")?.textContent || "").includes("لا توجد طلبات معلمين معلقة"));
   assert.ok((await page.locator("#teacherApplicationsPanel").innerText()).includes("طلبات انضمام المعلمين"), "admin dashboard must visibly show the teacher approval queue");
