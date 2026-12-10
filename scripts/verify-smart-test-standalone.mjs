@@ -129,6 +129,7 @@ const assertions = [
   ["PWA service worker avoids caching admin routes", swSource.includes("/admin(?:\\/|$)")],
   ["PWA service worker caches the Supabase browser client for offline reload", swSource.includes("SUPABASE_SCRIPT") && swSource.includes("cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0")],
   ["PWA installation does not wait on a remote CDN", !swSource.includes("await fetch(SUPABASE_SCRIPT)")],
+  ["PWA shell cache version is refreshed for installed clients", swSource.includes("smart-test-shell-v3")],
   ["offline fallback explains local drafts and server submission limits", offlineSource.includes("مسودة الإجابات على هذا الجهاز") && offlineSource.includes("الخادم استلم الإجابات")],
   ["Arabic error helper covers network, permission, and expired-session failures", ["تعذر الاتصال بالخادم","ليست لديك صلاحية","انتهت جلسة الدخول"].every((text)=>pwaSource.includes(text))],
   ["authentication errors are translated before the student login form displays them", pwaSource.includes("originalShowAuth(arabicError(message))")],
