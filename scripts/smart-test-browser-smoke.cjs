@@ -58,7 +58,7 @@ let browser;
   await page.goto(base + "/student/", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), { timeout: 10000 });
   const worker = await page.evaluate(async () => {
-    const cache = await caches.open("smart-test-shell-v2");
+    const cache = await caches.open("smart-test-shell-v3");
     const keys = await cache.keys();
     return {
       controlled: Boolean(navigator.serviceWorker.controller),
