@@ -118,6 +118,7 @@ const assertions = [
   ["PWA installation does not wait on a remote CDN", !swSource.includes("await fetch(SUPABASE_SCRIPT)")],
   ["offline fallback explains local drafts and server submission limits", offlineSource.includes("مسودة الإجابات على هذا الجهاز") && offlineSource.includes("الخادم استلم الإجابات")],
   ["Arabic error helper covers network, permission, and expired-session failures", ["تعذر الاتصال بالخادم","ليست لديك صلاحية","انتهت جلسة الدخول"].every((text)=>pwaSource.includes(text))],
+  ["authentication errors are translated before the student login form displays them", pwaSource.includes("originalShowAuth(arabicError(message))")],
   ["student submit has no confirmation popup", !student.includes("if(!auto&&!confirm('هل أنت متأكد من تسليم الاختبار؟'))return;")],
   ["teacher submit has no confirmation popup", !teacher.includes("if(!auto&&!confirm('هل أنت متأكد من تسليم الاختبار؟'))return;")],
   ["no privileged Supabase service-role secret is shipped to browsers", ![student,teacher,admin].some((html)=>html.includes("sb_secret_")||html.includes("service_role"))]
