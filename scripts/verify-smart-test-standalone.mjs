@@ -140,15 +140,15 @@ const assertions = [
   ["student submit has no confirmation popup", !student.includes("if(!auto&&!confirm('هل أنت متأكد من تسليم الاختبار؟'))return;")],
   ["teacher submit has no confirmation popup", !teacher.includes("if(!auto&&!confirm('هل أنت متأكد من تسليم الاختبار؟'))return;")],
   ["no privileged Supabase service-role secret is shipped to browsers", ![student,teacher,admin].some((html)=>html.includes("sb_secret_")||html.includes("service_role"))]
-];
 
-  ["student is told to sign in before opening a public exam link", student.includes("smartExamLoginGate") && student.includes("سيتم فتح الامتحان المطلوب تلقائيًا بعد الدخول")],
+["student is told to sign in before opening a public exam link", student.includes("smartExamLoginGate") && student.includes("سيتم فتح الامتحان المطلوب تلقائيًا بعد الدخول")],
   ["public exam cards route to the student portal with the selected exam id", index.includes('id="published-exams"') && index.includes("/student/?exam=")],
   ["public landing page advertises SMART TEST and Smart MS for search", index.includes("SMART TEST (Smart MS)") && index.includes("سمارت تيست") && index.includes('rel="canonical"') && index.includes('name="keywords"')],
   ["public landing page includes social search previews", index.includes('property="og:site_name"') && index.includes('name="twitter:card"')],
   ["PWA install control is removed after installation and remains hidden on later visits", pwaSource.includes('addEventListener("appinstalled"') && pwaSource.includes("smart_test_pwa_installed_v1") && pwaSource.includes("installedBefore()")],
   ["teacher home-return control follows the platform color palette", teacher.includes("smart-admin-home") && teacher.includes("background:#477c78!important")],
   ["teacher login action uses teacher-specific wording", teacher.includes("دخول المعلم") && !teacher.includes("دخول لوحة الإدارة")],
+];
 
 for (const [label, passed] of assertions) {
   if (!passed) throw new Error("Failed portal requirement: " + label);
