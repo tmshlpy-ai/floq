@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-for (const route of ["./", "resources/", "schools/", "ai/", "verify/"]) {
+for (const route of ["./", "student/", "student/register/", "teacher/", "resources/", "schools/", "ai/", "verify/"]) {
   test(`public route ${route} has no critical or serious WCAG 2.1 A/AA violations`, async ({ page }) => {
     await page.goto(route);
     await expect(page.locator("h1").first()).toBeVisible();
