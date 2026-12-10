@@ -816,23 +816,33 @@ renderAdmin=function(){smartTestOriginalRenderAdmin();renderSiteMessagesAdmin();
 </style>
 <script id="smart-test-published-lessons-v1">
 (function(){
- let lessonCourses=[],lessonLoadError='';
+ let lessonCourses=[],lessonLoadError='',lessonCacheNotice='';
  async function loadStudentLessonContent(){
-  lessonCourses=[];lessonLoadError='';
+  lessonCourses=[];lessonLoadError='';lessonCacheNotice='';
   if(!profile||profile.role!=='student'||!profile.grade)return;
+  const cacheKey='smart_test_published_lessons_v1_'+String(profile.id)+'_'+String(profile.grade);
   try{
    const {data:courses,error}=await client.from('rw_courses')
     .select('id,grade,title,subject,description')
     .eq('grade',Number(profile.grade)).eq('is_published',true).order('sort_order',{ascending:true});
    if(error)throw error;
    const courseRows=courses||[],ids=courseRows.map(course=>course.id);
-   if(!ids.length)return;
+   if(!ids.length){try{localStorage.removeItem(cacheKey)}catch(_){}return;}
    const {data:lessons,error:lessonError}=await client.from('rw_lessons')
     .select('id,course_id,title,description,content,video_url,resource_url,duration_minutes,position')
     .in('course_id',ids).eq('is_published',true).order('position',{ascending:true});
    if(lessonError)throw lessonError;
    lessonCourses=courseRows.map(course=>({...course,lessons:(lessons||[]).filter(lesson=>lesson.course_id===course.id)})).filter(course=>course.lessons.length);
+   try{localStorage.setItem(cacheKey,JSON.stringify(lessonCourses))}catch(_){}
   }catch(error){
+   try{
+    const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
+    if(Array.isArray(cached)&&cached.length){
+     lessonCourses=cached;
+     lessonCacheNotice='تعرض هذه الدروس من نسخة محفوظة على هذا الجهاز؛ ستتحدث عند عودة الاتصال.';
+     return;
+    }
+   }catch(_){}
    lessonLoadError='تعذر تحميل الدروس الآن. يمكنك متابعة الاختبارات، ثم المحاولة مرة أخرى عند استقرار الاتصال.';
    console.warn('Lesson library unavailable:',error?.message||error);
   }
@@ -844,7 +854,7 @@ renderAdmin=function(){smartTestOriginalRenderAdmin();renderSiteMessagesAdmin();
   if(!section){section=document.createElement('section');section.id='studentLessonLibrary';section.className='home-section';root.appendChild(section);}
   if(lessonLoadError){section.innerHTML='<h2>الدروس التعليمية</h2><p class="muted" role="status">'+esc(lessonLoadError)+'</p>';return;}
   if(!lessonCourses.length){section.innerHTML='';return;}
-  section.innerHTML='<div class="home-section-head"><div><h2>الدروس التعليمية</h2><p class="muted">دروس منشورة لمستواك الدراسي</p></div></div><div class="lesson-library-grid">'+lessonCourses.map(course=>'<article class="lesson-course-card"><h3>'+esc(course.title)+'</h3><div class="lesson-course-meta">'+esc(course.subject||'مادة دراسية')+' • '+course.lessons.length+' دروس</div><p>'+esc(course.description||'')+'</p>'+course.lessons.map(lesson=>'<details class="lesson-item"><summary>'+esc(lesson.title)+' <span class="muted">• '+Number(lesson.duration_minutes||0)+' دقيقة</span></summary><p>'+esc(lesson.description||'')+'</p>'+(lesson.content?'<div class="lesson-content">'+esc(lesson.content)+'</div>':'')+(/^https?:\/\//i.test(lesson.video_url||'')?'<a href="'+esc(lesson.video_url)+'" target="_blank" rel="noopener noreferrer">مشاهدة الدرس</a>':'')+(/^https?:\/\//i.test(lesson.resource_url||'')?'<a href="'+esc(lesson.resource_url)+'" target="_blank" rel="noopener noreferrer">فتح المرفق</a>':'')+'</details>').join('')+'</article>').join('')+'</div>';
+  section.innerHTML='<div class="home-section-head"><div><h2>الدروس التعليمية</h2><p class="muted">دروس منشورة لمستواك الدراسي</p></div></div>'+(lessonCacheNotice?'<p class="muted" role="status">'+esc(lessonCacheNotice)+'</p>':'')+'<div class="lesson-library-grid">'+lessonCourses.map(course=>'<article class="lesson-course-card"><h3>'+esc(course.title)+'</h3><div class="lesson-course-meta">'+esc(course.subject||'مادة دراسية')+' • '+course.lessons.length+' دروس</div><p>'+esc(course.description||'')+'</p>'+course.lessons.map(lesson=>'<details class="lesson-item"><summary>'+esc(lesson.title)+' <span class="muted">• '+Number(lesson.duration_minutes||0)+' دقيقة</span></summary><p>'+esc(lesson.description||'')+'</p>'+(lesson.content?'<div class="lesson-content">'+esc(lesson.content)+'</div>':'')+(/^https?:\/\//i.test(lesson.video_url||'')?'<a href="'+esc(lesson.video_url)+'" target="_blank" rel="noopener noreferrer">مشاهدة الدرس</a>':'')+(/^https?:\/\//i.test(lesson.resource_url||'')?'<a href="'+esc(lesson.resource_url)+'" target="_blank" rel="noopener noreferrer">فتح المرفق</a>':'')+'</details>').join('')+'</article>').join('')+'</div>';
  }
  const originalRenderHome=renderHome;
  renderHome=function(){const result=originalRenderHome.apply(this,arguments);renderStudentLessonContent();return result;};
