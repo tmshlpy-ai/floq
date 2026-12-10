@@ -39,7 +39,7 @@
   window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredPrompt=event;button.textContent="تنزيل المنصة على الجهاز";});
   button.addEventListener("click",async()=>{
    if(deferredPrompt){
-    try{await deferredPrompt.prompt();const choice=await deferredPrompt.userChoice;if(choice.outcome==="accepted"){button.textContent="جارٍ إكمال التثبيت…";button.disabled=true;}deferredPrompt=null;}
+    try{await deferredPrompt.prompt();const choice=await deferredPrompt.userChoice;if(choice.outcome==="accepted"){hideInstallButton();}deferredPrompt=null;}
     catch(_){button.textContent="طريقة تثبيت المنصة";}
     return;
    }
