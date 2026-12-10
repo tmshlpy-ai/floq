@@ -372,7 +372,7 @@ export default function StudentPage() {
           password,
           options: {
             data: { display_name: name.trim() },
-            emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/auth/callback/?portal=student&next=%2Fstudent%2F`,
+            emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/student/`,
           },
         })
       : supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -412,7 +412,7 @@ export default function StudentPage() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/auth/callback/?portal=student&next=%2Fstudent%2F`,
+        redirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/student/`,
         queryParams: { access_type: "offline", prompt: "select_account" },
       },
     });
@@ -434,7 +434,7 @@ export default function StudentPage() {
       email: normalizedEmail,
       options: {
         shouldCreateUser: false,
-        emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/auth/callback/?portal=student&next=%2Fstudent%2F`,
+        emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/student/`,
       },
     });
     setBusy(false);
