@@ -26,7 +26,7 @@ type Exam = {
       id: string;
       body: string;
       difficulty: number;
-      question_type: "multiple_choice"|"true_false"|"short_answer"|"essay"|"matching"|"fill_blank"|"ordering"|"multiple_select";
+      question_type: "multiple_choice"|"true_false"|"short_answer"|"essay"|"matching"|"fill_blank"|"ordering"|"multiple_select"|"image_based"|"audio_based";
       question_config: {left_items?:string[];right_items?:string[];blank_count?:number;order_items?:string[]};
       question_options: Array<{ id: string; body: string; sort_order: number }>;
       question_attachments: Array<{id:string;file_name:string;mime_type:string;object_path:string;file_size:number;signedUrl?:string|null}>;
