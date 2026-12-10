@@ -163,7 +163,7 @@ export default function StudentRegistrationPage() {
       governorate: track === "school" ? governorate : (selectedUniversity?.governorate ?? null),
       educational_directorate: track === "school" ? (directorate.trim() || null) : null,
       grade_id: track === "school" ? gradeId : null,
-      grade_number: track === "school" ? Math.max(1, grades.findIndex((item) => item.id === gradeId) + 1) : null,
+      grade_number: track === "school" ? (Number.isInteger(Number(gradeId)) && Number(gradeId) > 0 ? Number(gradeId) : Math.max(1, grades.findIndex((item) => String(item.id) === String(gradeId)) + 1)) : null,
       university_name: track === "university" ? (selectedUniversity?.university ?? null) : null,
       faculty_name: track === "university" ? (selectedFaculty?.faculty_name ?? null) : null,
       study_department: track === "university" ? (division.trim() || null) : null,
