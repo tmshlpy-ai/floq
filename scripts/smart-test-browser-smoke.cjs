@@ -36,8 +36,22 @@ let browser;
     assert.equal(dimensions.dir, "rtl");
   }
 
+  await page.goto(base + "/teacher/", { waitUntil: "domcontentloaded" });
+  const teacherHome = page.locator(".smart-admin-home");
+  assert.ok(await teacherHome.isVisible(), "teacher home-return control should be visible");
+  assert.equal(await teacherHome.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(71, 124, 120)");
+  assert.equal((await page.locator('#admin-login button[onclick="submitAdminLogin()"]').textContent()).trim(), "دخول المعلم");
+
+  await page.goto(base + "/admin/", { waitUntil: "domcontentloaded" });
+  const adminHome = page.locator(".smart-admin-home");
+  assert.ok(await adminHome.isVisible(), "admin home-return control should be visible");
+  assert.equal(await adminHome.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(71, 124, 120)");
+  assert.equal((await page.locator('#admin-login button[onclick="submitAdminLogin()"]').textContent()).trim(), "دخول لوحة الإدارة");
+
   await page.goto(base + "/", { waitUntil: "domcontentloaded" });
   assert.ok(await page.locator(".public-exam").count() >= 20, "public homepage should show the published exam catalogue");
+  const firstExamHref = await page.locator(".public-exam a").first().getAttribute("href");
+  assert.ok(firstExamHref && /^\\/student\\/\\?exam=/.test(firstExamHref), "public exam cards must send students through the login portal with an exam id");
   assert.equal(await page.locator('a[href="/student/"]').count(), 3);
   assert.equal(await page.locator('a[href="/teacher/"]').count(), 3);
   assert.equal(await page.locator('a[href="/admin/"]').count(), 0);
@@ -45,6 +59,8 @@ let browser;
   assert.equal(await page.locator("#pwaInstallBtn").count(), 1);
   await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
   assert.equal(await page.locator("#pwaInstallBtn").count(), 0, "install button should disappear after appinstalled");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  assert.equal(await page.locator("#pwaInstallBtn").count(), 0, "install button should remain hidden after a successful install on later visits");
   const manifest = await page.evaluate(async () => (await (await fetch("/manifest.webmanifest")).json()));
   assert.equal(manifest.start_url, "/student/");
   assert.equal(manifest.display, "standalone");
