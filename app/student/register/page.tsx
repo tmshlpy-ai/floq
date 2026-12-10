@@ -314,7 +314,7 @@ export default function StudentRegistrationPage() {
             <h1>خلّينا نجهز مساحتك التعليمية</h1>
             <p className="muted">خطوة واحدة في كل مرة. ستظهر لك بيانات المؤسسة المناسبة لاختيارك فقط.</p>
           </div>
-          <div className="registration-progress" aria-label={"الخطوة " + (step + 1) + " من " + titles.length}>
+          <div className="registration-progress" role="progressbar" aria-label="تقدم التسجيل" aria-valuemin={1} aria-valuemax={titles.length} aria-valuenow={step + 1}>
             <div className="registration-progress-fill" style={{ width: progress + "%" }} />
           </div>
           <div className="registration-step-meta"><span>الخطوة {step + 1} من {titles.length}</span><strong>{titles[step]}</strong></div>
