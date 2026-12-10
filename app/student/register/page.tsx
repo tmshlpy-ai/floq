@@ -203,26 +203,11 @@ export default function StudentRegistrationPage() {
       passwordCheckUnavailable = true;
     }
     if (passwordCheckUnavailable) setMessage("تعذر الوصول إلى فحص كلمات المرور المسربة؛ سنكمل مع اشتراط كلمة مرور قوية وفريدة.");
-    const metadata = {
-      full_name: name.trim(),
-      display_name: name.trim(),
-      gender,
-      education_track: track,
-      university_id: track === "university" ? universityId : null,
-      faculty_id: track === "university" ? facultyId : null,
-      academic_year: track === "university" ? 1 : null,
-      division: track === "university" ? division.trim() : null,
-      student_number: studentNumber.trim() || null,
-      school_name: track === "school" ? schoolName.trim() : null,
-      school_type: track === "school" ? schoolType : null,
-      governorate: track === "school" ? governorate : (selectedUniversity?.governorate ?? null),
-      educational_directorate: track === "school" ? (directorate.trim() || null) : null,
-      grade_id: track === "school" ? gradeId : null,
-    };
     const { data, error: signupError } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
       password,
       options: {
+        data: metadata,
         emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/auth/callback/?portal=student&next=%2Fstudent%2F`,
       },
     });
@@ -258,17 +243,44 @@ export default function StudentRegistrationPage() {
       setMessage("اختر الجامعة والكلية أولًا.");
       return;
     }
+    const metadata = {
+      full_name: name.trim(),
+      display_name: name.trim(),
+      gender,
+      education_track: track,
+      university_id: track === "university" ? universityId : null,
+      faculty_id: track === "university" ? facultyId : null,
+      academic_year: track === "university" ? 1 : null,
+      division: track === "university" ? division.trim() : null,
+      student_number: studentNumber.trim() || null,
+      school_name: track === "school" ? schoolName.trim() : null,
+      school_type: track === "school" ? schoolType : null,
+      governorate: track === "school" ? governorate : (selectedUniversity?.governorate ?? null),
+      educational_directorate: track === "school" ? (directorate.trim() || null) : null,
+      grade_id: track === "school" ? gradeId : null,
+      grade_number: track === "school" ? Math.max(1, grades.findIndex((item) => item.id === gradeId) + 1) : null,
+      university_name: track === "university" ? (selectedUniversity?.university ?? null) : null,
+      faculty_name: track === "university" ? (selectedFaculty?.faculty_name ?? null) : null,
+      study_department: track === "university" ? (division.trim() || null) : null,
+    };
+    try {
+      window.localStorage.setItem("smart_test_google_registration_pending", JSON.stringify({ ...metadata, savedAt: Date.now() }));
+    } catch {
+      setBusy(false);
+      setMessage("تعذر حفظ بيانات التسجيل مؤقتًا على هذا الجهاز. اسمح بالتخزين المحلي ثم حاول مرة أخرى.");
+      return;
+    }
     setBusy(true);
     setMessage("");
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
         redirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/student/`,
-        data: metadata,
         queryParams: { access_type: "offline", prompt: "select_account" },
       },
     });
     if (error) {
+      try { window.localStorage.removeItem("smart_test_google_registration_pending"); } catch { /* storage may be unavailable */ }
       setBusy(false);
       setMessage("تعذر بدء التسجيل بحساب Google: " + error.message);
     }
