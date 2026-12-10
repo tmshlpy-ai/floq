@@ -1,8 +1,10 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 
+let browser;
+
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
@@ -92,7 +94,8 @@ const { chromium } = require("playwright");
   assert.deepEqual(pageErrors, [], "browser JavaScript errors: " + pageErrors.join(" | "));
   await browser.close();
   process.stdout.write("PASS browser smoke: four portals, Arabic RTL, mobile widths, PWA cache, and offline fallback\n");
-})().catch(error => {
+})().catch(async error => {
   console.error(error);
+  try { await browser?.close(); } catch {}
   process.exitCode = 1;
 });
