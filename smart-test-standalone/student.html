@@ -69,13 +69,12 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 <style id="smart-test-written-answer-fix">.written-answer{display:block;width:100%;min-height:220px;padding:14px;line-height:1.9;font-size:16px;border:1px solid #cddbe5;border-radius:12px;background:#fff;resize:vertical}.written-answer:focus{outline:none;border-color:#477c78;box-shadow:0 0 0 3px rgba(71,124,120,.12)}#submitBtn{display:inline-flex;align-items:center;justify-content:center}</style>
 <style id="teacher-question-tools">.qrow{margin:14px 0}.qrow .row{gap:12px}.qrow input,.qrow select,.qrow textarea{width:100%}.matchPair{margin:8px 0}.matching-student-row{align-items:center;margin:10px 0;padding:10px;border:1px solid #d8e3eb;border-radius:10px}.match-left-label{font-weight:700;flex:1}.matching-student-row>div{flex:1}.student-written-answer{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fa;padding:14px;border-radius:10px;line-height:1.9}.question-review-options{display:grid;gap:7px}.review-option{padding:9px;border:1px solid #dbe4ea;border-radius:8px}.review-option.is-correct{border-color:#23845b;background:#eef9f2;font-weight:700}.manual-score-input{max-width:180px}</style>
 
-<style id="smart-test-home-return-v3">
-#smartTestHomeReturn{position:fixed;bottom:18px;left:18px;z-index:40;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:10px 19px;border:1px solid #315B78;border-radius:999px;background:#315B78;color:#fff;font-weight:900;font-size:13px;letter-spacing:.1px;box-shadow:0 8px 22px rgba(23,43,77,.22),inset 0 1px 0 rgba(255,255,255,.16);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
-#smartTestHomeReturn::first-letter{font-size:17px}
-#smartTestHomeReturn:hover{background:#284c66;border-color:#284c66;transform:translateY(-3px);box-shadow:0 12px 26px rgba(23,43,77,.27)}
-#smartTestHomeReturn:focus-visible{outline:3px solid #D6B982;outline-offset:4px}
+<style id="smart-test-home-return-v4">
+#smartTestHomeReturn{position:fixed;bottom:18px;left:18px;z-index:40;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:11px 22px;border:2px solid #fff;border-radius:15px;background:linear-gradient(135deg,#D6B982 0%,#E9D6A9 100%);color:#172B4D;font-weight:900;font-size:14px;letter-spacing:.1px;box-shadow:0 10px 26px rgba(23,43,77,.24),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+#smartTestHomeReturn:hover{background:linear-gradient(135deg,#E6C98D 0%,#F2E2BE 100%);border-color:#fff;transform:translateY(-3px);box-shadow:0 14px 30px rgba(23,43,77,.3)}
+#smartTestHomeReturn:focus-visible{outline:3px solid #477C78;outline-offset:4px}
 #smartTestHomeReturn:active{transform:translateY(0) scale(.98)}
-@media(max-width:520px){#smartTestHomeReturn{bottom:12px;left:12px;min-height:42px;padding:9px 15px;font-size:12px;gap:7px;box-shadow:0 6px 17px rgba(23,43,77,.22)}}
+@media(max-width:520px){#smartTestHomeReturn{bottom:12px;left:12px;min-height:46px;padding:10px 17px;font-size:13px;gap:8px;box-shadow:0 7px 19px rgba(23,43,77,.24)}}
 @media(prefers-reduced-motion:reduce){#smartTestHomeReturn{transition:none}}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -934,7 +933,7 @@ renderAdmin=function(){smartTestOriginalRenderAdmin();renderSiteMessagesAdmin();
 </script>
 
 
-<a id="smartTestHomeReturn" href="/?home=1" aria-label="العودة إلى الصفحة الرئيسية">⌂ العودة للصفحة الرئيسية</a>
+<a id="smartTestHomeReturn" href="/?home=1" aria-label="العودة إلى الصفحة الرئيسية">⌂ الصفحة الرئيسية</a>
 
 <style id="smart-test-lesson-library-v1">
 .lesson-library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
