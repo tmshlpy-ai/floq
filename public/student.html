@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#172B4D">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="description" content="بوابة خاصة بمستخدمي منصة اختبر بذكاء. تتطلب تسجيل الدخول ولا تُعرض في نتائج البحث.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23172B4D%22/%3E%3Ctext x=%228%22 y=%2243%22 font-size=%2226%22 font-family=%22Arial%22 font-weight=%22900%22 fill=%22%23F5F6F8%22%3EST%3C/text%3E%3Cpath d=%22M36 43l8 8 15-20%22 fill=%22none%22 stroke=%22%23D6B982%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <title>اختبر بذكاء | بوابة الطالب - SMART TEST</title>
 <style>
 :root{--navy:#172B4D;--blue:#315B78;--cyan:#477C78;--gold:#D6B982;--ink:#243449;--muted:#718096;--paper:#F5F6F8;--line:#E3E7EC;--green:#477C78;--red:#A84E4E;--white:#fff}
@@ -84,7 +83,7 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 </head>
 <body dir="rtl">
 <header>
- <a class="btn light small smart-admin-home" href="home/" aria-label="العودة إلى الصفحة الرئيسية"><span aria-hidden="true">⌂</span> الصفحة الرئيسية</a>
+ <a class="btn light small smart-admin-home" href="./?home=1" aria-label="العودة إلى الصفحة الرئيسية"><span aria-hidden="true">⌂</span> الصفحة الرئيسية</a>
  <button id="pwaInstallBtn" class="btn light small" type="button" aria-label="تنزيل منصة اختبر بذكاء">تنزيل المنصة</button>
  <a class="brand" href="#" onclick="if(profile?.role==='admin')showView('admin');else showView('exams');return false"><svg class="brand-logo brand-svg" viewBox="0 0 120 120" role="img" aria-label="SMART TEST ST" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="114" height="114" rx="27" fill="#172B4D"/><path d="M25 38c5-8 14-12 25-12 8 0 15 2 21 6l-8 12c-4-3-8-4-13-4-6 0-10 2-10 5 0 4 6 5 15 8 13 4 21 10 21 22 0 15-13 25-31 25-12 0-23-4-31-11l9-12c7 5 14 8 22 8 7 0 12-2 12-6 0-4-5-6-15-9-13-4-21-9-21-21 0-4 1-8 4-11z" fill="#F5F6F8"/><path d="M65 62l12 12 24-29" fill="none" stroke="#D6B982" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 91h26" stroke="#477C78" stroke-width="5" stroke-linecap="round"/></svg><span>اختبر بذكاء <small style="font-size:10px;color:#b9d8e8">SMART TEST</small></span></a>
  <nav id="mainNav" class="hidden">
@@ -817,7 +816,7 @@ renderAdmin=function(){smartTestOriginalRenderAdmin();renderSiteMessagesAdmin();
 </script>
 
 
-<a id="smartTestHomeReturn" href="home/?home=1" aria-label="العودة إلى الصفحة الرئيسية">⌂ العودة للصفحة الرئيسية</a>
+<a id="smartTestHomeReturn" href="./?home=1" aria-label="العودة إلى الصفحة الرئيسية">⌂ العودة للصفحة الرئيسية</a>
 
 <style id="smart-test-lesson-library-v1">
 .lesson-library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
