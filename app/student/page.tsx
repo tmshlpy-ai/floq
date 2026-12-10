@@ -323,12 +323,7 @@ export default function StudentPage() {
         .eq("status", "published")
         .not("published_at", "is", null)
         .order("created_at", { ascending: false }),
-      supabase
-        .from("student_exam_attempts")
-        .select("id,exam_id,student_id,started_at,score,max_score,status,submitted_at,exam_title,duration_minutes,ends_at,results_published,allow_answer_review")
-        .eq("student_id", currentUser.id)
-        .order("started_at", { ascending: false })
-        .limit(30),
+      supabase.rpc("get_student_exam_attempts"),
       supabase.from("notifications").select("id,title,body,notification_type,target_url,read_at,created_at").eq("recipient_id", currentUser.id).order("created_at", { ascending: false }).limit(8),
     ]);
 
