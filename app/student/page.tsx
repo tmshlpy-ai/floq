@@ -304,8 +304,8 @@ export default function StudentPage() {
         .not("published_at", "is", null)
         .order("created_at", { ascending: false }),
       supabase
-        .from("exam_attempts")
-        .select("id,exam_id,started_at,score,max_score,status,submitted_at,exams(title,duration_minutes,ends_at)")
+        .from("student_exam_attempts")
+        .select("id,exam_id,student_id,started_at,score,max_score,status,submitted_at,exam_title,duration_minutes,ends_at,results_published,allow_answer_review")
         .eq("student_id", currentUser.id)
         .order("started_at", { ascending: false })
         .limit(30),
@@ -324,7 +324,10 @@ export default function StudentPage() {
     setGrades(gradeData ?? []);
     const loadedExams=(examData ?? []) as unknown as Exam[];
     const examsWithAttachments=await Promise.all(loadedExams.map(addSignedUrlsToExam));
-    const loadedAttempts=(attemptData ?? []) as unknown as Attempt[];
+    const loadedAttempts=(attemptData ?? []).map((attempt:any)=>({
+      ...attempt,
+      exams:{title:attempt.exam_title,duration_minutes:attempt.duration_minutes,ends_at:attempt.ends_at},
+    })) as Attempt[];
     setExams(examsWithAttachments);
     setAttempts(loadedAttempts);
     setNotifications((notificationData ?? []) as StudentNotification[]);
@@ -687,7 +690,7 @@ export default function StudentPage() {
           // A previous attempt may exist but not be present in the browser cache.
           const { data: latest } = await supabase
             .from("exam_attempts")
-            .select("id,exam_id,started_at,score,max_score,status,submitted_at")
+            .select("id,exam_id,started_at,status,submitted_at")
             .eq("student_id", user.id)
             .eq("exam_id", exam.id)
             .eq("status", "in_progress")
@@ -1223,7 +1226,7 @@ export default function StudentPage() {
               {submittedAttempts.slice(0, 6).map((attempt) => <article className="student-result-card" key={attempt.id}>
                 <span className="student-result-icon" aria-hidden="true">✓</span>
                 <div className="student-result-name"><strong>{attempt.exams?.title ?? "اختبار"}</strong><small>{attempt.submitted_at ? new Date(attempt.submitted_at).toLocaleDateString("ar-EG") : "تم التسليم"}</small></div>
-                <strong className="student-result-score">{attempt.score === null ? "بانتظار التصحيح" : (attempt.score + " / " + (attempt.max_score ?? 0))}</strong>
+                <strong className="student-result-score">{attempt.score === null ? (attempt.status === "submitted" && attempt.results_published === false ? "بانتظار نشر النتيجة" : "بانتظار التصحيح") : (attempt.score + " / " + (attempt.max_score ?? 0))}</strong>
               </article>)}
             </div>
           ) : <div className="student-empty student-empty-compact"><h3>نتيجتك الأولى في انتظارك</h3><p>ابدأ أحد الاختبارات المتاحة، وستظهر نتائجك هنا بعد التسليم.</p></div>}
