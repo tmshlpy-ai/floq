@@ -119,10 +119,10 @@ export default function TeacherPage(){
  async function loadTeacher(currentUser:User){
   setBusy(true);
   const [{data:p,error:pError},{data:g},{data:s},{data:e,error:eError},{data:b,error:bError},{data:templateRows,error:templateError}]=await Promise.all([
-   supabase.from("profiles").select("id,role,display_name,university_id,universities_directory(university)").eq("id",currentUser.id).single(),
+   supabase.from("profiles").select("id,role,display_name,university_id").eq("id",currentUser.id).single(),
    supabase.from("grades").select("id,name").order("sort_order"),
    supabase.from("subjects").select("id,name").order("sort_order"),
-   supabase.from("exams").select("id,title,status,grade_id,subject_id,duration_minutes,starts_at,ends_at,attempts(id,student_id,score,max_score,status,submitted_at,student:profiles!attempts_student_id_fkey(display_name))").order("created_at",{ascending:false}),
+   supabase.from("exams").select("id,title,status,grade_id,subject_id,duration_minutes,starts_at,ends_at,attempts:exam_attempts(id,student_id,score,max_score,status,submitted_at,student:profiles!exam_attempts_student_id_fkey(display_name))").order("created_at",{ascending:false}),
    supabase.from("question_banks").select("id,title,grade_id,subject_id").order("created_at",{ascending:false}),
    supabase.from("exam_templates").select("id,title,grade_id,subject_id,duration_minutes,question_bank_id,question_ids").eq("teacher_id",currentUser.id).order("created_at",{ascending:false})
   ]);
@@ -356,7 +356,7 @@ export default function TeacherPage(){
   setBusy(true);setMessage("");
   try{
    const {data:startedAttempt,error:attemptError}=await supabase
-    .from("attempts").select("id").eq("exam_id",exam.id).limit(1).maybeSingle();
+    .from("exam_attempts").select("id").eq("exam_id",exam.id).limit(1).maybeSingle();
    if(attemptError)throw attemptError;
    if(startedAttempt)throw new Error("لا يمكن تعديل الاختبار بعد أن يبدأ أي طالب المحاولة.");
    const {data:existingLinks,error:linksError}=await supabase
