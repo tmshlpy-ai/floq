@@ -240,7 +240,7 @@ async function submitTeacherSignup(event){
    if(!login.error)session=login.data.session;
    else if(/email not confirmed/i.test(login.error.message||'')||(!created.error&&!session)){
     $('teacherSignupPassword').value='';$('teacherSignupConfirm').value='';
-    msg('تم إنشاء الحساب أو التعرف عليه. افتح رسالة تأكيد البريد واضغط رابط التأكيد؛ عند رجوعك إلى هذه الصفحة سيُرسل طلب المعلم تلقائيًا دون إعادة كتابة البيانات.','notice','teacherSignupMessage');
+    msg('تم إنشاء الحساب أو التعرف عليه. افتح رسالة تأكيد البريد واضغط رابط التأكيد، ثم ارجع إلى بوابة المعلم وسجّل الدخول بالبريد نفسه؛ سيُرسل طلبك تلقائيًا دون إعادة كتابة البيانات.','notice','teacherSignupMessage');
     return;
    }else if(created.error)throw login.error;
   }
@@ -252,7 +252,7 @@ async function submitTeacherSignup(event){
  }catch(error){msg(error.message||'تعذر إرسال طلب المعلم.','error','teacherSignupMessage')}
  finally{authTransition=false;button.disabled=false;button.textContent='إنشاء الحساب وإرسال الطلب'}
 }
-async function submitAdminLogin(){const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password)return msg('أدخل البريد الإلكتروني وكلمة المرور.','error','adminMessage');authTransition=true;try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user)throw Error('تعذر تسجيل الدخول.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الدخول.','error','adminMessage')}finally{authTransition=false}}
+async function submitAdminLogin(){const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password)return msg('أدخل البريد الإلكتروني وكلمة المرور.','error','adminMessage');authTransition=true;try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user)throw Error('تعذر تسجيل الدخول.');if(await smartTestCompletePendingTeacherApplication(data.session||{user:data.user})){smartTestShowTeacherApplicationStatus('تم تأكيد البريد واستلام طلب المعلم تلقائيًا. طلبك الآن في انتظار مراجعة الإدارة.');return}await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الدخول.','error','adminMessage')}finally{authTransition=false}}
 async function logout(){clearInterval(timerHandle);await client.auth.signOut();currentUser=null;profile=null;showAuth()}
 function showAuth(errorText=''){ $('appViews').classList.add('hidden');$('mainNav').classList.add('hidden');$('userPill').classList.add('hidden');$('view-auth').classList.remove('hidden');const studentRegister=$('student-register'),adminLogin=$('admin-login'),teacherSignup=$('teacher-signup');if(studentRegister)studentRegister.classList.toggle('hidden',ADMIN_MODE);if(adminLogin)adminLogin.classList.toggle('hidden',!ADMIN_MODE);if(teacherSignup)teacherSignup.classList.add('hidden');if(errorText)msg(errorText,'error',ADMIN_MODE?'adminMessage':'authMessage')}
 
