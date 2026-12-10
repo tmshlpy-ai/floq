@@ -3,8 +3,8 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 const output = join(process.cwd(), "out");
-const appBasePath = (process.env.NEXT_BASE_PATH || "/floq/smart-test").replace(/\/$/, "");
-const publicSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://tmshlpy-ai.github.io/floq/smart-test/").replace(/\/$/, "") + "/";
+const appBasePath = (process.env.NEXT_BASE_PATH || "/floq").replace(/\/$/, "");
+const publicSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://tmshlpy-ai.github.io/floq/").replace(/\/$/, "") + "/";
 const pages = [
   ["الرئيسية", "index.html", false],
   ["دليل المدارس", "schools/index.html", false],
