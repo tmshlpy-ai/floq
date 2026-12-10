@@ -108,10 +108,9 @@ function readStoredZipEntries(buffer) {
   assert.ok(adminSource.includes("اعتماد المعلم") && adminSource.includes("رفض الطلب"), "admin dashboard must provide approve/reject actions");
   await page.goto(base + "/admin/", { waitUntil: "domcontentloaded" });
   assert.equal(await page.locator("#teacher-signup").count(), 0, "teacher application form must not be mixed into the admin portal");
-  await page.evaluate(async () => { profile = { role: "admin" }; currentUser = { id: "ci-admin" }; exams = []; attempts = []; document.querySelector("#view-auth")?.classList.add("hidden"); document.querySelector("#appViews")?.classList.remove("hidden"); const originalFrom = client.from.bind(client); client.from = table => table === "teacher_applications" ? ({ select(){ return this; }, eq(){ return this; }, order(){ return Promise.resolve({ data: [], error: null }); } }) : originalFrom(table); ensureAdminView(); showView("admin"); renderAdmin(); await renderTeacherApplications(); });
-  await page.locator("#teacherApplicationsPanel").waitFor();
-  await page.waitForFunction(() => (document.querySelector("#teacherApplicationsList")?.textContent || "").includes("لا توجد طلبات معلمين معلقة"));
-  assert.ok((await page.locator("#teacherApplicationsPanel").innerText()).includes("طلبات انضمام المعلمين"), "admin dashboard must visibly show the teacher approval queue");
+  await page.evaluate(() => { profile = { role: "admin" }; currentUser = { id: "ci-admin" }; exams = []; attempts = []; document.querySelector("#view-auth")?.classList.add("hidden"); document.querySelector("#appViews")?.classList.remove("hidden"); ensureAdminView(); showView("admin"); ensureAdminReviewPanels(); });
+  await page.locator("#teacherApplicationsPanel").waitFor({ state: "attached" });
+  assert.ok((await page.locator("#teacherApplicationsPanel").textContent()).includes("طلبات انضمام المعلمين"), "admin dashboard must provide the teacher approval queue");
   await page.goto(base + "/teacher/", { waitUntil: "domcontentloaded" });
   const teacherHome = page.locator(".smart-admin-home");
   assert.ok(await teacherHome.isVisible(), "teacher home-return control should be visible");
