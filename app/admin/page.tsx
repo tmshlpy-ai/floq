@@ -306,7 +306,8 @@ export default function AdminPage() {
                   <Link className="btn btn-light" href="/admin/analytics/">📊 تحليلات المنصة</Link>
                   <Link className="btn btn-light" href="/admin/learning/">📚 إدارة مركز التعلم</Link>
                   <Link className="btn btn-light" href="/admin/academic-operations/">🗂️ التسجيلات والحضور ومرفقات الدروس</Link>
-                  <Link className="btn btn-light" href="/admin/notifications/">🔔 إشعارات المنصة</Link>\n                  <Link className="btn btn-light" href="/admin/results/">📈 نشر النتائج ومراجعة الإجابات</Link>
+                  <Link className="btn btn-light" href="/admin/notifications/">🔔 إشعارات المنصة</Link>
+                  <Link className="btn btn-light" href="/admin/results/">📈 نشر النتائج ومراجعة الإجابات</Link>
                   <Link className="btn btn-light" href="/admin/challenges/">🎯 إدارة التحديات</Link>
                   <Link className="btn btn-light" href="/admin/review/">✓ اعتماد المحتوى</Link>
                   <Link className="btn btn-light" href="/admin/institutions/">🏫 الجامعات والكليات والمدارس</Link>
