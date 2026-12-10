@@ -1023,6 +1023,9 @@ async function renderResults(){
  const mine=attempts.filter(a=>a.student_id===currentUser.id&&a.status==='submitted');
  $('resultsTable').innerHTML=mine.length?'<div class="result-history-list">'+mine.map(a=>{const pct=a.max_score?Math.round(Number(a.score||0)/Number(a.max_score)*100):0,level=smartTestPerformance(pct);return '<article class="result-question" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div class="result-history-gauge" style="--p:'+pct*3.6+'deg"><span>'+pct+'%</span></div><div style="flex:1;min-width:170px"><b dir="auto">'+esc(a.exams?.title||'اختبار')+'</b><p class="muted">'+esc(gradeNames[a.exams?.grade]||'—')+' • '+esc(a.score??0)+' / '+esc(a.max_score??0)+'</p><span class="performance-level">'+level.label+'</span><p class="muted">'+(a.submitted_at?new Date(a.submitted_at).toLocaleString('ar-EG'):'—')+'</p></div><button class="btn small" onclick="reviewPastAttempt(\''+a.id+'\')">مراجعة الإجابات</button></article>'}).join('')+'</div>':'<div class="empty">لا توجد نتائج مكتملة في حسابك حتى الآن.</div>';
 }
+
+async function smartTestLoadQuestionMedia(q){const path=q?.question_data?.media_path;if(!path)return;const card=$('questionArea')?.querySelector('.exam-q');if(!card)return;const box=document.createElement('div');box.className='question-media';box.style.marginTop='16px';box.textContent='جارٍ تحميل ملف السؤال…';card.appendChild(box);try{const {data,error}=await client.storage.from('smart-test-question-media').createSignedUrl(path,300);if(error)throw error;if(!activeExam?.questions?.[qIndex]||activeExam.questions[qIndex].id!==q.id)return;const url=esc(data.signedUrl),type=q.question_data?.media_type||'';if(type.startsWith('image/'))box.innerHTML='<img src="'+url+'" alt="صورة توضيحية للسؤال" style="display:block;max-width:100%;max-height:460px;object-fit:contain;border-radius:14px;margin:auto">';else if(type.startsWith('audio/'))box.innerHTML='<audio controls preload="metadata" style="width:100%"><source src="'+url+'" type="'+esc(type)+'">المتصفح لا يدعم تشغيل الصوت.</audio>';else if(type.startsWith('video/'))box.innerHTML='<video controls preload="metadata" playsinline style="display:block;width:100%;max-height:460px;border-radius:14px"><source src="'+url+'" type="'+esc(type)+'">المتصفح لا يدعم تشغيل الفيديو.</video>';else box.textContent='نوع ملف السؤال غير مدعوم.'}catch(e){box.textContent='تعذر تحميل ملف السؤال: '+(e.message||'تحقق من الاتصال.')}}
+
 function renderQuestion(){
  const q=activeExam.questions[qIndex];let answerUI='';
  if(q.question_type==='matching'){
@@ -1038,7 +1041,7 @@ function renderQuestion(){
  }
  $('questionArea').innerHTML='<div class="exam-q"><div class="muted">السؤال '+(qIndex+1)+' من '+activeExam.questions.length+' • '+q.points+' درجة</div><h3 dir="auto">'+esc(q.body)+'</h3>'+answerUI+'</div>';
  $('examProgress').style.width=((qIndex+1)/activeExam.questions.length*100)+'%';$('prevBtn').disabled=qIndex===0;$('nextBtn').classList.toggle('hidden',qIndex===activeExam.questions.length-1);$('submitBtn').classList.remove('hidden');
- smartTestSaveAttemptDraft();
+ smartTestSaveAttemptDraft();smartTestLoadQuestionMedia(q);
 }
 </script>
 
