@@ -96,6 +96,23 @@ function readStoredZipEntries(buffer) {
   }
 
   await page.goto(base + "/teacher/", { waitUntil: "domcontentloaded" });
+  assert.ok(await page.locator("#teacher-signup").count() === 1, "teacher portal must provide a separate teacher application form");
+  assert.ok((await page.locator("#admin-login").innerText()).includes("دخول المعلم"), "teacher portal must identify teacher login");
+  await page.locator("#admin-login button[onclick=\"openTeacherSignup()\"]").click();
+  assert.ok(await page.locator("#teacher-signup").isVisible(), "teacher application form should open from the teacher portal");
+  const teacherSource = fs.readFileSync("smart-test-standalone/teacher.html", "utf8");
+  const adminSource = fs.readFileSync("smart-test-standalone/admin.html", "utf8");
+  assert.ok(teacherSource.includes("emailRedirectTo:redirectUrl.toString()"), "teacher signup must return through email confirmation");
+  assert.ok(teacherSource.includes("smartTestCompletePendingTeacherApplication(data.session||{user:data.user})"), "teacher login must resume an unsubmitted application after email confirmation");
+  assert.ok(adminSource.includes("void renderTeacherApplications()"), "admin dashboard must load pending teacher applications");
+  assert.ok(adminSource.includes("اعتماد المعلم") && adminSource.includes("رفض الطلب"), "admin dashboard must provide approve/reject actions");
+  await page.goto(base + "/admin/", { waitUntil: "domcontentloaded" });
+  assert.equal(await page.locator("#teacher-signup").count(), 0, "teacher application form must not be mixed into the admin portal");
+  await page.evaluate(() => { profile = { role: "admin" }; currentUser = { id: "ci-admin" }; exams = []; attempts = []; ensureAdminView(); renderAdmin(); });
+  await page.locator("#teacherApplicationsPanel").waitFor();
+  await page.waitForFunction(() => (document.querySelector("#teacherApplicationsList")?.textContent || "").includes("لا توجد طلبات معلمين معلقة"));
+  assert.ok((await page.locator("#teacherApplicationsPanel").innerText()).includes("طلبات انضمام المعلمين"), "admin dashboard must visibly show the teacher approval queue");
+  await page.goto(base + "/teacher/", { waitUntil: "domcontentloaded" });
   const teacherHome = page.locator(".smart-admin-home");
   assert.ok(await teacherHome.isVisible(), "teacher home-return control should be visible");
   assert.equal(await teacherHome.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(71, 124, 120)");
