@@ -50,6 +50,8 @@ const { chromium } = require("playwright");
     new Promise((_, reject) => setTimeout(() => reject(new Error("Service worker did not become ready within 15 seconds")), 15000))
   ]);
   if (!await page.evaluate(() => Boolean(navigator.serviceWorker.controller))) await page.reload({ waitUntil: "domcontentloaded" });
+  await page.goto(base + "/student/", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), { timeout: 10000 });
   const worker = await page.evaluate(async () => {
     const cache = await caches.open("smart-test-shell-v2");
     const keys = await cache.keys();
