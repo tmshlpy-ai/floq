@@ -4,8 +4,8 @@
 `pgaxtparyylxouvieyci`.
 
 ## روابط ومسارات البوابات
-- الصفحة الرئيسية العامة: `/` → `home.html`
-- الطالب: `/student/` → `index.html`
+- الصفحة الرئيسية العامة: `/` → `index.html` (الصفحة الرئيسية العامة)
+- الطالب: `/student/` → `student.html`
 - المعلم: `/teacher/` → `teacher.html`
 - الإدارة: `/admin/` → `admin.html` (للمدير فقط، ولا يظهر رابطها في الصفحة العامة)
 
