@@ -226,6 +226,13 @@ export default function StudentRegistrationPage() {
     }
     if (passwordCheckUnavailable) setMessage("تعذر الوصول إلى فحص كلمات المرور المسربة؛ سنكمل مع اشتراط كلمة مرور قوية وفريدة.");
     const metadata = buildRegistrationMetadata();
+    try {
+      window.localStorage.setItem("smart_test_google_registration_pending", JSON.stringify({ ...metadata, grade_number: metadata.grade_number, savedAt: Date.now() }));
+    } catch {
+      setBusy(false);
+      setMessage("تعذر حفظ بيانات التسجيل مؤقتًا على هذا الجهاز. اسمح بالتخزين المحلي ثم حاول مرة أخرى.");
+      return;
+    }
     const { data, error: signupError } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
       password,
@@ -236,6 +243,7 @@ export default function StudentRegistrationPage() {
     });
     setBusy(false);
     if (signupError) {
+      try { window.localStorage.removeItem("smart_test_google_registration_pending"); } catch { /* storage may be unavailable */ }
       const text = signupError.message.toLowerCase();
       setMessage(signupError.code === "over_email_send_rate_limit" || text.includes("email rate limit") ? "تم بلوغ حد رسائل البريد في الخدمة الحالية (رسالتان في الساعة للمشروع). انتظر ساعة، ويلزم تفعيل SMTP مخصص." : signupError.code === "email_address_not_authorized" ? "خدمة البريد الافتراضية لا تسمح بإرسال التأكيد لهذا العنوان؛ يلزم تفعيل SMTP مخصص." : text.includes("already") ? "هذا البريد مسجل بالفعل. انتقل إلى تسجيل الدخول." : text.includes("password") ? "كلمة المرور لا تحقق الشروط المطلوبة." : "تعذر إنشاء الحساب: " + signupError.message);
       return;
