@@ -86,6 +86,7 @@ const assertions = [
   ["a different name rotates the registration token", student.includes("smartTestNewRegistrationToken()")],
   ["student portal has a PWA install control", student.includes('id="pwaInstallBtn"')],
   ["student portal loads the manifest and PWA helper", student.includes('/manifest.webmanifest') && student.includes('/pwa.js')],
+  ["student portal loads only published lessons for the signed-in grade", student.includes("rw_courses") && student.includes("rw_lessons") && student.includes("studentLessonLibrary") && student.includes(".eq('grade',Number(profile.grade)).eq('is_published',true)")],
   ["student portal keeps automatic session restoration", student.includes("client.auth.getSession()")],
   ["student exam answers are saved locally while typing", student.includes("smartTestPersistAnswer") && student.includes("smartTestSaveAttemptDraft")],
   ["student can resume an in-progress attempt after reload", student.includes("smartTestRestoreInProgressExam") && student.includes("activeAttemptStartedAt")],
