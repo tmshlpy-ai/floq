@@ -834,7 +834,7 @@ renderAdmin=function(){smartTestOriginalRenderAdmin();renderSiteMessagesAdmin();
 (function(){
  let lessonCourses=[],lessonLoadError='',lessonCacheNotice='',lessonProgressById={};
  async function loadStudentLessonContent(){
-  lessonCourses=[];lessonLoadError='';lessonCacheNotice='';
+  lessonCourses=[];lessonLoadError='';lessonCacheNotice='';lessonProgressById={};
   if(!profile||profile.role!=='student'||!profile.grade)return;
   const cacheKey='smart_test_published_lessons_v1_'+String(profile.id)+'_'+String(profile.grade);
   try{
