@@ -81,7 +81,7 @@ const assertions = [
   ["public homepage lists the currently published exam catalogue", home.includes('id="published-exams"') && (home.match(/class="public-exam"/g)||[]).length >= 20],
   ["public exam cards route through student sign-in with the requested exam id", home.includes('href="/student/?exam=') && student.includes("new URLSearchParams(location.search).get('exam')") && student.includes("startExam(requestedExamId)")],
   ["public homepage metadata includes Smart Test and Smart MS search names", home.includes("Smart MS") && home.includes("سمارت تيست") && home.includes('name="description"')],
-  ["student home return button uses the Smart Test navy teal gold palette", student.includes("linear-gradient(135deg,#172B4D,#244760)") && student.includes("rgba(214,185,130,.7)")],
+  ["student home return button uses the Smart Test navy teal gold palette", student.includes("background:#477C78") && student.includes("background:#172B4D") && student.includes("border:1px solid #d6b982")],
   ["PWA install button is removed after installation and on standalone launch", pwaSource.includes('window.addEventListener("appinstalled"') && pwaSource.includes("hideInstallButton();") && pwaSource.includes("const standalone=()")],
 
   ["public homepage does not expose an admin link", !home.includes('href="/admin')],
@@ -118,6 +118,10 @@ const assertions = [
   ["admin portal is restricted to administrator role", admin.includes("if(ADMIN_MODE&&p.role!=='admin')")],
   ["admin portal preserves the existing administrator auth key", admin.includes("storageKey:'sb-pgaxtparyylxouvieyci-auth-token'")],
   ["admin portal removes teacher self-registration", !admin.includes('id="teacher-signup"') && !admin.includes('onclick="openTeacherSignup()"')],
+  ["admin login button is labelled for the administrator, not the teacher", admin.includes("دخول لوحة الإدارة") && !admin.includes("دخول لوحة المعلم")],
+  ["admin dashboard keeps all requested sections including login history", ["الرئيسية","الاختبارات","النتائج والمراجعة","الطلاب","رسائل الطلاب","سجل الدخول"].every((label)=>admin.includes(label))],
+  ["admin home return button matches the platform palette", admin.includes("smart-admin-home") && admin.includes("background:#477c78!important")],
+
   ["admin portal is statically marked non-indexable", admin.includes('<meta name="robots" content="noindex,nofollow,noarchive">')],
   ["teacher and admin portals have independent routes", rewrites.get("/teacher")==="/teacher.html" && rewrites.get("/admin")==="/admin.html"],
   ["all portals have a home return link", student.includes("smartTestHomeReturn") && teacher.includes('href="/"') && admin.includes('href="/"')],
