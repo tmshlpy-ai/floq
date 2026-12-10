@@ -5,11 +5,7 @@ self.addEventListener("install",event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   await cache.addAll(SHELL);
-  try{
-   const request=new Request(SUPABASE_SCRIPT,{mode:"no-cors"});
-   const response=await fetch(request);
-   if(response&&(response.type==="opaque"||response.ok))await cache.put(request,response);
-  }catch(_){}
+  // لا ننتظر شبكة خارجية أثناء التثبيت؛ تُخزَّن مكتبة Supabase عند أول تحميل ناجح لها.
   await self.skipWaiting();
  })());
 });
