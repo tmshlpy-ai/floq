@@ -917,14 +917,14 @@ async function saveManualReview(attemptId){
  const oldEnsure=ensureAdminView;
  function panel(title,items){const p=document.createElement('section');p.className='teacher-tab-panel';if(title){const h=document.createElement('h2');h.textContent=title;p.appendChild(h)}items.filter(Boolean).forEach(n=>p.appendChild(n));return p}
  function take(id){return $(id)}
- window.smartTeacherSwitchTab=function(key){const root=$('view-admin');if(!root)return;root.querySelectorAll('.teacher-tab-panel').forEach(p=>p.classList.toggle('active',p.dataset.tab===key));root.querySelectorAll('.teacher-sidebar button').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));if(key==='messages'&&typeof window.renderSiteMessagesAdmin==='function')void window.renderSiteMessagesAdmin();};
+ window.smartTeacherSwitchTab=function(key){const root=$('view-admin');if(!root)return;root.querySelectorAll('.teacher-tab-panel').forEach(p=>p.classList.toggle('active',p.dataset.tab===key));root.querySelectorAll('.teacher-sidebar button').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));if(key==='messages'&&typeof window.renderSiteMessagesAdmin==='function')void window.renderSiteMessagesAdmin();if(key==='progress'&&typeof window.renderLessonProgress==='function')void window.renderLessonProgress();};
  window.smartTeacherMountSidebar=function(){
   const root=$('view-admin');if(!root||root.querySelector('.teacher-dashboard-layout'))return;
   const toolbar=root.querySelector(':scope > .toolbar');if(!toolbar)return;
   const layout=document.createElement('div');layout.className='teacher-dashboard-layout';
   const side=document.createElement('aside');side.className='teacher-sidebar';side.setAttribute('aria-label','أقسام لوحة الإدارة');
   side.innerHTML='<div class="teacher-sidebar-title">أقسام لوحة الإدارة</div>'+[
-   ['overview','▦','الرئيسية'],['exams','📝','الاختبارات'],['results','📊','النتائج والمراجعة'],['students','👥','الطلاب'],['messages','✉️','رسائل الطلاب']
+   ['overview','▦','الرئيسية'],['exams','📝','الاختبارات'],['results','📊','النتائج والمراجعة'],['students','👥','الطلاب'],['progress','📈','متابعة الدروس'],['messages','✉️','رسائل الطلاب']
   ].map(([key,icon,label])=>'<button type="button" data-tab="'+key+'" onclick="smartTeacherSwitchTab(\''+key+'\')"><span class="teacher-nav-icon">'+icon+'</span><span>'+label+'</span></button>').join('');
   const content=document.createElement('div');content.className='teacher-dashboard-content';
   layout.append(side,content);toolbar.insertAdjacentElement('afterend',layout);
@@ -933,6 +933,7 @@ async function saveManualReview(attemptId){
   const results=panel('',[take('adminResults')?.previousElementSibling,take('adminResults'),take('adminUnsubmittedAttempts')?.previousElementSibling,take('adminUnsubmittedAttempts'),take('adminManualReviews')?.previousElementSibling,take('adminManualReviews')]);results.dataset.tab='results';content.appendChild(results);
   const users=take('adminUsers');const registryToolbar=users?.previousElementSibling;const usersHeading=registryToolbar?.previousElementSibling;const students=panel('',[usersHeading,registryToolbar,users]);students.dataset.tab='students';content.appendChild(students);
   const messages=panel('',[take('adminSiteMessages')]);messages.dataset.tab='messages';content.appendChild(messages);
+  const progressHost=document.createElement('div');progressHost.id='adminLessonProgress';const progress=panel('',[progressHost]);progress.dataset.tab='progress';content.appendChild(progress);
   smartTeacherSwitchTab('overview');
  };
  window.ensureAdminView=function(){oldEnsure();smartTeacherMountSidebar()};
@@ -996,3 +997,27 @@ function smartTeacherDateTimeChip(value){
 }
 @media(max-width:420px){#view-admin .teacher-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<script id="smart-test-lesson-progress-admin-v1">
+window.renderLessonProgress=async function(){
+ const host=document.getElementById('adminLessonProgress');if(!host)return;
+ host.innerHTML='<div class="muted">جارٍ تحميل تقدم الدروس...</div>';
+ try{
+  const {data:rows,error}=await client.from('rw_lesson_progress')
+   .select('id,student_name,student_grade,lesson_id,completed,watched_seconds,last_seen_at')
+   .order('last_seen_at',{ascending:false}).limit(500);
+  if(error)throw error;
+  const items=rows||[];
+  if(!items.length){host.innerHTML='<div class="empty">لم يسجل الطلاب تقدمًا في الدروس بعد.</div>';return;}
+  const lessonIds=[...new Set(items.map(x=>x.lesson_id).filter(Boolean))];
+  const {data:lessons,error:lessonError}=await client.from('rw_lessons').select('id,title,course_id').in('id',lessonIds);
+  if(lessonError)throw lessonError;
+  const lessonMap=Object.fromEntries((lessons||[]).map(x=>[x.id,x]));
+  const courseIds=[...new Set((lessons||[]).map(x=>x.course_id).filter(Boolean))];
+  const {data:courses,error:courseError}=await client.from('rw_courses').select('id,title').in('id',courseIds);
+  if(courseError)throw courseError;
+  const courseMap=Object.fromEntries((courses||[]).map(x=>[x.id,x.title]));
+  const completed=items.filter(x=>x.completed).length;
+  host.innerHTML='<div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b>السجلات: '+items.length+'</b><b>الدروس المكتملة: '+completed+'</b></div><div class="tablewrap"><table><thead><tr><th>الطالب</th><th>الصف</th><th>المقرر</th><th>الدرس</th><th>الحالة</th><th>آخر تحديث</th></tr></thead><tbody>'+items.map(x=>{const lesson=lessonMap[x.lesson_id]||{};return '<tr><td>'+esc(x.student_name||'طالب')+'</td><td>'+esc(gradeNames[x.student_grade]||'غير محدد')+'</td><td>'+esc(courseMap[lesson.course_id]||'—')+'</td><td>'+esc(lesson.title||'درس غير معروف')+'</td><td>'+(x.completed?'مكتمل':'قيد المتابعة')+'</td><td>'+esc(x.last_seen_at?new Date(x.last_seen_at).toLocaleString('ar-EG'):'—')+'</td></tr>'}).join('')+'</tbody></table></div>';
+ }catch(error){host.innerHTML='<div class="notice danger-note">تعذر تحميل تقدم الدروس: '+esc(error?.message||error)+'</div>'}
+};
+</script>
