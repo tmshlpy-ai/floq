@@ -76,7 +76,7 @@ const assertions = [
   ["public homepage does not expose an admin link", !home.includes('href="/admin')],
   ["student portal does not render staff login markup", !student.includes('id="admin-login"')],
   ["student portal uses its own persistent auth key", student.includes("storageKey:'smart-test-student-auth-v1'")],
-  ["student portal can migrate an existing anonymous session safely", student.includes("restoreLegacyStudentSession") && student.includes("legacyStudentClient.auth.setSession")],
+  ["student portal can migrate an existing anonymous session safely", student.includes("restoreLegacyStudentSession") && student.includes("legacyStudentClient.auth.getSession") && student.includes("client.auth.setSession")],
   ["student portal records the registered display name", student.includes("smart_test_student_registered_name_v1")],
   ["same registered name is blocked on the same device", student.includes("هذا الاسم سبق تسجيله على هذا الجهاز")],
   ["a different name rotates the registration token", student.includes("smartTestNewRegistrationToken()")],
