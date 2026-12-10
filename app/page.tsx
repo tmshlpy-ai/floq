@@ -1,3 +1,4 @@
 // Student portal is the only active public entry point for this release.
-// Vercel must use the native Next.js output adapter; do not force a custom output folder.
+// Vercel redirects the bare domain root to /student/ via vercel.json.
+// Keep Next.js native output handling enabled on Vercel.
 export { default } from "./student/page";
