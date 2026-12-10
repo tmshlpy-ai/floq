@@ -1,6 +1,0 @@
-name: DISABLED — SMART TEST publishing paused
-
-on: []
-
-# Publishing is intentionally disabled at the user's request.
-# No push, schedule, or manual event can deploy this repository.
