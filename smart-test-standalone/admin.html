@@ -106,7 +106,7 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 </head>
 <body dir="rtl">
 <header>
- <a class="btn light small" href="/" aria-label="العودة للرئيسية">الرئيسية</a>
+ <a class="btn light small smart-admin-home" href="/" aria-label="العودة إلى الصفحة الرئيسية"><span aria-hidden="true">⌂</span> الصفحة الرئيسية</a>
  <a class="brand" href="#" onclick="if(profile?.role==='admin')showView('admin');else showView('exams');return false"><svg class="brand-logo brand-svg" viewBox="0 0 120 120" role="img" aria-label="SMART TEST ST" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="114" height="114" rx="27" fill="#172B4D"/><path d="M25 38c5-8 14-12 25-12 8 0 15 2 21 6l-8 12c-4-3-8-4-13-4-6 0-10 2-10 5 0 4 6 5 15 8 13 4 21 10 21 22 0 15-13 25-31 25-12 0-23-4-31-11l9-12c7 5 14 8 22 8 7 0 12-2 12-6 0-4-5-6-15-9-13-4-21-9-21-21 0-4 1-8 4-11z" fill="#F5F6F8"/><path d="M65 62l12 12 24-29" fill="none" stroke="#D6B982" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 91h26" stroke="#477C78" stroke-width="5" stroke-linecap="round"/></svg><span>اختبر بذكاء <small style="font-size:10px;color:#b9d8e8">SMART TEST</small></span></a>
  <nav id="mainNav" class="hidden">
  <button id="nav-home" class="active" onclick="showView('home')">الرئيسية</button>
@@ -125,7 +125,7 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
  <h1>دخول المدير</h1><p>هذه الصفحة مخصصة لمدير المنصة فقط.</p>
  <label for="adminEmail">البريد الإلكتروني</label><input id="adminEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني">
  <label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
- <button class="btn" style="width:100%;margin-top:18px" onclick="submitAdminLogin()">دخول لوحة المعلم</button>
+ <button class="btn" style="width:100%;margin-top:18px" onclick="submitAdminLogin()">دخول لوحة الإدارة</button>
  
  <div id="adminMessage" class="notice hidden" role="status" aria-live="polite"></div>
  </div>
@@ -746,6 +746,30 @@ async function saveManualReview(attemptId){
  tr{break-inside:avoid}
  .hidden{display:none!important}
 }
+</style>
+
+<style id="smart-test-admin-redesign-v1">
+.smart-admin-home{display:inline-flex;align-items:center;gap:8px;padding:9px 15px!important;border:1px solid #d6b982!important;border-radius:12px!important;background:#477c78!important;color:#fff!important;font-weight:800!important;box-shadow:0 5px 16px rgba(23,43,77,.14);transition:background .18s ease,transform .18s ease}
+.smart-admin-home:hover{background:#172b4d!important;transform:translateY(-1px)}
+#view-admin .teacher-dashboard-content{min-width:0;background:#f5f7fa;border:1px solid #e3e9ef;border-radius:18px}
+#view-admin .teacher-sidebar{background:#172b4d!important;border:1px solid #294766!important;border-radius:18px!important;padding:14px!important;box-shadow:0 12px 30px rgba(23,43,77,.13)!important}
+#view-admin .teacher-sidebar-title{background:#244760!important;color:#fff!important;border:1px solid rgba(214,185,130,.5);border-radius:12px!important;padding:12px!important;text-align:center;font-weight:900}
+#view-admin .teacher-sidebar button{display:flex;align-items:center;gap:10px;width:100%;margin:5px 0;padding:11px 12px!important;border:1px solid transparent;border-radius:11px!important;background:transparent;color:#eaf1f6;text-align:right;font-weight:700;transition:background .16s ease,border-color .16s ease}
+#view-admin .teacher-sidebar button:hover{background:#244760;border-color:#477c78}
+#view-admin .teacher-sidebar button.active{background:#477c78;border-color:#d6b982;color:#fff;box-shadow:0 5px 14px rgba(0,0,0,.12)}
+#view-admin .teacher-sidebar .teacher-nav-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.1);font-size:17px}
+#view-admin .teacher-dashboard-content .teacher-tab-panel{background:#fff;border:1px solid #e2e8ef;border-radius:15px;padding:20px;box-shadow:0 5px 18px rgba(23,43,77,.045)}
+#view-admin .teacher-dashboard-content h2{color:#172b4d;font-weight:900}
+#view-admin .teacher-dashboard-content .stat{border-radius:13px;border:1px solid #e2e8ef;box-shadow:0 5px 16px rgba(23,43,77,.05)}
+#view-admin .teacher-dashboard-content .tablewrap{border:1px solid #e2e8ef;border-radius:12px;overflow:auto;background:#fff}
+@media(max-width:760px){
+ #view-admin .teacher-sidebar{position:sticky;top:0;right:auto;left:auto;bottom:auto;width:100%;height:auto;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:0!important;padding:8px!important}
+ #view-admin .teacher-sidebar-title{grid-column:1/-1}
+ #view-admin .teacher-sidebar button{justify-content:center;text-align:center;gap:5px;font-size:13px;padding:9px 5px!important}
+ #view-admin .teacher-dashboard-content{margin-right:0;padding:10px;background:transparent;border:0}
+ #view-admin .teacher-dashboard-content .teacher-tab-panel{padding:13px}
+}
+@media(max-width:420px){#view-admin .teacher-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </body></html>
 <style id="smart-test-teacher-mcq-only-v2">
