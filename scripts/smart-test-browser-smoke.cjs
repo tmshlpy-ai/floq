@@ -30,6 +30,45 @@ function readStoredZipEntries(buffer) {
   page.setDefaultNavigationTimeout(15000);
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
+  // Use a deterministic browser-side Supabase stub in CI; no production account or data is touched.
+  await page.route("**/supabase-js@2.57.0/dist/umd/supabase.min.js", route => route.fulfill({
+    status: 200,
+    contentType: "application/javascript",
+    body: `(function(){
+      const catalog = [
+        {exam_id:"11111111-1111-4111-8111-111111111111",title:"اختبار علوم تجريبي",description:"اختبار للعرض الآلي",grade:4,duration_minutes:30,subject_name:"Science",question_count:5,is_available:true},
+        {exam_id:"22222222-2222-4222-8222-222222222222",title:"اختبار قيد المراجعة",description:"اختبار لا يبدأ قبل استكمال المفتاح",grade:7,duration_minutes:25,subject_name:"Anatomy",question_count:4,is_available:false}
+      ];
+      const queryBuilder = () => {
+        let builder;
+        const result = {data:[],error:null,count:0};
+        builder = new Proxy({then:(resolve,reject)=>Promise.resolve(result).then(resolve,reject)}, {
+          get:(target,key)=>{
+            if(key==="then") return target.then;
+            if(key==="single"||key==="maybeSingle") return ()=>Promise.resolve({data:null,error:null});
+            return ()=>builder;
+          }
+        });
+        return builder;
+      };
+      window.supabase = {createClient:()=>({
+        rpc:async name=>({data:name==="get_public_exam_catalog"?catalog:name==="get_public_teacher_content"?[]:null,error:null}),
+        from:()=>queryBuilder(),
+        auth:{
+          getSession:async()=>({data:{session:null},error:null}),
+          getUser:async()=>({data:{user:null},error:null}),
+          onAuthStateChange:()=>({data:{subscription:{unsubscribe:()=>{}}}}),
+          signOut:async()=>({error:null}),
+          signInWithPassword:async()=>({data:{session:null,user:null},error:{message:"CI mock"}}),
+          signInAnonymously:async()=>({data:{session:null,user:null},error:{message:"CI mock"}}),
+          signUp:async()=>({data:{session:null,user:null},error:{message:"CI mock"}})
+        },
+        storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:""},error:null}),upload:async()=>({data:null,error:null}),remove:async()=>({data:[],error:null})})},
+        channel:()=>({on(){return this},subscribe(){return this}}),
+        removeChannel:async()=>({status:"ok"})
+      })};
+    })();`
+  }));
   // Deterministic fixture for the public catalogue; this does not create or modify production data.
   await page.route("**/rest/v1/rpc/get_public_exam_catalog", route => route.fulfill({status:200,contentType:"application/json",body:JSON.stringify([{exam_id:"11111111-1111-4111-8111-111111111111",title:"اختبار علوم تجريبي",description:"اختبار للعرض الآلي",grade:4,duration_minutes:30,subject_name:"Science",question_count:5,is_available:true},{exam_id:"22222222-2222-4222-8222-222222222222",title:"اختبار قيد المراجعة",description:"اختبار لا يبدأ قبل استكمال المفتاح",grade:7,duration_minutes:25,subject_name:"Anatomy",question_count:4,is_available:false}])}));
   await page.route("**/rest/v1/rpc/get_public_teacher_content", route => route.fulfill({status:200,contentType:"application/json",body:"[]"}));
