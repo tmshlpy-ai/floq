@@ -19,6 +19,11 @@
  };
  const originalAlert=window.alert?.bind(window);
  if(originalAlert)window.alert=(message)=>originalAlert(arabicError(message));
+ if(typeof window.showAuth==="function"&&!window.__smartTestArabicShowAuthWrapped){
+  const originalShowAuth=window.showAuth.bind(window);
+  window.showAuth=(message)=>originalShowAuth(arabicError(message));
+  window.__smartTestArabicShowAuthWrapped=true;
+ }
  if(typeof window.msg==="function"&&!window.__smartTestArabicMsgWrapped){
   const originalMsg=window.msg.bind(window);
   window.msg=(message,kind,target)=>originalMsg(arabicError(message),kind,target);
