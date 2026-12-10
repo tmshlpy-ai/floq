@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "SMART TEST | اختبر بذكاء",
+  "short_name": "اختبر بذكاء",
+  "description": "منصة تعليمية عربية للاختبارات والتعلم ومتابعة النتائج.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/student/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F6F8",
+  "theme_color": "#172B4D",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
