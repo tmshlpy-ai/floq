@@ -102,7 +102,7 @@ function readStoredZipEntries(buffer) {
   assert.ok(await page.locator("#teacher-signup").isVisible(), "teacher application form should open from the teacher portal");
   const teacherSource = fs.readFileSync("smart-test-standalone/teacher.html", "utf8");
   const adminSource = fs.readFileSync("smart-test-standalone/admin.html", "utf8");
-  assert.ok(teacherSource.includes("emailRedirectTo:redirectUrl.toString()"), "teacher signup must return through email confirmation");
+  assert.ok(teacherSource.includes("smart_test_teacher_application:pending"), "teacher application data must survive email confirmation in account metadata");
   assert.ok(teacherSource.includes("smartTestCompletePendingTeacherApplication(data.session||{user:data.user})"), "teacher login must resume an unsubmitted application after email confirmation");
   assert.ok(adminSource.includes("void renderTeacherApplications()"), "admin dashboard must load pending teacher applications");
   assert.ok(adminSource.includes("اعتماد المعلم") && adminSource.includes("رفض الطلب"), "admin dashboard must provide approve/reject actions");
