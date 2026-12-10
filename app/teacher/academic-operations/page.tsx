@@ -71,7 +71,8 @@ export default function AcademicOperationsPage(){
  useEffect(()=>{void load();},[load]);
 
  async function addAttendance(){
-  if(!classId||!studentId){setMessage("اختر الفصل والطالب أولًا.");return;}\n  if(!members.some(m=>m.class_id===classId&&m.student_id===studentId)){setMessage("هذا الطالب غير منضم إلى الفصل المحدد.");return;}
+  if(!classId||!studentId){setMessage("اختر الفصل والطالب أولًا.");return;}
+  if(!members.some(m=>m.class_id===classId&&m.student_id===studentId)){setMessage("هذا الطالب غير منضم إلى الفصل المحدد.");return;}
   setBusy(true);setMessage("");
   const {error}=await supabase.from("class_attendance").upsert({class_id:classId,student_id:studentId,attendance_date:attendanceDate,status:attendanceStatus,notes,recorded_by:user?.id},{onConflict:"class_id,student_id,attendance_date"});
   setBusy(false);if(error){setMessage("تعذر حفظ الحضور: "+error.message);return;}
