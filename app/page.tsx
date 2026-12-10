@@ -24,7 +24,7 @@ const features = [
 const faqs = [
   ["هل SMART TEST مجانية؟", "نعم، المنصة متاحة مجانًا للطلاب والمعلمين، مع مراعاة الحدود التشغيلية للخدمات المجانية المستخدمة."],
   ["من يمكنه استخدام المنصة؟", "المنصة مخصصة لطلاب المرحلة الابتدائية والإعدادية والثانوية، بالإضافة إلى المسارات الجامعية المتاحة."],
-  ["كيف يبدأ الطالب؟", "اضغط تسجيل طالب، أكمل بياناتك الدراسية واختر النوع، ثم ادخل إلى مساحتك التعليمية."],
+  ["كيف يبدأ الطالب؟", "اضغط دخول كطالب، أكمل بياناتك الدراسية واختر النوع، ثم ادخل إلى مساحتك التعليمية."],
   ["ماذا يستطيع المعلم أن يفعل؟", "يمكن للمعلم إنشاء الفصول والاختبارات وبنوك الأسئلة، ومتابعة المحاولات والدرجات والتقارير بعد تفعيل الحساب."],
   ["هل تعمل على الهاتف؟", "تم تصميم الواجهات لتناسب الشاشات الصغيرة، ويمكن تثبيت المنصة كتطبيق على الأجهزة والمتصفحات المدعومة."],
 ];
@@ -87,8 +87,8 @@ export default function Home() {
           <Link href="/schools/">دليل المدارس</Link>
         </nav>
         <div className="smart-header-actions">
-          <Link className="smart-teacher-register" href="/teacher/?register=1">تسجيل معلم</Link>
-          <Link className="smart-student-register" href="/student/register/">تسجيل طالب <span aria-hidden="true">←</span></Link>
+          <Link className="smart-teacher-register" href="/teacher/">دخول كمعلم</Link>
+          <Link className="smart-student-register" href="/student/">دخول كطالب <span aria-hidden="true">←</span></Link>
         </div>
       </header>
 
@@ -104,8 +104,8 @@ export default function Home() {
             <h1>كل خطوة في تعلّمك<br /><em>تستحق أن تُحسب.</em></h1>
             <p>SMART TEST تجمع الاختبارات التفاعلية والتعلّم ومتابعة النتائج في مكان واحد؛ مساحة واضحة للطالب، وأدوات عملية للمعلم.</p>
             <div className="smart-hero-actions">
-              <Link href="/student/register/" className="smart-primary">ابدأ كطالب <span>←</span></Link>
-              <Link href="/teacher/?register=1" className="smart-secondary">أنا معلم</Link>
+              <Link href="/student/" className="smart-primary">دخول كطالب <span>←</span></Link>
+              <Link href="/teacher/" className="smart-secondary">دخول كمعلم</Link>
             </div>
             <div className="smart-trust">
               <span><b>✓</b> مجانية للطلاب والمعلمين</span>
@@ -162,7 +162,7 @@ export default function Home() {
           <div className="smart-path-grid">
             {pathways.map((item) => <article className={`smart-path-card tone-${item.tone}`} key={item.title}>
               <span className="smart-card-icon">{item.icon}</span><h3>{item.title}</h3><p>{item.detail}</p>
-              <Link href="/student/register/">استكشف المسار <span>←</span></Link>
+              <Link href="/student/">استكشف المسار <span>←</span></Link>
             </article>)}
           </div>
         </section>
@@ -203,8 +203,8 @@ export default function Home() {
         <section className="smart-roles">
           <div className="smart-roles-copy"><span className="smart-overline">تجربة تناسب دورك</span><h2>الطالب يركّز على تعلّمه، والمعلم يدير فصله.</h2><p>لكل مستخدم مساحة مستقلة، بصفحات واضحة وأدوات مناسبة لاحتياجاته.</p></div>
           <div className="smart-role-grid">
-            <Link href="/student/register/" className="smart-role-card"><span>🎒</span><div><strong>تسجيل طالب</strong><small>الاختبارات · النتائج · خطة المذاكرة · الإنجازات</small></div><b>←</b></Link>
-            <Link href="/teacher/?register=1" className="smart-role-card"><span>👩‍🏫</span><div><strong>تسجيل معلم</strong><small>الفصول · بنك الأسئلة · الاختبارات · التقارير</small></div><b>←</b></Link>
+            <Link href="/student/" className="smart-role-card"><span>🎒</span><div><strong>دخول كطالب</strong><small>الاختبارات · النتائج · خطة المذاكرة · الإنجازات</small></div><b>←</b></Link>
+            <Link href="/teacher/" className="smart-role-card"><span>👩‍🏫</span><div><strong>دخول كمعلم</strong><small>الفصول · بنك الأسئلة · الاختبارات · التقارير</small></div><b>←</b></Link>
           </div>
         </section>
 
@@ -220,7 +220,7 @@ export default function Home() {
 
         <section className="smart-bottom-cta">
           <div><span className="smart-overline">خطوتك التالية تبدأ الآن</span><h2>خلي تعلّمك أوضح، واختباراتك أذكى.</h2><p>انضم إلى SMART TEST وابدأ رحلتك التعليمية.</p></div>
-          <div><Link href="/student/register/" className="smart-bottom-primary">تسجيل طالب</Link><Link href="/teacher/?register=1" className="smart-bottom-secondary">تسجيل معلم</Link></div>
+          <div><Link href="/student/" className="smart-bottom-primary">دخول كطالب</Link><Link href="/teacher/" className="smart-bottom-secondary">دخول كمعلم</Link></div>
         </section>
       </div>
 
