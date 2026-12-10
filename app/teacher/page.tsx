@@ -122,16 +122,35 @@ export default function TeacherPage(){
    supabase.from("profiles").select("id,role,display_name,university_id").eq("id",currentUser.id).single(),
    supabase.from("grades").select("id,name").order("sort_order"),
    supabase.from("subjects").select("id,name").order("sort_order"),
-   supabase.from("exams").select("id,title,status,grade_id,subject_id,duration_minutes,starts_at,ends_at,attempts:exam_attempts(id,student_id,score,max_score,status,submitted_at,student:profiles!exam_attempts_student_id_fkey(display_name))").order("created_at",{ascending:false}),
+   supabase.from("exams").select("id,title,status,grade_id,subject_id,duration_minutes,starts_at,ends_at").order("created_at",{ascending:false}),
    supabase.from("question_banks").select("id,title,grade_id,subject_id").order("created_at",{ascending:false}),
    supabase.from("exam_templates").select("id,title,grade_id,subject_id,duration_minutes,question_bank_id,question_ids").eq("teacher_id",currentUser.id).order("created_at",{ascending:false})
   ]);
+  const teacherExamIds=(e??[]).map((exam:any)=>exam.id);
+  let teacherAttemptRows:any[]=[];
+  let teacherAttemptError:any=null;
+  if(teacherExamIds.length){
+   const {data:attemptRows,error:attemptRowsError}=await supabase
+    .from("teacher_exam_attempts")
+    .select("id,exam_id,student_id,score,max_score,status,submitted_at,student_name")
+    .in("exam_id",teacherExamIds);
+   teacherAttemptRows=attemptRows??[];
+   teacherAttemptError=attemptRowsError;
+  }
+  const enrichedExams=(e??[]).map((exam:any)=>({
+   ...exam,
+   attempts:teacherAttemptRows.filter((attempt:any)=>attempt.exam_id===exam.id).map((attempt:any)=>({
+    ...attempt,
+    student:{display_name:attempt.student_name},
+   })),
+  }));
   setProfile(p??null);setGrades(g??[]);
   const {data:applicationState}=await supabase.rpc("my_teacher_application_status");
-  setApplicationStatus((applicationState??"none") as "none"|"pending"|"approved"|"rejected");setSubjects(s??[]);setExams((e??[]) as unknown as ExamItem[]);setQuestionBanks((b??[]) as QuestionBank[]);setExamTemplates((templateRows??[]) as ExamTemplate[]);
+  setApplicationStatus((applicationState??"none") as "none"|"pending"|"approved"|"rejected");setSubjects(s??[]);setExams(enrichedExams as ExamItem[]);setQuestionBanks((b??[]) as QuestionBank[]);setExamTemplates((templateRows??[]) as ExamTemplate[]);
   if(pError)setMessage("تعذر تحميل الحساب: "+pError.message);
   else if(p?.role!=="teacher"&&p?.role!=="admin")setMessage("هذا الحساب غير مفعّل كحساب معلم. اطلب من إدارة SMART TEST تفعيل صلاحية المعلم.");
   if(eError)setMessage("تعذر تحميل الاختبارات: "+eError.message);
+  if(teacherAttemptError)setMessage("تعذر تحميل محاولات الطلاب: "+teacherAttemptError.message);
   if(bError)setMessage("تعذر تحميل بنك الأسئلة: "+bError.message);
   if(templateError)setMessage("تعذر تحميل قوالب الاختبارات: "+templateError.message);
   setBusy(false);
