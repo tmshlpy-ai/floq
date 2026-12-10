@@ -163,7 +163,7 @@ export default function TeacherPage(){
   const {data,error}=await supabase.auth.signUp({
    email:email.trim(),
    password,
-   options:{data:{display_name:displayName.trim()},emailRedirectTo:`${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/auth/callback/?portal=teacher&next=%2Fteacher%2F`}
+   options:{data:{full_name:displayName.trim(),display_name:displayName.trim()},emailRedirectTo:`${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/auth/callback/?portal=teacher&next=%2Fteacher%2F`}
   });
   setBusy(false);
   if(error){setMessage(authErrorArabic(error.message));return;}
