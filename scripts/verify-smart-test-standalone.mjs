@@ -72,11 +72,18 @@ const offlineSource = fs.readFileSync(root + "offline.html", "utf8");
 const robotsSource = fs.readFileSync(root + "robots.txt", "utf8");
 const sitemapSource = fs.readFileSync(root + "sitemap.xml", "utf8");
 const assertions = [
-  ["root index is the public homepage", home.includes("<title>SMART TEST | اختبر بذكاء — المنصة التعليمية</title>")],
+  ["root index is the public homepage", home.includes("<title>SMART TEST (Smart MS) | سمارت تيست - اختبر بذكاء</title>")],
   ["robots.txt excludes private portals and advertises sitemap", robotsSource.includes("Disallow: /student") && robotsSource.includes("Disallow: /teacher") && robotsSource.includes("Disallow: /admin") && robotsSource.includes("Sitemap: https://smart-test-platform.vercel.app/sitemap.xml")],
   ["sitemap contains only the public homepage", sitemapSource.includes("<loc>https://smart-test-platform.vercel.app/</loc>") && !sitemapSource.includes("/student") && !sitemapSource.includes("/teacher") && !sitemapSource.includes("/admin")],
   ["public homepage links to student portal", home.includes('href="/student/"')],
   ["public homepage links to teacher portal", home.includes('href="/teacher/"')],
+
+  ["public homepage lists the currently published exam catalogue", home.includes('id="published-exams"') && (home.match(/class="public-exam"/g)||[]).length >= 20],
+  ["public exam cards route through student sign-in with the requested exam id", home.includes('href="/student/?exam=') && student.includes("new URLSearchParams(location.search).get('exam')") && student.includes("startExam(requestedExamId)")],
+  ["public homepage metadata includes Smart Test and Smart MS search names", home.includes("Smart MS") && home.includes("سمارت تيست") && home.includes('name="description"')],
+  ["student home return button uses the Smart Test navy teal gold palette", student.includes("linear-gradient(135deg,#172B4D,#244760)") && student.includes("rgba(214,185,130,.7)")],
+  ["PWA install button is removed after installation and on standalone launch", pwaSource.includes('window.addEventListener("appinstalled"') && pwaSource.includes("hideInstallButton();") && pwaSource.includes("const standalone=()")],
+
   ["public homepage does not expose an admin link", !home.includes('href="/admin')],
   ["student portal does not render staff login markup", !student.includes('id="admin-login"')],
   ["student portal uses its own persistent auth key", student.includes("storageKey:'smart-test-student-auth-v1'")],
