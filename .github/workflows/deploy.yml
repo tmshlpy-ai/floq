@@ -19,9 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GITHUB_PAGES: "true"
-      NEXT_BASE_PATH: "/floq/smart-test"
-      NEXT_PUBLIC_BASE_PATH: "/floq/smart-test"
-      NEXT_PUBLIC_SITE_URL: "https://tmshlpy-ai.github.io/floq/smart-test/"
+      NEXT_BASE_PATH: "/floq"
+      NEXT_PUBLIC_BASE_PATH: "/floq"
+      NEXT_PUBLIC_SITE_URL: "https://tmshlpy-ai.github.io/floq/"
     steps:
       - name: Checkout SMART TEST
         uses: actions/checkout@v4
