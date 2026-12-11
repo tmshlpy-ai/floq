@@ -858,21 +858,18 @@ async function saveManualReview(attemptId){
         const grade=(gradeCards.find(x=>x.grade===Number(p.grade))?.label)||((typeof gradeNames!=='undefined'&&gradeNames[p.grade])||'');
         return [p.full_name,p.id,grade].join(' ').toLocaleLowerCase('ar').includes(query);
       });
+      const byName=[...rows].sort((x,y)=>String(x.full_name||'').localeCompare(String(y.full_name||''),'ar'));
+      const byDate=[...rows].sort((x,y)=>new Date(y.created_at||0)-new Date(x.created_at||0));
       const total=smartTestStudentRows.length;
       const top=document.getElementById('adminStudentCountTop');
       const stat=document.getElementById('adminStudentCount');
-      if(top)top.textContent='إجمالي الطلاب: '+total;
+      if(top)top.textContent='إجمالي الطلاب الظاهرين: '+total;
       if(stat)stat.textContent=String(total);
-      host.innerHTML=(rows.length
-        ?'<div class="tablewrap"><table><thead><tr><th>م</th><th>اسم الطالب</th><th>السنة الدراسية</th><th>عدد المحاولات</th><th>معرّف الحساب</th><th>تاريخ التسجيل</th>'+(profile?.role==='admin'?'<th>إدارة الحساب</th>':'')+'</tr></thead><tbody>'+
-          rows.map((p,i)=>{
-            const grade=(gradeCards.find(x=>x.grade===Number(p.grade))?.label)||((typeof gradeNames!=='undefined'&&gradeNames[p.grade])||'غير محدد');
-            const attemptsCount=(attempts||[]).filter(a=>a.student_id===p.id).length;
-            return '<tr><td><b>'+(i+1)+'</b></td><td><b>'+safeText(p.full_name||'اسم غير مسجل')+'</b></td><td>'+safeText(grade)+'</td><td>'+attemptsCount+'</td><td><code title="'+safeText(p.id)+'">'+safeText(String(p.id||'').slice(0,8))+'…</code></td><td>'+(p.created_at?new Date(p.created_at).toLocaleDateString('ar-EG'):'—')+'</td>'+(profile?.role==='admin'?'<td><select aria-label="تغيير دور '+safeText(p.full_name||'الطالب')+'" onchange="changeRole(&quot;'+p.id+'&quot;,this.value)"><option value="student" selected>طالب</option><option value="teacher">معلم</option></select></td>':'')+'</tr>';
-          }).join('')+
-          '</tbody></table></div>'
-        :'<div class="empty">لا يوجد طلاب مطابقون للبحث.</div>')+
-        '<div class="student-registry-footer"><b>إجمالي عدد الطلاب: '+total+'</b><span>عدد السجلات المعروضة: '+rows.length+'</span><span>'+(rows.length?'الترقيم من 1 إلى '+rows.length:'لا توجد سجلات مطابقة')+'</span></div>';
+      const gradeOf=p=>(gradeCards.find(x=>x.grade===Number(p.grade))?.label)||((typeof gradeNames!=='undefined'&&gradeNames[p.grade])||'غير محدد');
+      const dateOf=p=>p.created_at?new Date(p.created_at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—';
+      const roster=items=>items.length?'<div class="tablewrap"><table><thead><tr><th>م</th><th>اسم الطالب</th><th>السنة الدراسية</th><th>عدد المحاولات</th><th>تاريخ التسجيل</th></tr></thead><tbody>'+items.map((p,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+safeText(p.full_name||'اسم غير مسجل')+'</b></td><td>'+safeText(gradeOf(p))+'</td><td>'+((attempts||[]).filter(a=>a.student_id===p.id).length)+'</td><td>'+safeText(dateOf(p))+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا توجد سجلات مطابقة للبحث.</div>';
+      const label=profile?.role==='teacher'?'الطلاب الذين لديهم محاولات في اختباراتك':'جميع الطلاب المسجلين';
+      host.innerHTML='<section class="card" style="margin-bottom:16px"><h3>قائمة الطلاب المسجلين</h3><p class="muted">'+safeText(label)+' • مرتبة أبجديًا • '+rows.length+' طالب مطابق</p>'+roster(byName)+'</section><section class="card"><h3>قائمة مواعيد التسجيل</h3><p class="muted">مرتبة من أحدث تسجيل إلى أقدم تسجيل</p>'+roster(byDate)+'</section><div class="student-registry-footer"><b>إجمالي السجلات المتاحة: '+total+'</b><span>نتائج البحث: '+rows.length+'</span></div>';
       updateGradeOverview();
     }catch(error){
       host.innerHTML='<div class="notice danger-note">تعذر تحميل سجل الطلاب: '+safeText(error?.message||error)+'</div>';
@@ -880,7 +877,7 @@ async function saveManualReview(attemptId){
   };
   const previousRenderAdmin=window.renderAdmin;
   window.renderAdmin=async function(){
-    if(!profile||profile.role!=='admin')return;
+    if(!profile||!['admin','teacher'].includes(profile.role))return;
     if(typeof previousRenderAdmin==='function')previousRenderAdmin.apply(this,arguments);
     await window.renderUsers(true);
     updateGradeOverview();
@@ -892,7 +889,7 @@ async function saveManualReview(attemptId){
   const previousRefresh=window.refreshData;
   window.refreshData=async function(){
     const result=await previousRefresh.apply(this,arguments);
-    if(profile&&profile.role==='admin'){
+    if(profile&&['admin','teacher'].includes(profile.role)){
       await window.renderUsers(true);
       updateGradeOverview();
     }
