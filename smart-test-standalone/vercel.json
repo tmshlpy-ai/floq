@@ -10,16 +10,6 @@
     },
     {
       "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "smart-test-teacher.vercel.app"
-        }
-      ],
-      "destination": "/teacher.html"
-    },
-    {
-      "source": "/",
       "destination": "/index.html"
     },
     {

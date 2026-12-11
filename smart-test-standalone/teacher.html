@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#172B4D">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="description" content="بوابة خاصة بمستخدمي منصة اختبر بذكاء. تتطلب تسجيل الدخول ولا تُعرض في نتائج البحث.">
-<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <title>بوابة المعلم | اختبر بذكاء SMART TEST</title>
 <style>
 :root{--navy:#172B4D;--blue:#315B78;--cyan:#315B78;--gold:#D6B982;--ink:#243449;--muted:#718096;--paper:#F5F6F8;--line:#E3E7EC;--green:#315B78;--red:#A84E4E;--white:#fff}
@@ -99,8 +99,8 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 @keyframes adminSoftAppear { from { opacity:.7; transform:translateY(3px); } to { opacity:1; transform:translateY(0); } }
 @media (prefers-reduced-motion: reduce) { #view-admin .teacher-tab-panel.active { animation:none; } }
 </style>
-<link rel="manifest" href="legacy-manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <script src="/pwa.js" defer></script>
 <style id="smart-test-teacher-home-button-v2">
 .smart-admin-home{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 15px!important;border:1px solid #d6b982!important;border-radius:12px!important;background:#315B78!important;color:#fff!important;font-weight:800!important;box-shadow:0 5px 16px rgba(23,43,77,.14);transition:background .18s ease,transform .18s ease}
@@ -118,6 +118,25 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
 .btn.light{background:#eef4ff;color:#244760;border:1px solid #d8e3f3}
 .btn.danger{background:#a84e4e;color:#fff}
 </style><link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
+<style id="smart-test-navy-gold-v3">
+:root{--navy:#172B4D;--blue:#172B4D;--teal:#172B4D;--cyan:#172B4D;--green:#172B4D;--gold:#D6B982}
+.btn:not(.gold):not(.danger):not(.light),.btn-primary{background:#172B4D!important;color:#fff!important;border-color:#172B4D!important}
+.btn-secondary{background:#243B60!important;color:#fff!important;border-color:#243B60!important}
+.btn-outline,.btn.light{background:#fff!important;color:#172B4D!important;border:1px solid #cbd5e1!important}
+.btn.gold,.btn-install{background:#D6B982!important;color:#172B4D!important;border-color:#D6B982!important}
+.btn.danger{background:#9d4141!important;color:#fff!important}
+.btn{border-radius:13px!important;padding:11px 19px!important;font-weight:900!important;box-shadow:0 5px 14px rgba(23,43,77,.10)}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 22px rgba(23,43,77,.18)}
+.btn:active:not(:disabled){transform:translateY(0) scale(.98)}
+.hero .btn-primary{background:#D6B982!important;color:#172B4D!important;border-color:#D6B982!important}
+.hero .btn-secondary{background:#ffffff12!important;color:#fff!important;border-color:#ffffff55!important}
+.subject-art.theme-science,.subject-art.theme-social,.subject-art.theme-computer,.subject-art.theme-general{color:#172B4D}
+.portal,.feature,.stage,.subject-card{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.portal:hover,.feature:hover,.stage:hover,.subject-card:hover{border-color:#b8c7d8}
+@keyframes smartTestRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.hero-copy{animation:smartTestRise .55s ease both}.hero-visual{animation:smartTestRise .7s ease both}
+@media(prefers-reduced-motion:reduce){.hero-copy,.hero-visual{animation:none!important}.portal,.feature,.stage,.subject-card,.btn{transition:none!important}}
+</style>
 </head>
 <body dir="rtl">
 <header>
