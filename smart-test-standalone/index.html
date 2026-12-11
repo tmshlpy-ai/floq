@@ -54,7 +54,7 @@ footer{background:#10243b;color:#d6e0e8;text-align:center;padding:26px 4%;font-s
 body{background:linear-gradient(180deg,#f2f5f7 0%,#f7f8fa 45%,#eef2f4 100%)}header{backdrop-filter:blur(14px);box-shadow:0 8px 24px #102a431c}.hero{border:1px solid #ffffff28;box-shadow:0 22px 50px #172b4d20;background:radial-gradient(circle at 12% 10%,#d6b98230,transparent 27%),linear-gradient(118deg,#142844 0%,#244b63 65%,#315B78 125%)}.hero h1{font-size:clamp(32px,5vw,58px);line-height:1.32}.hero p{line-height:1.95}.section{margin-top:54px}.section-head{margin-bottom:25px}.portal{border-radius:22px;padding:26px;box-shadow:0 10px 30px #172b4d0a}.portal:hover{transform:translateY(-4px);box-shadow:0 18px 38px #172b4d15}.portal-icon{width:58px;height:58px;border-radius:18px;background:linear-gradient(145deg,#edf3f2,#e1eaf0)}.stage,.feature{border-radius:18px;padding:20px;box-shadow:0 8px 22px #172b4d07}.subject-card{border-radius:22px;padding:14px;box-shadow:0 10px 26px #172b4d0a}.catalog-filters input,.catalog-filters select{min-height:48px;border-radius:14px}.a11y-skip{position:fixed;top:8px;right:8px;z-index:1000;padding:10px 14px;background:#172b4d;color:#fff;border:2px solid #d6b982;border-radius:10px;transform:translateY(-160%);font-weight:900}.a11y-skip:focus{transform:translateY(0)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #d6b982;outline-offset:3px}@media(max-width:520px){main{padding-top:20px}.hero{border-radius:21px}.portal{padding:20px}.section{margin-top:38px}}</style>
 <style id="smart-test-homepage-final-polish">
 .public-nav{display:flex;gap:20px;align-items:center}.public-nav a{color:#e8eef4;font-size:14px;font-weight:700}.public-nav a:hover{color:var(--gold)}
-.btn-install{background:#ffffff12;border-color:#ffffff38;color:#fff}
+.btn-install{background:#D6B982;border:1px solid #D6B982;color:#172B4D;font-weight:900;padding:12px 24px;border-radius:12px}
 .hero{grid-template-columns:1.05fr .95fr;min-height:470px}.hero-copy{position:relative;z-index:1}.hero-image{width:100%;height:auto;max-height:390px;aspect-ratio:4/3;border-radius:24px;border:5px solid #ffffffd9;box-shadow:0 24px 55px #071b3038;display:block}.hero-visual{min-height:330px}.hero .floating{z-index:2}
 .grade-stage-grid{display:grid;gap:18px}.grade-stage{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 9px 26px #172b4d0a}.grade-stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.grade-stage-head h3{margin:0;color:var(--navy);font-size:20px}.grade-stage-head p{margin:3px 0 0;color:var(--muted);font-size:13px}.grade-stage-head>span{white-space:nowrap;color:var(--teal);font-size:12px;font-weight:800;background:#eef5f2;padding:7px 11px;border-radius:20px}.grade-tile-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.grade-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:right;min-width:0;padding:12px;border:1px solid #e2e8ed;border-radius:16px;background:linear-gradient(155deg,#fff,#f5f8fa);color:var(--ink);font:inherit;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.grade-tile:hover{transform:translateY(-3px);border-color:#b9cdbf;box-shadow:0 10px 22px #172b4d12}.grade-tile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.grade-art{display:grid;place-items:center;width:62px;height:62px;flex:0 0 62px;border-radius:15px;background:#edf3f5;padding:4px}.grade-art svg{width:100%;height:100%;display:block}.grade-name{font-size:13px;font-weight:900;color:var(--navy);line-height:1.45}.grade-count{font-size:11px;color:var(--muted)}.grade-arrow{position:absolute;left:10px;bottom:10px;color:var(--teal);font-weight:900}
 .portal{min-height:215px}.portal .btn{margin-top:4px}.portal-icon{font-size:28px}
@@ -161,12 +161,12 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
  <section class="section" id="subject-gallery">
   <div class="section-head"><span>مكتبة المواد</span><h2>اختر المادة التي تريد مذاكرتها</h2><p>كل المواد الأساسية في مكان واحد، حتى لو لم يُنشر اختبار لها بعد. اختر المادة ثم استعرض الاختبارات المتاحة لصفك.</p></div>
   <div id="publicSubjectCards" class="subject-grid"><div class="empty">جارٍ تحميل المواد…</div></div>
-  <p class="catalog-meta"><a href="/exams/subjects.html">استكشف دليل المواد وكل الاختبارات المنشورة ←</a></p>
+  
  </section>
 
 
 </main>
-<footer>© SMART TEST — <b>اختبر بذكاء</b> · منصة تعليمية عربية مجانية</footer>
+<footer>© SMART TEST — <b>اختبر بذكاء</b> · منصة تعليمية عربية مجانية<br><button type="button" id="installAppBtn" class="btn btn-install" style="margin:18px auto 0">تنزيل التطبيق</button></footer>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"SMART TEST","alternateName":"اختبر بذكاء","url":"https://smart-test-platform.vercel.app/","inLanguage":"ar-EG","description":"منصة امتحانات إلكترونية عربية مجانية للطلاب والمعلمين."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"هل استخدام SMART TEST مجاني؟","acceptedAnswer":{"@type":"Answer","text":"نعم، المنصة متاحة مجانًا حاليًا، ولا تحتاج إلى اشتراك مدفوع لبدء الاختبارات المنشورة."}},{"@type":"Question","name":"هل أحتاج إلى تسجيل الدخول لبدء الاختبار؟","acceptedAnswer":{"@type":"Answer","text":"يمكنك تصفح كتالوج الاختبارات دون حساب، لكن بدء الاختبار وحفظ الإجابات والنتيجة يتطلب تسجيل الدخول أو إنشاء حساب طالب."}},{"@type":"Question","name":"كيف أجد اختبار الصف أو المادة المطلوبة؟","acceptedAnswer":{"@type":"Answer","text":"استخدم البحث والمرشحات في مكتبة الاختبارات، أو اختر المرحلة الدراسية من بطاقات الصفوف في واجهة المنصة."}},{"@type":"Question","name":"هل تعمل المنصة على الهاتف؟","acceptedAnswer":{"@type":"Answer","text":"نعم، الواجهات متجاوبة مع الهاتف والكمبيوتر، ويمكن تثبيت التطبيق على الأجهزة والمتصفحات الداعمة."}},{"@type":"Question","name":"لماذا يظهر اختبار بحالة قيد المراجعة؟","acceptedAnswer":{"@type":"Answer","text":"لا نسمح ببدء اختبار قبل اكتمال مفاتيح الإجابة اللازمة للتصحيح، حتى لا يحصل الطالب على نتيجة غير دقيقة."}}]}]}
 </script>
@@ -244,23 +244,28 @@ const SUBJECT_CATALOG=[
  }
  async function loadTeacherContent(){const box=$('teacherContentGrid');try{const {data,error}=await db.rpc('get_public_teacher_content');if(error)throw error;const rows=data||[];box.innerHTML=rows.length?rows.map(x=>'<article class="public-exam"><div class="public-exam-top"><span>'+esc(x.subject_name)+'</span><span>'+esc(grades[x.grade]||'')+'</span></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.description||'')+'</p><p class="muted">إعداد: '+esc(x.teacher_name||'معلم')+' • '+esc(x.content_type)+'</p><a class="btn btn-primary" href="/student.html?content='+encodeURIComponent(x.content_id)+'">دخول لفتح المحتوى ←</a></article>').join(''):'<div class="empty">لا يوجد محتوى معتمد منشور حتى الآن.</div>'}catch(e){box.innerHTML='<div class="empty">تعذر تحميل المحتوى التعليمي الآن.</div>'}}
  document.getElementById('publicSubjectCards')?.addEventListener('click',event=>{const card=event.target.closest('[data-subject]');if(card)location.href='/student.html?subject='+encodeURIComponent(card.dataset.subject);});
+ function applyCatalog(rows){
+  exams=Array.isArray(rows)?rows:[];
+  const questionTotal=exams.reduce((sum,exam)=>sum+Number(exam.question_count||0),0);
+  $('publicQuestionCount').textContent=questionTotal.toLocaleString('ar-EG')+' سؤال';
+  const grade=$('publicGradeFilter'),subject=$('publicSubjectFilter');
+  grade.innerHTML='<option value="">كل الصفوف</option>'+Object.entries(grades).map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');
+  const extras=[...new Set(exams.map(e=>String(e.subject_name||'').trim()).filter(Boolean))].filter(name=>!SUBJECT_CATALOG.some(item=>subjectMatches(name,item))).sort((a,b)=>a.localeCompare(b,'ar'));
+  subject.innerHTML='<option value="">كل المواد</option>'+SUBJECT_CATALOG.map(item=>'<option value="'+item.key+'">'+esc(item.name)+'</option>').join('')+extras.map(name=>'<option value="raw:'+esc(name)+'">'+esc(name)+'</option>').join('');
+  renderStageCards();renderSubjectCards();render();
+ }
  async function init(){
+  try{const cached=JSON.parse(localStorage.getItem('smart_test_public_catalog_v1')||'null');if(Array.isArray(cached))applyCatalog(cached)}catch(_){}
+  const catalogRequest=db.rpc('get_public_exam_catalog');
+  const teacherRequest=loadTeacherContent();
   try{
-   const {data,error}=await db.rpc('get_public_exam_catalog');if(error)throw error;
-   exams=data||[];
-   const questionTotal=exams.reduce((sum,exam)=>sum+Number(exam.question_count||0),0);
-   $('publicQuestionCount').textContent=questionTotal.toLocaleString('ar-EG')+' سؤال';
-   const grade=$('publicGradeFilter'),subject=$('publicSubjectFilter');
-   grade.innerHTML='<option value="">كل الصفوف</option>'+Object.entries(grades).map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');
-   const extras=[...new Set(exams.map(e=>String(e.subject_name||'').trim()).filter(Boolean))]
-    .filter(name=>!SUBJECT_CATALOG.some(item=>subjectMatches(name,item)))
-    .sort((a,b)=>a.localeCompare(b,'ar'));
-   subject.innerHTML='<option value="">كل المواد</option>'+SUBJECT_CATALOG.map(item=>'<option value="'+item.key+'">'+esc(item.name)+'</option>').join('')+extras.map(name=>'<option value="raw:'+esc(name)+'">'+esc(name)+'</option>').join('');
-   renderStageCards();renderSubjectCards();render();await loadTeacherContent();
+   const {data,error}=await catalogRequest;if(error)throw error;
+   const rows=data||[];applyCatalog(rows);
+   try{localStorage.setItem('smart_test_public_catalog_v1',JSON.stringify(rows))}catch(_){}
   }catch(e){
-   $('publicExamCount').textContent='تعذر تحميل الاختبارات';
-   $('publicExamGrid').innerHTML='<div class="empty">حدث خطأ في تحميل الاختبارات. حاول تحديث الصفحة بعد قليل.</div>';
+   if(!exams.length){$('publicExamCount').textContent='تعذر تحميل الاختبارات';$('publicExamGrid').innerHTML='<div class="empty">تحقق من اتصال الإنترنت وحاول مرة أخرى.</div>'}
   }
+  teacherRequest.catch(()=>{});
  }
  ['publicExamSearch','publicStageFilter','publicGradeFilter','publicSubjectFilter'].forEach(id=>$(id).addEventListener('input',render));
 
@@ -276,6 +281,16 @@ const SUBJECT_CATALOG=[
 (()=>{const host=document.querySelector('.survey-actions'),msg=document.getElementById('satisfactionMessage');if(!host||!msg||!window.supabase)return;const key='smart_test_satisfaction_v2';const db=supabase.createClient('https://pgaxtparyylxouvieyci.supabase.co','sb_publishable_o0Hn14M_EktjprmXOffTAg_fe5eXWcv',{auth:{persistSession:false,autoRefreshToken:false}});try{if(localStorage.getItem(key)){msg.textContent='شكرًا لك، تم تسجيل تقييمك سابقًا.';host.querySelectorAll('button').forEach(b=>b.disabled=true);return}}catch(_){}
 host.addEventListener('click',async e=>{const b=e.target.closest('[data-satisfaction]');if(!b)return;host.querySelectorAll('button').forEach(x=>x.disabled=true);msg.textContent='جارٍ تسجيل تقييمك...';try{const {error}=await db.from('platform_satisfaction_votes').insert({rating:b.dataset.satisfaction});if(error)throw error;try{localStorage.setItem(key,b.dataset.satisfaction)}catch(_){}msg.textContent='شكرًا لك! تم تسجيل رأيك بنجاح.'}catch(err){host.querySelectorAll('button').forEach(x=>x.disabled=false);msg.textContent='تعذر حفظ التقييم الآن. حاول مرة أخرى.'}});
 })();
+
+ let installPromptEvent=null;
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPromptEvent=event;const button=$('installAppBtn');if(button)button.textContent='تنزيل التطبيق على جهازك';});
+ $('installAppBtn')?.addEventListener('click',async()=>{
+  const button=$('installAppBtn');
+  if(installPromptEvent){installPromptEvent.prompt();try{await installPromptEvent.userChoice}catch(_){}installPromptEvent=null;return}
+  if(window.matchMedia('(display-mode: standalone)').matches){if(button)button.textContent='التطبيق مثبت بالفعل';return}
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  alert(isIOS?'لإضافة التطبيق على هاتفك: اضغط مشاركة ثم اختر إضافة إلى الشاشة الرئيسية.':'إذا لم تظهر نافذة التثبيت، افتح قائمة المتصفح واختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.');
+ });
 </script>
 </body>
 </html>
