@@ -469,7 +469,7 @@ async function enterApp(user){
   let {data:p,error}=await client.from('profiles').select('id,full_name,role,grade').eq('id',user.id).maybeSingle();
   if(error)throw error;if(!p)throw Error('بيانات الطالب لم تكتمل بعد. حدّث الصفحة وحاول مرة أخرى.');
   if(ADMIN_MODE&&p.role!=='admin')throw Error('هذه الصفحة مخصصة لمدير المنصة فقط.');
-  if(!ADMIN_MODE&&(!user.is_anonymous||p.role!=='student'))throw Error('الدخول الطلابي متاح من صفحة تسجيل الطالب فقط.');
+  if(!ADMIN_MODE&&p.role!=='student')throw Error('الدخول الطلابي متاح من صفحة تسجيل الطالب فقط.');
   profile=p;if(p.role==='student'){smartTestCacheStudentProfile(p);localStorage.setItem('smart_test_student_registered_v1',user.id);localStorage.setItem('smart_test_student_registered_name_v1',p.full_name||'')}
   try{const presence=await client.rpc('record_profile_presence',{p_device_info:{user_agent:navigator.userAgent,platform:navigator.platform,language:navigator.language}});if(presence.error)console.warn('Presence update failed:',presence.error.message)}catch(presenceError){console.warn('Presence update failed:',presenceError)}
   $('view-auth').classList.add('hidden');$('appViews').classList.remove('hidden');$('userPill').classList.remove('hidden');
@@ -478,7 +478,7 @@ async function enterApp(user){
   if(p.role==='student'){$('studentWelcome').textContent='مرحبًا يا '+firstName+'، بالتوفيق في اختباراتك!';$('studentWelcome').classList.remove('hidden')}
   if(p.role==='admin'){$('mainNav').classList.add('hidden');ensureAdminView();await refreshData();showView('admin')}
   else{
-   $('mainNav').classList.remove('hidden');$('nav-home').classList.remove('hidden');$('nav-home').classList.add('active');$('nav-subjects').classList.remove('hidden');$('nav-exams').classList.remove('hidden');$('nav-results').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');
+   $('mainNav').classList.remove('hidden');$('nav-subjects').classList.remove('hidden');$('nav-exams').classList.remove('hidden');$('nav-results').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');
    $('gradeFilter').value=String(p.grade);$('gradeFilter').disabled=true;$('gradeFilter').closest('.field').classList.add('hidden');
    await refreshData();if(!await smartTestRestoreInProgressExam())showView('home');
   }
@@ -489,7 +489,7 @@ async function enterApp(user){
     profile=cachedProfile;subjects=cachedData.subjects||[];exams=cachedData.exams||[];attempts=cachedData.attempts||[];
     $('view-auth').classList.add('hidden');$('appViews').classList.remove('hidden');$('userPill').classList.remove('hidden');$('userPill').textContent='مرحبًا يا '+((profile.full_name||'الطالب').trim().split(/\s+/)[0]||'الطالب');
     $('studentWelcome').textContent='مرحبًا يا '+((profile.full_name||'الطالب').trim().split(/\s+/)[0]||'الطالب')+'، تعمل الآن بالبيانات المحفوظة على هذا الجهاز.';$('studentWelcome').classList.remove('hidden');
-    $('mainNav').classList.remove('hidden');$('nav-home').classList.remove('hidden');$('nav-exams').classList.remove('hidden');$('nav-results').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');$('gradeFilter').value=String(profile.grade);$('gradeFilter').disabled=true;$('gradeFilter').closest('.field').classList.add('hidden');
+    $('mainNav').classList.remove('hidden');$('nav-exams').classList.remove('hidden');$('nav-results').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');$('gradeFilter').value=String(profile.grade);$('gradeFilter').disabled=true;$('gradeFilter').closest('.field').classList.add('hidden');
     updateStats();renderHome();if(!await smartTestRestoreInProgressExam())showView('home');return;
    }
    currentUser=user;showAuth('لا يوجد اتصال بالإنترنت ولم تُحفظ بيانات هذه الصفحة على الجهاز بعد. اتصل بالإنترنت مرة واحدة لفتح حسابك ثم أعد المحاولة.');return;
