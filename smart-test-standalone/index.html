@@ -255,7 +255,13 @@ const SUBJECT_CATALOG=[
   renderStageCards();renderSubjectCards();render();
  }
  async function init(){
-  try{const cached=JSON.parse(localStorage.getItem('smart_test_public_catalog_v1')||'null');if(Array.isArray(cached))applyCatalog(cached)}catch(_){}
+  let hasCachedCatalog=false;
+  try{const cached=JSON.parse(localStorage.getItem('smart_test_public_catalog_v1')||'null');if(Array.isArray(cached)){applyCatalog(cached);hasCachedCatalog=true}}catch(_){}
+  if(!hasCachedCatalog){
+   renderStageCards();renderSubjectCards();
+   $('publicQuestionCount').textContent='يتم تحديث عدد الأسئلة…';
+   $('publicExamCount').textContent='يتم تحديث الاختبارات…';
+  }
   const catalogRequest=db.rpc('get_public_exam_catalog');
   const teacherRequest=loadTeacherContent();
   try{
@@ -294,3 +300,8 @@ host.addEventListener('click',async e=>{const b=e.target.closest('[data-satisfac
 </script>
 </body>
 </html>
+<style id="smart-test-public-exams-mobile-grid">
+#publicExamGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#publicExamGrid>*{min-width:0;overflow-wrap:anywhere}
+@media(max-width:520px){#publicExamGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#publicExamGrid .public-exam{padding:10px}#publicExamGrid .public-exam h3{font-size:14px;line-height:1.5}#publicExamGrid .public-exam p{font-size:11px;line-height:1.5}#publicExamGrid .btn{width:100%;white-space:normal;padding:8px 6px;font-size:12px}}
+</style>
