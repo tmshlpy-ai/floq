@@ -64,6 +64,21 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 .modal{border-radius:20px}
 @media(prefers-reduced-motion:no-preference){.student-welcome{animation:softIn .35s ease-out}@keyframes softIn{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
 
+
+/* Admin workspace: six isolated navigation areas */
+.admin-workspace{display:grid;grid-template-columns:228px minmax(0,1fr);gap:18px;align-items:start;margin-top:18px;direction:rtl}
+.admin-sidebar{position:sticky;top:88px;display:flex;flex-direction:column;gap:7px;padding:12px;background:#172B4D;border-radius:18px;box-shadow:0 12px 30px #172b4d18}
+.admin-sidebar button{width:100%;display:flex;align-items:center;gap:10px;justify-content:flex-start;border:1px solid #ffffff18;background:transparent;color:#eef4fa;border-radius:12px;padding:12px 13px;font-weight:800;text-align:right;cursor:pointer}
+.admin-sidebar button:hover,.admin-sidebar button.active{background:#315B78;border-color:#D6B982;color:#fff}
+.admin-sidebar .admin-nav-icon{width:26px;height:26px;display:grid;place-items:center;background:#ffffff14;border-radius:8px;font-size:16px;flex:0 0 26px}
+.admin-content{min-width:0;display:grid;gap:14px}
+.admin-panel{display:none;min-width:0;padding:18px;background:#fff;border:1px solid #e3e7ec;border-radius:18px;box-shadow:0 8px 24px #172b4d0a;overflow:hidden}
+.admin-panel.is-active{display:block}
+.admin-panel>h2{margin:0 0 14px!important;font-size:19px!important}
+.admin-panel .tablewrap{max-width:100%;overflow:auto}
+#adminContentArea .card{max-width:100%}
+@media(max-width:900px){.admin-workspace{grid-template-columns:1fr}.admin-sidebar{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.admin-sidebar button{justify-content:center;padding:9px 6px;font-size:12px;flex-direction:column;gap:4px}.admin-sidebar .admin-nav-icon{width:24px;height:24px}}
+@media(max-width:520px){.admin-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-panel{padding:12px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
 <style id="smart-test-written-answer-fix">.written-answer{display:block;width:100%;min-height:220px;padding:14px;line-height:1.9;font-size:16px;border:1px solid #cddbe5;border-radius:12px;background:#fff;resize:vertical}.written-answer:focus{outline:none;border-color:#315B78;box-shadow:0 0 0 3px rgba(71,124,120,.12)}#submitBtn{display:inline-flex;align-items:center;justify-content:center}</style>
@@ -163,7 +178,7 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
 <section id="view-auth" class="auth-shell">
 
  <div id="admin-login" class="auth-card hidden">
- <div class="auth-logo"><svg class="auth-logo-svg" viewBox="0 0 120 120" role="img" aria-label="SMART TEST ST" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="114" height="114" rx="27" fill="#1769E8"/><path d="M25 38c5-8 14-12 25-12 8 0 15 2 21 6l-8 12c-4-3-8-4-13-4-6 0-10 2-10 5 0 4 6 5 15 8 13 4 21 10 21 22 0 15-13 25-31 25-12 0-23-4-31-11l9-12c7 5 14 8 22 8 7 0 12-2 12-6 0-4-5-6-15-9-13-4-21-9-21-21 0-4 1-8 4-11z" fill="#F5F6F8"/><path d="M65 62l12 12 24-29" fill="none" stroke="#D6B982" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 91h26" stroke="#315B78" stroke-width="5" stroke-linecap="round"/></svg></div>
+ <div class="auth-logo"><svg class="auth-logo-svg" viewBox="0 0 512 512" role="img" aria-label="SMART TEST ST" xmlns="http://www.w3.org/2000/svg"><rect x="24" y="24" width="464" height="464" rx="112" fill="#172B4D"/><text x="224" y="285" text-anchor="middle" font-family="Arial,sans-serif" font-size="142" font-weight="800" fill="#fff">ST</text><path d="M292 306l45 43 106-126" fill="none" stroke="#D6B982" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
  <h1>دخول المعلم</h1><p>هذه الصفحة مخصصة لحسابات المعلمين المعتمدة فقط.</p>
  <label for="adminEmail">البريد الإلكتروني</label><input id="adminEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني">
  <label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
@@ -240,16 +255,20 @@ async function submitTeacherSignup(event){
  if(password.length<8)return msg('كلمة المرور يجب ألا تقل عن 8 أحرف.','error','teacherSignupMessage');
  if(password!==confirmPassword)return msg('كلمتا المرور غير متطابقتين.','error','teacherSignupMessage');
  const button=$('teacherSignupName').closest('form').querySelector('button[type="submit"]');
- button.disabled=true;button.textContent='جارٍ إنشاء الحساب...';authTransition=true;
+ button.disabled=true;button.textContent='جارٍ إرسال الطلب...';authTransition=true;
  try{
   const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:name}}});
   if(error)throw error;
+  if(!data.user)throw Error('لم يتم إنشاء الحساب، حاول مرة أخرى.');
+  const {data:applicationId,error:applicationError}=await client.rpc('submit_teacher_application',{p_user_id:data.user.id,p_email:email,p_full_name:name});
+  if(applicationError)throw applicationError;
+  if(!applicationId)throw Error('لم يتم تسجيل طلب الانضمام، حاول مرة أخرى.');
   if(data.session){const signedOut=await client.auth.signOut();if(signedOut.error)console.warn('Teacher signup sign-out:',signedOut.error.message)}
   currentUser=null;profile=null;
-  msg('تم إنشاء الحساب. سيظهر في قائمة المستخدمين ليعتمد المدير دور «معلم». إذا طُلب تأكيد البريد الإلكتروني، أكمل التأكيد أولاً.','notice','teacherSignupMessage');
+  msg('تم استلام طلب انضمامك إلى منصة اختبر بذكاء بنجاح. طلبك الآن قيد مراجعة الإدارة. انتظر موافقة المدير قبل تسجيل الدخول إلى بوابة المعلم، ويمكنك العودة لاحقًا لمتابعة حالة طلبك.','notice','teacherSignupMessage');
   $('teacherSignupPassword').value='';$('teacherSignupConfirm').value='';
- }catch(error){msg(error.message||'تعذر إنشاء الحساب.','error','teacherSignupMessage')}
- finally{authTransition=false;button.disabled=false;button.textContent='إنشاء الحساب'}
+ }catch(error){msg(error.message||'تعذر إرسال طلب الانضمام.','error','teacherSignupMessage')}
+ finally{authTransition=false;button.disabled=false;button.textContent='إرسال طلب الانضمام'}
 }
 async function submitAdminLogin(){const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password)return msg('أدخل البريد الإلكتروني وكلمة المرور.','error','adminMessage');authTransition=true;try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user)throw Error('تعذر تسجيل الدخول.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الدخول.','error','adminMessage')}finally{authTransition=false}}
 async function logout(){clearInterval(timerHandle);await client.auth.signOut();currentUser=null;profile=null;showAuth()}
@@ -299,6 +318,22 @@ async function renderSiteMessagesAdmin(){
 }
 async function markSiteMessageRead(){return}
 
+function showAdminSection(key){
+ const root=$('adminContentArea');if(!root)return;
+ root.querySelectorAll('.admin-panel[data-admin-section]').forEach(p=>p.classList.toggle('is-active',p.dataset.adminSection===key));
+ root.querySelectorAll('#adminSidebar button[data-section]').forEach(b=>b.classList.toggle('active',b.dataset.section===key));
+}
+function setupAdminSidebar(){
+ const root=$('view-admin');if(!root||$('adminWorkspace'))return;
+ const workspace=document.createElement('div');workspace.id='adminWorkspace';workspace.className='admin-workspace';
+ const sidebar=document.createElement('aside');sidebar.id='adminSidebar';sidebar.className='admin-sidebar';sidebar.setAttribute('aria-label','أقسام لوحة الإدارة');
+ sidebar.innerHTML='<button type="button" data-section="overview" onclick="showAdminSection(\'overview\')"><span class="admin-nav-icon">⌂</span><span>نظرة عامة</span></button><button type="button" data-section="exams" onclick="showAdminSection(\'exams\')"><span class="admin-nav-icon">▤</span><span>الاختبارات</span></button><button type="button" data-section="results" onclick="showAdminSection(\'results\')"><span class="admin-nav-icon">▥</span><span>النتائج والمراجعة</span></button><button type="button" data-section="students" onclick="showAdminSection(\'students\')"><span class="admin-nav-icon">♙</span><span>الطلاب والمتابعة</span></button><button type="button" data-section="requests" onclick="showAdminSection(\'requests\')"><span class="admin-nav-icon">✉</span><span>طلبات المعلمين</span></button><button type="button" data-section="content" onclick="showAdminSection(\'content\')"><span class="admin-nav-icon">▣</span><span>المحتوى المنشور</span></button>';
+ const content=document.createElement('div');content.id='adminContentArea';content.className='admin-content';workspace.append(sidebar,content);
+ const toolbar=root.querySelector('.toolbar');if(toolbar)toolbar.insertAdjacentElement('afterend',workspace);else root.insertBefore(workspace,root.firstChild);
+ const move=(id,key)=>{const el=$(id);if(!el)return;const panel=document.createElement('section');panel.className='admin-panel';panel.dataset.adminSection=key;const heading=el.previousElementSibling;if(heading&&/^H[1-4]$/.test(heading.tagName))panel.appendChild(heading);panel.appendChild(el);content.appendChild(panel);};
+ move('adminOverview','overview');move('adminExamTable','exams');move('adminResults','results');move('adminUnsubmittedAttempts','results');move('adminManualReviews','results');move('adminUsers','students');move('adminLoginEvents','students');move('adminSiteMessages','content');
+ showAdminSection('overview');
+}
 function renderAdmin(){if(!profile||!['admin','teacher'].includes(profile.role))return;const mine=exams;const done=attempts.filter(a=>a.status==='submitted');const questions=mine.reduce((n,e)=>n+(e.questions?.length||0),0);$('adminExamCount').textContent=mine.length;$('adminQuestionCount').textContent=questions;$('adminResultCount').textContent=done.length;$('adminAverage').textContent=done.length?Math.round(done.reduce((n,a)=>n+(a.max_score?100*a.score/a.max_score:0),0)/done.length)+'%':'—';$('adminExamTable').innerHTML=mine.length?`<div class="tablewrap"><table><thead><tr><th>الاختبار</th><th>الصف</th><th>المادة</th><th>الأسئلة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>${mine.map(e=>`<tr><td>${esc(e.title)}</td><td>${gradeNames[e.grade]}</td><td>${esc(e.subjects?.name||'')}</td><td>${e.questions?.length||0}</td><td>${e.status==='published'?(e.student_ready?'منشور للطلاب':'موقوف مؤقتًا — مفاتيح الإجابة ناقصة'):'مسودة'}</td><td><button class="btn danger small" onclick="deleteExam('${e.id}')">حذف</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">لا توجد اختبارات. أنشئ أول اختبار.</div>';$('adminResults').innerHTML=done.length?`<div class="tablewrap"><table><thead><tr><th>الاختبار</th><th>معرّف الطالب</th><th>الدرجة</th><th>النسبة</th><th>التاريخ</th></tr></thead><tbody>${done.slice(0,30).map(a=>`<tr><td>${esc(a.exams?.title||'')}</td><td>${esc(a.profiles?.full_name||a.student_id.slice(0,8)+'…')}</td><td>${a.score??0}/${a.max_score??0}</td><td>${a.max_score?Math.round(a.score/a.max_score*100):0}%</td><td>${smartTeacherDateTimeChip(a.submitted_at)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">لا توجد نتائج بعد.</div>';renderUsers()}
 async function renderUsers(){
  if(profile?.role==='teacher'){
