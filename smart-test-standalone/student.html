@@ -576,14 +576,15 @@ async function renderResults(){
 
 function safeAnswerObject(v){try{return typeof v==='string'?JSON.parse(v||'{}'):(v||{})}catch(e){return {}}}
 async function refreshData(){
- const [ss,ee,aa]=await Promise.all([
-  client.from('subjects').select('id,name').order('name'),
-  client.from('exams').select('id,title,grade,subject_id,description,duration_minutes,status,student_ready,created_by,subjects(name),questions(id,body,question_type,question_data,points,position,question_options(id,option_text,position))').order('created_at',{ascending:false}),
-  client.from('exam_attempts').select('id,exam_id,student_id,status,score,max_score,manual_score,manual_max_score,manual_reviewed_at,started_at,submitted_at,exams(title,grade),profiles(full_name)').order('started_at',{ascending:false})
- ]);
+ const isStudent=profile?.role==='student';
+ const subjectsQuery=client.from('subjects').select('id,name').order('name');
+ let examsQuery=client.from('exams').select('id,title,grade,subject_id,description,duration_minutes,status,student_ready,created_by,subjects(name),questions(id,body,question_type,question_data,points,position,question_options(id,option_text,position))').order('created_at',{ascending:false});
+ let attemptsQuery=client.from('exam_attempts').select('id,exam_id,student_id,status,score,max_score,manual_score,manual_max_score,manual_reviewed_at,started_at,submitted_at,exams(title,grade),profiles(full_name)').order('started_at',{ascending:false});
+ if(isStudent){examsQuery=examsQuery.eq('grade',Number(profile.grade));attemptsQuery=attemptsQuery.eq('student_id',currentUser.id);}
+ const [ss,ee,aa]=await Promise.all([subjectsQuery,examsQuery,attemptsQuery]);
  if(ss.error)throw ss.error;if(ee.error)throw ee.error;if(aa.error)throw aa.error;
  subjects=ss.data||[];exams=ee.data||[];attempts=aa.data||[];
- smartTestCacheStudentData();
+ if(isStudent)smartTestCacheStudentData();
  fillSubjectFilter();updateStats();renderHome();if(profile.role==='admin')renderAdmin();
 }
 function questionEditorRow(){
@@ -1126,3 +1127,18 @@ window.addEventListener('pagehide',()=>smartTestSaveAttemptDraft());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)smartTestSaveAttemptDraft()});
 </script>
 <style id="smart-test-student-home-fixed-v4">#smartTestHomeReturn{top:82px!important;right:14px!important;left:auto!important;bottom:auto!important;min-height:40px!important;padding:8px 13px!important;border-radius:12px!important;background:#d6b982!important;color:#172b4d!important;border:1px solid #c4a66d!important;font-size:12px!important;box-shadow:0 5px 16px #172b4d25!important;z-index:60!important}#smartTestHomeReturn:hover{background:#f0d9a8!important;transform:translateY(-1px)}@media(max-width:520px){#smartTestHomeReturn{top:72px!important;right:9px!important;min-height:36px!important;padding:7px 10px!important;font-size:11px!important}}</style>
+
+<style id="smart-test-mobile-two-exams-and-fast-grid">
+/* Two exam cards per row on phones; keep each card independent. */
+.home-subject-tests{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.home-subject-test{min-width:0;overflow-wrap:anywhere}
+.home-subject-test h4{font-size:14px;line-height:1.55}
+.home-subject-test p{font-size:12px;line-height:1.6}
+.home-subject-test .btn{width:100%;white-space:normal;padding:9px 7px}
+@media(max-width:520px){
+ .home-subject-tests{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+ .home-subject-test{padding:10px}
+ .home-subject-test h4{font-size:13px}
+ .home-subject-test p{font-size:11px}
+}
+</style>
