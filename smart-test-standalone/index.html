@@ -121,18 +121,24 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
 @media(max-width:420px){.hero-image{aspect-ratio:4/3;border-radius:18px}.satisfaction{padding:15px}.satisfaction h2{font-size:18px}.survey-actions{gap:6px}.survey-actions button{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.hero-image{animation:none}}
 </style>
-</head>
+<style id="smart-test-requested-refresh">
+.question-total{display:inline-flex;flex-direction:column;gap:2px;margin-top:18px;padding:12px 18px;border:1px solid #ffffff42;border-radius:15px;background:#ffffff12;color:#fff}
+.question-total strong{font-size:25px;line-height:1.25}.question-total span{font-size:12px;color:#e2ebf2}
+.hero{grid-template-columns:1fr!important;min-height:280px!important}.hero-visual{display:none!important}
+.subject-count{display:block!important;text-align:center!important;padding:7px 4px;border-radius:12px;background:#f3f6f9;color:#244760!important;font-weight:900}
+.subject-symbol{display:grid!important;place-items:center;width:66px;height:66px;border-radius:20px;background:#ffffffdf;color:#172B4D;font-size:40px;font-weight:900;box-shadow:0 10px 24px #172b4d18}
+@media(max-width:760px){.grade-tile-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.google-auth-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font-weight:800}
+.google-g{font-family:Arial,sans-serif;font-size:22px;font-weight:900;color:#4285F4;background:#fff;border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center}
+.auth-method-current{display:block;width:100%;text-align:center;color:#315B78;font-weight:800;padding:8px;border:1px solid #e3e7ec;border-radius:10px}
+</style></head>
 <body>
 <header>
- <a class="brand" href="/" aria-label="SMART TEST - الصفحة الرئيسية"><span class="brand-mark" aria-hidden="true">ST</span><span>اختبر بذكاء<small>SMART TEST</small></span></a>
+ <a class="brand" href="/" aria-label="SMART TEST"><span class="brand-mark" aria-hidden="true">ST</span><span>اختبر بذكاء<small>SMART TEST</small></span></a>
  <nav class="public-nav" aria-label="التنقل الرئيسي">
-  <a href="#grades">المراحل</a><a href="#subject-gallery">المواد</a><a href="#published-exams">الاختبارات</a>
+  <a href="#grades">المراحل</a><a href="#subject-gallery">المواد</a>
  </nav>
- <div class="header-actions">
-  <a class="btn btn-secondary" href="/teacher/ aria-label="دخول كمعلم">المعلم</a>
-  <a class="btn btn-primary" href="/student/" aria-label="دخول كطالب">دخول كطالب ←</a>
-  <button id="pwaInstallBtn" class="btn btn-install" type="button">تثبيت التطبيق</button>
- </div>
+
 </header>
 <main id="main-content" tabindex="-1" aria-label="المحتوى الرئيسي">
  <a class="a11y-skip" href="#main-content">تجاوز إلى المحتوى الرئيسي</a>
@@ -142,24 +148,13 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
    <span class="kicker">SMART TEST · اختبر بذكاء</span>
    <h1 id="publicHeroTitle">كل مرحلة لها طريقها،<br>وكل إنجاز يبدأ باختبار.</h1>
    <p>من الابتدائي والإعدادي والثانوي إلى الجامعة، مواد واختبارات عربية منظمة، نتائج محفوظة، وتجربة سهلة للطالب والمعلم على الهاتف والكمبيوتر.</p>
-   <div class="hero-actions"><a class="btn btn-primary" href="/student.html">دخول كطالب ←</a><a class="btn btn-secondary" href="/teacher.html">دخول كمعلم</a></div>
+   <div class="question-total"><strong id="publicQuestionCount">جارٍ حساب الأسئلة…</strong><span>عدد الأسئلة الموجودة على المنصة</span></div>
    <div class="trust"><span>مراحل دراسية متعددة</span><span>نتائج ومحاولات محفوظة</span><span>مجاني حاليًا</span></div>
-  </div>
-  <div class="hero-visual">
-   <img class="hero-image" src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1000&q=85" alt="طلاب يتعلمون ويستخدمون أدوات تعليمية رقمية" loading="eager" fetchpriority="high">
-   <div class="floating float-a">📚 من الابتدائي للثانوي</div><div class="floating float-b">🏆 تعلّم · اختبر · تقدّم</div>
-  </div>
- </section>
- <section class="section" id="portals">
-  <div class="section-head"><span>بوابات مستقلة</span><h2>اختَر مساحة العمل المناسبة</h2><p>بوابة الطالب منفصلة عن بوابة المعلم. التسجيل وإنشاء الحساب يتمان داخل البوابة المختارة فقط.</p></div>
-  <div class="portals">
-   <article class="portal student"><span class="portal-icon" aria-hidden="true">🎒</span><h3>بوابة الطالب</h3><p>الامتحانات المتاحة لصفك، محاولاتك السابقة، النتائج، الواجبات، وخطة المذاكرة.</p><a class="btn btn-primary" href="/student.html">دخول كطالب ←</a></article>
-   <article class="portal teacher"><span class="portal-icon" aria-hidden="true">🧑‍🏫</span><h3>بوابة المعلم</h3><p>إنشاء الامتحانات، بنك الأسئلة، إدارة الفصول، متابعة الطلاب، والتصحيح والتقارير.</p><a class="btn btn-outline" href="/teacher.html">دخول كمعلم ←</a></article>
   </div>
  </section>
 
  <section class="section" id="grades">
-  <div class="section-head"><span>المراحل التعليمية</span><h2>من أولى ابتدائي حتى الجامعة</h2><p>اختر المرحلة والصف لعرض المواد والاختبارات المنشورة له، بما فيها المقررات الجامعية المتاحة.</p></div>
+  <div class="section-head"><span>المراحل التعليمية</span><h2>اختر مرحلتك الدراسية</h2></div>
   <div class="grade-stage-grid" id="gradeCards" aria-label="الصفوف الدراسية">
    <div class="empty">جارٍ تحميل الصفوف الدراسية…</div>
   </div>
@@ -176,15 +171,6 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
   <div class="catalog-meta"><b id="publicExamCount">جارٍ تحميل الاختبارات…</b><span>تظهر الاختبارات المنشورة والمتاحة فقط</span></div>
   <div id="publicExamGrid" class="public-exam-grid"><div class="empty">جارٍ تحميل الاختبارات المنشورة من قاعدة البيانات…</div></div>
   <p class="exam-login-note">🔐 بدء الامتحان وحفظ الإجابات والنتائج متاح بعد تسجيل دخول الطالب.</p>
- </section>
- <section class="section" id="teacher-content">
-  <div class="section-head"><span>محتوى المعلمين</span><h2>دروس ومذكرات ومواد تعليمية معتمدة</h2><p>محتوى يقدمه المعلمون ويُراجع قبل نشره. تصفح العناوين وادخل بحساب الطالب لفتح المادة أو الملف.</p></div>
-  <div id="teacherContentGrid" class="public-exam-grid"><div class="empty">جارٍ تحميل المحتوى المعتمد…</div></div>
- </section>
- 
- <section class="section" id="subjects-catalogue"><div class="section-head"><span>المواد الدراسية</span><h2>مواد متنوعة لكل المراحل</h2><p>تظهر المواد حسب المرحلة والصف، وتتوفر الاختبارات عند نشرها.</p></div><div class="features"><article class="feature"><strong>🏺 التاريخ المصري</strong><p>التاريخ والحضارة المصرية.</p></article><article class="feature"><strong>🌍 الجغرافيا</strong><p>الجغرافيا والخرائط.</p></article><article class="feature"><strong>🧠 علم النفس</strong><p>المفاهيم والسلوك الإنساني.</p></article><article class="feature"><strong>📐 الرياضيات والإحصاء</strong><p>الرياضيات بفروعها والإحصاء.</p></article><article class="feature"><strong>🔬 العلوم المتكاملة</strong><p>العلوم والتجارب والاستكشاف.</p></article><article class="feature"><strong>💭 الفلسفة والمنطق</strong><p>التفكير والتحليل المنطقي.</p></article><article class="feature"><strong>💻 البرمجة</strong><p>البرمجة والذكاء الاصطناعي.</p></article><article class="feature"><strong>🏅 التربية الرياضية</strong><p>المواد النظرية والتطبيقية والرياضية.</p></article><article class="feature"><strong>📖 اللغة العربية والإنجليزية</strong><p>اللغات والمهارات الأساسية.</p></article></div></section><section class="section">
-  <div class="section-head"><span>تجربة متكاملة</span><h2>أدوات تساعد على التعلّم والمتابعة</h2></div>
-  <div class="features"><article class="feature"><strong>اختبارات تفاعلية</strong><p>حل الأسئلة ومتابعة الوقت وتسليم المحاولة بأمان.</p></article><article class="feature"><strong>نتائج محفوظة</strong><p>ارجع إلى محاولاتك ودرجاتك بعد تسجيل الدخول.</p></article><article class="feature"><strong>متابعة المعلم</strong><p>إدارة الاختبارات ومراجعة محاولات الطلاب وفق الصلاحيات.</p></article><article class="feature"><strong>واجبات وتسليمات</strong><p>استلم واجباتك، أرسل إجابتك أو ملفك، وتابع التصحيح.</p></article><article class="feature"><strong>متابعة ولي الأمر</strong><p>ربط آمن بكود خاص لمتابعة نتائج الأبناء وواجباتهم.</p></article><article class="feature"><strong>متابعة الدروس</strong><p>سجّل الدروس المكتملة وتابع تقدمك الدراسي.</p></article></div>
  </section>
 <section class="section faq-section" id="faq">
  <div class="section-head"><span>مساعدة سريعة</span><h2>أسئلة شائعة عن SMART TEST</h2><p>إجابات واضحة قبل بدء الاختبار.</p></div>
@@ -209,17 +195,17 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let exams=[];
 const SUBJECT_CATALOG=[
-  {key:'arabic',name:'اللغة العربية',aliases:['عربي','العربية','اللغة العربية','Arabic'],icon:'📚',theme:'arabic',hint:'قراءة ونصوص وقواعد وتعبير'},
-  {key:'english',name:'اللغة الإنجليزية',aliases:['إنجليزي','انجليزي','اللغة الإنجليزية','English'],icon:'🔤',theme:'language',hint:'مفردات وقواعد ومحادثة'},
+  {key:'arabic',name:'اللغة العربية',aliases:['عربي','العربية','اللغة العربية','Arabic'],icon:'ع',theme:'arabic',hint:'قراءة ونصوص وقواعد وتعبير'},
+  {key:'english',name:'اللغة الإنجليزية',aliases:['إنجليزي','انجليزي','اللغة الإنجليزية','English'],icon:'E',theme:'language',hint:'مفردات وقواعد ومحادثة'},
   {key:'math',name:'الرياضيات · Math',aliases:['رياضيات','حساب','Math','ماث'],icon:'∑',theme:'math',hint:'مسائل وتفكير منطقي'},
-  {key:'science',name:'العلوم · Science',aliases:['علوم','علوم متكاملة','Science','ساينس'],icon:'🔬',theme:'science',hint:'تجارب واكتشاف ومفاهيم علمية'},
-  {key:'social',name:'الدراسات الاجتماعية',aliases:['دراسات','دراسات اجتماعية','Social Studies','تاريخ','جغرافيا'],icon:'🌍',theme:'social',hint:'تاريخ وجغرافيا ومجتمع'},
-  {key:'physics',name:'الفيزياء',aliases:['فيزياء','Physics'],icon:'⚛️',theme:'physics',hint:'قوانين وتجارب وتطبيقات'},
-  {key:'chemistry',name:'الكيمياء',aliases:['كيمياء','Chemistry'],icon:'🧪',theme:'chemistry',hint:'العناصر والتفاعلات والمعادلات'},
-  {key:'biology',name:'الأحياء',aliases:['أحياء','احياء','Biology'],icon:'🧬',theme:'biology',hint:'الكائنات الحية وعلوم الحياة'},
-  {key:'computer',name:'الحاسب وتكنولوجيا المعلومات',aliases:['حاسب','كمبيوتر','Computer','ICT','تكنولوجيا المعلومات'],icon:'💻',theme:'computer',hint:'مهارات رقمية وبرمجة'},
-  {key:'french',name:'اللغة الفرنسية',aliases:['فرنسي','فرنساوي','French'],icon:'🇫🇷',theme:'language',hint:'مفردات وقواعد ومحادثة'},
-  {key:'geology',name:'الجيولوجيا وعلوم الأرض',aliases:['جيولوجيا','Geology','علوم الأرض'],icon:'🌋',theme:'geology',hint:'الصخور والتراكيب وعلوم الأرض'}
+  {key:'science',name:'العلوم · Science',aliases:['علوم','علوم متكاملة','Science','ساينس'],icon:'⚛',theme:'science',hint:'تجارب واكتشاف ومفاهيم علمية'},
+  {key:'social',name:'الدراسات الاجتماعية',aliases:['دراسات','دراسات اجتماعية','Social Studies','تاريخ','جغرافيا'],icon:'ج',theme:'social',hint:'تاريخ وجغرافيا ومجتمع'},
+  {key:'physics',name:'الفيزياء',aliases:['فيزياء','Physics'],icon:'ف',theme:'physics',hint:'قوانين وتجارب وتطبيقات'},
+  {key:'chemistry',name:'الكيمياء',aliases:['كيمياء','Chemistry'],icon:'ك',theme:'chemistry',hint:'العناصر والتفاعلات والمعادلات'},
+  {key:'biology',name:'الأحياء',aliases:['أحياء','احياء','Biology'],icon:'ح',theme:'biology',hint:'الكائنات الحية وعلوم الحياة'},
+  {key:'computer',name:'الحاسب وتكنولوجيا المعلومات',aliases:['حاسب','كمبيوتر','Computer','ICT','تكنولوجيا المعلومات'],icon:'ت',theme:'computer',hint:'مهارات رقمية وبرمجة'},
+  {key:'french',name:'اللغة الفرنسية',aliases:['فرنسي','فرنساوي','French'],icon:'F',theme:'language',hint:'مفردات وقواعد ومحادثة'},
+  {key:'geology',name:'الجيولوجيا وعلوم الأرض',aliases:['جيولوجيا','Geology','علوم الأرض'],icon:'أ',theme:'geology',hint:'الصخور والتراكيب وعلوم الأرض'}
  ];
  function normalizeSubjectName(value){
   return String(value||'').normalize('NFKC').toLocaleLowerCase('ar')
@@ -236,15 +222,15 @@ const SUBJECT_CATALOG=[
  function renderStageCards(){
   const box=$('gradeCards');if(!box)return;
   const definitions=[
-   {key:'primary',title:'المرحلة الابتدائية',subtitle:'المواد والاختبارات داخل كل صف من الأول إلى السادس',grades:[1,2,3,4,5,6]},
-   {key:'prep',title:'المرحلة الإعدادية',subtitle:'مواد الصفوف الثلاثة الإعدادية',grades:[8,9,10]},
-   {key:'secondary',title:'المرحلة الثانوية',subtitle:'مواد الصفوف الثلاثة الثانوية',grades:[11,12,13]},
-   {key:'university',title:'المرحلة الجامعية',subtitle:'المقررات الجامعية المنشورة حسب الفرقة والتخصص',grades:[7]}
+   {key:'primary',title:'المرحلة الابتدائية',subtitle:'',grades:[1,2,3,4,5,6]},
+   {key:'prep',title:'المرحلة الإعدادية',subtitle:'',grades:[8,9,10]},
+   {key:'secondary',title:'المرحلة الثانوية',subtitle:'',grades:[11,12,13]},
+   {key:'university',title:'المرحلة الجامعية',subtitle:'',grades:[7]}
   ];
-  const icons={1:'🎈',2:'✏️',3:'📚',4:'🔬',5:'🧮',6:'🌍',7:'🎓',8:'🧩',9:'🧪',10:'📐',11:'⚛️',12:'🧬',13:'🎓'};
+  const icons={1:'📘',2:'📘',3:'📘',4:'📘',5:'📘',6:'📘',7:'🎓',8:'📐',9:'📐',10:'📐',11:'🧪',12:'🧪',13:'🧪'};
   box.innerHTML=definitions.map(stage=>{
    const total=exams.filter(e=>stage.grades.includes(Number(e.grade))).length;
-   return '<section class="grade-stage" aria-labelledby="stage-'+stage.key+'"><div class="grade-stage-head"><div><h3 id="stage-'+stage.key+'">'+esc(stage.title)+'</h3><p>'+esc(stage.subtitle)+'</p></div><span>'+total+' اختبار منشور</span></div><div class="grade-tile-grid">'+stage.grades.map(g=>{
+   return '<section class="grade-stage" aria-labelledby="stage-'+stage.key+'"><div class="grade-stage-head"><div><h3 id="stage-'+stage.key+'">'+esc(stage.title)+'</h3>'+(stage.subtitle?'<p>'+esc(stage.subtitle)+'</p>':'')+'</div><span>'+total+' اختبار منشور</span></div><div class="grade-tile-grid">'+stage.grades.map(g=>{
     const rows=exams.filter(e=>Number(e.grade)===g),count=rows.length;
     const subjectNames=[...new Set(rows.map(e=>String(e.subject_name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
     const subjectMarkup=subjectNames.length?subjectNames.map(name=>'<button type="button" class="grade-subject-chip" data-grade-subject="'+esc(name)+'" data-grade-id="'+g+'" data-stage-key="'+stage.key+'">'+esc(name)+'</button>').join(''):'<span class="grade-no-subjects">لا توجد مواد منشورة لهذا الصف حتى الآن</span>';
@@ -257,9 +243,8 @@ const SUBJECT_CATALOG=[
   box.innerHTML=SUBJECT_CATALOG.map(item=>{
    const rows=exams.filter(e=>subjectMatches(e.subject_name,item));
    const ready=rows.filter(e=>e.is_available).length;
-   const countLabel=rows.length?rows.length+' اختبار منشور':'ضمن المواد الأساسية';
-   const readyLabel=rows.length?ready+' متاح للبدء ←':'لم يُنشر اختبار بعد';
-   return '<button type="button" class="subject-card" data-subject="'+item.key+'" aria-label="عرض اختبارات مادة '+esc(item.name)+'"><span class="subject-art theme-'+item.theme+'"><span class="subject-symbol" aria-hidden="true">'+item.icon+'</span></span><h3>'+esc(item.name)+'</h3><p>'+esc(item.hint)+'</p><span class="subject-count"><span>'+countLabel+'</span><span>'+readyLabel+'</span></span></button>';
+   const countLabel=rows.length?rows.length+' اختبارات':'لا توجد اختبارات حتى الآن';
+   return '<button type="button" class="subject-card" data-subject="'+item.key+'" aria-label="تسجيل الدخول لاختيار مادة '+esc(item.name)+'"><span class="subject-art theme-'+item.theme+'"><span class="subject-symbol" aria-hidden="true">'+item.icon+'</span></span><h3>'+esc(item.name)+'</h3><span class="subject-count">'+countLabel+'</span></button>';
   }).join('');
  }
  function render(){
@@ -272,10 +257,13 @@ const SUBJECT_CATALOG=[
   $('publicExamGrid').innerHTML=rows.length?rows.map(e=>'<article class="public-exam"><div class="public-exam-top"><span>'+esc(e.subject_name)+'</span><span>'+e.duration_minutes+' دقيقة</span></div><h3>'+esc(e.title)+'</h3><p>'+esc(grades[e.grade]||'')+' • '+e.question_count+' سؤال</p>'+(e.is_available?'<a class="btn btn-primary" href="/student.html?exam='+encodeURIComponent(e.exam_id)+'" aria-label="سجل الدخول لبدء '+esc(e.title)+'">دخول وبدء الامتحان ←</a>':'<div class="exam-review-state"><b>قيد مراجعة مفاتيح الإجابة</b><p>سيُتاح هذا الاختبار بعد استكمال الإجابات الصحيحة لضمان دقة التصحيح.</p></div>')+'</article>').join(''):'<div class="empty">لا توجد اختبارات تطابق البحث الحالي. جرّب صفًا أو مادة أخرى.</div>';
  }
  async function loadTeacherContent(){const box=$('teacherContentGrid');try{const {data,error}=await db.rpc('get_public_teacher_content');if(error)throw error;const rows=data||[];box.innerHTML=rows.length?rows.map(x=>'<article class="public-exam"><div class="public-exam-top"><span>'+esc(x.subject_name)+'</span><span>'+esc(grades[x.grade]||'')+'</span></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.description||'')+'</p><p class="muted">إعداد: '+esc(x.teacher_name||'معلم')+' • '+esc(x.content_type)+'</p><a class="btn btn-primary" href="/student.html?content='+encodeURIComponent(x.content_id)+'">دخول لفتح المحتوى ←</a></article>').join(''):'<div class="empty">لا يوجد محتوى معتمد منشور حتى الآن.</div>'}catch(e){box.innerHTML='<div class="empty">تعذر تحميل المحتوى التعليمي الآن.</div>'}}
+ document.getElementById('publicSubjectCards')?.addEventListener('click',event=>{const card=event.target.closest('[data-subject]');if(card)location.href='/student.html?subject='+encodeURIComponent(card.dataset.subject);});
  async function init(){
   try{
    const {data,error}=await db.rpc('get_public_exam_catalog');if(error)throw error;
    exams=data||[];
+   const questionTotal=exams.reduce((sum,exam)=>sum+Number(exam.question_count||0),0);
+   $('publicQuestionCount').textContent=questionTotal.toLocaleString('ar-EG')+' سؤال';
    const grade=$('publicGradeFilter'),subject=$('publicSubjectFilter');
    grade.innerHTML='<option value="">كل الصفوف</option>'+Object.entries(grades).map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');
    const extras=[...new Set(exams.map(e=>String(e.subject_name||'').trim()).filter(Boolean))]
