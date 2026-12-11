@@ -1032,6 +1032,136 @@ async function saveManualReview(attemptId){
 @media(max-width:520px){#view-admin .admin-v5-toolbar{padding:10px}#view-admin .admin-v5-toolbar input{min-width:100%}#view-admin .admin-v5-section{overflow-x:auto}}
 </style>
 
+
+
+
+
+
+
+<style id="smart-test-teacher-sidebar-v1">
+#view-admin .teacher-dashboard-layout{display:grid;grid-template-columns:218px minmax(0,1fr);gap:18px;align-items:start;margin-top:18px}
+#view-admin .teacher-sidebar{position:sticky;top:18px;background:linear-gradient(180deg,#1769aa,#14548c);border-radius:18px;padding:12px;box-shadow:0 12px 28px rgba(15,75,125,.18);display:grid;gap:7px}
+#view-admin .teacher-sidebar-title{color:#eaf5ff;font-weight:900;padding:10px 12px 14px;border-bottom:1px solid #ffffff30;margin-bottom:4px}
+#view-admin .teacher-sidebar button{display:flex;align-items:center;gap:11px;width:100%;border:0;border-radius:12px;background:transparent;color:#eaf5ff;text-align:right;padding:12px;font:inherit;font-weight:700;cursor:pointer;transition:background .18s ease,transform .18s ease}
+#view-admin .teacher-sidebar button:hover{background:#ffffff20;transform:translateX(-2px)}
+#view-admin .teacher-sidebar button.active{background:#fff;color:#15558d;box-shadow:0 4px 12px #082f5030}
+#view-admin .teacher-sidebar .teacher-nav-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:#ffffff20;font-size:16px;flex:none}
+#view-admin .teacher-sidebar button.active .teacher-nav-icon{background:#e5f2ff}
+#view-admin .teacher-dashboard-content{min-width:0;background:#fff;border:1px solid #e1eaf2;border-radius:18px;padding:18px;box-shadow:0 8px 25px rgba(23,43,77,.045)}
+#view-admin .teacher-tab-panel{display:none;min-width:0}#view-admin .teacher-tab-panel.active{display:block}
+#view-admin .teacher-tab-panel>h2:first-child{margin-top:0}
+@media(max-width:760px){#view-admin .teacher-dashboard-layout{grid-template-columns:1fr}#view-admin .teacher-sidebar{position:relative;top:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#view-admin .teacher-sidebar-title{grid-column:1/-1}#view-admin .teacher-sidebar button{padding:10px 8px;font-size:13px;justify-content:flex-start}#view-admin .teacher-dashboard-content{padding:12px}}
+@media(max-width:390px){#view-admin .teacher-sidebar{grid-template-columns:1fr 1fr}#view-admin .teacher-sidebar button{gap:7px}}
+</style>
+<script id="smart-test-teacher-sidebar-v1">
+(function(){
+ const oldEnsure=ensureAdminView;
+ function panel(title,items){const p=document.createElement('section');p.className='teacher-tab-panel';if(title){const h=document.createElement('h2');h.textContent=title;p.appendChild(h)}items.filter(Boolean).forEach(n=>p.appendChild(n));return p}
+ function take(id){return $(id)}
+ window.smartTeacherSwitchTab=function(key){const root=$('view-admin');if(!root)return;root.querySelectorAll('.teacher-tab-panel').forEach(p=>p.classList.toggle('active',p.dataset.tab===key));root.querySelectorAll('.teacher-sidebar button').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));if(key==='messages'&&typeof window.renderSiteMessagesAdmin==='function')void window.renderSiteMessagesAdmin();if(key==='progress'&&typeof window.renderLessonProgress==='function')void window.renderLessonProgress();};
+ window.smartTeacherMountSidebar=function(){
+  const root=$('view-admin');if(!root||root.querySelector('.teacher-dashboard-layout'))return;
+  const toolbar=root.querySelector(':scope > .toolbar');if(!toolbar)return;
+  const layout=document.createElement('div');layout.className='teacher-dashboard-layout';
+  const side=document.createElement('aside');side.className='teacher-sidebar';side.setAttribute('aria-label','أقسام لوحة الإدارة');
+  side.innerHTML='<div class="teacher-sidebar-title">أقسام لوحة الإدارة</div>'+[
+   ['overview','▦','الرئيسية'],['exams','📝','الاختبارات'],['results','📊','النتائج والمراجعة'],['students','👥','الطلاب'],['progress','📈','متابعة الدروس'],['messages','✉️','رسائل الطلاب']
+  ].map(([key,icon,label])=>'<button type="button" data-tab="'+key+'" onclick="smartTeacherSwitchTab(\''+key+'\')"><span class="teacher-nav-icon">'+icon+'</span><span>'+label+'</span></button>').join('');
+  const content=document.createElement('div');content.className='teacher-dashboard-content';
+  layout.append(side,content);toolbar.insertAdjacentElement('afterend',layout);
+  const overview=panel('',[take('adminOverview')]);overview.dataset.tab='overview';content.appendChild(overview);
+  const examHeading=take('adminExamTable')?.previousElementSibling;const exam=panel('',[examHeading,take('adminExamTable')]);exam.dataset.tab='exams';content.appendChild(exam);
+  const results=panel('',[take('adminResults')?.previousElementSibling,take('adminResults'),take('adminUnsubmittedAttempts')?.previousElementSibling,take('adminUnsubmittedAttempts'),take('adminManualReviews')?.previousElementSibling,take('adminManualReviews')]);results.dataset.tab='results';content.appendChild(results);
+  const users=take('adminUsers');const registryToolbar=users?.previousElementSibling;const usersHeading=registryToolbar?.previousElementSibling;const students=panel('',[usersHeading,registryToolbar,users]);students.dataset.tab='students';content.appendChild(students);
+  const messages=panel('',[take('adminSiteMessages')]);messages.dataset.tab='messages';content.appendChild(messages);
+  const progressHost=document.createElement('div');progressHost.id='adminLessonProgress';const progress=panel('',[progressHost]);progress.dataset.tab='progress';content.appendChild(progress);
+  smartTeacherSwitchTab('overview');
+ };
+ window.ensureAdminView=function(){oldEnsure();smartTeacherMountSidebar()};
+ const oldRender=renderAdmin;
+ window.renderAdmin=function(){oldRender();smartTeacherMountSidebar();};
+ const oldMessages=renderSiteMessagesAdmin;
+ window.renderSiteMessagesAdmin=async function(){await oldMessages();const node=take('adminSiteMessages');const content=$('view-admin')?.querySelector('.teacher-tab-panel[data-tab="messages"]');if(node&&content&&!content.contains(node))content.appendChild(node);};
+})();
+</script>
+<script id="smart-test-login-events-preserve-v1">
+function smartTeacherDateTimeChip(value){
+ if(!value)return '<span class="teacher-time-chip">—</span>';
+ const d=new Date(value);if(Number.isNaN(d.getTime()))return '<span class="teacher-time-chip">—</span>';
+ const date=d.toLocaleDateString('ar-EG',{year:'numeric',month:'2-digit',day:'2-digit'});
+ const time=d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:true});
+ return '<span class="teacher-time-chip"><b>'+date+'</b><small>'+time+'</small></span>';
+}
+(function(){
+ const oldMount=window.smartTeacherMountSidebar;
+ window.smartTeacherMountSidebar=function(){
+  oldMount();const root=$('view-admin'),side=root?.querySelector('.teacher-sidebar'),content=root?.querySelector('.teacher-dashboard-content');if(!root||!side||!content)return;
+  const teacherMode=profile?.role==='teacher';
+  const sidebarTitle=side.querySelector('.teacher-sidebar-title');if(sidebarTitle)sidebarTitle.textContent=teacherMode?'لوحة المعلم':'أقسام لوحة الإدارة';
+  side.querySelectorAll('[data-tab="login"]').forEach(button=>button.classList.toggle('hidden',teacherMode));
+  content.querySelectorAll('[data-tab="login"]').forEach(panel=>panel.classList.toggle('hidden',teacherMode));
+  side.querySelectorAll('[data-tab="messages"]').forEach(button=>button.classList.toggle('hidden',teacherMode));
+  content.querySelectorAll('[data-tab="messages"]').forEach(panel=>panel.classList.toggle('hidden',teacherMode));
+  const studentsTab=side.querySelector('[data-tab="students"]'),studentsLabel=studentsTab?.querySelector('span:last-child');if(studentsLabel)studentsLabel.textContent=teacherMode?'طلاب امتحاناتي':'الطلاب';
+  const studentsHeading=content.querySelector('[data-tab="students"] h2');if(studentsHeading)studentsHeading.textContent=teacherMode?'طلاب امتحاناتي':'سجل الطلاب وإدارة الحسابات';
+  if(!side.querySelector('[data-tab="login"]'))side.insertAdjacentHTML('beforeend','<button type="button" data-tab="login" onclick="smartTeacherSwitchTab(\'login\')"><span class="teacher-nav-icon">🕘</span><span>سجل الدخول</span></button>');
+  if(!content.querySelector('[data-tab="login"]')){const p=document.createElement('section');p.className='teacher-tab-panel';p.dataset.tab='login';p.innerHTML='<h2>سجل دخول الطلاب</h2><p class="muted">متابعة عمليات دخول الطلاب إلى المنصة.</p><div id="adminLoginEvents"><div class="muted">جارٍ تحميل السجل...</div></div>';content.appendChild(p)}
+ };
+ async function refreshLoginEvents(){if(!ADMIN_MODE||profile?.role!=='admin')return;const host=$('adminLoginEvents');if(!host)return;host.innerHTML='<div class="muted">جارٍ تحميل سجل الدخول...</div>';const {data,error}=await client.from('profile_login_events').select('id,user_id,logged_in_at,event_type,profiles(full_name,grade,last_seen_at,governorate,city,school_name,university_name,faculty_name,academic_year,study_department)').eq('event_type','login').order('logged_in_at',{ascending:false}).limit(300);if(error){host.innerHTML='<div class="notice danger-note">تعذر تحميل سجل الدخول: '+esc(error.message)+'</div>';return;}const rows=data||[];host.innerHTML=rows.length?'<div class="tablewrap"><table><thead><tr><th>م</th><th>اسم الطالب</th><th>السنة الدراسية</th><th>تاريخ الدخول</th></tr></thead><tbody>'+rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.profiles?.full_name||'طالب')+'</td><td>'+esc(gradeNames[x.profiles?.grade]||'غير محدد')+'</td><td>'+smartTeacherDateTimeChip(x.logged_in_at)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا توجد عمليات دخول مسجلة بعد.</div>'}
+ const oldRefresh=refreshData;refreshData=async function(){const result=await oldRefresh.apply(this,arguments);if(ADMIN_MODE&&profile?.role==='admin'){window.smartTeacherMountSidebar();await refreshLoginEvents()}return result};
+ const oldRender=renderAdmin;renderAdmin=function(){const result=oldRender.apply(this,arguments);window.smartTeacherMountSidebar();refreshLoginEvents();return result};
+ window.smartTeacherMountSidebar();
+})();
+</script>
+
+<style id="smart-test-teacher-sidebar-fixed-v2">
+/* Sidebar stays flush against the right edge; only the selected section is shown. */
+#view-admin .teacher-dashboard-layout{display:block;grid-template-columns:none;gap:0;margin-top:18px}
+#view-admin .teacher-sidebar{position:fixed;top:76px;right:0;left:auto;bottom:0;width:226px;height:calc(100vh - 76px);max-height:none;overflow-y:auto;align-content:start;border-radius:0;padding:16px 11px;z-index:18;box-shadow:5px 0 22px rgba(15,75,125,.16)}
+#view-admin .teacher-sidebar button{border-radius:0;font-size:16px;line-height:1.6;padding:13px 12px;min-height:48px}
+#view-admin .teacher-sidebar .teacher-nav-icon{border-radius:0;width:30px;height:30px;font-size:18px}
+#view-admin .teacher-sidebar-title{font-size:17px;border-radius:0}
+#view-admin .teacher-dashboard-content{margin-right:244px;padding:22px;font-size:16px}
+#view-admin .teacher-dashboard-content h2{font-size:23px;line-height:1.5}
+#view-admin .teacher-dashboard-content h3{font-size:18px}
+#view-admin .teacher-dashboard-content p,#view-admin .teacher-dashboard-content label,#view-admin .teacher-dashboard-content .muted{font-size:15px}
+#view-admin .teacher-dashboard-content th,#view-admin .teacher-dashboard-content td{font-size:15px;padding:13px 14px;line-height:1.6}
+#view-admin .teacher-dashboard-content .btn{font-size:15px}
+.teacher-time-chip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:138px;padding:9px 12px;border:1px solid #b9d5ea;border-radius:0;background:#e2f0fb;color:#123f65;line-height:1.45;white-space:nowrap;box-shadow:inset 4px 0 0 #2b78ad}
+.teacher-time-chip b{font-size:14px;font-weight:800}
+.teacher-time-chip small{font-size:13px;color:#315b78;font-weight:700}
+@media(max-width:760px){
+ #view-admin .teacher-sidebar{position:sticky;top:0;right:auto;left:auto;bottom:auto;width:100%;height:auto;max-height:none;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px;border-radius:0}
+ #view-admin .teacher-sidebar-title{grid-column:1/-1}
+ #view-admin .teacher-sidebar button{justify-content:center;padding:9px 6px;font-size:14px;gap:6px}
+ #view-admin .teacher-dashboard-content{margin-right:0;padding:14px}
+}
+@media(max-width:420px){#view-admin .teacher-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script id="smart-test-lesson-progress-admin-v1">
+window.renderLessonProgress=async function(){
+ const host=document.getElementById('adminLessonProgress');if(!host)return;
+ host.innerHTML='<div class="muted">جارٍ تحميل تقدم الدروس...</div>';
+ try{
+  const {data:rows,error}=await client.from('rw_lesson_progress')
+   .select('id,student_name,student_grade,lesson_id,completed,watched_seconds,last_seen_at')
+   .order('last_seen_at',{ascending:false}).limit(500);
+  if(error)throw error;
+  const items=rows||[];
+  if(!items.length){host.innerHTML='<div class="empty">لم يسجل الطلاب تقدمًا في الدروس بعد.</div>';return;}
+  const lessonIds=[...new Set(items.map(x=>x.lesson_id).filter(Boolean))];
+  const {data:lessons,error:lessonError}=await client.from('rw_lessons').select('id,title,course_id').in('id',lessonIds);
+  if(lessonError)throw lessonError;
+  const lessonMap=Object.fromEntries((lessons||[]).map(x=>[x.id,x]));
+  const courseIds=[...new Set((lessons||[]).map(x=>x.course_id).filter(Boolean))];
+  const {data:courses,error:courseError}=await client.from('rw_courses').select('id,title').in('id',courseIds);
+  if(courseError)throw courseError;
+  const courseMap=Object.fromEntries((courses||[]).map(x=>[x.id,x.title]));
+  const completed=items.filter(x=>x.completed).length;
+  host.innerHTML='<div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b>السجلات: '+items.length+'</b><b>الدروس المكتملة: '+completed+'</b></div><div class="tablewrap"><table><thead><tr><th>الطالب</th><th>الصف</th><th>المقرر</th><th>الدرس</th><th>الحالة</th><th>آخر تحديث</th></tr></thead><tbody>'+items.map(x=>{const lesson=lessonMap[x.lesson_id]||{};return '<tr><td>'+esc(x.student_name||'طالب')+'</td><td>'+esc(gradeNames[x.student_grade]||'غير محدد')+'</td><td>'+esc(courseMap[lesson.course_id]||'—')+'</td><td>'+esc(lesson.title||'درس غير معروف')+'</td><td>'+(x.completed?'مكتمل':'قيد المتابعة')+'</td><td>'+esc(x.last_seen_at?new Date(x.last_seen_at).toLocaleString('ar-EG'):'—')+'</td></tr>'}).join('')+'</tbody></table></div>';
+ }catch(error){host.innerHTML='<div class="notice danger-note">تعذر تحميل تقدم الدروس: '+esc(error?.message||error)+'</div>'}
+};
+</script>
 <script id="smart-test-admin-v5">
 (function(){
  'use strict';
@@ -1162,131 +1292,3 @@ async function saveManualReview(attemptId){
 })();
 </script>
 </body></html>
-
-
-
-
-<style id="smart-test-teacher-sidebar-v1">
-#view-admin .teacher-dashboard-layout{display:grid;grid-template-columns:218px minmax(0,1fr);gap:18px;align-items:start;margin-top:18px}
-#view-admin .teacher-sidebar{position:sticky;top:18px;background:linear-gradient(180deg,#1769aa,#14548c);border-radius:18px;padding:12px;box-shadow:0 12px 28px rgba(15,75,125,.18);display:grid;gap:7px}
-#view-admin .teacher-sidebar-title{color:#eaf5ff;font-weight:900;padding:10px 12px 14px;border-bottom:1px solid #ffffff30;margin-bottom:4px}
-#view-admin .teacher-sidebar button{display:flex;align-items:center;gap:11px;width:100%;border:0;border-radius:12px;background:transparent;color:#eaf5ff;text-align:right;padding:12px;font:inherit;font-weight:700;cursor:pointer;transition:background .18s ease,transform .18s ease}
-#view-admin .teacher-sidebar button:hover{background:#ffffff20;transform:translateX(-2px)}
-#view-admin .teacher-sidebar button.active{background:#fff;color:#15558d;box-shadow:0 4px 12px #082f5030}
-#view-admin .teacher-sidebar .teacher-nav-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:#ffffff20;font-size:16px;flex:none}
-#view-admin .teacher-sidebar button.active .teacher-nav-icon{background:#e5f2ff}
-#view-admin .teacher-dashboard-content{min-width:0;background:#fff;border:1px solid #e1eaf2;border-radius:18px;padding:18px;box-shadow:0 8px 25px rgba(23,43,77,.045)}
-#view-admin .teacher-tab-panel{display:none;min-width:0}#view-admin .teacher-tab-panel.active{display:block}
-#view-admin .teacher-tab-panel>h2:first-child{margin-top:0}
-@media(max-width:760px){#view-admin .teacher-dashboard-layout{grid-template-columns:1fr}#view-admin .teacher-sidebar{position:relative;top:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#view-admin .teacher-sidebar-title{grid-column:1/-1}#view-admin .teacher-sidebar button{padding:10px 8px;font-size:13px;justify-content:flex-start}#view-admin .teacher-dashboard-content{padding:12px}}
-@media(max-width:390px){#view-admin .teacher-sidebar{grid-template-columns:1fr 1fr}#view-admin .teacher-sidebar button{gap:7px}}
-</style>
-<script id="smart-test-teacher-sidebar-v1">
-(function(){
- const oldEnsure=ensureAdminView;
- function panel(title,items){const p=document.createElement('section');p.className='teacher-tab-panel';if(title){const h=document.createElement('h2');h.textContent=title;p.appendChild(h)}items.filter(Boolean).forEach(n=>p.appendChild(n));return p}
- function take(id){return $(id)}
- window.smartTeacherSwitchTab=function(key){const root=$('view-admin');if(!root)return;root.querySelectorAll('.teacher-tab-panel').forEach(p=>p.classList.toggle('active',p.dataset.tab===key));root.querySelectorAll('.teacher-sidebar button').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));if(key==='messages'&&typeof window.renderSiteMessagesAdmin==='function')void window.renderSiteMessagesAdmin();if(key==='progress'&&typeof window.renderLessonProgress==='function')void window.renderLessonProgress();};
- window.smartTeacherMountSidebar=function(){
-  const root=$('view-admin');if(!root||root.querySelector('.teacher-dashboard-layout'))return;
-  const toolbar=root.querySelector(':scope > .toolbar');if(!toolbar)return;
-  const layout=document.createElement('div');layout.className='teacher-dashboard-layout';
-  const side=document.createElement('aside');side.className='teacher-sidebar';side.setAttribute('aria-label','أقسام لوحة الإدارة');
-  side.innerHTML='<div class="teacher-sidebar-title">أقسام لوحة الإدارة</div>'+[
-   ['overview','▦','الرئيسية'],['exams','📝','الاختبارات'],['results','📊','النتائج والمراجعة'],['students','👥','الطلاب'],['progress','📈','متابعة الدروس'],['messages','✉️','رسائل الطلاب']
-  ].map(([key,icon,label])=>'<button type="button" data-tab="'+key+'" onclick="smartTeacherSwitchTab(\''+key+'\')"><span class="teacher-nav-icon">'+icon+'</span><span>'+label+'</span></button>').join('');
-  const content=document.createElement('div');content.className='teacher-dashboard-content';
-  layout.append(side,content);toolbar.insertAdjacentElement('afterend',layout);
-  const overview=panel('',[take('adminOverview')]);overview.dataset.tab='overview';content.appendChild(overview);
-  const examHeading=take('adminExamTable')?.previousElementSibling;const exam=panel('',[examHeading,take('adminExamTable')]);exam.dataset.tab='exams';content.appendChild(exam);
-  const results=panel('',[take('adminResults')?.previousElementSibling,take('adminResults'),take('adminUnsubmittedAttempts')?.previousElementSibling,take('adminUnsubmittedAttempts'),take('adminManualReviews')?.previousElementSibling,take('adminManualReviews')]);results.dataset.tab='results';content.appendChild(results);
-  const users=take('adminUsers');const registryToolbar=users?.previousElementSibling;const usersHeading=registryToolbar?.previousElementSibling;const students=panel('',[usersHeading,registryToolbar,users]);students.dataset.tab='students';content.appendChild(students);
-  const messages=panel('',[take('adminSiteMessages')]);messages.dataset.tab='messages';content.appendChild(messages);
-  const progressHost=document.createElement('div');progressHost.id='adminLessonProgress';const progress=panel('',[progressHost]);progress.dataset.tab='progress';content.appendChild(progress);
-  smartTeacherSwitchTab('overview');
- };
- window.ensureAdminView=function(){oldEnsure();smartTeacherMountSidebar()};
- const oldRender=renderAdmin;
- window.renderAdmin=function(){oldRender();smartTeacherMountSidebar();};
- const oldMessages=renderSiteMessagesAdmin;
- window.renderSiteMessagesAdmin=async function(){await oldMessages();const node=take('adminSiteMessages');const content=$('view-admin')?.querySelector('.teacher-tab-panel[data-tab="messages"]');if(node&&content&&!content.contains(node))content.appendChild(node);};
-})();
-</script>
-<script id="smart-test-login-events-preserve-v1">
-function smartTeacherDateTimeChip(value){
- if(!value)return '<span class="teacher-time-chip">—</span>';
- const d=new Date(value);if(Number.isNaN(d.getTime()))return '<span class="teacher-time-chip">—</span>';
- const date=d.toLocaleDateString('ar-EG',{year:'numeric',month:'2-digit',day:'2-digit'});
- const time=d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:true});
- return '<span class="teacher-time-chip"><b>'+date+'</b><small>'+time+'</small></span>';
-}
-(function(){
- const oldMount=window.smartTeacherMountSidebar;
- window.smartTeacherMountSidebar=function(){
-  oldMount();const root=$('view-admin'),side=root?.querySelector('.teacher-sidebar'),content=root?.querySelector('.teacher-dashboard-content');if(!root||!side||!content)return;
-  const teacherMode=profile?.role==='teacher';
-  const sidebarTitle=side.querySelector('.teacher-sidebar-title');if(sidebarTitle)sidebarTitle.textContent=teacherMode?'لوحة المعلم':'أقسام لوحة الإدارة';
-  side.querySelectorAll('[data-tab="login"]').forEach(button=>button.classList.toggle('hidden',teacherMode));
-  content.querySelectorAll('[data-tab="login"]').forEach(panel=>panel.classList.toggle('hidden',teacherMode));
-  side.querySelectorAll('[data-tab="messages"]').forEach(button=>button.classList.toggle('hidden',teacherMode));
-  content.querySelectorAll('[data-tab="messages"]').forEach(panel=>panel.classList.toggle('hidden',teacherMode));
-  const studentsTab=side.querySelector('[data-tab="students"]'),studentsLabel=studentsTab?.querySelector('span:last-child');if(studentsLabel)studentsLabel.textContent=teacherMode?'طلاب امتحاناتي':'الطلاب';
-  const studentsHeading=content.querySelector('[data-tab="students"] h2');if(studentsHeading)studentsHeading.textContent=teacherMode?'طلاب امتحاناتي':'سجل الطلاب وإدارة الحسابات';
-  if(!side.querySelector('[data-tab="login"]'))side.insertAdjacentHTML('beforeend','<button type="button" data-tab="login" onclick="smartTeacherSwitchTab(\'login\')"><span class="teacher-nav-icon">🕘</span><span>سجل الدخول</span></button>');
-  if(!content.querySelector('[data-tab="login"]')){const p=document.createElement('section');p.className='teacher-tab-panel';p.dataset.tab='login';p.innerHTML='<h2>سجل دخول الطلاب</h2><p class="muted">متابعة عمليات دخول الطلاب إلى المنصة.</p><div id="adminLoginEvents"><div class="muted">جارٍ تحميل السجل...</div></div>';content.appendChild(p)}
- };
- async function refreshLoginEvents(){if(!ADMIN_MODE||profile?.role!=='admin')return;const host=$('adminLoginEvents');if(!host)return;host.innerHTML='<div class="muted">جارٍ تحميل سجل الدخول...</div>';const {data,error}=await client.from('profile_login_events').select('id,user_id,logged_in_at,event_type,profiles(full_name,grade,last_seen_at,governorate,city,school_name,university_name,faculty_name,academic_year,study_department)').eq('event_type','login').order('logged_in_at',{ascending:false}).limit(300);if(error){host.innerHTML='<div class="notice danger-note">تعذر تحميل سجل الدخول: '+esc(error.message)+'</div>';return;}const rows=data||[];host.innerHTML=rows.length?'<div class="tablewrap"><table><thead><tr><th>م</th><th>اسم الطالب</th><th>السنة الدراسية</th><th>تاريخ الدخول</th></tr></thead><tbody>'+rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.profiles?.full_name||'طالب')+'</td><td>'+esc(gradeNames[x.profiles?.grade]||'غير محدد')+'</td><td>'+smartTeacherDateTimeChip(x.logged_in_at)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا توجد عمليات دخول مسجلة بعد.</div>'}
- const oldRefresh=refreshData;refreshData=async function(){const result=await oldRefresh.apply(this,arguments);if(ADMIN_MODE&&profile?.role==='admin'){window.smartTeacherMountSidebar();await refreshLoginEvents()}return result};
- const oldRender=renderAdmin;renderAdmin=function(){const result=oldRender.apply(this,arguments);window.smartTeacherMountSidebar();refreshLoginEvents();return result};
- window.smartTeacherMountSidebar();
-})();
-</script>
-
-<style id="smart-test-teacher-sidebar-fixed-v2">
-/* Sidebar stays flush against the right edge; only the selected section is shown. */
-#view-admin .teacher-dashboard-layout{display:block;grid-template-columns:none;gap:0;margin-top:18px}
-#view-admin .teacher-sidebar{position:fixed;top:76px;right:0;left:auto;bottom:0;width:226px;height:calc(100vh - 76px);max-height:none;overflow-y:auto;align-content:start;border-radius:0;padding:16px 11px;z-index:18;box-shadow:5px 0 22px rgba(15,75,125,.16)}
-#view-admin .teacher-sidebar button{border-radius:0;font-size:16px;line-height:1.6;padding:13px 12px;min-height:48px}
-#view-admin .teacher-sidebar .teacher-nav-icon{border-radius:0;width:30px;height:30px;font-size:18px}
-#view-admin .teacher-sidebar-title{font-size:17px;border-radius:0}
-#view-admin .teacher-dashboard-content{margin-right:244px;padding:22px;font-size:16px}
-#view-admin .teacher-dashboard-content h2{font-size:23px;line-height:1.5}
-#view-admin .teacher-dashboard-content h3{font-size:18px}
-#view-admin .teacher-dashboard-content p,#view-admin .teacher-dashboard-content label,#view-admin .teacher-dashboard-content .muted{font-size:15px}
-#view-admin .teacher-dashboard-content th,#view-admin .teacher-dashboard-content td{font-size:15px;padding:13px 14px;line-height:1.6}
-#view-admin .teacher-dashboard-content .btn{font-size:15px}
-.teacher-time-chip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:138px;padding:9px 12px;border:1px solid #b9d5ea;border-radius:0;background:#e2f0fb;color:#123f65;line-height:1.45;white-space:nowrap;box-shadow:inset 4px 0 0 #2b78ad}
-.teacher-time-chip b{font-size:14px;font-weight:800}
-.teacher-time-chip small{font-size:13px;color:#315b78;font-weight:700}
-@media(max-width:760px){
- #view-admin .teacher-sidebar{position:sticky;top:0;right:auto;left:auto;bottom:auto;width:100%;height:auto;max-height:none;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px;border-radius:0}
- #view-admin .teacher-sidebar-title{grid-column:1/-1}
- #view-admin .teacher-sidebar button{justify-content:center;padding:9px 6px;font-size:14px;gap:6px}
- #view-admin .teacher-dashboard-content{margin-right:0;padding:14px}
-}
-@media(max-width:420px){#view-admin .teacher-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-<script id="smart-test-lesson-progress-admin-v1">
-window.renderLessonProgress=async function(){
- const host=document.getElementById('adminLessonProgress');if(!host)return;
- host.innerHTML='<div class="muted">جارٍ تحميل تقدم الدروس...</div>';
- try{
-  const {data:rows,error}=await client.from('rw_lesson_progress')
-   .select('id,student_name,student_grade,lesson_id,completed,watched_seconds,last_seen_at')
-   .order('last_seen_at',{ascending:false}).limit(500);
-  if(error)throw error;
-  const items=rows||[];
-  if(!items.length){host.innerHTML='<div class="empty">لم يسجل الطلاب تقدمًا في الدروس بعد.</div>';return;}
-  const lessonIds=[...new Set(items.map(x=>x.lesson_id).filter(Boolean))];
-  const {data:lessons,error:lessonError}=await client.from('rw_lessons').select('id,title,course_id').in('id',lessonIds);
-  if(lessonError)throw lessonError;
-  const lessonMap=Object.fromEntries((lessons||[]).map(x=>[x.id,x]));
-  const courseIds=[...new Set((lessons||[]).map(x=>x.course_id).filter(Boolean))];
-  const {data:courses,error:courseError}=await client.from('rw_courses').select('id,title').in('id',courseIds);
-  if(courseError)throw courseError;
-  const courseMap=Object.fromEntries((courses||[]).map(x=>[x.id,x.title]));
-  const completed=items.filter(x=>x.completed).length;
-  host.innerHTML='<div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b>السجلات: '+items.length+'</b><b>الدروس المكتملة: '+completed+'</b></div><div class="tablewrap"><table><thead><tr><th>الطالب</th><th>الصف</th><th>المقرر</th><th>الدرس</th><th>الحالة</th><th>آخر تحديث</th></tr></thead><tbody>'+items.map(x=>{const lesson=lessonMap[x.lesson_id]||{};return '<tr><td>'+esc(x.student_name||'طالب')+'</td><td>'+esc(gradeNames[x.student_grade]||'غير محدد')+'</td><td>'+esc(courseMap[lesson.course_id]||'—')+'</td><td>'+esc(lesson.title||'درس غير معروف')+'</td><td>'+(x.completed?'مكتمل':'قيد المتابعة')+'</td><td>'+esc(x.last_seen_at?new Date(x.last_seen_at).toLocaleString('ar-EG'):'—')+'</td></tr>'}).join('')+'</tbody></table></div>';
- }catch(error){host.innerHTML='<div class="notice danger-note">تعذر تحميل تقدم الدروس: '+esc(error?.message||error)+'</div>'}
-};
-</script>
