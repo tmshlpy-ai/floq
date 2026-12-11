@@ -63,6 +63,16 @@ body{background:linear-gradient(180deg,#f2f5f7 0%,#f7f8fa 45%,#eef2f4 100%)}head
 @media(max-width:430px){.grade-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grade-tile{padding:11px}.grade-stage-head{align-items:flex-start;flex-direction:column}.hero-actions .btn{flex:1}.public-nav{gap:14px}.public-nav a{font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+
+<style id="smart-test-grade-subject-cards-v2">
+.grade-tile-expanded{display:block!important;padding:0!important;overflow:hidden}
+.grade-tile-main{width:100%;display:flex;align-items:center;gap:10px;text-align:right;background:transparent;border:0;color:inherit;padding:16px;cursor:pointer}
+.grade-subject-list{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 14px}
+.grade-subject-chip{border:1px solid #d8e2ea;background:#f5f8fb;color:#244b70;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.grade-subject-chip:hover,.grade-subject-chip:focus-visible{background:#e6f0f7;border-color:#315b78;outline:2px solid transparent}
+.grade-no-subjects{font-size:12px;color:#718096;padding:4px 2px}
+@media(max-width:640px){.grade-tile-main{padding:13px}.grade-subject-list{padding:0 12px 12px}}
+</style>
 </head>
 <body>
 <header>
@@ -71,7 +81,7 @@ body{background:linear-gradient(180deg,#f2f5f7 0%,#f7f8fa 45%,#eef2f4 100%)}head
   <a href="#grades">المراحل</a><a href="#subject-gallery">المواد</a><a href="#published-exams">الاختبارات</a>
  </nav>
  <div class="header-actions">
-  <a class="btn btn-secondary" href="/teacher.html" aria-label="دخول كمعلم">دخول كمعلم</a>
+  <a class="btn btn-secondary" href="/teacher.html" aria-label="دخول كمعلم">المعلم</a>
   <a class="btn btn-primary" href="/student.html" aria-label="دخول كطالب">دخول كطالب ←</a>
   <button id="pwaInstallBtn" class="btn btn-install" type="button">تثبيت التطبيق</button>
  </div>
@@ -171,16 +181,19 @@ body{background:linear-gradient(180deg,#f2f5f7 0%,#f7f8fa 45%,#eef2f4 100%)}head
  function renderStageCards(){
   const box=$('gradeCards');if(!box)return;
   const definitions=[
-   {key:'primary',title:'المرحلة الابتدائية',subtitle:'من أولى إلى سادسة ابتدائي',grades:[1,2,3,4,5,6]},
-   {key:'prep',title:'المرحلة الإعدادية',subtitle:'من أولى إلى ثالثة إعدادي',grades:[8,9,10]},
-   {key:'secondary',title:'المرحلة الثانوية',subtitle:'من أولى إلى ثالثة ثانوي',grades:[11,12,13]}
+   {key:'primary',title:'المرحلة الابتدائية',subtitle:'المواد والاختبارات داخل كل صف من الأول إلى السادس',grades:[1,2,3,4,5,6]},
+   {key:'prep',title:'المرحلة الإعدادية',subtitle:'مواد الصفوف الثلاثة الإعدادية',grades:[8,9,10]},
+   {key:'secondary',title:'المرحلة الثانوية',subtitle:'مواد الصفوف الثلاثة الثانوية',grades:[11,12,13]},
+   {key:'university',title:'المرحلة الجامعية',subtitle:'المقررات الجامعية المنشورة حسب الفرقة والتخصص',grades:[7]}
   ];
-  const icons={1:'🎈',2:'✏️',3:'📚',4:'🔬',5:'🧮',6:'🌍',8:'🧩',9:'🧪',10:'📐',11:'⚛️',12:'🧬',13:'🎓'};
+  const icons={1:'🎈',2:'✏️',3:'📚',4:'🔬',5:'🧮',6:'🌍',7:'🎓',8:'🧩',9:'🧪',10:'📐',11:'⚛️',12:'🧬',13:'🎓'};
   box.innerHTML=definitions.map(stage=>{
    const total=exams.filter(e=>stage.grades.includes(Number(e.grade))).length;
    return '<section class="grade-stage" aria-labelledby="stage-'+stage.key+'"><div class="grade-stage-head"><div><h3 id="stage-'+stage.key+'">'+esc(stage.title)+'</h3><p>'+esc(stage.subtitle)+'</p></div><span>'+total+' اختبار منشور</span></div><div class="grade-tile-grid">'+stage.grades.map(g=>{
-    const count=exams.filter(e=>Number(e.grade)===g).length;
-    return '<button type="button" class="grade-tile" data-grade="'+g+'" data-stage="'+stage.key+'" aria-label="عرض اختبارات '+esc(grades[g]||'الصف '+g)+'"><span class="grade-art" aria-hidden="true">'+icons[g]+'</span><span class="grade-name">'+esc(grades[g]||'الصف '+g)+'</span><span class="grade-count">'+count+' اختبار</span><span class="grade-arrow" aria-hidden="true">←</span></button>';
+    const rows=exams.filter(e=>Number(e.grade)===g),count=rows.length;
+    const subjectNames=[...new Set(rows.map(e=>String(e.subject_name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+    const subjectMarkup=subjectNames.length?subjectNames.map(name=>'<button type="button" class="grade-subject-chip" data-grade-subject="'+esc(name)+'" data-grade-id="'+g+'" data-stage-key="'+stage.key+'">'+esc(name)+'</button>').join(''):'<span class="grade-no-subjects">لا توجد مواد منشورة لهذا الصف حتى الآن</span>';
+    return '<article class="grade-tile grade-tile-expanded"><button type="button" class="grade-tile-main" data-grade="'+g+'" data-stage="'+stage.key+'" aria-label="عرض جميع مواد واختبارات '+esc(grades[g]||'الصف '+g)+'"><span class="grade-art" aria-hidden="true">'+icons[g]+'</span><span class="grade-name">'+esc(grades[g]||'الصف '+g)+'</span><span class="grade-count">'+count+' اختبار</span><span class="grade-arrow" aria-hidden="true">←</span></button><div class="grade-subject-list" aria-label="مواد '+esc(grades[g]||'الصف '+g)+'">'+subjectMarkup+'</div></article>';
    }).join('')+'</div></section>';
   }).join('');
  }
@@ -191,6 +204,7 @@ body{background:linear-gradient(180deg,#f2f5f7 0%,#f7f8fa 45%,#eef2f4 100%)}head
  ['publicExamSearch','publicStageFilter','publicGradeFilter','publicSubjectFilter'].forEach(id=>$(id).addEventListener('input',render));
  $('publicSubjectCards').addEventListener('click',event=>{const card=event.target.closest('[data-subject]');if(!card)return;$('publicSubjectFilter').value=card.dataset.subject;render();$('published-exams').scrollIntoView({behavior:'smooth'});});
  $('gradeCards').addEventListener('click',event=>{const card=event.target.closest('[data-grade][data-stage]');if(!card)return;$('publicStageFilter').value=card.dataset.stage;$('publicGradeFilter').value=card.dataset.grade;render();$('published-exams').scrollIntoView({behavior:'smooth'});});
+ $('gradeCards').addEventListener('click',event=>{const chip=event.target.closest('[data-grade-subject]');if(!chip)return;const stage=chip.dataset.stageKey,grade=chip.dataset.gradeId,subject=chip.dataset.gradeSubject;$('publicStageFilter').value=stage;$('publicGradeFilter').value=grade;$('publicSubjectFilter').value=subject;render();$('published-exams').scrollIntoView({behavior:'smooth'});});
  init();
 })();
 </script>
