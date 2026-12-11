@@ -174,7 +174,7 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
 <script>
 (function(){
  const db=supabase.createClient('https://pgaxtparyylxouvieyci.supabase.co','sb_publishable_o0Hn14M_EktjprmXOffTAg_fe5eXWcv',{auth:{persistSession:false,autoRefreshToken:false}});
- const grades={1:'الأول الابتدائي',2:'الثاني الابتدائي',3:'الثالث الابتدائي',4:'الرابع الابتدائي',5:'الخامس الابتدائي',6:'السادس الابتدائي',7:'الفرقة الأولى الجامعية',8:'الأول الإعدادي',9:'الثاني الإعدادي',10:'الثالث الإعدادي',11:'الأول الثانوي',12:'الثاني الثانوي',13:'الثالث الثانوي'};
+ const grades={1:'الأول الابتدائي',2:'الثاني الابتدائي',3:'الثالث الابتدائي',4:'الرابع الابتدائي',5:'الخامس الابتدائي',6:'السادس الابتدائي',7:'الأول الإعدادي',8:'الثاني الإعدادي',9:'الثالث الإعدادي',10:'الأول الثانوي',11:'الثاني الثانوي',12:'الثالث الثانوي',13:'الفرقة الأولى تربية رياضية'};
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let exams=[];
 const SUBJECT_CATALOG=[
@@ -206,11 +206,11 @@ const SUBJECT_CATALOG=[
   const box=$('gradeCards');if(!box)return;
   const definitions=[
    {key:'primary',title:'المرحلة الابتدائية',subtitle:'',grades:[1,2,3,4,5,6]},
-   {key:'prep',title:'المرحلة الإعدادية',subtitle:'',grades:[8,9,10]},
-   {key:'secondary',title:'المرحلة الثانوية',subtitle:'',grades:[11,12,13]},
-   {key:'university',title:'المرحلة الجامعية',subtitle:'',grades:[7]}
+   {key:'prep',title:'المرحلة الإعدادية',subtitle:'',grades:[7,8,9]},
+   {key:'secondary',title:'المرحلة الثانوية',subtitle:'',grades:[10,11,12]},
+   {key:'university',title:'المرحلة الجامعية',subtitle:'',grades:[13]}
   ];
-  const stageArt={primary:'<svg viewBox="0 0 100 100"><circle cx="50" cy="32" r="17" fill="#172B4D"/><path d="M18 88c2-22 14-34 32-34s30 12 32 34" fill="#315B78"/></svg>',prep:'<svg viewBox="0 0 100 100"><path d="M50 8 94 88H6Z" fill="#2F6E9D"/><path d="M50 30 72 72H28Z" fill="#DDEAF5"/></svg>',secondary:'<svg viewBox="0 0 100 100"><path d="M8 35 50 12 92 35 50 58Z" fill="#111827"/><path d="M25 45v22q25 18 50 0V45L50 60Z" fill="#263448"/><path d="M88 37v30" stroke="#D6B982" stroke-width="5"/></svg>',university:'<svg viewBox="0 0 100 100"><path d="M8 36 50 13 92 36 50 59Z" fill="#1E5B9A"/><path d="M25 46v22q25 18 50 0V46L50 60Z" fill="#2F78B9"/></svg>'};const icons={1:stageArt.primary,2:stageArt.primary,3:stageArt.primary,4:stageArt.primary,5:stageArt.primary,6:stageArt.primary,7:stageArt.university,8:stageArt.prep,9:stageArt.prep,10:stageArt.prep,11:stageArt.secondary,12:stageArt.secondary,13:stageArt.secondary};
+  const stageArt={primary:'<svg viewBox="0 0 100 100"><circle cx="50" cy="32" r="17" fill="#172B4D"/><path d="M18 88c2-22 14-34 32-34s30 12 32 34" fill="#315B78"/></svg>',prep:'<svg viewBox="0 0 100 100"><path d="M50 8 94 88H6Z" fill="#2F6E9D"/><path d="M50 30 72 72H28Z" fill="#DDEAF5"/></svg>',secondary:'<svg viewBox="0 0 100 100"><path d="M8 35 50 12 92 35 50 58Z" fill="#111827"/><path d="M25 45v22q25 18 50 0V45L50 60Z" fill="#263448"/><path d="M88 37v30" stroke="#D6B982" stroke-width="5"/></svg>',university:'<svg viewBox="0 0 100 100"><path d="M8 36 50 13 92 36 50 59Z" fill="#1E5B9A"/><path d="M25 46v22q25 18 50 0V46L50 60Z" fill="#2F78B9"/></svg>'};const icons={1:stageArt.primary,2:stageArt.primary,3:stageArt.primary,4:stageArt.primary,5:stageArt.primary,6:stageArt.primary,7:stageArt.prep,8:stageArt.prep,9:stageArt.prep,10:stageArt.secondary,11:stageArt.secondary,12:stageArt.secondary,13:stageArt.university};
   box.innerHTML=definitions.map(stage=>{
    const total=exams.filter(e=>stage.grades.includes(Number(e.grade))).length;
    return '<section class="grade-stage" aria-labelledby="stage-'+stage.key+'"><div class="grade-stage-head"><div><h3 id="stage-'+stage.key+'">'+esc(stage.title)+'</h3>'+(stage.subtitle?'<p>'+esc(stage.subtitle)+'</p>':'')+'</div><span>'+total+' اختبار منشور</span></div><div class="grade-tile-grid">'+stage.grades.map(g=>{
