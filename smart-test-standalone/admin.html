@@ -1213,7 +1213,7 @@ window.renderLessonProgress=async function(){
  function toolsHtml(){
   return '<p class="muted">أدوات تشغيل آمنة للقراءة والتصدير. لا توجد أوامر حذف أو إعادة تهيئة في هذه اللوحة.</p><div class="admin-v5-actions"><button type="button" id="adminV5Health">فحص قاعدة البيانات</button><button type="button" id="adminV5Backup">تنزيل نسخة بيانات JSON</button><button type="button" id="adminV5Restore" disabled>استعادة نسخة (تتطلب مراجعة آمنة)</button></div><div id="adminV5HealthResult" class="admin-v5-grid"><div class="admin-v5-metric"><b>—</b><span>لم يتم الفحص بعد</span></div></div><div class="admin-v5-note">النسخة المصدّرة تشمل الجداول التي تسمح صلاحيات المدير بقراءتها فقط، ولا تشمل كلمات المرور أو حسابات Auth أو ملفات التخزين أو مخطط SQL. لا يمكن اعتبارها نسخة Supabase كاملة أو استعادة تلقائية.</div><div id="adminV5BackupStatus" class="muted" role="status"></div>';
  }
- function securityHtml(){return '<p class="muted">سجل أحداث الدخول المتاح في قاعدة البيانات.</p><div id="adminV5LoginMirror">سيظهر سجل الدخول هنا بعد تحميله.</div>'}
+ function securityHtml(){return '<p class="muted">سجل أحداث الدخول المتاح في قاعدة البيانات.</p><div id="adminV5LoginMirror"><div id="adminLoginEvents">جارٍ تحميل سجل الدخول...</div></div>'}
  function bulkHtml(){return '<p class="muted">ابحث داخل الجداول المعروضة، رتّب الأعمدة، وحدد الصفوف لتصديرها دفعة واحدة. لا تنفّذ هذه الأدوات حذفًا جماعيًا.</p><div class="admin-v5-actions"><button type="button" id="adminV5ExportSelected">تصدير الصفوف المحددة CSV</button><button type="button" id="adminV5ClearSelected">إلغاء التحديد</button></div><p id="adminV5SelectedCount" class="muted">لم يتم تحديد صفوف.</p>'}
  function buildShell(){
   if(shellReady||!profile||profile.role!=='admin')return;
@@ -1228,6 +1228,7 @@ window.renderLessonProgress=async function(){
   });
   addSection(main,'adminCatalogSection','المراحل والصفوف والمواد',catalogHtml());
   addSection(main,'adminSecuritySection','الأمان وسجل الدخول',securityHtml());
+  const loginBox=$('adminV5LoginMirror');let loginNode=$('adminLoginEvents');if(loginBox&&loginNode&&loginNode.parentElement!==loginBox)loginBox.appendChild(loginNode);
   addSection(main,'adminSystemTools','إدارة قاعدة البيانات والنسخ الاحتياطي',toolsHtml());
   addSection(main,'adminBulkTools','البحث المتقدم والتصفية والفرز والعمليات الجماعية',bulkHtml());
   const toolbar=document.createElement('div');toolbar.className='admin-v5-toolbar';toolbar.innerHTML='<input id="adminGlobalSearch" type="search" placeholder="بحث شامل في جداول لوحة الإدارة..." aria-label="بحث شامل"><span class="tiny">بحث فوري · ترتيب الأعمدة · ترقيم الصفحات</span>';main.insertBefore(toolbar,main.firstChild);
