@@ -241,7 +241,7 @@ async function smartTestRecoverSubmittedAttempt(attemptId,examSnapshot){
   localStorage.removeItem(smartTestAttemptDraftKey(attemptId));localStorage.removeItem(smartTestPendingSubmissionKey(attemptId));localStorage.removeItem('smart_test_active_attempt_v1');
   activeAttempt=null;activeAttemptStartedAt=null;activeExam=null;answers={};
   renderResultSummary(attempt.score,attempt.max_score,percentage,Array.isArray(review)?review:(Array.isArray(review?.data)?review.data:[]),examSnapshot?.title||'الاختبار',attempt.submitted_at?new Date(attempt.submitted_at).toLocaleString('ar-EG'):'',attemptId);
-  await refreshData();showView('result');return true;
+  await refreshData();showView('result');window.dispatchEvent(new Event('smart-test-safe-to-update'));return true;
  }catch(_){return false}
 }
 async function smartTestRestoreInProgressExam(){
@@ -1021,7 +1021,7 @@ async function submitExam(auto=false){
   localStorage.removeItem(pendingKey);localStorage.removeItem(smartTestAttemptDraftKey(finishedAttempt));localStorage.removeItem('smart_test_active_attempt_v1');
   renderResultSummary(data.score,data.max_score,data.percentage,details,finishedExam.title,new Date().toLocaleString('ar-EG'),finishedAttempt);
   activeAttempt=null;activeAttemptStartedAt=null;activeExam=null;answers={};
-  await refreshData();showView('result');
+  await refreshData();showView('result');window.dispatchEvent(new Event('smart-test-safe-to-update'));
  }catch(e){
   if(await smartTestRecoverSubmittedAttempt(finishedAttempt,finishedExam))return;
   if(smartTestIsNetworkError(e)){
@@ -1101,4 +1101,6 @@ const smartTestEnterAppBeforeLogin=enterApp;
 enterApp=async function(user){const result=await smartTestEnterAppBeforeLogin.apply(this,arguments);if(profile?.role==='student'){try{localStorage.setItem('smart_test_student_registered_v1',user.id);smartTestRegistrationDeviceToken()}catch(_){}await smartTestRecordStudentLogin()}return result};
 
 initialize();
+window.addEventListener('pagehide',()=>smartTestSaveAttemptDraft());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)smartTestSaveAttemptDraft()});
 </script>
