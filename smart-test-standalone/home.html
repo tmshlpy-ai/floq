@@ -11,7 +11,7 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <title>SMART TEST | اختبر بذكاء — المنصة التعليمية</title>
 <style>
-:root{--navy:#172B4D;--blue:#315B78;--teal:#477C78;--gold:#D6B982;--ink:#243449;--muted:#718096;--paper:#F5F6F8;--line:#E3E7EC}
+:root{--navy:#172B4D;--blue:#315B78;--teal:#315B78;--gold:#D6B982;--ink:#243449;--muted:#718096;--paper:#F5F6F8;--line:#E3E7EC}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.8}a{text-decoration:none;color:inherit}button{font:inherit;cursor:pointer}
 header{position:sticky;top:0;z-index:10;background:rgba(23,43,77,.97);color:#fff;padding:13px max(4%,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:0 8px 28px #172b4d20}
 .brand{display:flex;align-items:center;gap:11px;font-weight:900}.brand-mark{width:44px;height:44px;border-radius:13px;background:#f5f6f8;color:var(--navy);display:grid;place-items:center;font-size:26px;font-weight:900;position:relative}.brand-mark:after{content:"";position:absolute;width:12px;height:6px;border-left:3px solid var(--gold);border-bottom:3px solid var(--gold);transform:rotate(-45deg);right:5px;bottom:8px}.brand small{display:block;font-size:10px;letter-spacing:1.6px;color:#c9d9e5}
@@ -19,7 +19,7 @@ header{position:sticky;top:0;z-index:10;background:rgba(23,43,77,.97);color:#fff
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 17px;border-radius:11px;font-weight:800;border:1px solid transparent;transition:.18s ease}
 .btn:hover{transform:translateY(-1px)}.btn-primary{background:var(--gold);color:var(--navy)}.btn-secondary{border-color:#8ca6b9;color:#fff;background:#ffffff12}.btn-outline{border-color:#cbd5de;color:var(--navy);background:#fff}
 main{max-width:1180px;margin:auto;padding:34px 4% 70px}
-.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;padding:clamp(25px,5vw,58px);border-radius:28px;background:linear-gradient(125deg,#172B4D 0%,#244760 70%,#477C78 130%);color:#fff;overflow:hidden;position:relative;box-shadow:0 18px 45px #172b4d20}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;padding:clamp(25px,5vw,58px);border-radius:28px;background:linear-gradient(125deg,#172B4D 0%,#244760 70%,#315B78 130%);color:#fff;overflow:hidden;position:relative;box-shadow:0 18px 45px #172b4d20}
 .hero:before,.hero:after{content:"";position:absolute;border:1px solid #ffffff20;border-radius:50%;width:360px;height:360px;left:-170px;top:-210px}.hero:after{width:240px;height:240px;left:-80px;top:-150px}
 .kicker{display:inline-flex;align-items:center;gap:8px;color:#e4d2aa;font-size:13px;font-weight:800}.kicker:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold)}
 h1{font-size:clamp(34px,5vw,58px);line-height:1.28;margin:15px 0 13px;letter-spacing:-.7px}.hero p{max-width:640px;color:#dce7ef;margin:0 0 23px;font-size:17px}.hero-visual{min-height:280px;display:grid;place-items:center;position:relative}
@@ -39,7 +39,17 @@ footer{background:#10243b;color:#d6e0e8;text-align:center;padding:26px 4%;font-s
 @media(max-width:520px){header{padding:10px 4%}.header-actions{width:100%}.header-actions .btn{flex:1}.hero{padding:23px}.hero p{font-size:15px}.hero-visual{min-height:205px}.study-card{padding:18px}.portals,.stages,.features{grid-template-columns:1fr}.portal{min-height:0}.floating{font-size:11px;padding:8px 10px}.float-a{right:0}.float-b{left:0}}
 </style>
 <script src="/pwa.js" defer></script>
-</head>
+<style id="smart-test-blue-gold-buttons">
+button,.btn,[role="button"]{transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+button:not(:disabled),.btn,[role="button"]{cursor:pointer}
+button:focus-visible,.btn:focus-visible,[role="button"]:focus-visible{outline:3px solid rgba(214,185,130,.8);outline-offset:2px}
+button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-shadow:none}
+.btn:not(:disabled):hover,button.btn:not(:disabled):hover{filter:brightness(1.06);box-shadow:0 7px 18px rgba(23,43,77,.14);transform:translateY(-1px)}
+.btn.gold{background:#D6B982!important;color:#172B4D!important;border-color:#D6B982!important}
+.btn:not(.gold):not(.danger):not(.light){background:#315B78;color:#fff}
+.btn.light{background:#eef4ff;color:#244760;border:1px solid #d8e3f3}
+.btn.danger{background:#a84e4e;color:#fff}
+</style></head>
 <body>
 <header>
  <a class="brand" href="/" aria-label="SMART TEST الصفحة الرئيسية"><span class="brand-mark" aria-hidden="true">S</span><span>اختبر بذكاء<small>SMART TEST</small></span></a>

@@ -9,12 +9,12 @@
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <title>اختبر بذكاء | بوابة الطالب - SMART TEST</title>
 <style>
-:root{--navy:#172B4D;--blue:#315B78;--cyan:#477C78;--gold:#D6B982;--ink:#243449;--muted:#718096;--paper:#F5F6F8;--line:#E3E7EC;--green:#477C78;--red:#A84E4E;--white:#fff}
+:root{--navy:#172B4D;--blue:#315B78;--cyan:#315B78;--gold:#D6B982;--ink:#243449;--muted:#718096;--paper:#F5F6F8;--line:#E3E7EC;--green:#315B78;--red:#A84E4E;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.7}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
 header{background:var(--navy);color:white;padding:12px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5;box-shadow:0 5px 18px #102a4320}
 .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px}.brand-logo{width:42px;height:42px;object-fit:contain;border-radius:10px;background:#fff}.brand-svg{display:block}.auth-logo-svg{width:112px;height:112px;display:block;margin:auto}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--gold),#ff9e52);color:var(--navy);display:grid;place-items:center}
 nav{display:flex;gap:8px;flex-wrap:wrap}nav button{border:0;background:transparent;color:#e3edf5;padding:8px 12px;border-radius:9px}nav button:hover,nav button.active{background:#ffffff1c;color:var(--gold)}
-.wrap{max-width:1160px;margin:auto;padding:25px 4% 65px}.hero{background:linear-gradient(120deg,#172B4D 0%,#244760 72%,#477C78 130%);color:white;border-radius:22px;padding:30px;display:grid;grid-template-columns:1.5fr .5fr;gap:20px;align-items:center}.hero h1{font-size:clamp(28px,4vw,43px);line-height:1.3;margin:10px 0}.hero p{color:#d8e7f1;margin:0}.hero-art{font-size:65px;text-align:center}.eyebrow{font-size:13px;color:#b9d8e8}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.wrap{max-width:1160px;margin:auto;padding:25px 4% 65px}.hero{background:linear-gradient(120deg,#172B4D 0%,#244760 72%,#315B78 130%);color:white;border-radius:22px;padding:30px;display:grid;grid-template-columns:1.5fr .5fr;gap:20px;align-items:center}.hero h1{font-size:clamp(28px,4vw,43px);line-height:1.3;margin:10px 0}.hero p{color:#d8e7f1;margin:0}.hero-art{font-size:65px;text-align:center}.eyebrow{font-size:13px;color:#b9d8e8}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
 .btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;background:var(--blue);color:white}.btn:hover{filter:brightness(.94)}.btn.gold{background:var(--gold);color:var(--navy)}.btn.light{background:#e9f2f8;color:var(--navy)}.btn.danger{background:#a83d3d}.btn.ghost{background:transparent;color:var(--blue);border:1px solid #b8cfdf}.btn.small{padding:6px 10px;font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.stat,.card,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 5px 18px #102a4308}.stat b{display:block;font-size:25px;color:var(--blue)}.stat span{font-size:13px;color:var(--muted)}
 h2{margin:0 0 14px;font-size:23px}.section{margin-top:30px}.muted{color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card h3{margin:5px 0}.card p{color:var(--muted);font-size:14px;margin:4px 0 12px}.tag{display:inline-block;padding:3px 10px;border-radius:20px;background:#eaf4fa;color:var(--blue);font-size:12px;font-weight:bold}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 17px}
@@ -38,7 +38,7 @@ header{background:#172B4D;box-shadow:0 8px 28px rgba(23,43,77,.12);padding-top:1
 nav button{border-radius:11px;transition:background .18s ease,color .18s ease}
 nav button:hover,nav button.active{background:rgba(197,166,106,.18);color:#E0C995}
 .wrap{max-width:1180px}
-.hero{background:linear-gradient(118deg,#172B4D 0%,#244760 72%,#477C78 130%);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:34px;box-shadow:0 14px 34px rgba(23,43,77,.12)}
+.hero{background:linear-gradient(118deg,#172B4D 0%,#244760 72%,#315B78 130%);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:34px;box-shadow:0 14px 34px rgba(23,43,77,.12)}
 .hero h1{letter-spacing:-.5px}.hero-art{display:grid;place-items:center}
 .eyebrow{color:#D8C49C}
 .btn{background:#315B78;border-radius:11px;padding:11px 17px;box-shadow:0 3px 9px rgba(23,43,77,.08);transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
@@ -46,15 +46,15 @@ nav button:hover,nav button.active{background:rgba(197,166,106,.18);color:#E0C99
 .btn.gold{background:#D6B982;color:#172B4D}.btn.light{background:#EDF1F4;color:#243449}.btn.ghost{color:#315B78;border-color:#CBD5DE}
 .stat,.card,.panel{border:1px solid #E3E7EC;border-radius:18px;box-shadow:0 5px 20px rgba(23,43,77,.045);transition:transform .18s ease,box-shadow .18s ease}
 .card:hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(23,43,77,.08)}
-.stat b{color:#477C78}
-.tag{background:#EEF3F1;color:#477C78;border:1px solid #DCE8E3}
+.stat b{color:#315B78}
+.tag{background:#EEF3F1;color:#315B78;border:1px solid #DCE8E3}
 input,select,textarea{border-color:#D7DEE5;border-radius:11px;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
-input:focus,select:focus,textarea:focus{border-color:#477C78;box-shadow:0 0 0 3px rgba(71,124,120,.12)}
+input:focus,select:focus,textarea:focus{border-color:#315B78;box-shadow:0 0 0 3px rgba(71,124,120,.12)}
 .notice{background:#F1F4F5;border-color:#E0E6E8;color:#536777;border-radius:12px}
 .student-welcome{background:#EEF4F1;border:1px solid #D7E5DE;color:#315F56;border-radius:15px}
 .exam-q{border-radius:16px;box-shadow:0 4px 16px rgba(23,43,77,.035)}
-.option{border-radius:11px}.option:has(input:checked){border-color:#477C78;background:#F1F6F3}
-.progress{background:#E7ECEF}.progress span{background:#477C78}
+.option{border-radius:11px}.option:has(input:checked){border-color:#315B78;background:#F1F6F3}
+.progress{background:#E7ECEF}.progress span{background:#315B78}
 .timer{color:#725A32;background:#F5F0E6;border:1px solid #E9DEC8;border-radius:10px}
 .tablewrap{border-radius:15px;box-shadow:0 4px 16px rgba(23,43,77,.035)}
 th{background:#F0F3F5;color:#43576B}
@@ -66,7 +66,7 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
-<style id="smart-test-written-answer-fix">.written-answer{display:block;width:100%;min-height:220px;padding:14px;line-height:1.9;font-size:16px;border:1px solid #cddbe5;border-radius:12px;background:#fff;resize:vertical}.written-answer:focus{outline:none;border-color:#477c78;box-shadow:0 0 0 3px rgba(71,124,120,.12)}#submitBtn{display:inline-flex;align-items:center;justify-content:center}</style>
+<style id="smart-test-written-answer-fix">.written-answer{display:block;width:100%;min-height:220px;padding:14px;line-height:1.9;font-size:16px;border:1px solid #cddbe5;border-radius:12px;background:#fff;resize:vertical}.written-answer:focus{outline:none;border-color:#315B78;box-shadow:0 0 0 3px rgba(71,124,120,.12)}#submitBtn{display:inline-flex;align-items:center;justify-content:center}</style>
 <style id="teacher-question-tools">.qrow{margin:14px 0}.qrow .row{gap:12px}.qrow input,.qrow select,.qrow textarea{width:100%}.matchPair{margin:8px 0}.matching-student-row{align-items:center;margin:10px 0;padding:10px;border:1px solid #d8e3eb;border-radius:10px}.match-left-label{font-weight:700;flex:1}.matching-student-row>div{flex:1}.student-written-answer{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fa;padding:14px;border-radius:10px;line-height:1.9}.question-review-options{display:grid;gap:7px}.review-option{padding:9px;border:1px solid #dbe4ea;border-radius:8px}.review-option.is-correct{border-color:#23845b;background:#eef9f2;font-weight:700}.manual-score-input{max-width:180px}</style>
 
 <style id="smart-test-home-return-v3">
@@ -81,12 +81,32 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 <link rel="manifest" href="legacy-manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script src="pwa.js" defer></script>
-</head>
+<style id="smart-test-blue-gold-buttons">
+button,.btn,[role="button"]{transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+button:not(:disabled),.btn,[role="button"]{cursor:pointer}
+button:focus-visible,.btn:focus-visible,[role="button"]:focus-visible{outline:3px solid rgba(214,185,130,.8);outline-offset:2px}
+button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-shadow:none}
+.btn:not(:disabled):hover,button.btn:not(:disabled):hover{filter:brightness(1.06);box-shadow:0 7px 18px rgba(23,43,77,.14);transform:translateY(-1px)}
+.btn.gold{background:#D6B982!important;color:#172B4D!important;border-color:#D6B982!important}
+.btn:not(.gold):not(.danger):not(.light){background:#315B78;color:#fff}
+.btn.light{background:#eef4ff;color:#244760;border:1px solid #d8e3f3}
+.btn.danger{background:#a84e4e;color:#fff}
+</style><style id="smart-test-student-steps">
+.student-step-indicator{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 12px;max-width:230px}
+.student-step-indicator span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e8edf5;color:#315B78;font-weight:900;border:2px solid #d8e3f3}
+.student-step-indicator span.active{background:#D6B982;color:#172B4D;border-color:#D6B982}
+.student-step-indicator i{height:2px;flex:1;background:#d8e3f3}
+.student-step-caption{color:#315B78;font-weight:800;margin:4px 0 12px}
+.student-register-step label{display:block;margin-top:12px;font-weight:800}
+.student-register-step input,.student-register-step select{width:100%;min-height:48px;border:1px solid #d8e0eb;border-radius:12px;padding:10px 13px;background:#fff;color:#172B4D}
+.student-step-actions{display:flex;gap:10px;margin-top:18px}
+.student-step-actions button{flex:1;min-height:46px}
+</style></head>
 <body dir="rtl">
 <header>
  <a class="btn light small smart-admin-home" href="home/" aria-label="العودة إلى الصفحة الرئيسية"><span aria-hidden="true">⌂</span> الصفحة الرئيسية</a>
  <button id="pwaInstallBtn" class="btn light small" type="button" aria-label="تنزيل منصة اختبر بذكاء">تنزيل المنصة</button>
- <a class="brand" href="#" onclick="if(profile?.role==='admin')showView('admin');else showView('exams');return false"><svg class="brand-logo brand-svg" viewBox="0 0 120 120" role="img" aria-label="SMART TEST ST" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="114" height="114" rx="27" fill="#1769E8"/><path d="M25 38c5-8 14-12 25-12 8 0 15 2 21 6l-8 12c-4-3-8-4-13-4-6 0-10 2-10 5 0 4 6 5 15 8 13 4 21 10 21 22 0 15-13 25-31 25-12 0-23-4-31-11l9-12c7 5 14 8 22 8 7 0 12-2 12-6 0-4-5-6-15-9-13-4-21-9-21-21 0-4 1-8 4-11z" fill="#F5F6F8"/><path d="M65 62l12 12 24-29" fill="none" stroke="#D6B982" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 91h26" stroke="#477C78" stroke-width="5" stroke-linecap="round"/></svg><span>اختبر بذكاء <small style="font-size:10px;color:#b9d8e8">SMART TEST</small></span></a>
+ <a class="brand" href="#" onclick="if(profile?.role==='admin')showView('admin');else showView('exams');return false"><svg class="brand-logo brand-svg" viewBox="0 0 120 120" role="img" aria-label="SMART TEST ST" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="114" height="114" rx="27" fill="#1769E8"/><path d="M25 38c5-8 14-12 25-12 8 0 15 2 21 6l-8 12c-4-3-8-4-13-4-6 0-10 2-10 5 0 4 6 5 15 8 13 4 21 10 21 22 0 15-13 25-31 25-12 0-23-4-31-11l9-12c7 5 14 8 22 8 7 0 12-2 12-6 0-4-5-6-15-9-13-4-21-9-21-21 0-4 1-8 4-11z" fill="#F5F6F8"/><path d="M65 62l12 12 24-29" fill="none" stroke="#D6B982" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 91h26" stroke="#315B78" stroke-width="5" stroke-linecap="round"/></svg><span>اختبر بذكاء <small style="font-size:10px;color:#b9d8e8">SMART TEST</small></span></a>
  <nav id="mainNav" class="hidden">
  <button id="nav-home" class="active" onclick="showView('home')">الرئيسية</button>
  <button id="nav-subjects" onclick="showView('subjects')">المواد</button>
@@ -99,18 +119,27 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 <main class="wrap">
 <section id="view-auth" class="auth-shell">
  <div id="student-register" class="auth-card">
- <div class="auth-logo"><svg class="auth-logo-svg" viewBox="0 0 120 120" role="img" aria-label="SMART TEST ST" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="114" height="114" rx="27" fill="#1769E8"/><path d="M25 38c5-8 14-12 25-12 8 0 15 2 21 6l-8 12c-4-3-8-4-13-4-6 0-10 2-10 5 0 4 6 5 15 8 13 4 21 10 21 22 0 15-13 25-31 25-12 0-23-4-31-11l9-12c7 5 14 8 22 8 7 0 12-2 12-6 0-4-5-6-15-9-13-4-21-9-21-21 0-4 1-8 4-11z" fill="#F5F6F8"/><path d="M65 62l12 12 24-29" fill="none" stroke="#D6B982" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 91h26" stroke="#477C78" stroke-width="5" stroke-linecap="round"/></svg></div>
+ <div class="auth-logo"><svg class="auth-logo-svg" viewBox="0 0 120 120" role="img" aria-label="SMART TEST ST" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="114" height="114" rx="27" fill="#1769E8"/><path d="M25 38c5-8 14-12 25-12 8 0 15 2 21 6l-8 12c-4-3-8-4-13-4-6 0-10 2-10 5 0 4 6 5 15 8 13 4 21 10 21 22 0 15-13 25-31 25-12 0-23-4-31-11l9-12c7 5 14 8 22 8 7 0 12-2 12-6 0-4-5-6-15-9-13-4-21-9-21-21 0-4 1-8 4-11z" fill="#F5F6F8"/><path d="M65 62l12 12 24-29" fill="none" stroke="#D6B982" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 91h26" stroke="#315B78" stroke-width="5" stroke-linecap="round"/></svg></div>
  <h1>تسجيل الطالب</h1><p>اكتب اسمك واختر صفك أو مستواك الدراسي مرة واحدة. سيتم حفظ دخولك وبيانات صفك على هذا الجهاز.</p>
- <label for="authName">اسم الطالب بالكامل</label><input id="authName" autocomplete="name" maxlength="100" placeholder="اكتب اسمك بالكامل">
- <label for="authGrade">الصف الدراسي</label><select id="authGrade" required><option value="7" selected>سنة أولى تربية رياضية</option><option value="8">الأول الإعدادي</option><option value="9">الثاني الإعدادي</option><option value="10">الثالث الإعدادي</option><option value="11">الأول الثانوي</option><option value="12">الثاني الثانوي</option><option value="13">الثالث الثانوي</option><option value="1">الصف الأول الابتدائي</option><option value="2">الصف الثاني الابتدائي</option><option value="3">الصف الثالث الابتدائي</option><option value="4">الصف الرابع الابتدائي</option><option value="5">الصف الخامس الابتدائي</option><option value="6">الصف السادس الابتدائي</option></select>
- <button id="authSubmit" class="btn" style="width:100%;margin-top:18px" onclick="submitAuth()">دخول إلى الاختبارات</button>
+ <div class="student-step-indicator" aria-label="خطوات التسجيل"><span id="studentStepDot1" class="active">١</span><i></i><span id="studentStepDot2">٢</span></div>
+ <div id="studentStepOne" class="student-register-step">
+  <p class="student-step-caption">الخطوة الأولى من ٢</p>
+  <label for="authName">اسم الطالب بالكامل</label><input id="authName" autocomplete="name" maxlength="100" placeholder="اكتب اسمك بالكامل">
+  <label for="authStage">المرحلة الدراسية</label><select id="authStage" required><option value="">اختر المرحلة الدراسية</option><option value="sports">سنة أولى تربية رياضية</option><option value="primary">المرحلة الابتدائية</option><option value="preparatory">المرحلة الإعدادية</option><option value="secondary">المرحلة الثانوية</option></select>
+  <button id="studentNextBtn" class="btn" type="button" style="width:100%;margin-top:18px" onclick="goToStudentGradeStep()">التالي ←</button>
+ </div>
+ <div id="studentStepTwo" class="student-register-step hidden">
+  <p class="student-step-caption">الخطوة الثانية من ٢</p>
+  <label for="authGrade">السنة الدراسية</label><select id="authGrade" required><option value="">اختر السنة الدراسية</option></select>
+  <div class="student-step-actions"><button class="btn light" type="button" onclick="backToStudentInfo()">رجوع</button><button id="authSubmit" class="btn gold" type="button" onclick="submitAuth()">دخول إلى الاختبارات</button></div>
+ </div>
  <div id="authMessage" class="notice hidden" role="status" aria-live="polite"></div>
  </div>
 
 </section>
 <div id="appViews" class="hidden">
 <section id="view-home" class="hidden">
- <div class="hero"><div><div class="eyebrow">منصات اختبارات</div><h1 id="studentGreeting">مرحباً بك في SMART TEST</h1><p id="studentGradeLine">اتعلّم، اختبر نفسك، وتقدّم بثقة!</p><div class="actions"><button class="btn gold" onclick="showView('subjects')">عرض المواد المتاحة</button></div></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 180 150" width="150" height="130" xmlns="http://www.w3.org/2000/svg"><path d="M20 51Q52 34 88 53V126Q52 108 20 122Z" fill="#fff" stroke="#D6B982" stroke-width="4"/><path d="M90 53Q126 34 160 51V122Q126 108 90 126Z" fill="#fff" stroke="#D6B982" stroke-width="4"/><path d="M89 53V126" stroke="#477C78" stroke-width="3"/><path d="M99 29l13 13 28-31" fill="none" stroke="#D6B982" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+ <div class="hero"><div><div class="eyebrow">منصات اختبارات</div><h1 id="studentGreeting">مرحباً بك في SMART TEST</h1><p id="studentGradeLine">اتعلّم، اختبر نفسك، وتقدّم بثقة!</p><div class="actions"><button class="btn gold" onclick="showView('subjects')">عرض المواد المتاحة</button></div></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 180 150" width="150" height="130" xmlns="http://www.w3.org/2000/svg"><path d="M20 51Q52 34 88 53V126Q52 108 20 122Z" fill="#fff" stroke="#D6B982" stroke-width="4"/><path d="M90 53Q126 34 160 51V122Q126 108 90 126Z" fill="#fff" stroke="#D6B982" stroke-width="4"/><path d="M89 53V126" stroke="#315B78" stroke-width="3"/><path d="M99 29l13 13 28-31" fill="none" stroke="#D6B982" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
  <div class="stats"><div class="stat"><b id="stat-exams">0</b><span>اختبارات منشورة</span></div><div class="stat"><b id="stat-questions">0</b><span>سؤال متاح</span></div><div class="stat"><b id="stat-results">0</b><span>الامتحانات التي أنهيتها</span></div><div class="stat"><b id="stat-grade">—</b><span>صفك الدراسي</span></div></div>
  <div id="homeGrades" class="student-home-content">
  <div class="home-intro"><h2 id="homeSubjectsHeading">قناتك الدراسية</h2><p id="homeGradeDescription"></p></div>
@@ -146,6 +175,26 @@ let currentUser=null,profile=null,subjects=[],exams=[],attempts=[],activeExam=nu
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
 function msg(text,kind='notice',target='authMessage'){const el=$(target);el.className='notice '+(kind==='error'?'danger-note':'');el.textContent=text;el.classList.remove('hidden')}
+function goToStudentGradeStep(){
+ const name=$('authName').value.trim(),stage=$('authStage').value;
+ if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');
+ if(!stage)return msg('اختر المرحلة الدراسية أولاً.','error');
+ const groups={
+  sports:[['7','سنة أولى تربية رياضية']],
+  primary:[['1','الصف الأول الابتدائي'],['2','الصف الثاني الابتدائي'],['3','الصف الثالث الابتدائي'],['4','الصف الرابع الابتدائي'],['5','الصف الخامس الابتدائي'],['6','الصف السادس الابتدائي']],
+  preparatory:[['8','الأول الإعدادي'],['9','الثاني الإعدادي'],['10','الثالث الإعدادي']],
+  secondary:[['11','الأول الثانوي'],['12','الثاني الثانوي'],['13','الثالث الثانوي']]
+ };
+ $('authGrade').innerHTML='<option value="">اختر السنة الدراسية</option>'+groups[stage].map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('');
+ $('studentStepOne').classList.add('hidden');$('studentStepTwo').classList.remove('hidden');
+ $('studentStepDot1').classList.remove('active');$('studentStepDot2').classList.add('active');
+ $('authMessage').classList.add('hidden');$('authGrade').focus();
+}
+function backToStudentInfo(){
+ $('studentStepTwo').classList.add('hidden');$('studentStepOne').classList.remove('hidden');
+ $('studentStepDot2').classList.remove('active');$('studentStepDot1').classList.add('active');
+ $('authMessage').classList.add('hidden');
+}
 async function submitAuth(){const name=$('authName').value.trim(),grade=Number($('authGrade').value);if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');if(!grade||grade<1||grade>13)return msg('اختر الصف الدراسي.','error');$('authSubmit').disabled=true;authTransition=true;try{const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade,registration_device_token:smartTestRegistrationDeviceToken()}}});if(error)throw error;if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الطالب. حاول مرة أخرى.','error')}finally{authTransition=false;$('authSubmit').disabled=false}}
 async function submitAdminLogin(){const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password)return msg('أدخل بريد المدير وكلمة المرور.','error','adminMessage');authTransition=true;try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user)throw Error('تعذر تسجيل الدخول.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الدخول.','error','adminMessage')}finally{authTransition=false}}
 async function logout(){clearInterval(timerHandle);if(profile?.role==='student'&&profile.full_name)localStorage.setItem('smart_test_student_registered_name_v1',profile.full_name);await client.auth.signOut();currentUser=null;profile=null;showAuth()}
@@ -157,7 +206,7 @@ function showAuth(errorText=''){
  const requestedExamId=new URLSearchParams(location.search).get('exam');
  if(studentRegister&&requestedExamId){
   let gate=$('smartExamLoginGate');
-  if(!gate){gate=document.createElement('div');gate.id='smartExamLoginGate';gate.className='notice';gate.setAttribute('role','status');gate.style.cssText='margin:14px 0;border-right:4px solid #477c78;background:#eef5f4;color:#244760;font-weight:700';studentRegister.querySelector('h1')?.insertAdjacentElement('afterend',gate);}
+  if(!gate){gate=document.createElement('div');gate.id='smartExamLoginGate';gate.className='notice';gate.setAttribute('role','status');gate.style.cssText='margin:14px 0;border-right:4px solid #315B78;background:#eef4ff;color:#244760;font-weight:700';studentRegister.querySelector('h1')?.insertAdjacentElement('afterend',gate);}
   gate.textContent='هذا الامتحان متاح للطلاب المسجلين فقط. سجّل دخولك أو أكمل تسجيل الطالب أولًا، وسيتم فتح الامتحان المطلوب تلقائيًا بعد الدخول.';
  }else{$('smartExamLoginGate')?.remove();}
  if(errorText)msg(errorText,'error',ADMIN_MODE?'adminMessage':'authMessage');
@@ -291,9 +340,9 @@ function exportResultsCSV(){const done=attempts.filter(a=>a.status==='submitted'
 .locked-grade{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid #cfe2d8;border-radius:12px;background:#eef7f2;color:#1d6547;font-weight:800}.locked-grade span{font-size:11px;padding:3px 9px;border-radius:20px;background:#d8eee2}
 .home-intro{margin:18px 0 24px;padding:22px;border-radius:20px;background:linear-gradient(120deg,#edf4f8,#eff7f2);border:1px solid #dce8e8}.home-intro h2{color:#172b4d;margin:0 0 8px}.home-intro p{margin:0;color:#526779}
 .home-section{margin-top:28px}.home-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.channel-card{background:#fff;border:1px solid #dce7e9;border-radius:17px;padding:18px;box-shadow:0 7px 22px #172b4d0a}.channel-card .channel-icon{width:44px;height:44px;border-radius:13px;background:#eaf3f0;color:#477c78;display:grid;place-items:center;font-size:23px;margin-bottom:10px}.channel-card h3{margin:0 0 5px;color:#172b4d}.channel-card p{margin:0 0 12px;color:#718096;font-size:13px}
+.channel-card{background:#fff;border:1px solid #dce7e9;border-radius:17px;padding:18px;box-shadow:0 7px 22px #172b4d0a}.channel-card .channel-icon{width:44px;height:44px;border-radius:13px;background:#eaf3f0;color:#315B78;display:grid;place-items:center;font-size:23px;margin-bottom:10px}.channel-card h3{margin:0 0 5px;color:#172b4d}.channel-card p{margin:0 0 12px;color:#718096;font-size:13px}
 .home-exam-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.home-exam{background:#fff;border:1px solid #e2e8eb;border-radius:16px;padding:17px}.home-exam h3{margin:8px 0 5px}.home-exam p{margin:0 0 10px;color:#718096;font-size:13px}
-.home-steps,.home-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.home-step,.home-feature{padding:16px;border-radius:14px;background:#f7f9fa;border:1px solid #e5eaee}.home-step strong,.home-feature b{display:block;color:#477c78;font-size:16px}.home-feature span,.home-step span{font-size:13px;color:#718096}
+.home-steps,.home-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.home-step,.home-feature{padding:16px;border-radius:14px;background:#f7f9fa;border:1px solid #e5eaee}.home-step strong,.home-feature b{display:block;color:#315B78;font-size:16px}.home-feature span,.home-step span{font-size:13px;color:#718096}
 @media(max-width:650px){.home-feature-grid,.home-exam-grid,.home-steps{grid-template-columns:1fr}}
 </style>
 
@@ -311,7 +360,7 @@ function exportResultsCSV(){const done=attempts.filter(a=>a.status==='submitted'
 .home-exam h3{margin:8px 0 5px}.home-exam p{margin:0 0 10px;color:#718096;font-size:13px}
 .home-steps,.home-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .home-step,.home-feature{padding:16px;border-radius:15px;background:#fff;border:1px solid #e5eaee}
-.home-step strong,.home-feature b{display:block;color:#477c78;font-size:16px}
+.home-step strong,.home-feature b{display:block;color:#315B78;font-size:16px}
 .home-step span,.home-feature span{font-size:13px;color:#718096}
 .home-tip{margin-top:20px;padding:18px;border-radius:16px;background:#172b4d;color:#fff}
 .home-tip b{color:#d6b982}
@@ -477,7 +526,7 @@ async function enterApp(user){
 
 <style id="smart-test-simple-rtl">
 html,body{direction:rtl;text-align:right}body{overflow-x:hidden}header,nav{direction:rtl}.brand{margin-inline-start:auto}.home-section{direction:rtl;text-align:right}.home-section-head{justify-content:space-between}.home-steps{grid-template-columns:minmax(0,1fr)!important}.home-step{width:100%}
-.result-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.result-metric{background:#f5f7f8;border:1px solid #e2e8eb;border-radius:14px;padding:13px;text-align:center}.result-metric b{display:block;font-size:25px;color:#172b4d}.result-metric span{font-size:12px;color:#718096}.result-gauge{width:138px;height:138px;border-radius:50%;display:grid;place-items:center;margin:16px auto;background:conic-gradient(#477c78 var(--progress),#e7ecef 0)}.result-gauge-inner{width:112px;height:112px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.result-gauge-inner b{font-size:28px;color:#172b4d}.result-gauge-inner span{font-size:12px;color:#718096}.result-question{border:1px solid #e3e7ec;border-radius:14px;background:#fff;padding:15px;margin:12px 0}.result-question.correct{border-right:5px solid #477c78}.result-question.wrong{border-right:5px solid #b44c4c}.result-question.unanswered{border-right:5px solid #c49a45}
+.result-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.result-metric{background:#f5f7f8;border:1px solid #e2e8eb;border-radius:14px;padding:13px;text-align:center}.result-metric b{display:block;font-size:25px;color:#172b4d}.result-metric span{font-size:12px;color:#718096}.result-gauge{width:138px;height:138px;border-radius:50%;display:grid;place-items:center;margin:16px auto;background:conic-gradient(#315B78 var(--progress),#e7ecef 0)}.result-gauge-inner{width:112px;height:112px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.result-gauge-inner b{font-size:28px;color:#172b4d}.result-gauge-inner span{font-size:12px;color:#718096}.result-question{border:1px solid #e3e7ec;border-radius:14px;background:#fff;padding:15px;margin:12px 0}.result-question.correct{border-right:5px solid #315B78}.result-question.wrong{border-right:5px solid #b44c4c}.result-question.unanswered{border-right:5px solid #c49a45}
 @media(max-width:520px){.result-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.result-gauge{width:124px;height:124px}.result-gauge-inner{width:100px;height:100px}}
 </style>
 <script id="smart-test-results-enhancement">
@@ -725,10 +774,10 @@ function smartTestSubjectIcon(name){
  if(/تشريح/.test(n))return wrap('<path d="M18 6c-3 0-5 2-5 5 0 2 1 3 3 4l-2 5 5 4 5-4-2-5c2-1 3-2 3-4 0-3-3-5-7-5Z" fill="#f2d7c9" stroke="#9b6665" stroke-width="1.7"/><path d="M18 24v17m-8-14 8 4 8-4m-8 0-6 8m6-8 6 8" stroke="#9b6665" stroke-width="2.3" stroke-linecap="round"/><path d="M14 28h8m-8 5h8m-8 5h8" stroke="#c4877c" stroke-width="1.6"/>');
  if(/وظيف|فسيولوج/.test(n))return wrap('<path d="M24 40S7 29 7 17c0-8 11-12 17-3 6-9 17-5 17 3 0 12-17 23-17 23Z" fill="#e98c91" stroke="#b64e5c" stroke-width="2"/><path d="M9 24h8l4-8 5 16 4-8h8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>');
  if(/تاريخ|فلسف|إدارة تربوية|إدارة تعليم/.test(n))return wrap('<path d="M8 13 24 7l16 6-16 6-16-6Z" fill="#e8c98d" stroke="#9b7132" stroke-width="1.8"/><path d="M12 17v15m8-12v12m8-12v12m8-15v15M9 34h30l-2 5H11l-2-5Z" fill="#f4e6c9" stroke="#9b7132" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 27h14" stroke="#9b7132" stroke-width="1.6"/>');
- if(/تمرين|لياقة|جمباز/.test(n))return wrap('<circle cx="25" cy="8" r="4" fill="#e8bd91" stroke="#9b7132" stroke-width="1.5"/><path d="m23 14-7 9 8 5 7-7m-7 7-8 11m8-11 10 10m-18-15-7 1m24-8 7 4" stroke="#477c78" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>');
+ if(/تمرين|لياقة|جمباز/.test(n))return wrap('<circle cx="25" cy="8" r="4" fill="#e8bd91" stroke="#9b7132" stroke-width="1.5"/><path d="m23 14-7 9 8 5 7-7m-7 7-8 11m8-11 10 10m-18-15-7 1m24-8 7 4" stroke="#315B78" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>');
  if(/كاراتيه|تايكوندو|قتال/.test(n))return wrap('<circle cx="25" cy="8" r="4" fill="#e8bd91" stroke="#9b7132" stroke-width="1.5"/><path d="m23 14-4 10 9 4 5-8m-14 4-9 5m18-1 9 5m-18-9-8-9m18 5 9-8" stroke="#315b78" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="m17 17 8 3 6-4" stroke="#fff" stroke-width="2"/>');
  if(/كرة سلة|سلة/.test(n))return wrap('<circle cx="24" cy="24" r="17" fill="#e99a45" stroke="#a85f27" stroke-width="2"/><path d="M7 24h34M24 7v34M12 12c9 7 15 17 24 24M36 12C27 19 21 29 12 36" stroke="#8b4b25" stroke-width="1.8"/>');
- if(/كرة يد|يد/.test(n))return wrap('<path d="M15 9c2-2 5-1 6 2l3 8 1-11c0-3 5-3 5 0l-1 12 3-8c1-3 5-1 4 2l-3 12c-1 8-6 14-14 14-7 0-12-6-12-13l1-14c0-3 5-4 6-1l1 9Z" fill="#f0c9a6" stroke="#9b7132" stroke-width="1.7"/><path d="M10 30c7-4 17-4 25 0" stroke="#477c78" stroke-width="2"/>');
+ if(/كرة يد|يد/.test(n))return wrap('<path d="M15 9c2-2 5-1 6 2l3 8 1-11c0-3 5-3 5 0l-1 12 3-8c1-3 5-1 4 2l-3 12c-1 8-6 14-14 14-7 0-12-6-12-13l1-14c0-3 5-4 6-1l1 9Z" fill="#f0c9a6" stroke="#9b7132" stroke-width="1.7"/><path d="M10 30c7-4 17-4 25 0" stroke="#315B78" stroke-width="2"/>');
  if(/علوم|أحياء|بيولوج/.test(n))return wrap('<path d="M17 7c13 0 14 34 0 34M31 7c-13 0-14 34 0 34M18 12h12M15 19h18M15 29h18M18 36h12" stroke="#3d9b83" stroke-width="2.8" stroke-linecap="round"/><path d="m13 9 22 30M35 9 13 39" stroke="#82c9b2" stroke-width="1.3"/>');
  if(/رياض|حساب|إحصاء/.test(n))return wrap('<rect x="8" y="7" width="32" height="34" rx="5" fill="#dce9fb" stroke="#4b78b8" stroke-width="2"/><rect x="13" y="12" width="22" height="7" rx="2" fill="#fff"/><g fill="#4b78b8"><rect x="13" y="23" width="5" height="5" rx="1"/><rect x="22" y="23" width="5" height="5" rx="1"/><rect x="31" y="23" width="4" height="5" rx="1"/><rect x="13" y="32" width="5" height="5" rx="1"/><rect x="22" y="32" width="5" height="5" rx="1"/><rect x="31" y="32" width="4" height="5" rx="1"/></g>');
  if(/لغة|عربي/.test(n))return wrap('<path d="M8 10h32v23H22l-9 7v-7H8V10Z" fill="#f5e6c8" stroke="#b58b45" stroke-width="2" stroke-linejoin="round"/><path d="M15 19h18M15 25h13" stroke="#9b7132" stroke-width="2.5" stroke-linecap="round"/><path d="M29 30c2-2 4-2 6 0" stroke="#9b7132" stroke-width="2" stroke-linecap="round"/>');
@@ -912,13 +961,13 @@ body,button,input,select,textarea{font-family:Tahoma,Arial,"Segoe UI",sans-serif
 [dir="auto"],.exam-q h3,.result-question b,.result-question p,.result-question span{unicode-bidi:plaintext;text-align:start}
 .exam-q h3,.result-question b{direction:auto;overflow-wrap:anywhere}
 .option span{direction:auto;unicode-bidi:plaintext;text-align:start;display:block}
-.result-history-gauge{--p:0deg;width:62px;height:62px;border-radius:50%;background:conic-gradient(#477c78 var(--p),#e7ecef 0);display:inline-grid;place-items:center;vertical-align:middle;margin-inline-end:8px}
+.result-history-gauge{--p:0deg;width:62px;height:62px;border-radius:50%;background:conic-gradient(#315B78 var(--p),#e7ecef 0);display:inline-grid;place-items:center;vertical-align:middle;margin-inline-end:8px}
 .result-history-gauge span{width:49px;height:49px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;color:#172b4d;font-size:12px;direction:ltr}
 .performance-level{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;background:#edf5f3;color:#245f56;font-weight:800;font-size:13px}
 .question-difficulty{margin-top:12px;padding:12px;border:1px solid #e3e7ec;border-radius:12px;background:#f8fafb}
 .question-difficulty .difficulty-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .question-difficulty button{border:1px solid #cbd5df;background:#fff;color:#334155;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px}
-.question-difficulty button.selected{background:#e8f3f0;border-color:#477c78;color:#245f56;font-weight:800}
+.question-difficulty button.selected{background:#e8f3f0;border-color:#315B78;color:#245f56;font-weight:800}
 .question-difficulty small{display:block;margin-top:6px;color:#718096}
 @media(max-width:520px){.result-history-gauge{width:54px;height:54px}.result-history-gauge span{width:43px;height:43px}.question-difficulty button{flex:1}}
 </style>
