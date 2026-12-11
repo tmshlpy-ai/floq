@@ -1203,12 +1203,59 @@ window.renderLessonProgress=async function(){
   let node=$(id);if(node)return node;
   node=document.createElement('section');node.id=id;node.className='admin-v5-section';node.innerHTML='<h2>'+title+'</h2>'+html;main.appendChild(node);return node;
  }
- function catalogHtml(){
-  const gradeNames={1:'الأول الابتدائي',2:'الثاني الابتدائي',3:'الثالث الابتدائي',4:'الرابع الابتدائي',5:'الخامس الابتدائي',6:'السادس الابتدائي',7:'الفرقة الأولى الجامعية',8:'الأول الإعدادي',9:'الثاني الإعدادي',10:'الثالث الإعدادي',11:'الأول الثانوي',12:'الثاني الثانوي',13:'الثالث الثانوي'};
-  const ids=[1,2,3,4,5,6,8,9,10,11,12,13,7];
-  const cards=ids.map(g=>{const rows=(Array.isArray(exams)?exams:[]).filter(e=>Number(e.grade)===g);const names=[...new Set(rows.map(e=>String(e.subjects?.name||e.subject_name||'').trim()).filter(Boolean))];return '<div class="admin-v5-metric"><b>'+rows.length+'</b><span>'+gradeNames[g]+'</span><p class="tiny">'+(names.length?names.map(escAdmin).join('، '):'لا توجد مواد مرتبطة باختبارات ظاهرة')+'</p></div>'}).join('');
-  const subjectRows=(Array.isArray(subjects)?subjects:[]).map(s=>'<tr><td>'+escAdmin(s.name)+'</td><td>'+((Array.isArray(exams)?exams:[]).filter(e=>String(e.subject_name||e.subjects?.name||'')===String(s.name)).length)+'</td></tr>').join('');
-  return '<p class="muted">فهرس الصفوف والمواد المستنتج من البيانات المنشورة حاليًا، دون تغيير أي سجل في قاعدة البيانات.</p><div class="admin-v5-grid">'+cards+'</div><h3>دليل المواد</h3><div class="tablewrap"><table><thead><tr><th>المادة</th><th>عدد الاختبارات المرتبطة</th></tr></thead><tbody>'+(subjectRows||'<tr><td colspan="2">لا توجد مواد محمّلة</td></tr>')+'</tbody></table></div><div class="admin-v5-note">الكتالوج الجامعي يعرض المواد والاختبارات التي لها سجلات منشورة في قاعدة Smart Test. لا تُضاف كليات أو تخصصات غير موجودة في البيانات الحالية.</div>';
+ function catalogHtml(){return '<p class="muted">إدارة المراحل والصفوف والمواد والجامعات والكليات والمقررات من الجداول الفعلية، مع الحفاظ على كل السجلات الحالية.</p><div id="adminV5CatalogData"><div class="admin-v5-metric"><b>...</b><span>جارٍ تحميل الدليل الدراسي</span></div></div><div class="admin-v5-note">لا توجد أزرار حذف في هذا القسم. الإضافة والتعديل فقط، والبيانات التي لا توجد لها سجلات لن تُنشأ تلقائيًا دون إدخال المدير.</div>'}
+ const catalogKey={study_stages:'code',study_grades:'grade',subjects:'id',universities_directory:'id',institution_faculties:'id',institution_courses:'id'};
+ let catalogUniversities=[];
+ const catalogColumns={
+  study_stages:[['code','رمز المرحلة'],['name_ar','اسم المرحلة'],['sort_order','الترتيب']],
+  study_grades:[['grade','رقم الصف'],['stage_code','المرحلة'],['name_ar','اسم الصف'],['sort_order','الترتيب']],
+  subjects:[['name','المادة'],['description','الوصف'],['sort_order','الترتيب']],
+  universities_directory:[['university','الجامعة / المؤسسة'],['governorate','المحافظة'],['institution_type','النوع'],['active','نشطة']],
+  institution_faculties:[['faculty_name','الكلية'],['branch','الشعبة / التخصص'],['verification_status','حالة المراجعة'],['active','نشطة']],
+  institution_courses:[['course_name','المقرر'],['academic_year','الفرقة'],['semester','الفصل'],['course_type','نوع المقرر'],['source_status','حالة المصدر'],['active','نشط']]
+ };
+ function catalogValue(row,key,table){
+  if(key==='university_id')return catalogUniversities.find(u=>u.id===row.university_id)?.university||'—';
+  const v=row[key];return typeof v==='boolean'?(v?'نعم':'لا'):v??'—';
+ }
+ function renderCatalogTable(root,table,title,rows){
+  const cols=catalogColumns[table]||[],key=catalogKey[table];
+  const head=cols.map(c=>'<th>'+c[1]+'</th>').join('');
+  const body=rows.map(row=>'<tr>'+cols.map(c=>'<td>'+escAdmin(catalogValue(row,c[0],table))+'</td>').join('')+'<td><button type="button" class="btn light" data-edit-table="'+table+'" data-edit-id="'+escAdmin(row[key])+'">تعديل</button></td></tr>').join('');
+  root.insertAdjacentHTML('beforeend','<section class="admin-v5-section"><div class="row" style="justify-content:space-between;align-items:center"><h3>'+title+'</h3><button type="button" class="btn" data-add-table="'+table+'">＋ إضافة</button></div><div class="tablewrap"><table><thead><tr>'+head+'<th>إجراء</th></tr></thead><tbody>'+(body||'<tr><td colspan="'+(cols.length+1)+'">لا توجد سجلات بعد</td></tr>')+'</tbody></table></div></section>');
+ }
+ async function loadCatalogManagement(){
+  const root=$('adminV5CatalogData');if(!root||!client)return;root.innerHTML='<div class="admin-v5-metric"><b>...</b><span>جارٍ تحميل الدليل</span></div>';
+  const names=['study_stages','study_grades','subjects','universities_directory','institution_faculties','institution_courses'];
+  const results=await Promise.all(names.map(async table=>{const {data,error}=await client.from(table).select('*').order(table==='study_stages'||table==='study_grades'?'sort_order':table==='subjects'?'sort_order':'created_at',{ascending:true}).limit(500);return {table,data:data||[],error:error?.message||''}}));
+  const failed=results.filter(x=>x.error);
+  catalogUniversities=results.find(x=>x.table==='universities_directory')?.data||[];
+  root.innerHTML='';
+  const labels={study_stages:'المراحل التعليمية',study_grades:'الصفوف الدراسية',subjects:'المواد الدراسية',universities_directory:'الجامعات والمؤسسات',institution_faculties:'الكليات والشعب والتخصصات',institution_courses:'المقررات الجامعية'};
+  results.forEach(x=>{if(x.error){root.insertAdjacentHTML('beforeend','<div class="notice danger-note">'+escAdmin(labels[x.table]+': '+x.error)+'</div>');return;}renderCatalogTable(root,x.table,labels[x.table],x.data)});
+  if(failed.length)root.insertAdjacentHTML('afterbegin','<div class="admin-v5-note">بعض الجداول لم تسمح بالقراءة؛ راجع رسالة الصلاحيات المعروضة داخل القسم.</div>');
+ }
+ async function addCatalogRecord(table){
+  const p=(label,value='')=>prompt(label,value);let row={};
+  if(table==='study_stages'){row.code=p('رمز المرحلة (مثال primary أو prep أو secondary)');if(!row.code)return;row.name_ar=p('اسم المرحلة');if(!row.name_ar)return;row.sort_order=Number(p('الترتيب','1')||1)}
+  else if(table==='study_grades'){row.grade=Number(p('رقم الصف الدراسي'));if(!row.grade)return;row.stage_code=p('رمز المرحلة: primary / prep / secondary / university');if(!row.stage_code)return;row.name_ar=p('اسم الصف');if(!row.name_ar)return;row.sort_order=Number(p('الترتيب',String(row.grade))||row.grade)}
+  else if(table==='subjects'){row.name=p('اسم المادة');if(!row.name)return;row.description=p('وصف المادة','')||'';row.sort_order=Number(p('الترتيب','0')||0)}
+  else if(table==='universities_directory'){row.university=p('اسم الجامعة أو المؤسسة');if(!row.university)return;row.governorate=p('المحافظة','')||'';row.institution_type=p('النوع','university')||'university';row.active=true}
+  else if(table==='institution_faculties'){if(!catalogUniversities.length)return alert('أضف جامعة أولاً.');const choice=p('رقم الجامعة من القائمة:\n'+catalogUniversities.map((u,i)=>(i+1)+'. '+u.university).join('\n'),'1');const u=catalogUniversities[Number(choice)-1];if(!u)return;row.university_id=u.id;row.faculty_name=p('اسم الكلية');if(!row.faculty_name)return;row.branch=p('الشعبة أو التخصص','')||'';row.verification_status='pending_review';row.active=false}
+  else if(table==='institution_courses'){if(!catalogUniversities.length)return alert('أضف جامعة أولاً.');const choice=p('رقم الجامعة من القائمة:\n'+catalogUniversities.map((u,i)=>(i+1)+'. '+u.university).join('\n'),'1');const u=catalogUniversities[Number(choice)-1];if(!u)return;row.university_id=u.id;row.academic_year=Number(p('الفرقة الدراسية (1 إلى 7)','1'));if(!row.academic_year)return;row.semester=Number(p('الفصل الدراسي (1 أو 2)','1')||1);row.course_name=p('اسم المقرر');if(!row.course_name)return;row.course_type='required';row.source_status='needs_review';row.active=false}
+  else return;
+  const {error}=await client.from(table).insert(row);if(error)alert('تعذر الحفظ: '+error.message);else{await loadCatalogManagement();alert('تمت الإضافة بنجاح.')}
+ }
+ async function editCatalogRecord(table,id){
+  const key=catalogKey[table];const {data,error}=await client.from(table).select('*').eq(key,table==='study_grades'?Number(id):id).maybeSingle();if(error||!data)return alert('تعذر تحميل السجل: '+(error?.message||'غير موجود'));
+  const p=(label,value='')=>prompt(label,value);let patch={};
+  if(table==='study_stages'){patch.name_ar=p('اسم المرحلة',data.name_ar);if(patch.name_ar===null)return;patch.sort_order=Number(p('الترتيب',String(data.sort_order))||data.sort_order)}
+  else if(table==='study_grades'){patch.name_ar=p('اسم الصف',data.name_ar);if(patch.name_ar===null)return;patch.stage_code=p('رمز المرحلة',data.stage_code);if(patch.stage_code===null)return;patch.sort_order=Number(p('الترتيب',String(data.sort_order))||data.sort_order)}
+  else if(table==='subjects'){patch.name=p('اسم المادة',data.name);if(patch.name===null)return;patch.description=p('الوصف',data.description||'');if(patch.description===null)return;patch.sort_order=Number(p('الترتيب',String(data.sort_order))||data.sort_order)}
+  else if(table==='universities_directory'){patch.university=p('اسم الجامعة',data.university);if(patch.university===null)return;patch.governorate=p('المحافظة',data.governorate||'');if(patch.governorate===null)return;patch.institution_type=p('نوع المؤسسة',data.institution_type||'university');if(patch.institution_type===null)return}
+  else if(table==='institution_faculties'){patch.faculty_name=p('اسم الكلية',data.faculty_name);if(patch.faculty_name===null)return;patch.branch=p('الشعبة أو التخصص',data.branch||'');if(patch.branch===null)return;patch.verification_status=p('حالة المراجعة',data.verification_status||'pending_review');if(patch.verification_status===null)return}
+  else if(table==='institution_courses'){patch.course_name=p('اسم المقرر',data.course_name);if(patch.course_name===null)return;patch.academic_year=Number(p('الفرقة الدراسية',String(data.academic_year))||data.academic_year);patch.semester=Number(p('الفصل الدراسي',String(data.semester||1))||1);patch.course_type=p('نوع المقرر',data.course_type||'required');if(patch.course_type===null)return;patch.source_status=p('حالة المصدر',data.source_status||'needs_review');if(patch.source_status===null)return}
+  const {error:updateError}=await client.from(table).update(patch).eq(key,data[key]);if(updateError)alert('تعذر التعديل: '+updateError.message);else{await loadCatalogManagement();alert('تم حفظ التعديل.')}
  }
  function toolsHtml(){
   return '<p class="muted">أدوات تشغيل آمنة للقراءة والتصدير. لا توجد أوامر حذف أو إعادة تهيئة في هذه اللوحة.</p><div class="admin-v5-actions"><button type="button" id="adminV5Health">فحص قاعدة البيانات</button><button type="button" id="adminV5Backup">تنزيل نسخة بيانات JSON</button><button type="button" id="adminV5Restore" disabled>استعادة نسخة (تتطلب مراجعة آمنة)</button></div><div id="adminV5HealthResult" class="admin-v5-grid"><div class="admin-v5-metric"><b>—</b><span>لم يتم الفحص بعد</span></div></div><div class="admin-v5-note">النسخة المصدّرة تشمل الجداول التي تسمح صلاحيات المدير بقراءتها فقط، ولا تشمل كلمات المرور أو حسابات Auth أو ملفات التخزين أو مخطط SQL. لا يمكن اعتبارها نسخة Supabase كاملة أو استعادة تلقائية.</div><div id="adminV5BackupStatus" class="muted" role="status"></div>';
@@ -1227,6 +1274,8 @@ window.renderLessonProgress=async function(){
    group[1].forEach(item=>{const b=document.createElement('button');b.type='button';b.dataset.target=item[3];b.dataset.key=item[0];b.innerHTML='<span aria-hidden="true">'+item[1]+'</span><span>'+item[2]+'</span>';b.addEventListener('click',()=>navigate(item[3],b));side.appendChild(b)});
   });
   addSection(main,'adminCatalogSection','المراحل والصفوف والمواد',catalogHtml());
+  void loadCatalogManagement();
+  $('adminCatalogSection')?.addEventListener('click',event=>{const add=event.target.closest('[data-add-table]');if(add)void addCatalogRecord(add.dataset.addTable);const edit=event.target.closest('[data-edit-table]');if(edit)void editCatalogRecord(edit.dataset.editTable,edit.dataset.editId)});
   addSection(main,'adminSecuritySection','الأمان وسجل الدخول',securityHtml());
   const loginBox=$('adminV5LoginMirror');let loginNode=$('adminLoginEvents');if(loginBox&&loginNode&&loginNode.parentElement!==loginBox)loginBox.appendChild(loginNode);
   addSection(main,'adminSystemTools','إدارة قاعدة البيانات والنسخ الاحتياطي',toolsHtml());
