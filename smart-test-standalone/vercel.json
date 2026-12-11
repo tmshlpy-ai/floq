@@ -6,7 +6,6 @@
       "has": [
         {
           "type": "host",
-          "key": "host",
           "value": "smart-test-platform.vercel.app"
         }
       ]
@@ -17,7 +16,6 @@
       "has": [
         {
           "type": "host",
-          "key": "host",
           "value": "smart-test-teacher.vercel.app"
         }
       ]
