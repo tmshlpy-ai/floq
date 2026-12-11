@@ -137,10 +137,19 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
 .hero-copy{animation:smartTestRise .55s ease both}.hero-visual{animation:smartTestRise .7s ease both}
 @media(prefers-reduced-motion:reduce){.hero-copy,.hero-visual{animation:none!important}.portal,.feature,.stage,.subject-card,.btn{transition:none!important}}
 </style>
-</head>
+<style id="smart-test-requested-refresh">
+.question-total{display:inline-flex;flex-direction:column;gap:2px;margin-top:18px;padding:12px 18px;border:1px solid #ffffff42;border-radius:15px;background:#ffffff12;color:#fff}
+.question-total strong{font-size:25px;line-height:1.25}.question-total span{font-size:12px;color:#e2ebf2}
+.hero{grid-template-columns:1fr!important;min-height:280px!important}.hero-visual{display:none!important}
+.subject-count{display:block!important;text-align:center!important;padding:7px 4px;border-radius:12px;background:#f3f6f9;color:#244760!important;font-weight:900}
+.subject-symbol{display:grid!important;place-items:center;width:66px;height:66px;border-radius:20px;background:#ffffffdf;color:#172B4D;font-size:40px;font-weight:900;box-shadow:0 10px 24px #172b4d18}
+@media(max-width:760px){.grade-tile-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.google-auth-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font-weight:800}
+.google-g{font-family:Arial,sans-serif;font-size:22px;font-weight:900;color:#4285F4;background:#fff;border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center}
+.auth-method-current{display:block;width:100%;text-align:center;color:#315B78;font-weight:800;padding:8px;border:1px solid #e3e7ec;border-radius:10px}
+</style></head>
 <body dir="rtl">
 <header>
- <a class="btn light small smart-admin-home" href="/" aria-label="العودة إلى الصفحة الرئيسية"><span aria-hidden="true">⌂</span> الصفحة الرئيسية</a>
  <a class="brand" href="#" onclick="if(profile?.role==='admin')showView('admin');else showView('exams');return false"><svg class="brand-logo brand-svg" viewBox="0 0 120 120" role="img" aria-label="SMART TEST ST" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="114" height="114" rx="27" fill="#1769E8"/><path d="M25 38c5-8 14-12 25-12 8 0 15 2 21 6l-8 12c-4-3-8-4-13-4-6 0-10 2-10 5 0 4 6 5 15 8 13 4 21 10 21 22 0 15-13 25-31 25-12 0-23-4-31-11l9-12c7 5 14 8 22 8 7 0 12-2 12-6 0-4-5-6-15-9-13-4-21-9-21-21 0-4 1-8 4-11z" fill="#F5F6F8"/><path d="M65 62l12 12 24-29" fill="none" stroke="#D6B982" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 91h26" stroke="#315B78" stroke-width="5" stroke-linecap="round"/></svg><span>اختبر بذكاء <small style="font-size:10px;color:#b9d8e8">SMART TEST</small></span></a>
  <nav id="mainNav" class="hidden">
  <button id="nav-home" class="active" onclick="showView('home')">الرئيسية</button>
@@ -213,7 +222,7 @@ const ADMIN_MODE=true;if(ADMIN_MODE){const r=document.createElement('meta');r.na
 let currentUser=null,profile=null,subjects=[],exams=[],attempts=[],staffStudents=[],activeExam=null,activeAttempt=null,answers={},qIndex=0,timeLeft=0,timerHandle=null,authMode=ADMIN_MODE?'admin':'register',authTransition=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
-function msg(text,kind='notice',target='authMessage'){const el=$(target);el.className='notice '+(kind==='error'?'danger-note':'');el.textContent=text;el.classList.remove('hidden')}
+function msg(text,kind='notice',target='authMessage'){if(/تعذر إكمال العملية بسبب مشكلة مؤقتة|failed to fetch|networkerror|network request failed|fetch failed|load failed|timed out|timeout/i.test(String(text||'')))return;const el=$(target);if(!el)return;el.className='notice '+(kind==='error'?'danger-note':'');el.textContent=text;el.classList.remove('hidden')}
 async function submitAuth(){const name=$('authName').value.trim(),grade=Number($('authGrade').value);if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');if(!grade||grade<1||grade>13)return msg('اختر الصف الدراسي.','error');$('authSubmit').disabled=true;authTransition=true;try{const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade}}});if(error)throw error;if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الطالب. حاول مرة أخرى.','error')}finally{authTransition=false;$('authSubmit').disabled=false}}
 function openTeacherSignup(){
  if(!ADMIN_MODE)return;
@@ -916,7 +925,7 @@ async function saveManualReview(attemptId){
   const layout=document.createElement('div');layout.className='teacher-dashboard-layout';
   const side=document.createElement('aside');side.className='teacher-sidebar';side.setAttribute('aria-label','أقسام لوحة الإدارة');
   side.innerHTML='<div class="teacher-sidebar-title">أقسام لوحة الإدارة</div>'+[
-   ['overview','▦','الرئيسية'],['exams','📝','الاختبارات'],['results','📊','النتائج والمراجعة'],['students','👥','الطلاب'],['progress','📈','متابعة الدروس'],['messages','✉️','رسائل الطلاب']
+   ['overview','▦','نظرة عامة'],['exams','📝','الاختبارات'],['results','📊','النتائج والمراجعة'],['students','👥','الطلاب'],['progress','📈','متابعة الدروس'],['messages','✉️','رسائل الطلاب']
   ].map(([key,icon,label])=>'<button type="button" data-tab="'+key+'" onclick="smartTeacherSwitchTab(\''+key+'\')"><span class="teacher-nav-icon">'+icon+'</span><span>'+label+'</span></button>').join('');
   const content=document.createElement('div');content.className='teacher-dashboard-content';
   layout.append(side,content);toolbar.insertAdjacentElement('afterend',layout);
