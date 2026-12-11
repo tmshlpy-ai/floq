@@ -1211,8 +1211,8 @@ window.renderLessonProgress=async function(){
   study_grades:[['grade','رقم الصف'],['stage_code','المرحلة'],['name_ar','اسم الصف'],['sort_order','الترتيب']],
   subjects:[['name','المادة'],['description','الوصف'],['sort_order','الترتيب']],
   universities_directory:[['university','الجامعة / المؤسسة'],['governorate','المحافظة'],['institution_type','النوع'],['active','نشطة']],
-  institution_faculties:[['faculty_name','الكلية'],['branch','الشعبة / التخصص'],['verification_status','حالة المراجعة'],['active','نشطة']],
-  institution_courses:[['course_name','المقرر'],['academic_year','الفرقة'],['semester','الفصل'],['course_type','نوع المقرر'],['source_status','حالة المصدر'],['active','نشط']]
+  institution_faculties:[['university_id','الجامعة'],['faculty_name','الكلية'],['branch','الشعبة / التخصص'],['verification_status','حالة المراجعة'],['active','نشطة']],
+  institution_courses:[['university_id','الجامعة'],['course_name','المقرر'],['academic_year','الفرقة'],['semester','الفصل'],['course_type','نوع المقرر'],['source_status','حالة المصدر'],['active','نشط']]
  };
  function catalogValue(row,key,table){
   if(key==='university_id')return catalogUniversities.find(u=>u.id===row.university_id)?.university||'—';
