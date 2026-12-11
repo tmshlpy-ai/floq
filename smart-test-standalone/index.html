@@ -242,7 +242,7 @@ const SUBJECT_CATALOG=[
   $('publicExamCount').textContent=rows.length+' اختبار ظاهر • '+ready+' متاح للبدء';
   $('publicExamGrid').innerHTML=rows.length?rows.map(e=>'<article class="public-exam"><div class="public-exam-top"><span>'+esc(e.subject_name)+'</span><span>'+e.duration_minutes+' دقيقة</span></div><h3>'+esc(e.title)+'</h3><p>'+esc(grades[e.grade]||'')+' • '+e.question_count+' سؤال</p>'+(e.is_available?'<a class="btn btn-primary" href="/student.html?exam='+encodeURIComponent(e.exam_id)+'" aria-label="سجل الدخول لبدء '+esc(e.title)+'">دخول وبدء الامتحان ←</a>':'<div class="exam-review-state"><b>قيد مراجعة مفاتيح الإجابة</b><p>سيُتاح هذا الاختبار بعد استكمال الإجابات الصحيحة لضمان دقة التصحيح.</p></div>')+'</article>').join(''):'<div class="empty">لا توجد اختبارات تطابق البحث الحالي. جرّب صفًا أو مادة أخرى.</div>';
  }
- async function loadTeacherContent(){const box=$('teacherContentGrid');try{const {data,error}=await db.rpc('get_public_teacher_content');if(error)throw error;const rows=data||[];box.innerHTML=rows.length?rows.map(x=>'<article class="public-exam"><div class="public-exam-top"><span>'+esc(x.subject_name)+'</span><span>'+esc(grades[x.grade]||'')+'</span></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.description||'')+'</p><p class="muted">إعداد: '+esc(x.teacher_name||'معلم')+' • '+esc(x.content_type)+'</p><a class="btn btn-primary" href="/student.html?content='+encodeURIComponent(x.content_id)+'">دخول لفتح المحتوى ←</a></article>').join(''):'<div class="empty">لا يوجد محتوى معتمد منشور حتى الآن.</div>'}catch(e){box.innerHTML='<div class="empty">تعذر تحميل المحتوى التعليمي الآن.</div>'}}
+ async function loadTeacherContent(){const box=$('teacherContentGrid');if(!box)return;try{const result=await Promise.race([db.rpc('get_public_teacher_content'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('TIMEOUT')),8000))]);const {data,error}=result;if(error)throw error;const rows=data||[];box.innerHTML=rows.length?rows.map(x=>'<article class="public-exam"><div class="public-exam-top"><span>'+esc(x.subject_name)+'</span><span>'+esc(grades[x.grade]||'')+'</span></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.description||'')+'</p><p class="muted">إعداد: '+esc(x.teacher_name||'معلم')+' • '+esc(x.content_type)+'</p><a class="btn btn-primary" href="/student.html?content='+encodeURIComponent(x.content_id)+'">دخول لفتح المحتوى ←</a></article>').join(''):'<div class="empty">لا يوجد محتوى معتمد منشور حتى الآن.</div>'}catch(e){box.innerHTML='<div class="empty">تعذر تحميل المحتوى التعليمي الآن. يمكنك متابعة تصفح المواد والاختبارات، أو إعادة المحاولة بعد قليل.</div>'}}
  document.getElementById('publicSubjectCards')?.addEventListener('click',event=>{const card=event.target.closest('[data-subject]');if(card)location.href='/student.html?subject='+encodeURIComponent(card.dataset.subject);});
  function applyCatalog(rows){
   exams=Array.isArray(rows)?rows:[];
@@ -259,19 +259,25 @@ const SUBJECT_CATALOG=[
   try{const cached=JSON.parse(localStorage.getItem('smart_test_public_catalog_v1')||'null');if(Array.isArray(cached)){applyCatalog(cached);hasCachedCatalog=true}}catch(_){}
   if(!hasCachedCatalog){
    renderStageCards();renderSubjectCards();
-   $('publicQuestionCount').textContent='يتم تحديث عدد الأسئلة…';
-   $('publicExamCount').textContent='يتم تحديث الاختبارات…';
+   $('publicQuestionCount').textContent='سيظهر عدد الأسئلة فور اكتمال الاتصال';
+   $('publicExamCount').textContent='جارٍ تحديث الاختبارات…';
   }
-  const catalogRequest=db.rpc('get_public_exam_catalog');
-  const teacherRequest=loadTeacherContent();
+  loadTeacherContent();
   try{
-   const {data,error}=await catalogRequest;if(error)throw error;
+   const result=await Promise.race([db.rpc('get_public_exam_catalog'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('CATALOG_TIMEOUT')),9000))]);
+   const {data,error}=result;if(error)throw error;
    const rows=data||[];applyCatalog(rows);
    try{localStorage.setItem('smart_test_public_catalog_v1',JSON.stringify(rows))}catch(_){}
   }catch(e){
-   if(!exams.length){$('publicExamCount').textContent='تعذر تحميل الاختبارات';$('publicExamGrid').innerHTML='<div class="empty">تحقق من اتصال الإنترنت وحاول مرة أخرى.</div>'}
+   if(!exams.length){
+    applyCatalog([]);
+    $('publicExamCount').textContent='تعذر الاتصال بمصدر الاختبارات';
+    $('publicExamGrid').innerHTML='<div class="empty" role="status">الصفحة الرئيسية تعمل، لكن تعذر تحديث الاختبارات الآن. يمكنك تصفح المراحل والمواد، ثم إعادة المحاولة.<br><button class="btn btn-primary" type="button" id="retryPublicCatalog">إعادة المحاولة</button></div>';
+    $('retryPublicCatalog')?.addEventListener('click',()=>{const b=$('retryPublicCatalog');if(b){b.disabled=true;b.textContent='جارٍ إعادة المحاولة…'}init()});
+   }else{
+    $('publicExamCount').textContent='نعرض آخر بيانات محفوظة — تعذر التحديث الآن';
+   }
   }
-  teacherRequest.catch(()=>{});
  }
  ['publicExamSearch','publicStageFilter','publicGradeFilter','publicSubjectFilter'].forEach(id=>$(id).addEventListener('input',render));
 
