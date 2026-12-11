@@ -1,15 +1,37 @@
 {
   "rewrites": [
     {
+      "source": "/",
+      "destination": "/index.html",
+      "has": [
+        {
+          "type": "host",
+          "key": "host",
+          "value": "smart-test-platform.vercel.app"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/index.html",
+      "has": [
+        {
+          "type": "host",
+          "key": "host",
+          "value": "smart-test-teacher.vercel.app"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/index.html"
+    },
+    {
       "source": "/admin",
       "destination": "/index.html"
     },
     {
       "source": "/admin/",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/",
       "destination": "/index.html"
     },
     {
