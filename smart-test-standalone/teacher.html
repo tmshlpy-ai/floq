@@ -187,14 +187,32 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
  <div id="adminMessage" class="notice hidden" role="status" aria-live="polite"></div>
  </div>
  <div id="teacher-signup" class="auth-card hidden">
- <h1>إنشاء حساب معلم</h1>
- <p>أنشئ حسابك بالبريد الإلكتروني. سيعتمد المدير صلاحية المعلم قبل السماح بدخول لوحة المعلم.</p>
+ <h1>تسجيل المعلم</h1>
+ <p>أدخل بياناتك في صفحة واحدة. لن تتمكن من دخول لوحة المعلم إلا بعد موافقة الإدارة.</p>
  <form onsubmit="submitTeacherSignup(event)">
   <label for="teacherSignupName">اسم المعلم</label><input id="teacherSignupName" type="text" autocomplete="name" required placeholder="الاسم بالكامل">
   <label for="teacherSignupEmail">البريد الإلكتروني</label><input id="teacherSignupEmail" type="email" autocomplete="email" required placeholder="name@example.com">
-  <label for="teacherSignupPassword">كلمة المرور</label><input id="teacherSignupPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل">
-  <label for="teacherSignupConfirm">تأكيد كلمة المرور</label><input id="teacherSignupConfirm" type="password" autocomplete="new-password" minlength="8" required placeholder="أعد كتابة كلمة المرور">
-  <button class="btn" type="submit" style="width:100%;margin-top:18px">إنشاء الحساب</button>
+  <label for="teacherSignupSubject">المادة التي تدرسها</label>
+  <select id="teacherSignupSubject" required>
+   <option value="">اختر المادة</option>
+   <option value="c5bd9f9b-687e-4518-99a7-2e4687a5420e">اللغة الإنجليزية</option>
+   <option value="a1dacc5d-95a5-4e44-aede-f6cef8b8701c">الرياضيات</option>
+   <option value="7749ac21-fce3-4fa2-9a43-1fc786d687f5">العلوم</option>
+   <option value="695aec1e-5f27-4059-a533-f3a3b9491685">اللغة العربية</option>
+   <option value="53417d55-6a04-4a3e-b171-04382dca8b88">الدراسات الاجتماعية</option>
+   <option value="b6731e9e-b28c-4f7b-a4a4-d85311939517">تكنولوجيا المعلومات</option>
+   <option value="eedcf916-30d7-4f56-af34-770744d3c7c5">التشريح الوصفي والوظيفي</option>
+   <option value="7b6bcb6e-7e73-4fae-8edf-a00cc7b8b10f">كرة السلة</option>
+   <option value="3a034605-3057-4fb7-abc4-0706adf43a88">كرة اليد</option>
+   <option value="ce50670e-194f-4f6d-8654-0e396c54a4c0">مبادئ الإدارة الرياضية</option>
+   <option value="c8394b7e-6e6b-41df-a0b2-6967133926b2">ألعاب القوى</option>
+   <option value="5419c70a-bb91-475d-8edf-3708d13b6625">الكاراتيه</option>
+   <option value="4f02d709-c2a7-44c2-a7e0-e078592ffd00">التمرينات</option>
+   <option value="12ba1af6-4a8a-47c7-9acb-6ca1d6f0fe4c">الأسس العلمية لتدريب الناشئين</option>
+   <option value="715cf49b-b1b7-46f6-867e-7a157a35a29d">مدخل وتاريخ وفلسفة التربية الرياضية</option>
+  </select>
+  <label for="teacherSignupPassword">الرقم السري</label><input id="teacherSignupPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل">
+  <button class="btn" type="submit" style="width:100%;margin-top:18px">إرسال طلب الانضمام</button>
   <div id="teacherSignupMessage" class="notice hidden" role="status" aria-live="polite"></div>
  </form>
  <button type="button" class="btn light" style="width:100%;margin-top:10px" onclick="backToTeacherLogin()">العودة لتسجيل الدخول</button>
@@ -250,23 +268,24 @@ function backToTeacherLogin(){
 }
 async function submitTeacherSignup(event){
  event.preventDefault();
- const name=$('teacherSignupName').value.trim(),email=$('teacherSignupEmail').value.trim(),password=$('teacherSignupPassword').value,confirmPassword=$('teacherSignupConfirm').value;
- if(!name||!email||!password)return msg('أكمل جميع البيانات المطلوبة.','error','teacherSignupMessage');
- if(password.length<8)return msg('كلمة المرور يجب ألا تقل عن 8 أحرف.','error','teacherSignupMessage');
- if(password!==confirmPassword)return msg('كلمتا المرور غير متطابقتين.','error','teacherSignupMessage');
- const button=$('teacherSignupName').closest('form').querySelector('button[type="submit"]');
+ const name=$('teacherSignupName').value.trim(),email=$('teacherSignupEmail').value.trim(),password=$('teacherSignupPassword').value,subjectId=$('teacherSignupSubject').value;
+ if(!name||!email||!password||!subjectId)return msg('أكمل البيانات الأربعة واختر المادة التي تدرسها.','error','teacherSignupMessage');
+ if(password.length<8)return msg('الرقم السري يجب ألا يقل عن 8 أحرف.','error','teacherSignupMessage');
+ const form=$('teacherSignupName').closest('form'),button=form.querySelector('button[type="submit"]');
  button.disabled=true;button.textContent='جارٍ إرسال الطلب...';authTransition=true;
  try{
-  const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:name}}});
+  const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:name,teacher_subject_id:subjectId}}});
   if(error)throw error;
   if(!data.user)throw Error('لم يتم إنشاء الحساب، حاول مرة أخرى.');
-  const {data:applicationId,error:applicationError}=await client.rpc('submit_teacher_application',{p_user_id:data.user.id,p_email:email,p_full_name:name});
+  const {data:applicationId,error:applicationError}=await client.rpc('submit_teacher_application',{p_user_id:data.user.id,p_email:email,p_full_name:name,p_subject_id:subjectId});
   if(applicationError)throw applicationError;
   if(!applicationId)throw Error('لم يتم تسجيل طلب الانضمام، حاول مرة أخرى.');
   if(data.session){const signedOut=await client.auth.signOut();if(signedOut.error)console.warn('Teacher signup sign-out:',signedOut.error.message)}
   currentUser=null;profile=null;
-  msg('تم استلام طلب انضمامك إلى منصة اختبر بذكاء بنجاح. طلبك الآن قيد مراجعة الإدارة. انتظر موافقة المدير قبل تسجيل الدخول إلى بوابة المعلم، ويمكنك العودة لاحقًا لمتابعة حالة طلبك.','notice','teacherSignupMessage');
-  $('teacherSignupPassword').value='';$('teacherSignupConfirm').value='';
+  form.classList.add('hidden');
+  const success=document.createElement('div');success.className='notice';success.setAttribute('role','status');success.setAttribute('aria-live','polite');
+  success.innerHTML='<strong>تم استلام طلب انضمامك بنجاح.</strong><br>سيتم مراجعة بياناتك والمادة التي تدرسها من خلال الإدارة. انتظر موافقة المدير قبل الدخول إلى لوحة المعلم، ويمكنك العودة لاحقًا لتسجيل الدخول بعد الموافقة.';
+  form.insertAdjacentElement('afterend',success);
  }catch(error){msg(error.message||'تعذر إرسال طلب الانضمام.','error','teacherSignupMessage')}
  finally{authTransition=false;button.disabled=false;button.textContent='إرسال طلب الانضمام'}
 }
