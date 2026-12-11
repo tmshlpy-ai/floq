@@ -975,16 +975,19 @@ async function saveManualReview(attemptId){
       const stat=document.getElementById('adminStudentCount');
       if(top)top.textContent='إجمالي الطلاب: '+total;
       if(stat)stat.textContent=String(total);
-      host.innerHTML=(rows.length
-        ?'<div class="tablewrap"><table><thead><tr><th>م</th><th>اسم الطالب</th><th>السنة الدراسية</th><th>عدد المحاولات</th><th>معرّف الحساب</th><th>تاريخ التسجيل</th>'+(profile?.role==='admin'?'<th>إدارة الحساب</th>':'')+'</tr></thead><tbody>'+
-          rows.map((p,i)=>{
+      const attemptCounts=new Map();
+      (attempts||[]).forEach(a=>attemptCounts.set(a.student_id,(attemptCounts.get(a.student_id)||0)+1));
+      const renderRoster=(list,heading,description)=>'<h3 style="margin:18px 0 8px;color:#172b4d">'+heading+'</h3><p class="muted">'+description+'</p>'+
+        (list.length?'<div class="tablewrap"><table><thead><tr><th>م</th><th>اسم الطالب</th><th>السنة الدراسية</th><th>عدد المحاولات</th><th>معرّف الحساب</th><th>تاريخ ووقت التسجيل</th>'+(profile?.role==='admin'?'<th>إدارة الحساب</th>':'')+'</tr></thead><tbody>'+
+          list.map((p,i)=>{
             const grade=(gradeCards.find(x=>x.grade===Number(p.grade))?.label)||((typeof gradeNames!=='undefined'&&gradeNames[p.grade])||'غير محدد');
-            const attemptsCount=(attempts||[]).filter(a=>a.student_id===p.id).length;
-            return '<tr><td><b>'+(i+1)+'</b></td><td><b>'+safeText(p.full_name||'اسم غير مسجل')+'</b></td><td>'+safeText(grade)+'</td><td>'+attemptsCount+'</td><td><code title="'+safeText(p.id)+'">'+safeText(String(p.id||'').slice(0,8))+'…</code></td><td>'+(p.created_at?new Date(p.created_at).toLocaleDateString('ar-EG'):'—')+'</td>'+(profile?.role==='admin'?'<td><select aria-label="تغيير دور '+safeText(p.full_name||'الطالب')+'" onchange="changeRole(&quot;'+p.id+'&quot;,this.value)"><option value="student" selected>طالب</option><option value="teacher">معلم</option></select></td>':'')+'</tr>';
-          }).join('')+
-          '</tbody></table></div>'
-        :'<div class="empty">لا يوجد طلاب مطابقون للبحث.</div>')+
-        '<div class="student-registry-footer"><b>إجمالي عدد الطلاب: '+total+'</b><span>عدد السجلات المعروضة: '+rows.length+'</span><span>'+(rows.length?'الترقيم من 1 إلى '+rows.length:'لا توجد سجلات مطابقة')+'</span></div>';
+            return '<tr><td><b>'+(i+1)+'</b></td><td><b>'+safeText(p.full_name||'اسم غير مسجل')+'</b></td><td>'+safeText(grade)+'</td><td>'+(attemptCounts.get(p.id)||0)+'</td><td><code title="'+safeText(p.id)+'">'+safeText(String(p.id||'').slice(0,8))+'…</code></td><td>'+(p.created_at?new Date(p.created_at).toLocaleString('ar-EG'):'—')+'</td>'+(profile?.role==='admin'?'<td><select aria-label="تغيير دور '+safeText(p.full_name||'الطالب')+'" onchange="changeRole(&quot;'+p.id+'&quot;,this.value)"><option value="student" selected>طالب</option><option value="teacher">معلم</option></select></td>':'')+'</tr>';
+          }).join('')+'</tbody></table></div>':'<div class="empty">لا توجد سجلات مطابقة للبحث.</div>');
+      const alphabetical=rows.slice().sort((a,b)=>String(a.full_name||'').localeCompare(String(b.full_name||''),'ar'));
+      const chronological=rows.slice().sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+      host.innerHTML=renderRoster(alphabetical,'١. قائمة الطلاب المسجلين','مرتبة أبجديًا بالاسم، مع الصف وعدد المحاولات وبيانات التسجيل.')+
+        renderRoster(chronological,'٢. قائمة مواعيد التسجيل','مرتبة من أحدث تسجيل إلى أقدم تسجيل، مع التاريخ والوقت الكاملين.')+
+        '<div class="student-registry-footer"><b>إجمالي عدد الطلاب: '+total+'</b><span>عدد السجلات المعروضة: '+rows.length+'</span><span>القائمتان تعرضان نفس الطلاب بترتيبين مختلفين.</span></div>';
       updateGradeOverview();
     }catch(error){
       host.innerHTML='<div class="notice danger-note">تعذر تحميل سجل الطلاب: '+safeText(error?.message||error)+'</div>';
