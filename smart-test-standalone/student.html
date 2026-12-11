@@ -1007,9 +1007,8 @@ async function submitExam(auto=false){
  clearInterval(timerHandle);$('submitBtn').disabled=true;
  const finishedAttempt=activeAttempt,finishedExam=activeExam;
  const payload=finishedExam.questions.map(q=>{
-  const manual=['short_answer','essay','tournament','matching'].includes(q.question_type);
-  const answer=answers[q.id];
-  return {questionId:q.id,optionId:manual?null:(answer||null),answerText:manual?(typeof answer==='string'?answer:JSON.stringify(answer??{})):null};
+  const answer=answers[q.id],multipleChoice=q.question_type==='multiple_choice';
+  return {questionId:q.id,optionId:multipleChoice?(answer||null):null,answerText:multipleChoice?null:(typeof answer==='string'?answer:JSON.stringify(answer??null))};
  });
  const pendingKey=smartTestPendingSubmissionKey(finishedAttempt);
  try{
@@ -1042,22 +1041,31 @@ async function renderResults(){
  const mine=attempts.filter(a=>a.student_id===currentUser.id&&a.status==='submitted');
  $('resultsTable').innerHTML=mine.length?'<div class="result-history-list">'+mine.map(a=>{const pct=a.max_score?Math.round(Number(a.score||0)/Number(a.max_score)*100):0,level=smartTestPerformance(pct);return '<article class="result-question" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div class="result-history-gauge" style="--p:'+pct*3.6+'deg"><span>'+pct+'%</span></div><div style="flex:1;min-width:170px"><b dir="auto">'+esc(a.exams?.title||'اختبار')+'</b><p class="muted">'+esc(gradeNames[a.exams?.grade]||'—')+' • '+esc(a.score??0)+' / '+esc(a.max_score??0)+'</p><span class="performance-level">'+level.label+'</span><p class="muted">'+(a.submitted_at?new Date(a.submitted_at).toLocaleString('ar-EG'):'—')+'</p></div><button class="btn small" onclick="reviewPastAttempt(\''+a.id+'\')">مراجعة الإجابات</button></article>'}).join('')+'</div>':'<div class="empty">لا توجد نتائج مكتملة في حسابك حتى الآن.</div>';
 }
+function smartTestUpdateMultiSelectAnswer(questionId,optionId,checked){let list=[];try{list=JSON.parse(answers[questionId]||'[]')}catch(_){}if(!Array.isArray(list))list=[];list=list.filter(x=>x!==optionId);if(checked)list.push(optionId);smartTestPersistAnswer(questionId,JSON.stringify(list))}
 function renderQuestion(){
- const q=activeExam.questions[qIndex];let answerUI='';
+ const q=activeExam.questions[qIndex],opts=(q.question_options||[]).slice().sort((a,b)=>a.position-b.position);let answerUI='';
  if(q.question_type==='matching'){
   const data=q.question_data||{},left=data.left_items||[],right=data.right_items||[],saved=safeAnswerObject(answers[q.id]);
   if(!q._displayRight)q._displayRight=right.map((text,index)=>({text,index})).sort(()=>Math.random()-.5);
   answerUI='<p class="muted">اختر العنصر المناسب من العمود الثاني أمام كل عنصر في العمود الأول.</p>'+left.map((item,i)=>'<div class="row matching-student-row"><div class="match-left-label">'+esc(item)+'</div><div><select onchange="smartTestUpdateMatchingAnswer(\''+q.id+'\','+i+',this.value)"><option value="">اختر المطابقة</option>'+q._displayRight.map(o=>'<option value="'+o.index+'" '+(String(saved[i]??'')===String(o.index)?'selected':'')+'>'+esc(o.text)+'</option>').join('')+'</select></div></div>').join('');
- }else if(['short_answer','essay','tournament'].includes(q.question_type)){
+ }else if(q.question_type==='true_false'){
+  answerUI=['true','false'].map(v=>'<label class="option"><input type="radio" name="answer" value="'+v+'" '+(answers[q.id]===v?'checked':'')+' onchange="smartTestPersistAnswer(\''+q.id+'\',\''+v+'\')"><span>'+(v==='true'?'صح':'خطأ')+'</span></label>').join('');
+ }else if(q.question_type==='multiple_select'){
+  let chosen=[];try{chosen=JSON.parse(answers[q.id]||'[]')}catch(_){}
+  answerUI='<p class="muted">يمكن اختيار أكثر من إجابة.</p>'+opts.map(o=>'<label class="option"><input type="checkbox" '+(chosen.includes(o.id)?'checked':'')+' onchange="smartTestUpdateMultiSelectAnswer(\''+q.id+'\',\''+o.id+'\',this.checked)"><span>'+esc(o.option_text)+'</span></label>').join('');
+ }else if(q.question_type==='fill_blank'){
+  let vals=[''];try{vals=JSON.parse(answers[q.id]||'[""]')}catch(_){}
+  answerUI='<label>اكتب إجابة الفراغ</label><input class="written-answer" value="'+esc(vals[0]||'')+'" oninput="smartTestPersistAnswer(\''+q.id+'\',JSON.stringify([this.value]))">';
+ }else if(q.question_type==='ordering'){
+  let value='';try{value=JSON.parse(answers[q.id]||'[]').join('\n')}catch(_){}
+  answerUI='<label>اكتب العناصر بالترتيب الصحيح، كل عنصر في سطر</label><textarea class="written-answer" rows="8" oninput="smartTestPersistAnswer(\''+q.id+'\',JSON.stringify(this.value.split(String.fromCharCode(10)).map(x=>x.trim()).filter(Boolean)))">'+esc(value)+'</textarea>';
+ }else if(['short_answer','essay','tournament'].includes(q.question_type)||!opts.length){
   answerUI='<label for="writtenAnswer">اكتب إجابتك</label><textarea id="writtenAnswer" class="written-answer" rows="10" placeholder="اكتب إجابتك هنا... سيتم حفظها على هذا الجهاز عند الكتابة." oninput="smartTestPersistAnswer(\''+q.id+'\',this.value)">'+esc(answers[q.id]||'')+'</textarea>';
  }else{
-  const opts=(q.question_options||[]).slice().sort((a,b)=>a.position-b.position);
-  if(!opts.length){$('questionArea').innerHTML='<div class="notice danger-note">هذا السؤال لا يحتوي على اختيارات مسجلة. لا يمكن بدء هذا السؤال؛ يرجى إبلاغ المعلم.</div>';return;}
   answerUI=opts.map(o=>'<label class="option"><input type="radio" name="answer" '+(answers[q.id]===o.id?'checked':'')+' onchange="smartTestPersistAnswer(\''+q.id+'\',\''+o.id+'\')"><span dir="auto">'+esc(o.option_text)+'</span></label>').join('');
  }
  $('questionArea').innerHTML='<div class="exam-q"><div class="muted">السؤال '+(qIndex+1)+' من '+activeExam.questions.length+' • '+q.points+' درجة</div><h3 dir="auto">'+esc(q.body)+'</h3>'+answerUI+'</div>';
- $('examProgress').style.width=((qIndex+1)/activeExam.questions.length*100)+'%';$('prevBtn').disabled=qIndex===0;$('nextBtn').classList.toggle('hidden',qIndex===activeExam.questions.length-1);$('submitBtn').classList.remove('hidden');
- smartTestSaveAttemptDraft();
+ $('examProgress').style.width=((qIndex+1)/activeExam.questions.length*100)+'%';$('prevBtn').disabled=qIndex===0;$('nextBtn').classList.toggle('hidden',qIndex===activeExam.questions.length-1);$('submitBtn').classList.remove('hidden');smartTestSaveAttemptDraft();
 }
 </script>
 
