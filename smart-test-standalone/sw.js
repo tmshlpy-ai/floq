@@ -1,5 +1,5 @@
-const CACHE="smart-test-shell-v7";
-const SHELL=["/","/student/","/teacher/","/parent/","/offline.html","/manifest.webmanifest","/icon.svg","/pwa.js"];
+const CACHE="smart-test-shell-v8";
+const SHELL=["/","/student/","/teacher/","/parent/","/offline.html","/manifest.webmanifest","/icon.svg","/icon-180.png","/pwa.js"];
 async function fetchWithTimeout(request,ms=4500){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);try{return await fetch(request,{signal:controller.signal})}finally{clearTimeout(timer)}}
 self.addEventListener("install",event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(SHELL);})())});
 self.addEventListener("message",event=>{if(event.data?.type==="SMART_TEST_ACTIVATE_WHEN_SAFE")self.skipWaiting()});
