@@ -336,16 +336,23 @@ function setupAdminSidebar(){
 }
 function renderAdmin(){if(!profile||!['admin','teacher'].includes(profile.role))return;const mine=exams;const done=attempts.filter(a=>a.status==='submitted');const questions=mine.reduce((n,e)=>n+(e.questions?.length||0),0);$('adminExamCount').textContent=mine.length;$('adminQuestionCount').textContent=questions;$('adminResultCount').textContent=done.length;$('adminAverage').textContent=done.length?Math.round(done.reduce((n,a)=>n+(a.max_score?100*a.score/a.max_score:0),0)/done.length)+'%':'—';$('adminExamTable').innerHTML=mine.length?`<div class="tablewrap"><table><thead><tr><th>الاختبار</th><th>الصف</th><th>المادة</th><th>الأسئلة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>${mine.map(e=>`<tr><td>${esc(e.title)}</td><td>${gradeNames[e.grade]}</td><td>${esc(e.subjects?.name||'')}</td><td>${e.questions?.length||0}</td><td>${e.status==='published'?(e.student_ready?'منشور للطلاب':'موقوف مؤقتًا — مفاتيح الإجابة ناقصة'):'مسودة'}</td><td><button class="btn danger small" onclick="deleteExam('${e.id}')">حذف</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">لا توجد اختبارات. أنشئ أول اختبار.</div>';$('adminResults').innerHTML=done.length?`<div class="tablewrap"><table><thead><tr><th>الاختبار</th><th>معرّف الطالب</th><th>الدرجة</th><th>النسبة</th><th>التاريخ</th></tr></thead><tbody>${done.slice(0,30).map(a=>`<tr><td>${esc(a.exams?.title||'')}</td><td>${esc(a.profiles?.full_name||a.student_id.slice(0,8)+'…')}</td><td>${a.score??0}/${a.max_score??0}</td><td>${a.max_score?Math.round(a.score/a.max_score*100):0}%</td><td>${smartTeacherDateTimeChip(a.submitted_at)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">لا توجد نتائج بعد.</div>';renderUsers()}
 async function renderUsers(){
- if(profile?.role==='teacher'){
-  const roster=Array.isArray(staffStudents)?staffStudents:[];
-  $('adminUsers').innerHTML=roster.length
-   ? '<div class="tablewrap"><table><thead><tr><th>اسم الطالب</th><th>السنة الدراسية</th><th>آخر ظهور</th></tr></thead><tbody>'+roster.map(student=>'<tr><td>'+esc(student.full_name||'—')+'</td><td>'+esc(gradeNames[student.grade]||'غير محدد')+'</td><td>'+smartTeacherDateTimeChip(student.last_seen_at)+'</td></tr>').join('')+'</tbody></table></div>'
-   : '<div class="empty">لا يوجد طلاب في الصفوف المرتبطة باختباراتك حتى الآن.</div>';
-  return;
- }
- const {data,error}=await client.from('profiles').select('id,full_name,role,grade,created_at').order('created_at',{ascending:false}).limit(500);
- if(error){$('adminUsers').innerHTML='<div class="notice danger-note">'+esc(error.message)+'</div>';return}
- $('adminUsers').innerHTML='<div class="tablewrap"><table><thead><tr><th>الاسم</th><th>معرّف الحساب</th><th>الدور</th><th>تغيير الدور</th></tr></thead><tbody>'+(data||[]).map(p=>'<tr><td>'+esc(p.full_name||'—')+'</td><td>'+esc(p.id.slice(0,8))+'…</td><td>'+roleLabel(p.role)+'</td><td><select onchange="changeRole(\''+p.id+'\',this.value)"><option value="student" '+(p.role==='student'?'selected':'')+'>طالب</option><option value="teacher" '+(p.role==='teacher'?'selected':'')+'>معلم</option><option value="admin" '+(p.role==='admin'?'selected':'')+'>مدير</option></select></td></tr>').join('')+'</tbody></table></div><p class="muted">تظهر هنا حسابات المنصة. لا يستطيع الطالب تغيير دوره أو صلاحياته.</p>';
+ const host=$('adminUsers');if(!host)return;
+ host.innerHTML='<div class="notice">جارٍ تحميل قوائم الطلاب…</div>';
+ const {data,error}=await client.from('profiles')
+  .select('id,full_name,role,grade,created_at,last_seen_at')
+  .eq('role','student').order('created_at',{ascending:false}).limit(1000);
+ if(error){host.innerHTML='<div class="notice danger-note">'+esc(error.message)+'</div>';return}
+ const students=data||[];
+ const search=String($('adminStudentSearch')?.value||'').trim().toLocaleLowerCase('ar');
+ const filtered=students.filter(p=>!search||String(p.full_name||'').toLocaleLowerCase('ar').includes(search)||String(gradeNames[p.grade]||'').toLocaleLowerCase('ar').includes(search));
+ const date=p=>p.created_at?new Date(p.created_at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'غير مسجل';
+ const roster=[...filtered].sort((a,b)=>String(a.full_name||'').localeCompare(String(b.full_name||''),'ar'));
+ const timeline=[...filtered].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+ const table=(rows,withDate)=>rows.length?'<div class="tablewrap"><table><thead><tr><th>اسم الطالب</th><th>الصف الدراسي</th>'+(withDate?'<th>تاريخ ووقت التسجيل</th>':'<th>آخر ظهور</th>')+'</tr></thead><tbody>'+rows.map(p=>'<tr><td>'+esc(p.full_name||'—')+'</td><td>'+esc(gradeNames[p.grade]||'غير محدد')+'</td><td>'+(withDate?esc(date(p)):smartTeacherDateTimeChip(p.last_seen_at))+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا توجد بيانات طلاب مطابقة.</div>';
+ const heading=profile?.role==='teacher'?'طلاب المنصة':'طلاب المنصة المسجلون';
+ host.innerHTML='<section class="card" style="margin-bottom:16px"><h3>'+heading+' — قائمة الطلاب</h3><p class="muted">عدد الطلاب: '+students.length+' • مرتبة أبجديًا</p>'+table(roster,false)+'</section><section class="card"><h3>سجل التسجيلات — قائمة حسب وقت التسجيل</h3><p class="muted">الأحدث تسجيلًا يظهر أولًا. عدد النتائج: '+filtered.length+'</p>'+table(timeline,true)+'</section>';
+ const count=$('adminStudentCountTop');if(count)count.textContent='إجمالي الطلاب: '+students.length;
+ const stat=$('adminStudentCount');if(stat)stat.textContent=String(students.length);
 }
 async function changeRole(id,role){if(id===currentUser.id&&role!=='admin'&&!confirm('أنت تغيّر دور حسابك الحالي. هل تريد المتابعة؟')){renderUsers();return}const {error}=await client.rpc('set_profile_role',{p_user_id:id,p_role:role});if(error){alert(error.message);renderUsers();return}if(id===currentUser.id){profile.role=role;$('userPill').textContent=(profile.full_name||currentUser.email)+' • '+roleLabel(role)}alert('تم تحديث الدور.');await refreshData()}
 
