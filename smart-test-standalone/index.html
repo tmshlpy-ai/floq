@@ -181,7 +181,7 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
  // The public catalogue must not depend on a third-party SDK script loading.
  const db={
   async rpc(name,args={}){
-   const response=await fetch(SMART_DB_URL+'/rest/v1/rpc/'+encodeURIComponent(name),{method:'POST',headers:{apikey:SMART_PUBLIC_KEY,'Content-Type':'application/json'},body:JSON.stringify(args),cache:'no-store'});
+   const response=await fetch(SMART_DB_URL+'/rest/v1/rpc/'+encodeURIComponent(name),{method:'GET',headers:{apikey:SMART_PUBLIC_KEY},cache:'no-store'});
    const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null}catch(_){data=raw}
    if(!response.ok)return {data:null,error:{message:(data&&data.message)||('HTTP '+response.status),details:data}};
    return {data,error:null};
@@ -290,12 +290,16 @@ const SUBJECT_CATALOG=[
    const rows=data||[];applyCatalog(rows);
    try{localStorage.setItem('smart_test_public_catalog_v1',JSON.stringify(rows))}catch(_){}
   }catch(e){
+   console.error('SMART_TEST_PUBLIC_CATALOG_ERROR',e);
    if(!exams.length){
     applyCatalog([]);
-    $('publicExamCount').textContent='تعذر الاتصال بمصدر الاختبارات';
-    $('publicExamGrid').innerHTML='<div class="empty" role="status">الصفحة الرئيسية تعمل، لكن تعذر تحديث الاختبارات الآن. يمكنك تصفح المراحل والمواد، ثم إعادة المحاولة.<br><button class="btn btn-primary" type="button" id="retryPublicCatalog">إعادة المحاولة</button></div>';
-    $('retryPublicCatalog')?.addEventListener('click',()=>{const b=$('retryPublicCatalog');if(b){b.disabled=true;b.textContent='جارٍ إعادة المحاولة…'}init()});
-   }else{
+    if($('publicQuestionCount'))$('publicQuestionCount').textContent='تعذر تحميل عدد الأسئلة — أعد المحاولة';
+    if($('publicExamCount'))$('publicExamCount').textContent='تعذر الاتصال بمصدر الاختبارات';
+    if($('publicExamGrid')){
+     $('publicExamGrid').innerHTML='<div class="empty" role="status">تعذر تحديث الاختبارات الآن. يمكنك متابعة تصفح المراحل والمواد، ثم إعادة المحاولة.<br><button class="btn btn-primary" type="button" id="retryPublicCatalog">إعادة المحاولة</button></div>';
+     $('retryPublicCatalog')?.addEventListener('click',()=>{const b=$('retryPublicCatalog');if(b){b.disabled=true;b.textContent='جارٍ إعادة المحاولة…'}init()});
+    }
+   }else if($('publicExamCount')){
     $('publicExamCount').textContent='نعرض آخر بيانات محفوظة — تعذر التحديث الآن';
    }
   }
