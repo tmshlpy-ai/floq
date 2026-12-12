@@ -181,7 +181,9 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
  // The public catalogue must not depend on a third-party SDK script loading.
  const db={
   async rpc(name,args={}){
-   const response=await fetch(SMART_DB_URL+'/rest/v1/rpc/'+encodeURIComponent(name),{method:'GET',headers:{apikey:SMART_PUBLIC_KEY},cache:'no-store'});
+   const endpoint=SMART_DB_URL+'/rest/v1/rpc/'+encodeURIComponent(name)+'?apikey='+encodeURIComponent(SMART_PUBLIC_KEY);
+   // Query-string publishable key keeps this a simple CORS GET (no custom-header preflight).
+   const response=await fetch(endpoint,{method:'GET',mode:'cors',cache:'no-store'});
    const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null}catch(_){data=raw}
    if(!response.ok)return {data:null,error:{message:(data&&data.message)||('HTTP '+response.status),details:data}};
    return {data,error:null};
