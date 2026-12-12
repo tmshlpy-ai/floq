@@ -71,7 +71,15 @@ body{background:linear-gradient(180deg,#f2f5f7 0%,#f7f8fa 45%,#eef2f4 100%)}head
 .grade-subject-chip{border:1px solid #d8e2ea;background:#f5f8fb;color:#244b70;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
 .grade-subject-chip:hover,.grade-subject-chip:focus-visible{background:#e6f0f7;border-color:#315b78;outline:2px solid transparent}
 .grade-no-subjects{font-size:12px;color:#718096;padding:4px 2px}
-@media(max-width:640px){.grade-tile-main{padding:13px}.grade-subject-list{padding:0 12px 12px}}
+/* Full-photo grade tiles: image fills the card width, grade label sits beneath it. */
+.grade-tile-main{width:100%;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:0!important;text-align:center!important}
+.grade-art{display:block!important;width:100%!important;height:148px!important;flex:0 0 148px!important;padding:0!important;border-radius:0!important;overflow:hidden!important;background:#e9eef3!important}
+.grade-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.grade-name{display:block;text-align:center;padding:12px 10px 3px;font-size:15px}
+.grade-count{display:block;text-align:center;padding:0 10px 13px}
+.grade-arrow{bottom:14px;left:12px}
+.subject-art{height:150px!important}
+@media(max-width:640px){.grade-subject-list{padding:0 12px 12px}.grade-art{height:126px!important;flex-basis:126px!important}}
 </style>
 
 <style id="smart-test-st-mark-and-subject-polish-v1">
@@ -210,15 +218,14 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
  let exams=[];
 const SUBJECT_CATALOG=[
   {key:"arabic",name:"اللغة العربية",aliases:["اللغة العربية","عربي","العربية"],icon:'•',theme:"arabic",image:"https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=720&q=82",hint:''},
-  {key:"english",name:"اللغة الإنجليزية",aliases:["اللغة الإنجليزية","إنجليزي","انجليزي","English"],icon:'•',theme:"language",image:"https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=720&q=82",hint:''},
+  {key:"english",name:"اللغة الإنجليزية",aliases:["اللغة الإنجليزية","اللغة الأجنبية الأولى","إنجليزي","انجليزي","English"],icon:'•',theme:"language",image:"https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"math-ar",name:"الرياضيات",aliases:["الرياضيات","رياضيات","حساب"],icon:'•',theme:"math",image:"https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"math-en",name:"Math",aliases:["Math"],icon:'•',theme:"math",image:"https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"science-ar",name:"العلوم",aliases:["العلوم","علوم"],icon:'•',theme:"science",image:"https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"science-en",name:"Science",aliases:["Science","Science - Grade 4","Science - Grade 5"],icon:'•',theme:"science",image:"https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"integrated-science",name:"العلوم المتكاملة",aliases:["العلوم المتكاملة","علوم متكاملة"],icon:'•',theme:"science",image:"https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"social",name:"الدراسات الاجتماعية",aliases:["الدراسات الاجتماعية","دراسات اجتماعية","دراسات"],icon:'•',theme:"social",image:"https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&w=720&q=82",hint:''},
-  {key:"history-egypt",name:"التاريخ المصري",aliases:["التاريخ المصري"],icon:'•',theme:"history",image:"https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&w=720&q=82",hint:''},
-  {key:"history",name:"التاريخ",aliases:["التاريخ","تاريخ"],icon:'•',theme:"history",image:"https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&w=720&q=82",hint:''},
+  {key:"history",name:"التاريخ",aliases:["التاريخ","تاريخ","التاريخ المصري","تاريخ مصري"],icon:'•',theme:"history",image:"https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"geography",name:"الجغرافيا",aliases:["الجغرافيا","جغرافيا"],icon:'•',theme:"geography",image:"https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"religion-islam",name:"التربية الدينية الإسلامية",aliases:["التربية الدينية الإسلامية","الدين الإسلامي","دين إسلامي"],icon:'•',theme:"religion",image:"https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"religion-christian",name:"التربية الدينية المسيحية",aliases:["التربية الدينية المسيحية","الدين المسيحي","دين مسيحي"],icon:'•',theme:"religion",image:"https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=720&q=82",hint:''},
@@ -228,7 +235,7 @@ const SUBJECT_CATALOG=[
   {key:"ict",name:"تكنولوجيا المعلومات والاتصالات",aliases:["تكنولوجيا المعلومات والاتصالات","تكنولوجيا المعلومات","حاسب","كمبيوتر","ICT"],icon:'•',theme:"computer",image:"https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"programming",name:"البرمجة والذكاء الاصطناعي",aliases:["البرمجة والذكاء الاصطناعي","برمجة وذكاء اصطناعي","البرمجة","الذكاء الاصطناعي"],icon:'•',theme:"computer",image:"https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"french",name:"اللغة الفرنسية",aliases:["اللغة الفرنسية","فرنسي","فرنساوي","French"],icon:'•',theme:"language",image:"https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=720&q=82",hint:''},
-  {key:"foreign2",name:"اللغة الأجنبية الثانية",aliases:["اللغة الأجنبية الثانية"],icon:'•',theme:"language",image:"https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=720&q=82",hint:''},
+  {key:"foreign2",name:"اللغة الأجنبية الثانية",aliases:["اللغة الأجنبية الثانية","لغة أجنبية ثانية"],icon:'•',theme:"language",image:"https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"physics",name:"الفيزياء",aliases:["الفيزياء","فيزياء","Physics"],icon:'•',theme:"physics",image:"https://images.unsplash.com/photo-1636466497217-26a8cbeaf0aa?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"chemistry",name:"الكيمياء",aliases:["الكيمياء","كيمياء","Chemistry"],icon:'•',theme:"chemistry",image:"https://images.unsplash.com/photo-1603126857599-f6e157fa2fe6?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"biology",name:"الأحياء",aliases:["الأحياء","أحياء","احياء","Biology"],icon:'•',theme:"biology",image:"https://images.unsplash.com/photo-1530026405186-ed1f139313f8?auto=format&fit=crop&w=720&q=82",hint:''},
@@ -247,8 +254,8 @@ const SUBJECT_CATALOG=[
   {key:"media",name:"الصحافة والإذاعة",aliases:["الصحافة والإذاعة","الصحافة","الإذاعة"],icon:'•',theme:"media",image:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"community",name:"خدمة المجتمع وتنمية البيئة",aliases:["خدمة المجتمع وتنمية البيئة"],icon:'•',theme:"social",image:"https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"reading",name:"المطالعة والمكتبات",aliases:["المطالعة والمكتبات","المطالعة","المكتبات"],icon:'•',theme:"library",image:"https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=720&q=82",hint:''},
-  {key:"industry",name:"تكنولوجيا الصناعة",aliases:["تكنولوجيا الصناعة"],icon:'•',theme:"vocational",image:"https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=720&q=82",hint:''},
-  {key:"agriculture",name:"تكنولوجيا الزراعة",aliases:["تكنولوجيا الزراعة","مهارات الزراعة"],icon:'•',theme:"vocational",image:"https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=720&q=82",hint:''},
+  {key:"industry",name:"تكنولوجيا الصناعة",aliases:["تكنولوجيا الصناعة","مهارات الصناعة","الصناعة وريادة الأعمال"],icon:'•',theme:"vocational",image:"https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=720&q=82",hint:''},
+  {key:"agriculture",name:"تكنولوجيا الزراعة",aliases:["تكنولوجيا الزراعة","مهارات الزراعة","الزراعة وريادة الأعمال"],icon:'•',theme:"vocational",image:"https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"entrepreneurship",name:"ريادة الأعمال والمشروعات",aliases:["ريادة الأعمال والمشروعات","ريادة الأعمال","ريادة الاعمال"],icon:'•',theme:"business",image:"https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"connect-plus",name:"Connect Plus",aliases:["Connect Plus"],icon:'•',theme:"language",image:"https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"financial-literacy",name:"الثقافة المالية",aliases:["الثقافة المالية","التثقيف المالي","Financial Literacy"],icon:'•',theme:"business",image:"https://images.unsplash.com/photo-1554224154-22dec7ec8818?auto=format&fit=crop&w=720&q=82",hint:''},
@@ -256,8 +263,11 @@ const SUBJECT_CATALOG=[
   {key:"math-applied",name:"الرياضيات التطبيقية",aliases:["الرياضيات التطبيقية"],icon:'•',theme:"math",image:"https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"national-education",name:"التربية الوطنية",aliases:["التربية الوطنية"],icon:'•',theme:"social",image:"https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"creative-science",name:"النشاط العلمي الإبداعي",aliases:["النشاط العلمي الإبداعي"],icon:'•',theme:"science",image:"https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=720&q=82",hint:''},
-  {key:"family-skills",name:"مهارات إدارة الأسرة",aliases:["مهارات إدارة الأسرة"],icon:'•',theme:"vocational",image:"https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=720&q=82",hint:''},
-  {key:"economics",name:"الاقتصاد",aliases:["الاقتصاد","اقتصاد","Economics"],icon:'•',theme:"business",image:"https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=720&q=82",hint:''}
+  {key:"family-skills",name:"مهارات إدارة الأسرة",aliases:["مهارات إدارة الأسرة","إدارة الأسرة وريادة الأعمال"],icon:'•',theme:"vocational",image:"https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=720&q=82",hint:''},
+  {key:"economics",name:"الاقتصاد",aliases:["الاقتصاد","اقتصاد","Economics"],icon:'•',theme:"business",image:"https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=720&q=82",hint:''},
+  {key:"math-general",name:"الرياضيات العامة",aliases:["الرياضيات العامة","رياضيات عامة","General Mathematics"],icon:'•',theme:"math",image:"https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=720&q=82",hint:''},
+  {key:"media-education",name:"الإعلام التربوي",aliases:["الإعلام التربوي","إعلام تربوي"],icon:'•',theme:"media",image:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=720&q=82",hint:''},
+  {key:"citizenship",name:"المواطنة وحقوق الإنسان",aliases:["المواطنة وحقوق الإنسان","المواطنة وحقوق الانسان"],icon:'•',theme:"social",image:"https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&w=720&q=82",hint:''}
  ];
  function normalizeSubjectName(value){
   return String(value||'').normalize('NFKC').toLocaleLowerCase('ar')
@@ -279,7 +289,7 @@ const SUBJECT_CATALOG=[
    {key:'secondary',title:'المرحلة الثانوية',grades:[10,11,12]},
    {key:'university',title:'المرحلة الجامعية',grades:[13]}
   ];
-  const gradeImages={"1":"https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=720&q=82","2":"https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&w=720&q=82","3":"https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=720&q=82","4":"https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=720&q=82","5":"https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&w=720&q=82","6":"https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=720&q=82","7":"https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=720&q=82","8":"https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=720&q=82","9":"https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=720&q=82","10":"https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=720&q=82","11":"https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=720&q=82","12":"https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=720&q=82","13":"https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=720&q=82"};
+  const gradeImages={"1":"https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=88","2":"https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&w=900&q=88","3":"https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=88","4":"https://images.unsplash.com/photo-1472162072942-cd5147eb3902?auto=format&fit=crop&w=900&q=88","5":"https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=88","6":"https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&w=900&q=88","7":"https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=900&q=88","8":"https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=88","9":"https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=88","10":"https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=900&q=88","11":"https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=900&q=88","12":"https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=88","13":"https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=900&q=88"};
   box.innerHTML=definitions.map(stage=>{
    const total=exams.filter(e=>stage.grades.includes(Number(e.grade))).length;
    return '<section class="grade-stage" aria-labelledby="stage-'+stage.key+'"><div class="grade-stage-head"><div><h3 id="stage-'+stage.key+'">'+esc(stage.title)+'</h3></div><span>'+total+' اختبار منشور</span></div><div class="grade-tile-grid">'+stage.grades.map(g=>{
