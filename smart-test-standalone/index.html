@@ -176,8 +176,21 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js'"></script>
 <script>
 (function(){
- if(!window.supabase){const fail='<div class="empty" role="alert">تعذر تحميل مكتبة الاتصال. حدّث الصفحة أو جرّب بعد قليل.</div>';['gradeCards','publicSubjectCards','publicExamGrid'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=fail});const q=document.getElementById('publicQuestionCount');if(q)q.textContent='تعذر الاتصال';return;}
- const db=supabase.createClient('https://pgaxtparyylxouvieyci.supabase.co','sb_publishable_o0Hn14M_EktjprmXOffTAg_fe5eXWcv',{auth:{persistSession:false,autoRefreshToken:false}});
+ const SMART_DB_URL='https://pgaxtparyylxouvieyci.supabase.co';
+ const SMART_PUBLIC_KEY='sb_publishable_o0Hn14M_EktjprmXOffTAg_fe5eXWcv';
+ // The public catalogue must not depend on a third-party SDK script loading.
+ const db={
+  async rpc(name,args={}){
+   const response=await fetch(SMART_DB_URL+'/rest/v1/rpc/'+encodeURIComponent(name),{method:'POST',headers:{apikey:SMART_PUBLIC_KEY,Authorization:'Bearer '+SMART_PUBLIC_KEY,'Content-Type':'application/json'},body:JSON.stringify(args),cache:'no-store'});
+   const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null}catch(_){data=raw}
+   if(!response.ok)return {data:null,error:{message:(data&&data.message)||('HTTP '+response.status),details:data}};
+   return {data,error:null};
+  },
+  from(table){return {insert:async values=>{
+   const response=await fetch(SMART_DB_URL+'/rest/v1/'+encodeURIComponent(table),{method:'POST',headers:{apikey:SMART_PUBLIC_KEY,Authorization:'Bearer '+SMART_PUBLIC_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(values),cache:'no-store'});
+   if(response.ok)return {error:null};let data=null;try{data=await response.json()}catch(_){}return {error:{message:data?.message||('HTTP '+response.status)}};
+  }}}
+ };
  const grades={1:'الأول الابتدائي',2:'الثاني الابتدائي',3:'الثالث الابتدائي',4:'الرابع الابتدائي',5:'الخامس الابتدائي',6:'السادس الابتدائي',7:'الأول الإعدادي',8:'الثاني الإعدادي',9:'الثالث الإعدادي',10:'الأول الثانوي',11:'الثاني الثانوي',12:'الثالث الثانوي',13:'الفرقة الأولى تربية رياضية'};
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let exams=[];
@@ -268,7 +281,7 @@ const SUBJECT_CATALOG=[
   }
   loadTeacherContent();
   try{
-   const result=await Promise.race([db.rpc('get_public_exam_catalog'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('CATALOG_TIMEOUT')),9000))]);
+   const result=await Promise.race([db.rpc('get_public_exam_catalog'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('CATALOG_TIMEOUT')),12000))]);
    const {data,error}=result;if(error)throw error;
    const rows=data||[];applyCatalog(rows);
    try{localStorage.setItem('smart_test_public_catalog_v1',JSON.stringify(rows))}catch(_){}
