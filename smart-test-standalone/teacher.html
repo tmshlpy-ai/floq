@@ -256,6 +256,7 @@ const $=id=>document.getElementById(id);
 function smartTestWithTimeout(promise,ms,label){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label||'انتهت مهلة الاتصال. تحقق من الإنترنت وحاول مرة أخرى.')),ms))])}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
 function msg(text,kind='notice',target='authMessage'){if(/failed to fetch|networkerror|network request failed|fetch failed|load failed|timed out|timeout/i.test(String(text||'')))text='الاتصال بالخادم تأخر أو انقطع. تأكد من الإنترنت ثم اضغط المحاولة مرة أخرى.';const el=$(target);if(!el)return;el.className='notice '+(kind==='error'?'danger-note':'');el.textContent=text;el.classList.remove('hidden')}
+function smartTestAuthErrorText(error,fallback){console.error('SMART_TEST_AUTH_ERROR',{message:error?.message,code:error?.code,status:error?.status,name:error?.name,details:error?.details,hint:error?.hint});const code=String(error?.code||'').toLowerCase(),message=String(error?.message||'');if(code.includes('already')||/already registered|user already exists|email.*exists/i.test(message))return 'هذا البريد مسجل بالفعل. انتقل إلى تسجيل الدخول بدل إنشاء حساب جديد.';if(code.includes('rate')||/rate limit|too many requests|email.*limit/i.test(message))return 'تم طلب رسائل تسجيل كثيرة خلال وقت قصير. انتظر قليلًا ثم حاول مرة واحدة فقط.';if(code.includes('signup_disabled'))return 'إنشاء الحسابات متوقف مؤقتًا من إعدادات الخادم. لم يتم إنشاء حساب جديد.';if(code.includes('unexpected_failure')||Number(error?.status)>=500)return 'خدمة التسجيل واجهت عطلًا مؤقتًا. لم نؤكد اكتمال التسجيل؛ انتظر دقيقة ثم حاول مرة واحدة، ولا تكرر الطلب إذا وصلك بريد تأكيد.';return message||fallback;}
 async function submitAuth(){const name=$('authName').value.trim(),grade=Number($('authGrade').value);if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');if(!grade||grade<1||grade>13)return msg('اختر الصف الدراسي.','error');$('authSubmit').disabled=true;authTransition=true;try{const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade}}});if(error)throw error;if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الطالب. حاول مرة أخرى.','error')}finally{authTransition=false;$('authSubmit').disabled=false}}
 function openTeacherSignup(){
  if(!ADMIN_MODE)return;
@@ -275,10 +276,10 @@ async function submitTeacherSignup(event){
  const form=$('teacherSignupName').closest('form'),button=form.querySelector('button[type="submit"]');
  button.disabled=true;button.textContent='جارٍ إرسال الطلب...';authTransition=true;
  try{
-  const {data,error}=await smartTestWithTimeout(client.auth.signUp({email,password,options:{data:{full_name:name,teacher_subject_id:subjectId}}}),15000,'استغرق إنشاء حساب المعلم أكثر من 15 ثانية. تحقق من الإنترنت وحاول مرة أخرى.');
+  const {data,error}=await smartTestWithTimeout(client.auth.signUp({email,password,options:{data:{full_name:name,teacher_subject_id:subjectId}}}),30000,'استغرق إنشاء حساب المعلم أكثر من 30 ثانية. تحقق من الإنترنت وحاول مرة أخرى.');
   if(error)throw error;
   if(!data.user)throw Error('لم يتم إنشاء الحساب، حاول مرة أخرى.');
-  const {data:applicationId,error:applicationError}=await smartTestWithTimeout(client.rpc('submit_teacher_application',{p_user_id:data.user.id,p_email:email,p_full_name:name,p_subject_id:subjectId}),15000,'تم إنشاء الحساب لكن تسجيل طلب المعلم تأخر. لا تعاود إنشاء الحساب بنفس البريد؛ تواصل مع الإدارة لمراجعة الطلب.');
+  const {data:applicationId,error:applicationError}=await smartTestWithTimeout(client.rpc('submit_teacher_application',{p_user_id:data.user.id,p_email:email,p_full_name:name,p_subject_id:subjectId}),30000,'تم إنشاء الحساب لكن تسجيل طلب المعلم تأخر. لا تعاود إنشاء الحساب بنفس البريد؛ تواصل مع الإدارة لمراجعة الطلب.');
   if(applicationError)throw applicationError;
   if(!applicationId)throw Error('لم يتم تسجيل طلب الانضمام، حاول مرة أخرى.');
   if(data.session){const signedOut=await client.auth.signOut();if(signedOut.error)console.warn('Teacher signup sign-out:',signedOut.error.message)}
@@ -287,7 +288,7 @@ async function submitTeacherSignup(event){
   const success=document.createElement('div');success.className='notice';success.setAttribute('role','status');success.setAttribute('aria-live','polite');
   success.innerHTML='<strong>تم استلام طلب انضمامك بنجاح.</strong><br>سيتم مراجعة بياناتك والمادة التي تدرسها من خلال الإدارة. انتظر موافقة المدير قبل الدخول إلى لوحة المعلم، ويمكنك العودة لاحقًا لتسجيل الدخول بعد الموافقة.';
   form.insertAdjacentElement('afterend',success);
- }catch(error){msg(error.message||'تعذر إرسال طلب الانضمام.','error','teacherSignupMessage')}
+ }catch(error){msg(smartTestAuthErrorText(error,'تعذر إرسال طلب الانضمام. إذا تم إنشاء الحساب بالفعل فلا تكرر التسجيل بالبريد نفسه.'),'error','teacherSignupMessage')}
  finally{authTransition=false;button.disabled=false;button.textContent='إرسال طلب الانضمام'}
 }
 async function submitAdminLogin(){const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password)return msg('أدخل البريد الإلكتروني وكلمة المرور.','error','adminMessage');authTransition=true;try{const {data,error}=await smartTestWithTimeout(client.auth.signInWithPassword({email,password}),15000,'استغرق تسجيل الدخول أكثر من 15 ثانية. تحقق من الإنترنت وحاول مرة أخرى.');if(error)throw error;if(!data.user)throw Error('تعذر تسجيل الدخول.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الدخول.','error','adminMessage')}finally{authTransition=false}}
