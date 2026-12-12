@@ -368,8 +368,8 @@ const SUBJECT_CATALOG=[
  }
  ['publicExamSearch','publicStageFilter','publicGradeFilter','publicSubjectFilter'].forEach(id=>$(id)?.addEventListener('input',render));
 
- $('gradeCards').addEventListener('click',event=>{const card=event.target.closest('[data-grade][data-stage]');if(!card)return;$('publicStageFilter').value=card.dataset.stage;$('publicGradeFilter').value=card.dataset.grade;render();$('published-exams')?.scrollIntoView({behavior:'smooth'});});
- $('gradeCards').addEventListener('click',event=>{const chip=event.target.closest('[data-grade-subject]');if(!chip)return;const stage=chip.dataset.stageKey,grade=chip.dataset.gradeId,subject=chip.dataset.gradeSubject,matched=SUBJECT_CATALOG.find(item=>subjectMatches(subject,item));$('publicStageFilter').value=stage;$('publicGradeFilter').value=grade;$('publicSubjectFilter').value=matched?matched.key:'raw:'+subject;render();$('published-exams').scrollIntoView({behavior:'smooth'});});
+ $('gradeCards').addEventListener('click',event=>{const card=event.target.closest('[data-grade][data-stage]');if(!card)return;location.assign('/student.html?grade='+encodeURIComponent(card.dataset.grade));});
+ $('gradeCards').addEventListener('click',event=>{const chip=event.target.closest('[data-grade-subject]');if(!chip)return;location.assign('/student.html?grade='+encodeURIComponent(chip.dataset.gradeId));});
  init();
 })();
 </script>
