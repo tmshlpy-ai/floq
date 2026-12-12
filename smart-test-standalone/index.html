@@ -173,7 +173,7 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"SMART TEST","alternateName":"اختبر بذكاء","url":"https://smart-test-platform.vercel.app/","inLanguage":"ar-EG","description":"منصة امتحانات إلكترونية عربية مجانية للطلاب والمعلمين."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"هل استخدام SMART TEST مجاني؟","acceptedAnswer":{"@type":"Answer","text":"نعم، المنصة متاحة مجانًا حاليًا، ولا تحتاج إلى اشتراك مدفوع لبدء الاختبارات المنشورة."}},{"@type":"Question","name":"هل أحتاج إلى تسجيل الدخول لبدء الاختبار؟","acceptedAnswer":{"@type":"Answer","text":"يمكنك تصفح كتالوج الاختبارات دون حساب، لكن بدء الاختبار وحفظ الإجابات والنتيجة يتطلب تسجيل الدخول أو إنشاء حساب طالب."}},{"@type":"Question","name":"كيف أجد اختبار الصف أو المادة المطلوبة؟","acceptedAnswer":{"@type":"Answer","text":"استخدم البحث والمرشحات في مكتبة الاختبارات، أو اختر المرحلة الدراسية من بطاقات الصفوف في واجهة المنصة."}},{"@type":"Question","name":"هل تعمل المنصة على الهاتف؟","acceptedAnswer":{"@type":"Answer","text":"نعم، الواجهات متجاوبة مع الهاتف والكمبيوتر، ويمكن تثبيت التطبيق على الأجهزة والمتصفحات الداعمة."}},{"@type":"Question","name":"لماذا يظهر اختبار بحالة قيد المراجعة؟","acceptedAnswer":{"@type":"Answer","text":"لا نسمح ببدء اختبار قبل اكتمال مفاتيح الإجابة اللازمة للتصحيح، حتى لا يحصل الطالب على نتيجة غير دقيقة."}}]}]}
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js'"></script>
+<!-- Public homepage uses native REST requests; no blocking third-party SDK dependency. -->
 <script>
 (function(){
  const SMART_DB_URL='https://pgaxtparyylxouvieyci.supabase.co';
@@ -316,21 +316,10 @@ const SUBJECT_CATALOG=[
 <script id="smart-test-home-interactions-v3">
 (()=>{const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce)return;const cards=document.querySelectorAll('.portal,.stage,.feature,.subject-card,.grade-stage');if(!('IntersectionObserver'in window)){cards.forEach(x=>x.style.opacity='1');return;}const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:360,easing:'ease-out',fill:'both'});io.unobserve(entry.target)}}),{threshold:.08});cards.forEach(x=>io.observe(x));})();
 </script>
-<script id="smart-test-satisfaction-v2">
-(()=>{const host=document.querySelector('.survey-actions'),msg=document.getElementById('satisfactionMessage');if(!host||!msg||!window.supabase)return;const key='smart_test_satisfaction_v2';const db=supabase.createClient('https://pgaxtparyylxouvieyci.supabase.co','sb_publishable_o0Hn14M_EktjprmXOffTAg_fe5eXWcv',{auth:{persistSession:false,autoRefreshToken:false}});try{if(localStorage.getItem(key)){msg.textContent='شكرًا لك، تم تسجيل تقييمك سابقًا.';host.querySelectorAll('button').forEach(b=>b.disabled=true);return}}catch(_){}
-host.addEventListener('click',async e=>{const b=e.target.closest('[data-satisfaction]');if(!b)return;host.querySelectorAll('button').forEach(x=>x.disabled=true);msg.textContent='جارٍ تسجيل تقييمك...';try{const {error}=await db.from('platform_satisfaction_votes').insert({rating:b.dataset.satisfaction});if(error)throw error;try{localStorage.setItem(key,b.dataset.satisfaction)}catch(_){}msg.textContent='شكرًا لك! تم تسجيل رأيك بنجاح.'}catch(err){host.querySelectorAll('button').forEach(x=>x.disabled=false);msg.textContent='تعذر حفظ التقييم الآن. حاول مرة أخرى.'}});
-})();
-
- let installPromptEvent=null;
- window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPromptEvent=event;const button=$('installAppBtn');if(button)button.textContent='تنزيل التطبيق على جهازك';});
- $('installAppBtn')?.addEventListener('click',async()=>{
-  const button=$('installAppBtn');
-  if(installPromptEvent){installPromptEvent.prompt();try{await installPromptEvent.userChoice}catch(_){}installPromptEvent=null;return}
-  if(window.matchMedia('(display-mode: standalone)').matches){if(button)button.textContent='التطبيق مثبت بالفعل';return}
-  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  alert(isIOS?'لإضافة التطبيق على هاتفك: اضغط مشاركة ثم اختر إضافة إلى الشاشة الرئيسية.':'إذا لم تظهر نافذة التثبيت، افتح قائمة المتصفح واختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.');
- });
-</script>
+<script id="smart-test-satisfaction-v3">
+(()=>{const host=document.querySelector('.survey-actions'),msg=document.getElementById('satisfactionMessage');if(!host||!msg)return;const key='smart_test_satisfaction_v2',url='https://pgaxtparyylxouvieyci.supabase.co/rest/v1/platform_satisfaction_votes?apikey='+encodeURIComponent('sb_publishable_o0Hn14M_EktjprmXOffTAg_fe5eXWcv');try{if(localStorage.getItem(key)){msg.textContent='شكرًا لك، تم تسجيل تقييمك سابقًا.';host.querySelectorAll('button').forEach(b=>b.disabled=true);return}}catch(_){}
+host.addEventListener('click',async e=>{const b=e.target.closest('[data-satisfaction]');if(!b)return;host.querySelectorAll('button').forEach(x=>x.disabled=true);msg.textContent='جارٍ تسجيل تقييمك...';try{const response=await fetch(url,{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({rating:b.dataset.satisfaction}),cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);try{localStorage.setItem(key,b.dataset.satisfaction)}catch(_){}msg.textContent='شكرًا لك! تم تسجيل رأيك بنجاح.'}catch(err){host.querySelectorAll('button').forEach(x=>x.disabled=false);msg.textContent='تعذر حفظ التقييم الآن. حاول مرة أخرى.';console.error('SMART_TEST_SURVEY_ERROR',err)}});
+})();</script>
 </body>
 </html>
 <style id="smart-test-public-exams-mobile-grid">
