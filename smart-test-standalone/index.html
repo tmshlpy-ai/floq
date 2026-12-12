@@ -163,16 +163,20 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
   <div id="publicSubjectCards" class="subject-grid"><div class="empty">جارٍ تحميل المواد…</div></div>
   
  </section>
-
+ <section class="satisfaction" aria-labelledby="satisfactionTitle">
+  <div><span class="survey-kicker">رأيك يهمنا</span><h2 id="satisfactionTitle">ما تقييمك لمنصة اختبر بذكاء؟</h2><p>اختر تقييمًا واحدًا لمساعدتنا على تحسين المنصة.</p><p id="satisfactionMessage" class="survey-message" role="status" aria-live="polite"></p></div>
+  <div class="survey-actions" role="group" aria-label="تقييم المنصة"><button type="button" data-satisfaction="جيد">جيد</button><button type="button" data-satisfaction="جيد جدًا">جيد جدًا</button><button type="button" data-satisfaction="ممتاز">ممتاز</button></div>
+ </section>
 
 </main>
 <footer>© SMART TEST — <b>اختبر بذكاء</b> · منصة تعليمية عربية مجانية<br><button type="button" id="installAppBtn" class="btn btn-install" style="margin:18px auto 0">تنزيل التطبيق</button></footer>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","name":"SMART TEST","alternateName":"اختبر بذكاء","url":"https://smart-test-platform.vercel.app/","inLanguage":"ar-EG","description":"منصة امتحانات إلكترونية عربية مجانية للطلاب والمعلمين."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"هل استخدام SMART TEST مجاني؟","acceptedAnswer":{"@type":"Answer","text":"نعم، المنصة متاحة مجانًا حاليًا، ولا تحتاج إلى اشتراك مدفوع لبدء الاختبارات المنشورة."}},{"@type":"Question","name":"هل أحتاج إلى تسجيل الدخول لبدء الاختبار؟","acceptedAnswer":{"@type":"Answer","text":"يمكنك تصفح كتالوج الاختبارات دون حساب، لكن بدء الاختبار وحفظ الإجابات والنتيجة يتطلب تسجيل الدخول أو إنشاء حساب طالب."}},{"@type":"Question","name":"كيف أجد اختبار الصف أو المادة المطلوبة؟","acceptedAnswer":{"@type":"Answer","text":"استخدم البحث والمرشحات في مكتبة الاختبارات، أو اختر المرحلة الدراسية من بطاقات الصفوف في واجهة المنصة."}},{"@type":"Question","name":"هل تعمل المنصة على الهاتف؟","acceptedAnswer":{"@type":"Answer","text":"نعم، الواجهات متجاوبة مع الهاتف والكمبيوتر، ويمكن تثبيت التطبيق على الأجهزة والمتصفحات الداعمة."}},{"@type":"Question","name":"لماذا يظهر اختبار بحالة قيد المراجعة؟","acceptedAnswer":{"@type":"Answer","text":"لا نسمح ببدء اختبار قبل اكتمال مفاتيح الإجابة اللازمة للتصحيح، حتى لا يحصل الطالب على نتيجة غير دقيقة."}}]}]}
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js'"></script>
 <script>
 (function(){
+ if(!window.supabase){const fail='<div class="empty" role="alert">تعذر تحميل مكتبة الاتصال. حدّث الصفحة أو جرّب بعد قليل.</div>';['gradeCards','publicSubjectCards','publicExamGrid'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=fail});const q=document.getElementById('publicQuestionCount');if(q)q.textContent='تعذر الاتصال';return;}
  const db=supabase.createClient('https://pgaxtparyylxouvieyci.supabase.co','sb_publishable_o0Hn14M_EktjprmXOffTAg_fe5eXWcv',{auth:{persistSession:false,autoRefreshToken:false}});
  const grades={1:'الأول الابتدائي',2:'الثاني الابتدائي',3:'الثالث الابتدائي',4:'الرابع الابتدائي',5:'الخامس الابتدائي',6:'السادس الابتدائي',7:'الأول الإعدادي',8:'الثاني الإعدادي',9:'الثالث الإعدادي',10:'الأول الثانوي',11:'الثاني الثانوي',12:'الثالث الثانوي',13:'الفرقة الأولى تربية رياضية'};
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
