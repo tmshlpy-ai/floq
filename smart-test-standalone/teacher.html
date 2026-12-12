@@ -80,7 +80,7 @@ footer{background:#172B4D;color:#D7E0E8}footer b{color:#D6BC8C}
 @media(max-width:900px){.admin-workspace{grid-template-columns:1fr}.admin-sidebar{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.admin-sidebar button{justify-content:center;padding:9px 6px;font-size:12px;flex-direction:column;gap:4px}.admin-sidebar .admin-nav-icon{width:24px;height:24px}}
 @media(max-width:520px){.admin-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-panel{padding:12px}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js'"></script>
 <style id="smart-test-written-answer-fix">.written-answer{display:block;width:100%;min-height:220px;padding:14px;line-height:1.9;font-size:16px;border:1px solid #cddbe5;border-radius:12px;background:#fff;resize:vertical}.written-answer:focus{outline:none;border-color:#315B78;box-shadow:0 0 0 3px rgba(71,124,120,.12)}#submitBtn{display:inline-flex;align-items:center;justify-content:center}</style>
 <style id="teacher-question-tools">.qrow{margin:14px 0}.qrow .row{gap:12px}.qrow input,.qrow select,.qrow textarea{width:100%}.matchPair{margin:8px 0}.matching-student-row{align-items:center;margin:10px 0;padding:10px;border:1px solid #d8e3eb;border-radius:10px}.match-left-label{font-weight:700;flex:1}.matching-student-row>div{flex:1}.student-written-answer{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fa;padding:14px;border-radius:10px;line-height:1.9}.question-review-options{display:grid;gap:7px}.review-option{padding:9px;border:1px solid #dbe4ea;border-radius:8px}.review-option.is-correct{border-color:#315B78;background:#eef9f2;font-weight:700}.manual-score-input{max-width:180px}</style>
 
@@ -253,8 +253,9 @@ const gradeNames={1:'الأول الابتدائي',2:'الثاني الابتد
 const ADMIN_MODE=true;if(ADMIN_MODE){const r=document.createElement('meta');r.name='robots';r.content='noindex,nofollow,noarchive';document.head.appendChild(r)}
 let currentUser=null,profile=null,subjects=[],exams=[],attempts=[],staffStudents=[],activeExam=null,activeAttempt=null,answers={},qIndex=0,timeLeft=0,timerHandle=null,authMode=ADMIN_MODE?'admin':'register',authTransition=false;
 const $=id=>document.getElementById(id);
+function smartTestWithTimeout(promise,ms,label){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label||'انتهت مهلة الاتصال. تحقق من الإنترنت وحاول مرة أخرى.')),ms))])}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
-function msg(text,kind='notice',target='authMessage'){if(/تعذر إكمال العملية بسبب مشكلة مؤقتة|failed to fetch|networkerror|network request failed|fetch failed|load failed|timed out|timeout/i.test(String(text||'')))return;const el=$(target);if(!el)return;el.className='notice '+(kind==='error'?'danger-note':'');el.textContent=text;el.classList.remove('hidden')}
+function msg(text,kind='notice',target='authMessage'){if(/failed to fetch|networkerror|network request failed|fetch failed|load failed|timed out|timeout/i.test(String(text||'')))text='الاتصال بالخادم تأخر أو انقطع. تأكد من الإنترنت ثم اضغط المحاولة مرة أخرى.';const el=$(target);if(!el)return;el.className='notice '+(kind==='error'?'danger-note':'');el.textContent=text;el.classList.remove('hidden')}
 async function submitAuth(){const name=$('authName').value.trim(),grade=Number($('authGrade').value);if(name.length<2)return msg('اكتب اسم الطالب بالكامل.','error');if(!grade||grade<1||grade>13)return msg('اختر الصف الدراسي.','error');$('authSubmit').disabled=true;authTransition=true;try{const {data,error}=await client.auth.signInAnonymously({options:{data:{full_name:name,grade}}});if(error)throw error;if(!data.user)throw Error('تعذر إنشاء جلسة الطالب.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الطالب. حاول مرة أخرى.','error')}finally{authTransition=false;$('authSubmit').disabled=false}}
 function openTeacherSignup(){
  if(!ADMIN_MODE)return;
@@ -274,10 +275,10 @@ async function submitTeacherSignup(event){
  const form=$('teacherSignupName').closest('form'),button=form.querySelector('button[type="submit"]');
  button.disabled=true;button.textContent='جارٍ إرسال الطلب...';authTransition=true;
  try{
-  const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:name,teacher_subject_id:subjectId}}});
+  const {data,error}=await smartTestWithTimeout(client.auth.signUp({email,password,options:{data:{full_name:name,teacher_subject_id:subjectId}}}),15000,'استغرق إنشاء حساب المعلم أكثر من 15 ثانية. تحقق من الإنترنت وحاول مرة أخرى.');
   if(error)throw error;
   if(!data.user)throw Error('لم يتم إنشاء الحساب، حاول مرة أخرى.');
-  const {data:applicationId,error:applicationError}=await client.rpc('submit_teacher_application',{p_user_id:data.user.id,p_email:email,p_full_name:name,p_subject_id:subjectId});
+  const {data:applicationId,error:applicationError}=await smartTestWithTimeout(client.rpc('submit_teacher_application',{p_user_id:data.user.id,p_email:email,p_full_name:name,p_subject_id:subjectId}),15000,'تم إنشاء الحساب لكن تسجيل طلب المعلم تأخر. لا تعاود إنشاء الحساب بنفس البريد؛ تواصل مع الإدارة لمراجعة الطلب.');
   if(applicationError)throw applicationError;
   if(!applicationId)throw Error('لم يتم تسجيل طلب الانضمام، حاول مرة أخرى.');
   if(data.session){const signedOut=await client.auth.signOut();if(signedOut.error)console.warn('Teacher signup sign-out:',signedOut.error.message)}
@@ -289,7 +290,7 @@ async function submitTeacherSignup(event){
  }catch(error){msg(error.message||'تعذر إرسال طلب الانضمام.','error','teacherSignupMessage')}
  finally{authTransition=false;button.disabled=false;button.textContent='إرسال طلب الانضمام'}
 }
-async function submitAdminLogin(){const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password)return msg('أدخل البريد الإلكتروني وكلمة المرور.','error','adminMessage');authTransition=true;try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user)throw Error('تعذر تسجيل الدخول.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الدخول.','error','adminMessage')}finally{authTransition=false}}
+async function submitAdminLogin(){const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password)return msg('أدخل البريد الإلكتروني وكلمة المرور.','error','adminMessage');authTransition=true;try{const {data,error}=await smartTestWithTimeout(client.auth.signInWithPassword({email,password}),15000,'استغرق تسجيل الدخول أكثر من 15 ثانية. تحقق من الإنترنت وحاول مرة أخرى.');if(error)throw error;if(!data.user)throw Error('تعذر تسجيل الدخول.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الدخول.','error','adminMessage')}finally{authTransition=false}}
 async function logout(){clearInterval(timerHandle);await client.auth.signOut();currentUser=null;profile=null;showAuth()}
 function showAuth(errorText=''){ $('appViews').classList.add('hidden');$('mainNav').classList.add('hidden');$('userPill').classList.add('hidden');$('view-auth').classList.remove('hidden');const studentRegister=$('student-register'),adminLogin=$('admin-login'),teacherSignup=$('teacher-signup');if(studentRegister)studentRegister.classList.toggle('hidden',ADMIN_MODE);if(adminLogin)adminLogin.classList.toggle('hidden',!ADMIN_MODE);if(teacherSignup)teacherSignup.classList.add('hidden');if(errorText)msg(errorText,'error',ADMIN_MODE?'adminMessage':'authMessage')}
 async function initialize(){const {data:{session}}=await client.auth.getSession();if(session){if(ADMIN_MODE&&!session.user.is_anonymous)await enterApp(session.user);else if(!ADMIN_MODE&&session.user.is_anonymous)await enterApp(session.user);else showAuth()}else showAuth();client.auth.onAuthStateChange((_event,nextSession)=>{if(authTransition)return;if(nextSession&&(!currentUser||currentUser.id!==nextSession.user.id)){if((ADMIN_MODE&&!nextSession.user.is_anonymous)||(!ADMIN_MODE&&nextSession.user.is_anonymous))setTimeout(()=>enterApp(nextSession.user),0)}else if(!nextSession){currentUser=null;profile=null;showAuth()}})}
