@@ -151,7 +151,13 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
 .subject-photo-shade{position:absolute;inset:0;background:linear-gradient(180deg,#102a4310 15%,#102a4370 100%)}
 .subject-card:hover .subject-photo{transform:scale(1.05)}.subject-symbol{display:none!important}
 @media(max-width:520px){.grade-art{height:116px!important;flex-basis:116px!important}.subject-art{height:104px!important}}
-\n<style id="smart-test-dual-portal-entry-v1">.portal-entry-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}.portal-entry-btn{min-width:180px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none!important;font-weight:900;border-radius:13px}.portal-entry-btn.btn-primary{background:#D6B982!important;color:#172B4D!important;border:1px solid #D6B982}.portal-entry-btn.btn-secondary{background:#fff!important;color:#172B4D!important;border:1px solid #D6B982}@media(max-width:520px){.portal-entry-actions{display:grid;grid-template-columns:1fr}.portal-entry-btn{width:100%}}</style>\n</style></head>
+\n<style id="smart-test-dual-portal-entry-v1">.portal-entry-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}.portal-entry-btn{min-width:180px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none!important;font-weight:900;border-radius:13px}.portal-entry-btn.btn-primary,.portal-entry-btn.btn-secondary{background:#2F806D!important;color:#fff!important;border:1px solid #2F806D}@media(max-width:520px){.portal-entry-actions{display:grid;grid-template-columns:1fr}.portal-entry-btn{width:100%}}</style>\n</style>
+<style id="smart-test-home-portal-and-catalog-v1">
+.portal-entry-btn.btn-primary,.portal-entry-btn.btn-secondary{background:#2F806D!important;color:#fff!important;border:1px solid #2F806D!important}
+.portal-entry-btn:hover{background:#276B5B!important;border-color:#276B5B!important}
+.grade-no-subjects{display:none!important}
+</style>
+</head>
 <body>
 <header>
  <a class="brand" href="/" aria-label="SMART TEST"><img class="brand-mark" src="/icon.svg" alt="ST"><span>اختبر بذكاء<small>SMART TEST</small></span></a>
@@ -180,7 +186,7 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
   </div>
  </section>
  <section class="section" id="subject-gallery">
-  <div class="section-head"><span>مكتبة المواد</span><h2>اختر المادة التي تريد مذاكرتها</h2><p>كل المواد الأساسية في مكان واحد، حتى لو لم يُنشر اختبار لها بعد. اختر المادة ثم استعرض الاختبارات المتاحة لصفك.</p></div>
+  <div class="section-head"><span>مكتبة المواد</span><h2>اختر المادة التي تريد مذاكرتها</h2><p>المواد الدراسية الأساسية التي حددتها المنصة، مع عرض عدد الاختبارات المنشورة لكل مادة.</p></div>
   <div id="publicSubjectCards" class="subject-grid"><div class="empty">جارٍ تحميل المواد…</div></div>
   
  </section>
@@ -270,6 +276,9 @@ const SUBJECT_CATALOG=[
   {key:"media-education",name:"الإعلام التربوي",aliases:["الإعلام التربوي","إعلام تربوي"],icon:'•',theme:"media",image:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=720&q=82",hint:''},
   {key:"citizenship",name:"المواطنة وحقوق الإنسان",aliases:["المواطنة وحقوق الإنسان","المواطنة وحقوق الانسان"],icon:'•',theme:"social",image:"https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&w=720&q=82",hint:''}
  ];
+ const requestedSubjectKeys=['arabic','english','math-ar','science-ar','social','history','integrated-science','philosophy','physics','chemistry','biology','geography','psychology','statistics','science-en','math-en','math-pure','math-applied'];
+ SUBJECT_CATALOG.splice(0,SUBJECT_CATALOG.length,...SUBJECT_CATALOG.filter(item=>requestedSubjectKeys.includes(item.key)));
+ const psychologySubject=SUBJECT_CATALOG.find(item=>item.key==='psychology');if(psychologySubject)psychologySubject.name='علم النفس';
  function normalizeSubjectName(value){
   return String(value||'').normalize('NFKC').toLocaleLowerCase('ar')
    .replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي')
@@ -296,7 +305,7 @@ const SUBJECT_CATALOG=[
    return '<section class="grade-stage" aria-labelledby="stage-'+stage.key+'"><div class="grade-stage-head"><div><h3 id="stage-'+stage.key+'">'+esc(stage.title)+'</h3></div><span>'+total+' اختبار منشور</span></div><div class="grade-tile-grid">'+stage.grades.map(g=>{
     const rows=exams.filter(e=>Number(e.grade)===g),count=rows.length;
     const subjectNames=[...new Set(rows.map(e=>String(e.subject_name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
-    const subjectMarkup=subjectNames.length?subjectNames.map(name=>'<button type="button" class="grade-subject-chip" data-grade-subject="'+esc(name)+'" data-grade-id="'+g+'" data-stage-key="'+stage.key+'">'+esc(name)+'</button>').join(''):'<span class="grade-no-subjects">لا توجد مواد منشورة لهذا الصف حتى الآن</span>';
+    const subjectMarkup=subjectNames.length?subjectNames.map(name=>'<button type="button" class="grade-subject-chip" data-grade-subject="'+esc(name)+'" data-grade-id="'+g+'" data-stage-key="'+stage.key+'">'+esc(name)+'</button>').join(''):'';
     return '<article class="grade-tile grade-tile-expanded"><button type="button" class="grade-tile-main" data-grade="'+g+'" data-stage="'+stage.key+'" aria-label="عرض جميع مواد واختبارات '+esc(grades[g]||'الصف '+g)+'"><span class="grade-art"><img src="'+gradeImages[g]+'" alt="" loading="lazy" decoding="async"></span><span class="grade-name">'+esc(grades[g]||'الصف '+g)+'</span><span class="grade-count">'+count+' اختبار</span><span class="grade-arrow" aria-hidden="true">←</span></button><div class="grade-subject-list" aria-label="مواد '+esc(grades[g]||'الصف '+g)+'">'+subjectMarkup+'</div></article>';
    }).join('')+'</div></section>';
   }).join('');
