@@ -283,7 +283,7 @@ const SUBJECT_CATALOG=[
   if(!hasCachedCatalog){
    renderStageCards();renderSubjectCards();
    $('publicQuestionCount').textContent='سيظهر عدد الأسئلة فور اكتمال الاتصال';
-   $('publicExamCount').textContent='جارٍ تحديث الاختبارات…';
+   if($('publicExamCount'))$('publicExamCount').textContent='جارٍ تحديث الاختبارات…';
   }
   loadTeacherContent();
   try{
