@@ -195,21 +195,36 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-
   <label for="teacherSignupSubject">المادة التي تدرسها</label>
   <select id="teacherSignupSubject" required>
    <option value="">اختر المادة</option>
-   <option value="c5bd9f9b-687e-4518-99a7-2e4687a5420e">اللغة الإنجليزية</option>
-   <option value="a1dacc5d-95a5-4e44-aede-f6cef8b8701c">الرياضيات</option>
-   <option value="7749ac21-fce3-4fa2-9a43-1fc786d687f5">العلوم</option>
-   <option value="695aec1e-5f27-4059-a533-f3a3b9491685">اللغة العربية</option>
-   <option value="53417d55-6a04-4a3e-b171-04382dca8b88">الدراسات الاجتماعية</option>
-   <option value="b6731e9e-b28c-4f7b-a4a4-d85311939517">تكنولوجيا المعلومات</option>
-   <option value="eedcf916-30d7-4f56-af34-770744d3c7c5">التشريح الوصفي والوظيفي</option>
-   <option value="7b6bcb6e-7e73-4fae-8edf-a00cc7b8b10f">كرة السلة</option>
-   <option value="3a034605-3057-4fb7-abc4-0706adf43a88">كرة اليد</option>
-   <option value="ce50670e-194f-4f6d-8654-0e396c54a4c0">مبادئ الإدارة الرياضية</option>
-   <option value="c8394b7e-6e6b-41df-a0b2-6967133926b2">ألعاب القوى</option>
-   <option value="5419c70a-bb91-475d-8edf-3708d13b6625">الكاراتيه</option>
-   <option value="4f02d709-c2a7-44c2-a7e0-e078592ffd00">التمرينات</option>
-   <option value="12ba1af6-4a8a-47c7-9acb-6ca1d6f0fe4c">الأسس العلمية لتدريب الناشئين</option>
-   <option value="715cf49b-b1b7-46f6-867e-7a157a35a29d">مدخل وتاريخ وفلسفة التربية الرياضية</option>
+   <optgroup label="المواد الدراسية">
+    <option value="695aec1e-5f27-4059-a533-f3a3b9491685">اللغة العربية</option>
+    <option value="c5bd9f9b-687e-4518-99a7-2e4687a5420e">اللغة الإنجليزية</option>
+    <option value="af77e56b-8a41-43f6-8514-b94e388e9d21">الفيزياء</option>
+    <option value="d8421364-86cb-454b-beab-9f5de822a831">الكيمياء</option>
+    <option value="dd02d2de-4163-4b0d-8522-afba799f6b93">الأحياء</option>
+    <option value="53417d55-6a04-4a3e-b171-04382dca8b88">الدراسات الاجتماعية</option>
+    <option value="8fee6c83-4fd6-46db-a082-cff59c5cd98a">الجغرافيا</option>
+    <option value="6d093dfd-f9df-425a-884e-dc88ee7a9427">التاريخ</option>
+    <option value="d0779d9f-40f1-467d-af65-0032c3a846de">العلوم المتكاملة</option>
+    <option value="79928897-7256-49e1-b352-5f9e63193578">الفلسفة والمنطق</option>
+    <option value="0193b9d0-16f0-4e68-99c7-d9d95cf64732">الرياضيات</option>
+    <option value="36f07ab5-52d3-42f8-bffb-b74c33e53de0">الإحصاء</option>
+    <option value="12f1d636-4cc4-4780-85f1-26042ee943a1">الرياضيات البحتة</option>
+    <option value="4f59dc2a-3d93-44fa-8dfe-8f6a324d3017">الرياضيات التطبيقية</option>
+    <option value="6fb9005a-b89a-449d-90cc-52caa6d6ad63">العلوم</option>
+    <option value="7749ac21-fce3-4fa2-9a43-1fc786d687f5">Science</option>
+    <option value="a1dacc5d-95a5-4e44-aede-f6cef8b8701c">Math</option>
+   </optgroup>
+   <optgroup label="مواد التربية الرياضية">
+    <option value="eedcf916-30d7-4f56-af34-770744d3c7c5">التشريح الوصفي والوظيفي</option>
+    <option value="4f02d709-c2a7-44c2-a7e0-e078592ffd00">التمرينات</option>
+    <option value="3a034605-3057-4fb7-abc4-0706adf43a88">كرة اليد</option>
+    <option value="5419c70a-bb91-475d-8edf-3708d13b6625">الكاراتيه</option>
+    <option value="715cf49b-b1b7-46f6-867e-7a157a35a29d">مدخل وتاريخ وفلسفة التربية الرياضية</option>
+    <option value="12ba1af6-4a8a-47c7-9acb-6ca1d6f0fe4c">تدريب الناشئين</option>
+    <option value="ce50670e-194f-4f6d-8654-0e396c54a4c0">مبادئ الإدارة الرياضية</option>
+    <option value="7b6bcb6e-7e73-4fae-8edf-a00cc7b8b10f">كرة السلة</option>
+    <option value="c8394b7e-6e6b-41df-a0b2-6967133926b2">ألعاب القوى</option>
+   </optgroup>
   </select>
   <label for="teacherSignupPassword">الرقم السري</label><input id="teacherSignupPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل">
   <button class="btn" type="submit" style="width:100%;margin-top:18px">إرسال طلب الانضمام</button>
@@ -271,25 +286,40 @@ function backToTeacherLogin(){
 async function submitTeacherSignup(event){
  event.preventDefault();
  const name=$('teacherSignupName').value.trim(),email=$('teacherSignupEmail').value.trim(),password=$('teacherSignupPassword').value,subjectId=$('teacherSignupSubject').value;
- if(!name||!email||!password||!subjectId)return msg('أكمل البيانات الأربعة واختر المادة التي تدرسها.','error','teacherSignupMessage');
+ if(!name||!email||!password||!subjectId)return msg('أكمل الاسم والبريد وكلمة المرور واختر المادة.','error','teacherSignupMessage');
  if(password.length<8)return msg('الرقم السري يجب ألا يقل عن 8 أحرف.','error','teacherSignupMessage');
  const form=$('teacherSignupName').closest('form'),button=form.querySelector('button[type="submit"]');
- button.disabled=true;button.textContent='جارٍ إرسال الطلب...';authTransition=true;
+ button.disabled=true;button.textContent='جارٍ إنشاء الحساب وإرسال الطلب...';authTransition=true;
  try{
-  const {data,error}=await smartTestWithTimeout(client.auth.signUp({email,password,options:{data:{full_name:name,teacher_subject_id:subjectId}}}),30000,'استغرق إنشاء حساب المعلم أكثر من 30 ثانية. تحقق من الإنترنت وحاول مرة أخرى.');
-  if(error)throw error;
-  if(!data.user)throw Error('لم يتم إنشاء الحساب، حاول مرة أخرى.');
-  const {data:applicationId,error:applicationError}=await smartTestWithTimeout(client.rpc('submit_teacher_application',{p_user_id:data.user.id,p_email:email,p_full_name:name,p_subject_id:subjectId}),30000,'تم إنشاء الحساب لكن تسجيل طلب المعلم تأخر. لا تعاود إنشاء الحساب بنفس البريد؛ تواصل مع الإدارة لمراجعة الطلب.');
+  let signup=await smartTestWithTimeout(client.auth.signUp({email,password,options:{data:{full_name:name,teacher_subject_id:subjectId}}}),30000,'استغرق إنشاء الحساب أكثر من 30 ثانية. تحقق من الإنترنت وحاول مرة أخرى.');
+  let data=signup.data;
+  if(signup.error){
+   const message=String(signup.error.message||'');
+   if(/already registered|user already exists|already been registered|email.*exists/i.test(message)){
+    const login=await smartTestWithTimeout(client.auth.signInWithPassword({email,password}),30000,'استغرق استرجاع جلسة الحساب أكثر من 30 ثانية.');
+    if(login.error)throw new Error('هذا البريد أنشأ حسابًا بالفعل. استخدم كلمة المرور التي أدخلتها عند التسجيل، أو استعد كلمة المرور ثم أعد إرسال الطلب.');
+    data=login.data;
+   }else throw signup.error;
+  }
+  if(!data?.user)throw new Error('لم يتم إنشاء الحساب. حاول مرة أخرى.');
+  if(!data.session){
+   const login=await smartTestWithTimeout(client.auth.signInWithPassword({email,password}),30000,'تعذر استكمال تسجيل الدخول بعد إنشاء الحساب.');
+   if(login.error)throw new Error('تم إنشاء الحساب، لكن يلزم تأكيد البريد الإلكتروني أولًا. افتح رسالة التأكيد ثم ارجع وسجل الدخول لإرسال طلب المعلم.');
+   data=login.data;
+  }
+  const {data:applicationId,error:applicationError}=await smartTestWithTimeout(client.rpc('submit_teacher_application',{p_user_id:data.user.id,p_email:email,p_full_name:name,p_subject_id:subjectId}),30000,'تأخر حفظ طلب المعلم. لا تنشئ حسابًا جديدًا؛ اضغط إرسال الطلب مرة أخرى بنفس البريد وكلمة المرور.');
   if(applicationError)throw applicationError;
-  if(!applicationId)throw Error('لم يتم تسجيل طلب الانضمام، حاول مرة أخرى.');
-  if(data.session){const signedOut=await client.auth.signOut();if(signedOut.error)console.warn('Teacher signup sign-out:',signedOut.error.message)}
+  if(!applicationId)throw new Error('لم يتم تأكيد حفظ طلب المعلم. أعد المحاولة بنفس البريد.');
+  const signedOut=await client.auth.signOut();if(signedOut.error)console.warn('Teacher signup sign-out:',signedOut.error.message);
   currentUser=null;profile=null;
   form.classList.add('hidden');
-  const success=document.createElement('div');success.className='notice';success.setAttribute('role','status');success.setAttribute('aria-live','polite');
-  success.innerHTML='<strong>تم استلام طلب انضمامك بنجاح.</strong><br>سيتم مراجعة بياناتك والمادة التي تدرسها من خلال الإدارة. انتظر موافقة المدير قبل الدخول إلى لوحة المعلم، ويمكنك العودة لاحقًا لتسجيل الدخول بعد الموافقة.';
+  const success=document.createElement('div');success.className='notice success';success.setAttribute('role','status');success.setAttribute('aria-live','polite');
+  success.innerHTML='<strong>تم إرسال طلبك إلى الإدارة بنجاح.</strong><br>يُرجى الانتظار حتى المراجعة والموافقة. يمكنك العودة لتسجيل الدخول بعد اعتماد الحساب.';
   form.insertAdjacentElement('afterend',success);
- }catch(error){msg(smartTestAuthErrorText(error,'تعذر إرسال طلب الانضمام. إذا تم إنشاء الحساب بالفعل فلا تكرر التسجيل بالبريد نفسه.'),'error','teacherSignupMessage')}
- finally{authTransition=false;button.disabled=false;button.textContent='إرسال طلب الانضمام'}
+ }catch(error){
+  console.error('SMART_TEST_TEACHER_SIGNUP_ERROR',{message:error?.message,code:error?.code,status:error?.status,details:error?.details});
+  msg(smartTestAuthErrorText(error,'تعذر إرسال طلب المعلم. أعد المحاولة بنفس البريد إذا كان الحساب قد أُنشئ بالفعل.'),'error','teacherSignupMessage');
+ }finally{authTransition=false;button.disabled=false;button.textContent='إنشاء حساب وإرسال الطلب'}
 }
 async function submitAdminLogin(){const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password)return msg('أدخل البريد الإلكتروني وكلمة المرور.','error','adminMessage');authTransition=true;try{const {data,error}=await smartTestWithTimeout(client.auth.signInWithPassword({email,password}),15000,'استغرق تسجيل الدخول أكثر من 15 ثانية. تحقق من الإنترنت وحاول مرة أخرى.');if(error)throw error;if(!data.user)throw Error('تعذر تسجيل الدخول.');await enterApp(data.user)}catch(e){msg(e.message||'تعذر تسجيل الدخول.','error','adminMessage')}finally{authTransition=false}}
 async function logout(){clearInterval(timerHandle);await client.auth.signOut();currentUser=null;profile=null;showAuth()}
