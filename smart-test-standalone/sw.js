@@ -1,4 +1,4 @@
-const CACHE="smart-test-shell-v10";
+const CACHE="smart-test-shell-v11";
 const SHELL=["/","/student/","/student.html","/teacher/","/teacher.html","/admin.html","/parent/","/offline.html","/manifest.webmanifest","/icon.svg","/icon-180.png","/pwa.js"];
 async function fetchWithTimeout(request,ms=4500){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);try{return await fetch(request,{signal:controller.signal})}finally{clearTimeout(timer)}}
 self.addEventListener("install",event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(SHELL);})())});
@@ -10,15 +10,15 @@ self.addEventListener("fetch",event=>{
  if(/\/admin(?:\/|$)/.test(url.pathname)){event.respondWith(fetchWithTimeout(request,4500).catch(async()=>await caches.match("/offline.html")));return;}
  if(request.mode==="navigate"){
   event.respondWith((async()=>{
-   const cached=await caches.match(request);
-   const update=fetchWithTimeout(request,7000).then(async response=>{
-    if(!response.ok)throw new Error("HTTP "+response.status);
-    const copy=response.clone();
-    await caches.open(CACHE).then(cache=>cache.put(request,copy));
+   // Always prefer the live page so published fixes are not hidden by an old
+   // homepage cached by a previous service-worker version.
+   try{
+    const response=await fetchWithTimeout(request,8000);
+    if(response.ok){const copy=response.clone();await caches.open(CACHE).then(cache=>cache.put(request,copy));}
     return response;
-   });
-   if(cached){event.waitUntil(update.catch(()=>{}));return cached;}
-   try{return await update;}catch(_){return await caches.match(request)||await caches.match("/offline.html");}
+   }catch(_){
+    return await caches.match(request)||(url.pathname==="/" ? await caches.match("/") : null)||await caches.match("/offline.html");
+   }
   })());
   return;
  }
